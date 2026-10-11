@@ -54,6 +54,18 @@ extension ChatVM {
             !hasLoadedInitialHistory && initialMessageId == nil
                 ? Self.initialHistoryWindowSize
                 : nil
+        // The bounded initial window keeps a normal open fast, but a chat can have far more unread
+        // messages than it covers - without this, `ChatView.initialUnreadMessageId` falls back to
+        // "the oldest message this window happened to load" instead of the true first-unread one,
+        // so the "N unread" divider shows the right count at the wrong position: close enough to
+        // "now" that reading from it reaches the real end after only a handful of messages, well
+        // short of N. Paging back past the real boundary up front keeps the divider's position and
+        // label consistent. `messageTopic` chats zero out these fields in `init`, so this is a
+        // no-op for forum topics/comment threads, which resolve their own boundary separately.
+        let unreadBoundaryMessageId: Int64? =
+            initialWindowTarget != nil && initialUnreadCount > 0 && initialLastReadInboxMessageId > 0
+                ? initialLastReadInboxMessageId
+                : nil
         loadingMessagesGeneration += 1
         let generation = loadingMessagesGeneration
         loadingMessagesTask = Task.background {
@@ -62,6 +74,7 @@ extension ChatVM {
                 generation: generation,
                 loadsAroundInitialMessage: loadsAroundInitialMessage,
                 initialWindowTarget: initialWindowTarget,
+                unreadBoundaryMessageId: unreadBoundaryMessageId,
             )
         }
     }
@@ -71,18 +84,31 @@ extension ChatVM {
         generation: Int,
         loadsAroundInitialMessage: Bool,
         initialWindowTarget: Int?,
+        unreadBoundaryMessageId: Int64? = nil,
     ) async {
         var collectedMessages = [Message]()
         var collectedIds = Set<Int64>()
         var nextFromMessageId = fromMessageId
         var reachedBeginning = false
-        let maximumRequestCount = initialWindowTarget == nil ? 1 : 2
+        // A real boundary to catch up to gets more pages than the plain bounded-window case, but
+        // still a hard cap - an account that ignored a chat for months shouldn't eagerly pull its
+        // entire backlog into memory on open.
+        let maximumRequestCount = initialWindowTarget == nil
+            ? 1
+            : (unreadBoundaryMessageId == nil ? 2 : Self.maximumUnreadCatchUpRequestCount)
 
         for requestIndex in 0..<maximumRequestCount {
-            let remainingInitialMessages = initialWindowTarget.map {
-                max(1, $0 - collectedIds.count + (nextFromMessageId == 0 ? 0 : 1))
-            }
-            let limit = loadsAroundInitialMessage ? 31 : (remainingInitialMessages ?? 30)
+            let limit: Int =
+                if loadsAroundInitialMessage {
+                    31
+                } else if let initialWindowTarget, collectedIds.count < initialWindowTarget {
+                    max(1, initialWindowTarget - collectedIds.count + (nextFromMessageId == 0 ? 0 : 1))
+                } else {
+                    // Past the bounded window and still catching up to `unreadBoundaryMessageId`: a
+                    // flat page size, not the window-remainder formula above (which would otherwise go
+                    // negative here and clamp to 1, turning the catch-up into one message per request).
+                    50
+                }
             let offset = loadsAroundInitialMessage ? -15 : 0
 
             chatScrollTrace("_loadMessages: requesting page \(requestIndex + 1)/\(maximumRequestCount) " +
@@ -106,8 +132,12 @@ extension ChatVM {
                 collectedMessages.append(message)
             }
 
-            guard let initialWindowTarget, collectedIds.count < initialWindowTarget,
-                  requestIndex + 1 < maximumRequestCount,
+            let reachedWindowTarget = initialWindowTarget.map { collectedIds.count >= $0 } ?? true
+            let reachedUnreadBoundary = unreadBoundaryMessageId.map { boundary in
+                collectedMessages.contains { $0.id <= boundary }
+            } ?? true
+            guard requestIndex + 1 < maximumRequestCount,
+                  !(reachedWindowTarget && reachedUnreadBoundary),
                   let boundaryMessage = page.last(where: { $0.id != nextFromMessageId })
             else { break }
             nextFromMessageId = boundaryMessage.id

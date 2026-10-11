@@ -96,6 +96,9 @@ import TDLibKit
     /// Telegram-iOS opens a chat around a bounded 44-message history view. Keeping the same-sized
     /// initial window prevents both a one-message flash and unbounded eager pagination.
     static let initialHistoryWindowSize = 44
+    /// Safety cap on how many extra backward pages `loadMessages()` will fetch to catch up to a
+    /// real unread boundary beyond `initialHistoryWindowSize` - see its call site.
+    static let maximumUnreadCatchUpRequestCount = 12
 
     var customChat: CustomChat
     /// Mirrors `customChat.chat.id` as a plain `Int64` so `deinit` (always nonisolated, even on a
