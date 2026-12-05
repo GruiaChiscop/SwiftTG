@@ -15,88 +15,20 @@ struct MediaAlbum: Layout {
 
     typealias AlbumLayout = ([(CGRect, ItemPosition)], CGSize)
 
-    struct Cache {
-        var proposal: ProposedViewSize?
-        var subviewCount: Int?
-        var layout: AlbumLayout?
-    }
-
-    func makeCache(subviews _: Subviews) -> Cache {
-        Cache()
-    }
-
-    func sizeThatFits(
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout Cache,
-    ) -> CGSize {
-        let size = cachedLayout(proposal: proposal, subviews: subviews, cache: &cache).1
-        return CGSize(
-            width: finiteDimension(size.width, fallback: 1),
-            height: finiteDimension(size.height, fallback: 1),
-        )
-    }
-
-    func placeSubviews(
-        in bounds: CGRect,
-        proposal: ProposedViewSize,
-        subviews: Subviews,
-        cache: inout Cache,
-    ) {
-        let layout = cachedLayout(proposal: proposal, subviews: subviews, cache: &cache).0
-
-        for (index, item) in layout.prefix(subviews.count).enumerated() {
-            let subview = subviews[index]
-            let frame = item.0
-            guard frame.origin.x.isFinite,
-                  frame.origin.y.isFinite,
-                  frame.size.width.isFinite,
-                  frame.size.height.isFinite,
-                  bounds.minX.isFinite,
-                  bounds.minY.isFinite
-            else { continue }
-
-            let origin = CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY)
-            guard origin.x.isFinite, origin.y.isFinite else { continue }
-            
-            subview.place(
-                at: origin,
-                anchor: .topLeading,
-                proposal: ProposedViewSize(
-                    width: finiteDimension(frame.width, fallback: 1),
-                    height: finiteDimension(frame.height, fallback: 1),
-                ),
-            )
-        }
-    }
-    
-    // MARK: Private
-
-    private func cachedLayout(proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) -> AlbumLayout {
-        if let cached = cache.layout, cache.proposal == proposal, cache.subviewCount == subviews.count {
-            return cached
-        }
-        let layout = generateLayout(proposal: proposal, subviews: subviews)
-        cache.layout = layout
-        cache.proposal = proposal
-        cache.subviewCount = subviews.count
-        return layout
-    }
+    /// Computed once from TDLib's media dimensions (`MessageLayoutMeasurer.albumLayout`), never
+    /// from the subviews' own sizes: those change as thumbnails and full images load, which used
+    /// to reshuffle the mosaic and change the row's height mid-load.
+    let layout: AlbumLayout
 
     /// Please don't kill me for this code, I just got it from TG iOS, it's
     /// not documented at all
-    private func generateLayout(proposal: ProposedViewSize, subviews: Subviews) -> AlbumLayout {
-        // Arguments from the original function so I
-        // don't waste time refactoring that steaming
-        // pile of garbage
-        let proposedSize = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 256, height: 256))
+    static func makeLayout(itemSizes rawItemSizes: [CGSize], maxSize rawMaxSize: CGSize) -> AlbumLayout {
         let maxSize = CGSize(
-            width: finiteDimension(proposedSize.width, fallback: 256),
-            height: finiteDimension(proposedSize.height, fallback: 256),
+            width: finiteDimension(rawMaxSize.width, fallback: 256),
+            height: finiteDimension(rawMaxSize.height, fallback: 256),
         )
-        let itemSizes = subviews.map { subview in
-            let size = subview.sizeThatFits(.unspecified)
-            return CGSize(
+        let itemSizes = rawItemSizes.map { size in
+            CGSize(
                 width: finiteDimension(size.width, fallback: 1),
                 height: finiteDimension(size.height, fallback: 1),
             )
@@ -527,7 +459,47 @@ struct MediaAlbum: Layout {
         )
     }
 
-    private func finiteDimension(_ value: CGFloat, fallback: CGFloat) -> CGFloat {
+    func sizeThatFits(
+        proposal _: ProposedViewSize,
+        subviews _: Subviews,
+        cache _: inout (),
+    ) -> CGSize {
+        CGSize(
+            width: Self.finiteDimension(layout.1.width, fallback: 1),
+            height: Self.finiteDimension(layout.1.height, fallback: 1),
+        )
+    }
+
+    func placeSubviews(
+        in bounds: CGRect,
+        proposal _: ProposedViewSize,
+        subviews: Subviews,
+        cache _: inout (),
+    ) {
+        for (index, item) in layout.0.prefix(subviews.count).enumerated() {
+            let frame = item.0
+            guard frame.origin.x.isFinite,
+                  frame.origin.y.isFinite,
+                  frame.size.width.isFinite,
+                  frame.size.height.isFinite,
+                  bounds.minX.isFinite,
+                  bounds.minY.isFinite
+            else { continue }
+
+            subviews[index].place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(
+                    width: Self.finiteDimension(frame.width, fallback: 1),
+                    height: Self.finiteDimension(frame.height, fallback: 1),
+                ),
+            )
+        }
+    }
+
+    // MARK: Private
+
+    private static func finiteDimension(_ value: CGFloat, fallback: CGFloat) -> CGFloat {
         guard value.isFinite, value > 0 else { return fallback }
         return value
     }

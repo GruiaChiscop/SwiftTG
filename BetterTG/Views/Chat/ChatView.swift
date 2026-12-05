@@ -162,8 +162,10 @@ struct ChatView: View {
                 }
             }
         }
+        // The banners and history start below the navigation bar; only this background runs
+        // under it. Letting hosted history cells sit under the bar made each one pad its height by
+        // the overlap, so a row grew and shrank as it scrolled past the top.
         .background(.black)
-        .ignoresSafeArea(.container, edges: .top)
         .navigationTitle(
             chatVM.isConversationSearchActive ? "" : (titleOverride ?? chatVM.customChat.displayTitle),
         )
@@ -175,7 +177,6 @@ struct ChatView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
-        .navigationBarHeight($navigationBarHeight)
         .onChange(of: chatVM.isConversationSearchActive) { _, isActive in
             if isActive {
                 Task { @MainActor in
@@ -288,12 +289,6 @@ struct ChatView: View {
         )
         .telegramChatWallpaper()
         .telegramMessageTextSize()
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: topGradientHeight)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
     }
 
     var joinChatButton: some View {
@@ -326,17 +321,12 @@ struct ChatView: View {
     @State private var conversationPresentationId = UUID()
     @State private var isConversationVisible = false
     @State private var historyNavigator = ChatHistoryNavigator()
-    @State private var navigationBarHeight = CGFloat.zero
     @State private var rootVM = RootVM.shared
     @State private var showsChatInfo = false
     @State private var showsPinnedMessages = false
     @State private var showsCameraPermissionAlert = false
     @State private var showsMicrophonePermissionAlert = false
     @State private var presentedActionError: PresentedChatActionError?
-
-    private var topGradientHeight: CGFloat {
-        UIApplication.safeAreaInsets.top + navigationBarHeight
-    }
 
     private var initialUnreadMessageId: Int64? {
         if let plan = opening.plan {

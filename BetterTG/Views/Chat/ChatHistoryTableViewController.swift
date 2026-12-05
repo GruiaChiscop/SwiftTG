@@ -157,6 +157,7 @@ import UIKit
         )
         lastBoundsSize = newSize
         viewport.height = newSize.height
+        measureItems()
         tableView.layoutIfNeeded()
         updateTopContentInset()
         tableView.layoutIfNeeded()
@@ -206,6 +207,7 @@ import UIKit
         )
         items = newItems
         itemsById = Dictionary(uniqueKeysWithValues: newItems.map { ($0.id, $0) })
+        measureItems()
 
         guard contentChanged || environmentChanged else {
             navigator.flushPendingRequest()
@@ -325,6 +327,9 @@ import UIKit
         configuration = nil
         items = []
         itemsById = [:]
+        layoutStore = MessageLayoutStore()
+        measurementGeneration += 1
+        fallbackEstimatedHeight = nil
     }
 
     // MARK: Private
@@ -342,6 +347,10 @@ import UIKit
         let id: ChatHistoryItem.ID
         let offsetFromViewportTop: CGFloat
     }
+
+    /// ~40ms of link-preview rows on device; enough to cover a few screens around the anchor.
+    private static let immediateMeasurementCount = 60
+    private static let measurementChunkSize = 20
 
     private let unreadFocusController: VoiceOverFocusController
     private var hasAppeared = false
@@ -361,6 +370,9 @@ import UIKit
     private var isApplyingSnapshot = false
     private var reportedMessageIds = Set<Int64>()
     private var programmaticScrollInProgress = false
+    private var layoutStore = MessageLayoutStore()
+    private var measurementGeneration = 0
+    private var fallbackEstimatedHeight: CGFloat?
 
     private var minimumContentOffsetY: CGFloat {
         -tableView.adjustedContentInset.top
@@ -412,8 +424,167 @@ import UIKit
             "viewport=\(Int(tableView.bounds.height))pt offset=\(Int(tableView.contentOffset.y)) " +
                 "visible row heights: \(heights.joined(separator: ", "))",
         )
+        debugLogMessageLayoutMeasurerDeltas(indexPaths)
+    }
+
+    /// Only logged for a row the measurer misses by 8pt or more: the facts about its content that
+    /// the breakdown alone can't show - which content case it is, which text entities it uses
+    /// (quotes, code blocks and custom emoji all render differently from plain body text), and
+    /// the text's size - so the cause of a mismatch can be found from the log alone.
+    private func debugMessageLayoutDetails(_ message: CustomMessage) -> String {
+        let content = Mirror(reflecting: message.message.content).children.first?.label
+            ?? String(describing: message.message.content)
+        let text = message.formattedText?.text ?? ""
+        let entityTypes = Set((message.formattedText?.entities ?? []).map { entity in
+            Mirror(reflecting: entity.type).children.first?.label ?? String(describing: entity.type)
+        }).sorted()
+        let reactionCount = message.message.interactionInfo?.reactions?.reactions.count ?? 0
+        return "{content=\(content) chars=\(text.count) newlines=\(text.filter(\.isNewline).count) " +
+            "entities=\(entityTypes.joined(separator: "|")) translated=\(message.showsTranslation) " +
+            "reactions=\(reactionCount) outgoing=\(message.message.isOutgoing)}"
+    }
+
+    /// Phase A verification hook for the precomputed-height rewrite (see
+    /// `stateful-floating-scroll.md`): for every currently-visible message row, computes what
+    /// `MessageLayoutMeasurer` would predict and logs its delta against the real, self-sized
+    /// height this (still self-sizing) table actually produced. A consistently small delta here
+    /// is the evidence the measurer is ready to drive real layout in Phase B - this hook does not
+    /// change any rendering, it only observes.
+    private func debugLogMessageLayoutMeasurerDeltas(_ indexPaths: [IndexPath]) {
+        let contentWidth = Utils.maxMessageContentWidth
+        let viewportHeight = tableView.bounds.height
+        guard let configuration else { return }
+        let context = layoutContext(configuration)
+        let deltas = indexPaths.compactMap { indexPath -> String? in
+            guard let id = dataSource.itemIdentifier(for: indexPath),
+                  case .message(let message, let previous, let next) = itemsById[id]?.kind
+            else { return nil }
+            let actualHeight = tableView.rectForRow(at: indexPath).height
+            let measured = MessageLayoutMeasurer.measure(
+                message,
+                previous: previous,
+                next: next,
+                contentWidth: contentWidth,
+                viewportHeight: viewportHeight,
+                context: context,
+            )
+            let delta = measured.height - actualHeight
+            let breakdown = measured.components.map { "\($0.name)=\(Int($0.height.rounded()))" }.joined(separator: " ")
+            let details = abs(delta) >= 8 ? " " + debugMessageLayoutDetails(message) : ""
+            return "\(id): measured=\(Int(measured.height))pt actual=\(Int(actualHeight))pt " +
+                "delta=\(Int(delta))pt [\(breakdown)]\(details)"
+        }
+        guard !deltas.isEmpty else { return }
+        chatScrollTrace("MessageLayoutMeasurer deltas: \(deltas.joined(separator: ", "))")
     }
     #endif
+
+    private func layoutContext(_ configuration: Configuration) -> MessageLayoutContext {
+        let chatVM = configuration.chatVM
+        return MessageLayoutContext(
+            showsMessageSender: chatVM.customChat.showsMessageSender,
+            isChannel: chatVM.customChat.kind == .channel,
+            lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
+            dateFormatter: chatVM.dateFormatter,
+        )
+    }
+
+    /// Fills `layoutStore` so `estimatedHeightForRowAt` is a lookup. Self-sizing still decides
+    /// the final height; this only replaces the flat 100pt guess that made the content size grow
+    /// by hundreds of points on every newly displayed row, and let an in-place reconfigure shift
+    /// the offset when rows above fell back to that guess. The store keeps a measurement until
+    /// the message instance or the environment changes, so only new or changed rows are measured.
+    ///
+    /// Measuring a whole history up front blocked chat opening for ~0.7s (500 link-preview rows,
+    /// measured twice as the viewport settled), so only the rows around the reading position are
+    /// measured now; the rest follow in small chunks on later run loop turns, nearest first, and
+    /// estimate from the chat's average measured height until then.
+    private func measureItems() {
+        layoutStore.reconcile(currentIds: Set(itemsById.keys))
+        let anchorIndex = measurementAnchorIndex()
+        let order = items.indices.sorted { abs($0 - anchorIndex) < abs($1 - anchorIndex) }
+        let immediateCount = min(order.count, Self.immediateMeasurementCount)
+        #if DEBUG
+        let start = ContinuousClock.now
+        let measuredCount = measure(order[..<immediateCount])
+        if measuredCount > 0 {
+            chatScrollTrace("measureItems: measured \(measuredCount) rows in \(ContinuousClock.now - start)")
+        }
+        #else
+        _ = measure(order[..<immediateCount])
+        #endif
+        updateFallbackEstimatedHeight()
+        measurementGeneration += 1
+        scheduleMeasurement(Array(order[immediateCount...]), generation: measurementGeneration)
+    }
+
+    /// The first visible row, else the unread header the chat opens at, else the bottom.
+    private func measurementAnchorIndex() -> Int {
+        if let indexPath = tableView.indexPathsForVisibleRows?.min(),
+           let id = dataSource.itemIdentifier(for: indexPath),
+           let index = items.firstIndex(where: { $0.id == id })
+        {
+            return index
+        }
+        if let unreadMessageId = configuration?.unreadMessageId,
+           let index = items.firstIndex(where: { $0.id == .unread(unreadMessageId) })
+        {
+            return index
+        }
+        return max(0, items.count - 1)
+    }
+
+    /// Default run loop mode only, so chunks pause while a finger is dragging the list.
+    private func scheduleMeasurement(_ remaining: [Int], generation: Int) {
+        guard !remaining.isEmpty else { return }
+        RunLoop.main.perform(inModes: [.default]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, generation == self.measurementGeneration else { return }
+                let chunk = remaining.prefix(Self.measurementChunkSize)
+                _ = self.measure(chunk)
+                let rest = Array(remaining.dropFirst(chunk.count))
+                if rest.isEmpty {
+                    self.updateFallbackEstimatedHeight()
+                } else {
+                    self.scheduleMeasurement(rest, generation: generation)
+                }
+            }
+        }
+    }
+
+    /// Returns how many rows actually needed measuring (the rest were already cached).
+    private func measure(_ indices: some Collection<Int>) -> Int {
+        guard let configuration else { return 0 }
+        let environment = MessageLayoutStore.EnvironmentSignature(
+            contentWidth: Utils.maxMessageContentWidth,
+            viewportHeight: tableView.bounds.height,
+            dynamicTypeSize: DynamicTypeSize.allCases.firstIndex(of: configuration.dynamicTypeSize) ?? 0,
+            bubbleCornerRadius: configuration.bubbleCornerRadius,
+        )
+        let context = layoutContext(configuration)
+        var measuredCount = 0
+        for index in indices where items.indices.contains(index) {
+            let item = items[index]
+            guard case .message(let message, let previous, let next) = item.kind else { continue }
+            _ = layoutStore.measurement(for: item.id, identity: ObjectIdentifier(message), environment: environment) {
+                measuredCount += 1
+                return MessageLayoutMeasurer.measure(
+                    message,
+                    previous: previous,
+                    next: next,
+                    contentWidth: environment.contentWidth,
+                    viewportHeight: environment.viewportHeight,
+                    context: context,
+                )
+            }
+        }
+        return measuredCount
+    }
+
+    private func updateFallbackEstimatedHeight() {
+        let heights = items.compactMap { $0.messageId == nil ? nil : layoutStore.height(for: $0.id) }
+        fallbackEstimatedHeight = heights.isEmpty ? nil : heights.reduce(0, +) / CGFloat(heights.count)
+    }
 
     private func environmentSignature(_ configuration: Configuration) -> EnvironmentSignature {
         EnvironmentSignature(
@@ -659,5 +830,18 @@ extension ChatHistoryTableViewController: UITableViewDelegate {
 
     func tableView(_: UITableView, willDisplay _: UITableViewCell, forRowAt indexPath: IndexPath) {
         reportMessage(at: indexPath)
+    }
+
+    func tableView(_: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        guard let id = dataSource.itemIdentifier(for: indexPath) else { return tableView.estimatedRowHeight }
+        switch id {
+        case .message:
+            return layoutStore.height(for: id) ?? fallbackEstimatedHeight ?? tableView.estimatedRowHeight
+        // Headers: their real heights at the default text size, from device logs.
+        case .day:
+            return 35
+        case .unread:
+            return 31
+        }
     }
 }

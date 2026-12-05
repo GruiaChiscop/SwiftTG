@@ -3,6 +3,8 @@
 import SwiftUI
 import TDLibKit
 
+// MARK: - MessageContentView
+
 struct MessageContentView: View {
     let customMessage: CustomMessage
     let audioPlaylist: [Audio]
@@ -14,6 +16,17 @@ struct MessageContentView: View {
     var onVoiceNoteLocalPathResolved: (String) -> Void = { _ in }
     var onDocumentTransferStatusChange: (String?) -> Void = { _ in }
     var documentPreviewRequest = 0
+
+    /// Fixed from TDLib metadata, so the bubble is its final size before the thumbnail or full
+    /// image loads - see `MessageLayoutMeasurer.mediaBoxSize`.
+    var mediaBoxSize: CGSize? {
+        MessageLayoutMeasurer.mediaBoxSize(for: customMessage, rowContentWidth: Utils.maxMessageContentWidth)
+    }
+
+    /// Same source as `mediaBoxSize`: each album item gets its final box up front.
+    var albumLayout: MediaAlbum.AlbumLayout? {
+        MessageLayoutMeasurer.albumLayout(for: customMessage, rowContentWidth: Utils.maxMessageContentWidth)
+    }
 
     var body: some View {
         ZStack {
@@ -27,10 +40,10 @@ struct MessageContentView: View {
                         onTransferStatusChange: onDocumentTransferStatusChange,
                     )
                 case .messagePhoto(let messagePhoto):
-                    makeMessagePhoto(from: messagePhoto)
-                        .scaledToFit()
+                    makeMessagePhoto(from: messagePhoto, boxSize: mediaBoxSize)
+                        .modifier(ScaledToFitWithoutBox(hasBox: mediaBoxSize != nil))
                 case .messageVideo(let messageVideo):
-                    makeMessageVideo(from: messageVideo)
+                    makeMessageVideo(from: messageVideo, boxSize: mediaBoxSize)
                 case .messageVideoNote(let messageVideoNote):
                     MessageVideoNoteView(
                         message: customMessage.message,
@@ -39,7 +52,7 @@ struct MessageContentView: View {
                         player: .shared,
                     )
                 case .messageAnimation(let messageAnimation):
-                    makeMessageAnimation(from: messageAnimation)
+                    makeMessageAnimation(from: messageAnimation, boxSize: mediaBoxSize)
                 case .messageVoiceNote(let messageVoiceNote):
                     MessageVoiceNoteView(
                         voiceNote: messageVoiceNote.voiceNote,
@@ -69,13 +82,15 @@ struct MessageContentView: View {
                 default:
                     EmptyView()
                 }
-            } else {
-                MediaAlbum {
-                    ForEach(customMessage.album) { albumMessage in
+            } else if let albumLayout {
+                MediaAlbum(layout: albumLayout) {
+                    let items = MessageLayoutMeasurer.albumMediaMessages(customMessage)
+                    ForEach(Array(items.enumerated()), id: \.element.id) { index, albumMessage in
+                        let boxSize = albumLayout.0[safe: index]?.0.size
                         if case .messagePhoto(let messagePhoto) = albumMessage.content {
-                            makeMessagePhoto(from: messagePhoto, albumMessage: albumMessage)
+                            makeMessagePhoto(from: messagePhoto, albumMessage: albumMessage, boxSize: boxSize)
                         } else if case .messageVideo(let messageVideo) = albumMessage.content {
-                            makeMessageVideo(from: messageVideo, albumMessage: albumMessage)
+                            makeMessageVideo(from: messageVideo, albumMessage: albumMessage, boxSize: boxSize)
                         }
                     }
                 }
@@ -85,22 +100,32 @@ struct MessageContentView: View {
         .padding(1)
     }
 
-    func makeMessagePhoto(from messagePhoto: MessagePhoto, albumMessage: Message? = nil) -> some View {
+    func makeMessagePhoto(
+        from messagePhoto: MessagePhoto,
+        albumMessage: Message? = nil,
+        boxSize: CGSize? = nil,
+    ) -> some View {
         TdImage(
             photo: messagePhoto.photo,
             size: .yBox,
             contentMode: .fill,
             autoDownloads: autoDownloadsPhoto(messagePhoto),
         )
+        .modifier(MediaBoxFrame(size: boxSize))
         .onTapGesture { onMediaTap(albumMessage) }
         .accessibilityLabel(messagePhoto.caption.text.isEmpty ? "Photo" : "Photo: \(messagePhoto.caption.text)")
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onMediaTap(albumMessage) }
     }
 
-    func makeMessageVideo(from messageVideo: MessageVideo, albumMessage: Message? = nil) -> some View {
+    func makeMessageVideo(
+        from messageVideo: MessageVideo,
+        albumMessage: Message? = nil,
+        boxSize: CGSize? = nil,
+    ) -> some View {
         ZStack {
             TdVideoThumbnail(messageVideo: messageVideo, contentMode: .fill)
+                .modifier(MediaBoxFrame(size: boxSize))
 
             Image(systemName: "play.circle.fill")
                 .font(.system(size: 48))
@@ -116,7 +141,11 @@ struct MessageContentView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .padding(8)
         }
-        .frame(minWidth: 220, minHeight: 150)
+        // An album slot is already sized by the mosaic; the standalone minimum would overflow it.
+        .frame(
+            minWidth: albumMessage == nil ? 220 : nil,
+            minHeight: albumMessage == nil ? 150 : nil,
+        )
         .clipShape(.rect(cornerRadius: 13))
         .contentShape(.rect)
         .onTapGesture { onMediaTap(albumMessage) }
@@ -126,19 +155,22 @@ struct MessageContentView: View {
         .accessibilityAction { onMediaTap(albumMessage) }
     }
 
-    func makeMessageAnimation(from messageAnimation: MessageAnimation) -> some View {
+    func makeMessageAnimation(from messageAnimation: MessageAnimation, boxSize: CGSize? = nil) -> some View {
         ZStack {
-            if let thumbnail = messageAnimation.animation.thumbnail {
-                AsyncTdImage(id: thumbnail.file.id) { image, _ in
-                    image
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } placeholder: {
+            Group {
+                if let thumbnail = messageAnimation.animation.thumbnail {
+                    AsyncTdImage(id: thumbnail.file.id) { image, _ in
+                        image
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } placeholder: {
+                        Rectangle().fill(.black.opacity(0.35))
+                    }
+                } else {
                     Rectangle().fill(.black.opacity(0.35))
                 }
-            } else {
-                Rectangle().fill(.black.opacity(0.35))
             }
+            .modifier(MediaBoxFrame(size: boxSize))
 
             Text("GIF")
                 .font(.caption.bold())
@@ -172,5 +204,42 @@ struct MessageContentView: View {
             fileSize: max(file.size, file.expectedSize),
             settings: settings,
         )
+    }
+}
+
+// MARK: - MediaBoxFrame
+
+/// Pins a single photo/video/GIF's image layer to its precomputed box, cropping (aspect-fill)
+/// like Telegram does instead of letting the loaded image's own aspect ratio pick the height.
+/// Applied to the image layer itself, before any overlay badge or tap gesture, so badges align to
+/// the visible box and the tap area doesn't extend over the cropped-away overflow.
+private struct MediaBoxFrame: ViewModifier {
+    let size: CGSize?
+
+    func body(content: Content) -> some View {
+        if let size {
+            content
+                .frame(width: size.width, height: size.height)
+                .clipped()
+                .contentShape(.rect)
+        } else {
+            content
+        }
+    }
+}
+
+// MARK: - ScaledToFitWithoutBox
+
+/// The photo's previous sizing, kept only for a photo TDLib gave no dimensions for.
+private struct ScaledToFitWithoutBox: ViewModifier {
+    let hasBox: Bool
+
+    func body(content: Content) -> some View {
+        if hasBox {
+            content
+        } else {
+            content
+                .scaledToFit()
+        }
     }
 }

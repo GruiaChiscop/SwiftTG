@@ -39,6 +39,13 @@ import UIKit
 
     private(set) var entries = [String]()
 
+    /// Set while `ChatScrollLogView` is on screen: without this, reading or copying the log with
+    /// VoiceOver generates its own `elementFocusedNotification`s (one per line of logged text),
+    /// which both pollutes the trace and - worse - evicts the real repro from the capped buffer
+    /// before anyone gets a chance to read it. Chat-scroll decisions still record normally;
+    /// only the VoiceOver-focus listener is paused.
+    var isObservingFocus = true
+
     var exportedText: String {
         entries.isEmpty ? "(empty)" : entries.joined(separator: "\n")
     }
@@ -54,6 +61,10 @@ import UIKit
 
     // MARK: Private
 
+    /// Large enough to survive navigating several menus to reach the log screen without evicting
+    /// the actual repro - this is an in-memory DEBUG-only string array, not a persistence concern.
+    private static let maxEntries = 4000
+
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss.SSS"
@@ -66,16 +77,23 @@ import UIKit
 
     private func append(_ line: String) {
         entries.append(line)
-        if entries.count > 500 {
-            entries.removeFirst(entries.count - 500)
+        if entries.count > Self.maxEntries {
+            entries.removeFirst(entries.count - Self.maxEntries)
         }
     }
 
     @objc private func elementFocused(_ notification: Notification) {
+        guard isObservingFocus else { return }
         let element = notification.userInfo?[UIAccessibility.focusedElementUserInfoKey]
-        let label = (element as? NSObject)?.accessibilityLabel ?? "?"
+        guard let label = (element as? NSObject)?.accessibilityLabel else { return }
+        // VoiceOver re-posts the same destination after an intermediate nil/transition notification;
+        // skip immediate repeats so one real focus move costs one line, not two or three.
+        guard label != lastFocusedLabel else { return }
+        lastFocusedLabel = label
         let snippet = label.prefix(60)
         record("VoiceOver focused: \"\(snippet)\(label.count > 60 ? "…" : "")\"")
     }
+
+    private var lastFocusedLabel: String?
 }
 #endif

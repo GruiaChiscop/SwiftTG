@@ -83,7 +83,23 @@ struct TelegramLinkPreviewView: View {
         }
     }
 
+    /// The image fills a box sized by the layout, as an overlay: framed directly, an aspect-fill
+    /// image reports its natural width (height x aspect ratio), which widened the card - and with
+    /// it the bubble - past the row, pushing the reactions pill off screen.
     private func previewImage(_ media: TelegramLinkPreviewMedia, isLarge: Bool) -> some View {
+        Color.clear
+            .frame(
+                width: isLarge ? nil : 72,
+                height: isLarge ? largeMediaHeight(for: media) : 72,
+            )
+            .frame(maxWidth: isLarge ? .infinity : nil)
+            .overlay {
+                previewImageContent(media, isLarge: isLarge)
+            }
+            .clipShape(.rect(cornerRadius: 8))
+    }
+
+    private func previewImageContent(_ media: TelegramLinkPreviewMedia, isLarge: Bool) -> some View {
         AsyncTdImage(id: media.fileId, maxPixelSize: isLarge ? 800 : 180, service: service) { image, _ in
             image
                 .resizable()
@@ -105,12 +121,6 @@ struct TelegramLinkPreviewView: View {
                 }
             }
         }
-        .frame(
-            width: isLarge ? nil : 72,
-            height: isLarge ? largeMediaHeight(for: media) : 72,
-        )
-        .frame(maxWidth: isLarge ? .infinity : nil)
-        .clipShape(.rect(cornerRadius: 8))
     }
 
     private func largeMediaHeight(for media: TelegramLinkPreviewMedia) -> CGFloat {

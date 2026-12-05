@@ -30,10 +30,14 @@ struct ForwardedFromView: View {
 
     // MARK: Private
 
+    /// Always two single-line rows, like Telegram: side by side, a long name used to wrap
+    /// "Forwarded from" onto a second line, so the header's height depended on the name's width
+    /// and `MessageLayoutMeasurer` couldn't predict it.
     private var label: some View {
-        HStack(spacing: 3) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Forwarded from")
                 .foregroundStyle(.white.opacity(0.6))
+                .lineLimit(1)
             Text(name)
                 .bold()
                 .lineLimit(1)

@@ -38,6 +38,8 @@ struct ChatScrollLogView: View {
                 try? await Task.sleep(for: .seconds(1))
             }
         }
+        .onAppear { ChatScrollDiagnostics.shared.isObservingFocus = false }
+        .onDisappear { ChatScrollDiagnostics.shared.isObservingFocus = true }
         .alert("Copied", isPresented: $didCopy) {
             Button("OK") {}
         }

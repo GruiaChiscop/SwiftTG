@@ -442,6 +442,14 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func getChatAvailableMessageSenders(chatId _: Int64?) async throws -> ChatMessageSenders {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatMessageSender(chatId _: Int64?, messageSenderId _: MessageSender?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func getPollVoters(
         chatId _: Int64?,
         limit _: Int?,

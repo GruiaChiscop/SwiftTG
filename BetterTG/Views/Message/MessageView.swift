@@ -13,6 +13,7 @@ struct MessageView: View {
 
     @Environment(ChatVM.self) var chatVM
     @Environment(\.telegramBubbleCornerRadius) var bubbleCornerRadius
+    @Environment(\.openURL) var openURL
     @State var shownAlbum: CustomMessageAlbum?
     @State var media = Media.shared
     @State var audioPlayer = TelegramAudioPlayer.shared
@@ -58,7 +59,7 @@ struct MessageView: View {
         if let serviceMessageText = customMessage.serviceMessageText {
             parts.append(serviceMessageText)
         } else {
-            let sender = customMessage.message.isOutgoing ? "You" : channelOrGroupAwareSenderName
+            let sender = accessibilitySenderPrefix
             if customMessage.album.isEmpty {
                 let content: String
                 if let voiceNote = customMessage.messageVoiceNote {
@@ -93,16 +94,7 @@ struct MessageView: View {
         if translatedText?.isEmpty == false {
             parts.append("Translated")
         }
-        parts.append(telegramMessageDateDescription(customMessage.message.date))
-        if let status = telegramMessageDeliveryStatus(
-            customMessage.message,
-            lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
-        ) {
-            parts.append(status)
-        }
-        if let viewCount = telegramMessageViewCountDescription(customMessage.message) {
-            parts.append(viewCount)
-        }
+        parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         if customMessage.messageVoiceNote != nil {
             parts.append("played \(telegramSpokenDuration(accessibilityPlaybackElapsed))")
         }
@@ -346,15 +338,21 @@ struct MessageView: View {
         return presentation
     }
 
-    /// A voice note keeps this `true` for the whole message lifetime, not just while active - so
-    /// the message stays `.contain` (several children possible) the whole time rather than
-    /// flipping between that and `.ignore` (one flat element) whenever playback starts/stops. Only
-    /// the *count* of children changes (Speed/Seek appear/disappear, still gated on
-    /// `isCurrentVoiceNoteActive` below), never the container type itself - VoiceOver was landing
-    /// on the last child instead of keeping focus on the row whenever that type itself flipped.
+    /// True only for voice notes, which are the one case that genuinely needs sibling accessibility
+    /// elements (Playback Speed, Seek) alongside the message description - VoiceOver's adjustable
+    /// seek gesture and the Speed button's own displayed value both require a distinct element, not
+    /// just an action. Links and reactions used to force this same grouped/virtual-children
+    /// treatment just to stay reachable, but `messageAccessibilityElement`'s `.accessibilityActions`
+    /// reaches them just as well without adding extra swipe stops - see its call sites.
+    ///
+    /// Stays `true` for the whole message lifetime, not just while playing - so the message stays
+    /// `.contain` (several children possible) throughout rather than flipping between that and
+    /// `.ignore` (one flat element) whenever playback starts/stops. Only the *count* of children
+    /// changes (Speed/Seek appear/disappear, still gated on `isCurrentVoiceNoteActive` below), never
+    /// the container type itself - VoiceOver was landing on the last child instead of keeping focus
+    /// on the row whenever that type itself flipped.
     private var hasAccessibilityGroup: Bool {
-        !isPollMessage && !isChecklistMessage
-            && (!textLinks.isEmpty || separatePreviewAccessibilityLink != nil || customMessage.messageVoiceNote != nil)
+        customMessage.messageVoiceNote != nil
     }
 
     private var audioPlaylist: [Audio] {
@@ -384,6 +382,16 @@ struct MessageView: View {
         return containsVideo ? "Play Video" : "Open Photo"
     }
 
+    /// Includes the real destination host when it differs from the displayed text (e.g. link text
+    /// that doesn't match where it actually points) - the same anti-phishing cue
+    /// `TelegramTextFormatting.accessibilityDestination` gives sighted users via the surrounding UI.
+    private func accessibilityLinkActionTitle(for link: TelegramTextLink) -> String {
+        guard let destination = TelegramTextFormatting.accessibilityDestination(for: link) else {
+            return "Open Link: \(link.displayedText)"
+        }
+        return "Open Link: \(link.displayedText) (\(destination))"
+    }
+
     private var quotedMessageExcerpt: String? {
         guard case .messageReplyToMessage(let reply) = customMessage.message.replyTo else { return nil }
         if let quote = reply.quote?.text.text, !quote.isEmpty {
@@ -411,44 +419,56 @@ struct MessageView: View {
         return reply.messageId != 0
     }
 
+    /// "You" or the sender's name, shared by every accessibility description below so there's one
+    /// place to change instead of three.
+    private var accessibilitySenderPrefix: String {
+        customMessage.message.isOutgoing ? "You" : channelOrGroupAwareSenderName
+    }
+
+    /// The date/delivery-status/view-count tail every accessibility description ends with. Pulled
+    /// out so `accessibilityDescription`, `pollAccessibilityContextDescription`, and
+    /// `checklistAccessibilityContextDescription` compute it identically instead of each keeping
+    /// its own copy that could quietly drift out of sync.
+    private var accessibilityMessageMetadataSuffix: [String] {
+        var parts = [telegramMessageDateDescription(customMessage.message.date)]
+        if let status = telegramMessageDeliveryStatus(
+            customMessage.message,
+            lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
+        ) {
+            parts.append(status)
+        }
+        if let viewCount = telegramMessageViewCountDescription(customMessage.message) {
+            parts.append(viewCount)
+        }
+        return parts
+    }
+
     private var pollAccessibilityContextDescription: String {
-        var parts = [customMessage.message.isOutgoing ? "You" : channelOrGroupAwareSenderName]
+        var parts = [accessibilitySenderPrefix]
         if let poll = customMessage.messagePoll?.poll {
             parts.append(poll.type.isQuiz ? "Quiz" : "Poll")
             parts.append(poll.question.text)
         }
-        parts.append(telegramMessageDateDescription(customMessage.message.date))
-        if let status = telegramMessageDeliveryStatus(
-            customMessage.message,
-            lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
-        ) {
-            parts.append(status)
-        }
-        if let viewCount = telegramMessageViewCountDescription(customMessage.message) {
-            parts.append(viewCount)
-        }
+        parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         return parts.joined(separator: ", ")
     }
 
     private var checklistAccessibilityContextDescription: String {
-        var parts = [customMessage.message.isOutgoing ? "You" : channelOrGroupAwareSenderName]
+        var parts = [accessibilitySenderPrefix]
         if let messageChecklist = customMessage.messageChecklist {
             parts.append(TelegramChecklistPresentation(messageChecklist).contentDescription)
         }
-        parts.append(telegramMessageDateDescription(customMessage.message.date))
-        if let status = telegramMessageDeliveryStatus(
-            customMessage.message,
-            lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
-        ) {
-            parts.append(status)
-        }
-        if let viewCount = telegramMessageViewCountDescription(customMessage.message) {
-            parts.append(viewCount)
-        }
+        parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         return parts.joined(separator: ", ")
     }
 
     private var visualMessageMetadataText: AttributedString {
+        telegramAttributedString(from: visualMessageMetadataNSText)
+    }
+
+    /// Also handed to `MessageTextView` as-is, so the preview decision measures the exact string
+    /// it draws.
+    private var visualMessageMetadataNSText: NSAttributedString {
         var value = " "
         if telegramMessageEditStatus(customMessage.message) != nil {
             value += "edited "
@@ -460,13 +480,13 @@ struct MessageView: View {
         if let visualDeliveryStatusGlyph {
             value += " \(visualDeliveryStatusGlyph)"
         }
-        return telegramAttributedString(from: NSAttributedString(
+        return NSAttributedString(
             string: value,
             attributes: [
                 .font: UIFont.systemFont(ofSize: 12),
                 .foregroundColor: UIColor.white.withAlphaComponent(0.65),
             ],
-        ))
+        )
     }
 
     private var visualDeliveryStatusGlyph: String? {
@@ -548,8 +568,9 @@ struct MessageView: View {
             pieces.append(AnyView(
                 VStack(alignment: .leading, spacing: 2) {
                     MessageTextView(
+                        customMessage: customMessage,
                         formattedText: formattedText,
-                        trailingText: visualMessageMetadataText,
+                        trailingText: visualMessageMetadataNSText,
                         showFullText: { showsFullMessageText = true },
                     )
                     if customMessage.showsTranslation {
@@ -691,20 +712,18 @@ struct MessageView: View {
     /// type) in another `_ConditionalContent`, which is exactly the pattern that made `body` slow
     /// to begin with.
     private var accessibilityGroupedRow: AnyView {
-        if customMessage.messageVoiceNote != nil {
-            return AnyView(row.accessibilityRepresentation {
-                VStack {
-                    messageAccessibilityGroupContents
-                }
-                .accessibilityElement(children: .contain)
-            })
-        }
-        return hasAccessibilityGroup ? AnyView(messageAccessibilityGroup(row)) : AnyView(row)
+        guard customMessage.messageVoiceNote != nil else { return AnyView(row) }
+        return AnyView(row.accessibilityRepresentation {
+            VStack {
+                messageAccessibilityGroupContents
+            }
+            .accessibilityElement(children: .contain)
+        })
     }
 
     /// Pre-erased for the same reason as `accessibilityGroupedRow`.
     private var mainColumn: AnyView {
-        let column = VStack(alignment: .trailing, spacing: 1) {
+        let column = MessageColumnLayout(spacing: 1) {
             ForEach(Array(contentColumnPieces.enumerated()), id: \.offset) { _, piece in
                 piece
             }
@@ -922,56 +941,34 @@ struct MessageView: View {
             .fixedSize()
             .opacity(0.5)
             .accessibilityHidden(true)
+            .messageColumnAlignment(.trailing)
     }
 
+    /// Real, naturally-rendered view, always its own stop - not hidden/virtualized. It sits in
+    /// `leadingReactionsSlot` for outgoing messages (so it draws to the *left* of your own bubble)
+    /// but should still be read right after the message regardless of which side it's drawn on -
+    /// the negative priority (below every other element's default of 0) guarantees that without
+    /// caring about visual left/right placement.
     private var reactionsButton: some View {
         TelegramMessageReactionsView(reactions: messageReactions) {
             showReactionDetails = true
         }
-        .accessibilityHidden(hasAccessibilityGroup)
-    }
-
-    private func messageAccessibilityGroup(_ content: some View) -> some View {
-        content
-            .accessibilityElement(children: .contain)
-            .accessibilityChildren {
-                messageAccessibilityGroupContents
-            }
+        .accessibilitySortPriority(-1)
     }
 
     @ViewBuilder
     private var messageAccessibilityGroupContents: some View {
-        // These children are virtual - never actually laid out on screen - so VoiceOver
-        // can't sort them by real on-screen position like it does for ordinary views.
-        // Without an explicit priority it falls back to a geometry guess that doesn't
-        // match declaration order, so every child here gets one, highest first.
+        // Only reached for voice notes (see `hasAccessibilityGroup`) - this replaces `row`'s entire
+        // accessibility tree, including the real `reactionsButton` sibling, so a voice note with
+        // reactions needs its own copy here too. Priority highest to lowest: description, reactions,
+        // then the two playback controls. Links, if this voice note has a caption with any, still
+        // reach VoiceOver through `messageAccessibilityElement`'s `.accessibilityActions` rather than
+        // a virtual child each.
         messageAccessibilityElement(Text(accessibilityDescription))
-            .modify {
-                if customMessage.messageVoiceNote != nil {
-                    $0.accessibilityFocused($isVoiceDescriptionFocused)
-                }
-            }
-            .accessibilitySortPriority(6)
-        ForEach(Array(textLinks.enumerated()), id: \.element.id) { index, link in
-            Link(link.displayedText, destination: link.url)
-                .modify {
-                    if let destination = TelegramTextFormatting.accessibilityDestination(for: link) {
-                        $0.accessibilityValue(destination)
-                    } else {
-                        $0
-                    }
-                }
-                .accessibilitySortPriority(5 - Double(index) * 0.001)
-        }
-        if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
-            Link(preview.accessibilityLinkLabel, destination: destination)
-                .accessibilityRemoveTraits(.isButton)
-                .accessibilityAddTraits(.isLink)
-                .accessibilitySortPriority(4)
-        }
+            .accessibilityFocused($isVoiceDescriptionFocused)
+            .accessibilitySortPriority(4)
         if !messageReactions.isEmpty {
-            Button("Reactions") { showReactionDetails = true }
-                .accessibilityValue(telegramReactionDescription(messageReactions) ?? "")
+            reactionsButton
                 .accessibilitySortPriority(3)
         }
         if let voiceNote = customMessage.messageVoiceNote {
@@ -1066,6 +1063,12 @@ struct MessageView: View {
                     Button(contactActionTitle) {
                         activateContact()
                     }
+                }
+                if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
+                    Button("Open Link: \(preview.accessibilityLinkLabel)") { openURL(destination) }
+                }
+                ForEach(Array(textLinks.enumerated()), id: \.element.id) { _, link in
+                    Button(accessibilityLinkActionTitle(for: link)) { openURL(link.url) }
                 }
                 messageAccessibilityActions
                 if customMessage.messageVoiceNote != nil {

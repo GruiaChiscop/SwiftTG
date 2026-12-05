@@ -2,37 +2,38 @@
 
 @testable import BetterTG
 import SwiftUI
+import TDLibKit
 import Testing
 import UIKit
 
 @MainActor struct MessageTextPreviewLayoutTests {
     // MARK: Internal
 
-    @Test func `short message keeps its natural height`() {
-        let size = measure("Hello", shortened: false, width: 280, budget: 320)
+    @Test func `short message shows its full text`() {
+        #expect(lineLimit("Hello", width: 264, viewportHeight: 700) == nil)
+        let size = render("Hello", lineLimit: nil, width: 280)
         #expect(size.height > 0)
         #expect(size.height < 80)
     }
 
-    @Test func `wrapped text fits even below the character limit`() {
+    @Test func `text taller than the budget falls back to a ladder rung`() {
         let text = String(repeating: "Wide words wrap. ", count: 25)
         #expect(text.count < 500)
-        for width: CGFloat in [180, 280] {
-            for budget: CGFloat in [120, 220, 320] {
-                let size = measure(text, shortened: false, width: width, budget: budget)
-                #expect(size.height <= budget + 1)
-                #expect(size.height > 0)
-            }
-        }
+        let limit = lineLimit(text, width: 164, viewportHeight: 200)
+        #expect(limit.map(MessageLayoutMetrics.textPreviewLineCountLadder.contains) == true)
     }
 
-    @Test func `shortened preview fits with large type and metadata`() {
-        let size = measure(
-            String(repeating: "Long message ", count: 40),
-            shortened: true, width: 230, budget: 260, typeSize: .accessibility3,
-        )
-        #expect(size.height <= 261)
-        #expect(size.height > 0)
+    @Test func `shortened text never shows its full text`() {
+        let text = String(repeating: "Long message ", count: 60)
+        #expect(lineLimit(text, width: 264, viewportHeight: 2000) != nil)
+    }
+
+    @Test func `the same input always gets the same decision`() {
+        let text = String(repeating: "Wide words wrap. ", count: 25)
+        let first = lineLimit(text, width: 214, viewportHeight: 500)
+        for _ in 0..<5 {
+            #expect(lineLimit(text, width: 214, viewportHeight: 500) == first)
+        }
     }
 
     @Test func `pinned banner uses content height instead of available height`() {
@@ -45,21 +46,22 @@ import UIKit
 
     // MARK: Private
 
-    private func measure(
-        _ text: String,
-        shortened: Bool,
-        width: CGFloat,
-        budget: CGFloat,
-        typeSize: DynamicTypeSize = .large,
-    ) -> CGSize {
+    private func lineLimit(_ text: String, width: CGFloat, viewportHeight: CGFloat) -> Int? {
+        MessageLayoutMeasurer.textPreviewLineLimit(
+            FormattedText(entities: [], text: text),
+            trailingText: NSAttributedString(string: " 23:35", attributes: [.font: UIFont.systemFont(ofSize: 12)]),
+            width: width,
+            viewportHeight: viewportHeight,
+        )
+    }
+
+    private func render(_ text: String, lineLimit: Int?, width: CGFloat) -> CGSize {
         let preview = MessageTextPreview(
             text: AttributedString(text),
-            isShortened: shortened,
+            lineLimit: lineLimit,
             trailingText: AttributedString(" 23:35"),
-            maximumHeight: budget,
             showFullText: {},
         )
-        .dynamicTypeSize(typeSize)
         .fixedSize(horizontal: false, vertical: true)
         let host = UIHostingController(rootView: preview)
         return host.sizeThatFits(in: CGSize(width: width, height: 10000))
