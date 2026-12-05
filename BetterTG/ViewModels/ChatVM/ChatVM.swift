@@ -76,6 +76,7 @@ import TDLibKit
         pinnedMessagesTask?.cancel()
         viewMessagesTask?.cancel()
         loadingMessagesTask?.cancel()
+        loadingNewerMessagesTask?.cancel()
         displayedMessagesRebuildTask?.cancel()
         scheduledMessagesTask?.cancel()
         videoChatRefreshTask?.cancel()
@@ -99,6 +100,10 @@ import TDLibKit
     /// Safety cap on how many extra backward pages `loadMessages()` will fetch to catch up to a
     /// real unread boundary beyond `initialHistoryWindowSize` - see its call site.
     static let maximumUnreadCatchUpRequestCount = 12
+    /// How many unread messages the boundary window loads below the last read one. The rest of
+    /// `initialHistoryWindowSize` is read context above the "N unread" divider.
+    static let unreadBoundaryNewerMessageCount = 30
+    static let newerHistoryPageSize = 50
 
     var customChat: CustomChat
     /// Mirrors `customChat.chat.id` as a plain `Int64` so `deinit` (always nonisolated, even on a
@@ -171,6 +176,15 @@ import TDLibKit
 
     @ObservationIgnored var loadingMessagesTask: Task<Void, Never>?
     @ObservationIgnored var hasReachedBeginningOfHistory = false
+    /// False while the loaded window stops short of the chat's newest message: a chat with more
+    /// unread messages than one window opens at its unread boundary, like Telegram, and pages
+    /// newer history in as the reader scrolls down. Live messages wait until the window reaches
+    /// the end, so nothing is appended after a gap.
+    var hasReachedEndOfHistory = true
+    @ObservationIgnored var loadingNewerMessagesTask: Task<Void, Never>?
+    @ObservationIgnored var opensAtUnreadBoundary = false
+    /// The newest message id this chat is known to have, from the chat list and live updates.
+    @ObservationIgnored var latestKnownMessageId: Int64 = 0
     @ObservationIgnored let service: any TelegramService
     @ObservationIgnored var appliedMessageSnapshotVersion: UInt64?
     @ObservationIgnored var latestMessageSnapshot: TelegramMessageSnapshot?
@@ -185,6 +199,9 @@ import TDLibKit
     @ObservationIgnored var audioPlaylist = [Audio]()
     @ObservationIgnored var displayedMessagesRebuildTask: Task<Void, Never>?
     @ObservationIgnored var pendingScrollMessageIds = Set<Int64>()
+    /// Set by `jumpToLatestMessages`: scroll to the bottom once this message is displayed, even
+    /// though the table is not at the bottom (which `pendingScrollMessageIds` requires).
+    @ObservationIgnored var pendingJumpMessageId: Int64?
     @ObservationIgnored var pendingNavigationMessageId: Int64?
     @ObservationIgnored var pendingNavigationMovesAccessibilityFocus = false
     @ObservationIgnored var pendingViewedMessageIds = Set<Int64>()

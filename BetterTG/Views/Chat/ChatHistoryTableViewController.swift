@@ -30,6 +30,8 @@ import UIKit
         let shouldShowProfileImage: Bool
         let isPreview: Bool
         let canLoadOlderMessages: Bool
+        /// The loaded window stops short of the chat's newest message.
+        let hasNewerMessages: Bool
         let canMarkMessagesRead: Bool
         let messageAccessibilityFocused: AccessibilityFocusState<Int64?>.Binding
         let dynamicTypeSize: DynamicTypeSize
@@ -225,6 +227,7 @@ import UIKit
             navigator.flushPendingRequest()
             if canLoadOlderMessagesBecameEnabled {
                 lastIsNearTop = false
+                lastIsNearBottom = false
                 updateScrollState()
             }
             reportVisibleMessages()
@@ -277,6 +280,11 @@ import UIKit
             navigator.flushPendingRequest()
             if canLoadOlderMessagesBecameEnabled {
                 lastIsNearTop = false
+                lastIsNearBottom = false
+            }
+            // A newer page appended below may still leave the reader near the bottom.
+            if oldItems.last?.id != newItems.last?.id {
+                lastIsNearBottom = false
             }
             updateScrollState()
             reportVisibleMessages()
@@ -392,6 +400,7 @@ import UIKit
     private var lastBoundsSize = CGSize.zero
     private var lastIsAtBottom = true
     private var lastIsNearTop = false
+    private var lastIsNearBottom = false
     private var updateGeneration = 0
     private var isApplyingSnapshot = false
     private var reportedMessageIds = Set<Int64>()
@@ -415,6 +424,7 @@ import UIKit
     /// own scrolling during reading; explicit initial positioning and navigation still work.
     private var allowsAutomaticBottomScroll: Bool {
         !UIAccessibility.isVoiceOverRunning && !navigator.hasPendingInitialPosition
+            && configuration?.hasNewerMessages != true
     }
 
     private func rootView(for item: ChatHistoryItem, configuration: Configuration) -> some View {
@@ -819,7 +829,19 @@ import UIKit
     }
 
     @objc private func didTapScrollToBottom() {
-        navigator.scrollToBottom(animated: true)
+        if let configuration, configuration.hasNewerMessages {
+            configuration.chatVM.jumpToLatestMessages()
+        } else {
+            let voiceOver = UIAccessibility.isVoiceOverRunning
+            // Under VoiceOver the row must exist right away for the focus request below.
+            navigator.scrollToBottom(animated: !voiceOver)
+            // The button hides once the table is at the bottom; without an explicit target
+            // VoiceOver fell back to the table's first row and scrolled to the top. One request,
+            // no retry: if it doesn't land, it doesn't.
+            if voiceOver, let messageId = items.last(where: { $0.messageId != nil })?.messageId {
+                focusMessageForAccessibility(messageId)
+            }
+        }
     }
 
     private func updateScrollState() {
@@ -830,24 +852,41 @@ import UIKit
             bottomInset: tableView.adjustedContentInset.bottom,
             contentOffsetY: tableView.contentOffset.y,
         )
+        // The table's last row isn't the chat's last message while newer history is unloaded.
+        let hasNewerMessages = configuration?.hasNewerMessages == true
+        let isAtBottom = state.isAtBottom && !hasNewerMessages
+        let shouldShowBottomButton = state.shouldShowBottomButton || (hasNewerMessages && !items.isEmpty)
         scrollToBottomButton.setVisible(
-            state.shouldShowBottomButton,
+            shouldShowBottomButton,
             animated: configuration?.reduceMotion != true,
         )
-        if state.isAtBottom != lastIsAtBottom
-            || state.shouldShowBottomButton != configuration?.chatVM.showScrollToBottomButton
+        if isAtBottom != lastIsAtBottom
+            || shouldShowBottomButton != configuration?.chatVM.showScrollToBottomButton
         {
             chatScrollTrace(
-                "updateScrollState: isAtBottom \(lastIsAtBottom) -> \(state.isAtBottom), " +
-                    "showButton -> \(state.shouldShowBottomButton), offset=\(tableView.contentOffset.y) " +
+                "updateScrollState: isAtBottom \(lastIsAtBottom) -> \(isAtBottom), " +
+                    "showButton -> \(shouldShowBottomButton), offset=\(tableView.contentOffset.y) " +
                     "programmaticScroll=\(programmaticScrollInProgress)",
             )
-            lastIsAtBottom = state.isAtBottom
+            lastIsAtBottom = isAtBottom
             configuration?.chatVM.updateBottomVisibility(
-                isLastMessageVisible: state.isAtBottom,
-                shouldShowButton: state.shouldShowBottomButton,
+                isLastMessageVisible: isAtBottom,
+                shouldShowButton: shouldShowBottomButton,
             )
         }
+
+        let isNearBottom = tableView.contentOffset.y >= maximumContentOffsetY - 250
+        if !lastIsNearBottom,
+           isNearBottom,
+           hasNewerMessages,
+           !programmaticScrollInProgress,
+           configuration?.canLoadOlderMessages == true,
+           configuration?.isPreview == false
+        {
+            chatScrollTrace("updateScrollState: triggering loadNewerMessages (isNearBottom)")
+            configuration?.chatVM.loadNewerMessages()
+        }
+        lastIsNearBottom = isNearBottom
 
         let isNearTop = tableView.contentSize.height > tableView.bounds.height
             && tableView.contentOffset.y <= minimumContentOffsetY + 250

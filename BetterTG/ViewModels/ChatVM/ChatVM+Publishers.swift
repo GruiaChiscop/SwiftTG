@@ -83,7 +83,7 @@ extension ChatVM {
         // or expose cells for read reporting before conversation preparation has completed.
         guard conversationPrepared else { return }
         appliedMessageSnapshotVersion = snapshot.version
-        if loadedMessageIds.isEmpty, initialMessageId == nil, snapshot.hasMergedHistory {
+        if loadedMessageIds.isEmpty, initialMessageId == nil, !opensAtUnreadBoundary, snapshot.hasMergedHistory {
             let matchingIds = snapshot.orderedMessageIds
                 .filter { snapshot.messages[$0].map(messageMatchesTopic) ?? false }
             loadedMessageIds.formUnion(matchingIds.suffix(30))
@@ -107,7 +107,16 @@ extension ChatVM {
             customChat.lastReadOutboxMessageId = value.lastReadOutboxMessageId
             reconcileMessages(with: snapshot)
         case .newMessage(let value):
-            if messageMatchesTopic(value.message) {
+            if messageTopic == nil {
+                latestKnownMessageId = max(latestKnownMessageId, value.message.id)
+            }
+            if messageMatchesTopic(value.message), !hasReachedEndOfHistory {
+                // The window stops short of the end: appending here would leave a gap. Sending
+                // jumps to the newest messages; incoming ones arrive with the next newer page.
+                if value.message.isOutgoing {
+                    jumpToLatestMessages(including: [value.message.id])
+                }
+            } else if messageMatchesTopic(value.message) {
                 if !value.message.isOutgoing {
                     ServiceSoundManager.shared.playIncomingMessageIfAppropriate(isMuted: customChat.isMuted)
                 }
@@ -346,6 +355,20 @@ extension ChatVM {
         if !readyToScroll.isEmpty {
             pendingScrollMessageIds.subtract(readyToScroll)
             nc.post(name: .localScrollToLastIfNeeded)
+        }
+        if let jumpId = pendingJumpMessageId, displayedMessageIds.contains(jumpId) {
+            pendingJumpMessageId = nil
+            // Not animated: the whole window was just replaced, and an animated scroll targets the
+            // offset computed before the passing rows finish sizing, so it stopped short of the bottom.
+            Task.main {
+                self.historyNavigator?.scrollToBottom(animated: false)
+                // Same as the local scroll-to-bottom: give VoiceOver the newest message once,
+                // instead of letting it fall back to the table's first row when the button hides.
+                // The row id is the album's lead message, so target the newest row, not jumpId.
+                if UIAccessibility.isVoiceOverRunning, let newestRowId = self.messages.last?.id {
+                    self.historyNavigator?.focusMessageForAccessibility(newestRowId)
+                }
+            }
         }
 
         if let targetMessageId = pendingNavigationMessageId,

@@ -279,6 +279,7 @@ struct ChatView: View {
             shouldShowProfileImage: chatVM.customChat.shouldShowProfileImage,
             isPreview: isPreview,
             canLoadOlderMessages: opening.isReady,
+            hasNewerMessages: !chatVM.hasReachedEndOfHistory,
             canMarkMessagesRead: opening.isReady
                 && isConversationVisible
                 && scenePhase == .active,

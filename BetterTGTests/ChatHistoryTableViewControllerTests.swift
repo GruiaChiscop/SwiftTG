@@ -366,6 +366,7 @@ import UIKit
             shouldShowProfileImage: false,
             isPreview: isPreview,
             canLoadOlderMessages: canLoadOlderMessages,
+            hasNewerMessages: false,
             canMarkMessagesRead: canMarkMessagesRead,
             messageAccessibilityFocused: accessibilityFocusHost.$focusedMessageId,
             dynamicTypeSize: dynamicTypeSize,

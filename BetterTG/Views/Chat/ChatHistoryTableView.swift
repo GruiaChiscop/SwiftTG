@@ -13,6 +13,7 @@ struct ChatHistoryTableView: UIViewControllerRepresentable {
     let shouldShowProfileImage: Bool
     let isPreview: Bool
     let canLoadOlderMessages: Bool
+    let hasNewerMessages: Bool
     let canMarkMessagesRead: Bool
     let unreadHeaderVoiceOverFocusRequest: Int
     let navigator: ChatHistoryNavigator
@@ -42,6 +43,7 @@ struct ChatHistoryTableView: UIViewControllerRepresentable {
             shouldShowProfileImage: shouldShowProfileImage,
             isPreview: isPreview,
             canLoadOlderMessages: canLoadOlderMessages,
+            hasNewerMessages: hasNewerMessages,
             canMarkMessagesRead: canMarkMessagesRead,
             messageAccessibilityFocused: messageAccessibilityFocused,
             dynamicTypeSize: dynamicTypeSize,

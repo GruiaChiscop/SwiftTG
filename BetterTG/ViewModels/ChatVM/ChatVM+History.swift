@@ -35,6 +35,13 @@ extension ChatVM {
                 initialUnreadCount = info.unreadMessageCount
                 conversationUnreadCount = info.unreadMessageCount
             }
+            latestKnownMessageId = customChat.chat.lastMessage?.id ?? 0
+            // Catching up page by page to a deep unread boundary took 1-3s when TDLib had to fetch
+            // each page from the server. One request around the last read message opens there
+            // directly; newer pages load as the reader scrolls down.
+            opensAtUnreadBoundary = messageTopic == nil && initialMessageId == nil
+                && initialUnreadCount >= Self.initialHistoryWindowSize
+                && initialLastReadInboxMessageId > 0
             conversationPrepared = true
             conversationPreparationTask = nil
             if let latestMessageSnapshot {
@@ -47,6 +54,10 @@ extension ChatVM {
 
     func loadMessages() {
         guard loadingMessagesTask == nil, !hasReachedBeginningOfHistory else { return }
+        if opensAtUnreadBoundary, !hasLoadedInitialHistory {
+            loadAroundUnreadBoundary()
+            return
+        }
         chatScrollTrace("loadMessages: fetching history page")
         let fromMessageId = hasLoadedInitialHistory ? (messages.first?.id ?? 0) : (initialMessageId ?? 0)
         let loadsAroundInitialMessage = initialMessageId != nil && !hasLoadedInitialHistory
@@ -166,6 +177,158 @@ extension ChatVM {
         await main {
             guard self.loadingMessagesGeneration == generation else { return }
             self.loadingMessagesTask = nil
+        }
+    }
+
+    /// Loads one window around the last read message: read context above the unread divider,
+    /// unread messages below it. Falls back to the newest-first load if TDLib returns nothing.
+    private func loadAroundUnreadBoundary() {
+        loadingMessagesGeneration += 1
+        let generation = loadingMessagesGeneration
+        let chatId = customChat.chat.id
+        let boundaryMessageId = initialLastReadInboxMessageId
+        chatScrollTrace("loadMessages: opening at unread boundary \(boundaryMessageId)")
+        loadingMessagesTask = Task.background {
+            let page = (try? await self.service.getChatHistory(
+                chatId: chatId,
+                fromMessageId: boundaryMessageId,
+                limit: Self.initialHistoryWindowSize,
+                offset: -Self.unreadBoundaryNewerMessageCount,
+                onlyLocal: false,
+            ))?.messages ?? []
+            let pageIds = page.map(\.id)
+            let newestId = pageIds.max()
+            let loaded = await main { () -> Bool in
+                chatScrollTrace("_loadMessages: unread boundary window returned \(pageIds.count) messages")
+                guard self.loadingMessagesGeneration == generation else { return false }
+                guard let newestId else {
+                    self.opensAtUnreadBoundary = false
+                    self.loadingMessagesTask = nil
+                    return false
+                }
+                self.loadedMessageIds.formUnion(pageIds)
+                self.hasLoadedInitialHistory = true
+                self.hasReachedEndOfHistory = newestId >= self.latestKnownMessageId
+                // Opening marks the whole entry unread range read, not just this window.
+                self.initialReadThroughMessageId = max(newestId, self.latestKnownMessageId)
+                chatScrollTrace("_loadMessages: hasLoadedInitialHistory=true, \(pageIds.count) ids loaded, " +
+                    "reachedEnd=\(self.hasReachedEndOfHistory)")
+                return true
+            }
+            guard loaded else {
+                await main {
+                    if self.loadingMessagesGeneration == generation, !self.opensAtUnreadBoundary {
+                        self.loadMessages()
+                    }
+                }
+                return
+            }
+            self.service.mergeMessageHistory(chatId: chatId, messages: page)
+            await main {
+                guard self.loadingMessagesGeneration == generation else { return }
+                self.loadingMessagesTask = nil
+            }
+        }
+    }
+
+    /// Pages in history newer than the loaded window while it stops short of the newest message.
+    func loadNewerMessages() {
+        guard !hasReachedEndOfHistory, hasLoadedInitialHistory, loadingNewerMessagesTask == nil,
+              let newestLoadedId = loadedMessageIds.max()
+        else { return }
+        let chatId = customChat.chat.id
+        chatScrollTrace("loadNewerMessages: fetching after \(newestLoadedId)")
+        loadingNewerMessagesTask = Task.background {
+            guard let history = try? await self.service.getChatHistory(
+                chatId: chatId,
+                fromMessageId: newestLoadedId,
+                limit: Self.newerHistoryPageSize,
+                offset: -(Self.newerHistoryPageSize - 1),
+                onlyLocal: false,
+            ) else {
+                await main {
+                    chatScrollTrace("loadNewerMessages: fetch failed")
+                    self.loadingNewerMessagesTask = nil
+                }
+                return
+            }
+            let newer = (history.messages ?? []).filter { $0.id > newestLoadedId }
+            let newerIds = newer.map(\.id)
+            await main {
+                chatScrollTrace("loadNewerMessages: returned \(newerIds.count) newer messages")
+                self.loadedMessageIds.formUnion(newerIds)
+                let newestFetched = newerIds.max() ?? 0
+                if newerIds.isEmpty || newestFetched >= self.latestKnownMessageId {
+                    self.hasReachedEndOfHistory = true
+                }
+            }
+            self.service.mergeMessageHistory(chatId: chatId, messages: newer)
+            await main { self.loadingNewerMessagesTask = nil }
+        }
+    }
+
+    /// Replaces a window that stops short of the end with the newest messages and scrolls there,
+    /// like Telegram's jump-to-bottom from deep history. `extraIds` keeps a just-sent message.
+    func jumpToLatestMessages(including extraIds: Set<Int64> = []) {
+        loadingMessagesTask?.cancel()
+        loadingNewerMessagesTask?.cancel()
+        loadingNewerMessagesTask = nil
+        loadingMessagesGeneration += 1
+        let generation = loadingMessagesGeneration
+        let chatId = customChat.chat.id
+        chatScrollTrace("jumpToLatestMessages: reloading the newest window")
+        let windowSize = Self.initialHistoryWindowSize
+        loadingMessagesTask = Task.background {
+            // TDLib often answers the first request from 0 with only the last message (all it has
+            // cached), so keep paging back from the oldest one collected until the window is full,
+            // as the regular opening does.
+            var page = [Message]()
+            var collectedIds = Set<Int64>()
+            var fromMessageId: Int64 = 0
+            for _ in 0..<3 {
+                let remaining = windowSize - collectedIds.count
+                guard remaining > 0, !Task.isCancelled else { break }
+                guard let batch = try? await self.service.getChatHistory(
+                    chatId: chatId,
+                    fromMessageId: fromMessageId,
+                    limit: remaining + (fromMessageId == 0 ? 0 : 1),
+                    offset: 0,
+                    onlyLocal: false,
+                ).messages, !batch.isEmpty else { break }
+                for message in batch where collectedIds.insert(message.id).inserted {
+                    page.append(message)
+                }
+                guard let oldest = collectedIds.min(), oldest != fromMessageId else { break }
+                fromMessageId = oldest
+            }
+            let pageCount = page.count
+            guard !page.isEmpty else {
+                await main {
+                    chatScrollTrace("jumpToLatestMessages: fetch failed or empty")
+                    guard self.loadingMessagesGeneration == generation else { return }
+                    self.loadingMessagesTask = nil
+                }
+                return
+            }
+            await main { chatScrollTrace("jumpToLatestMessages: loaded \(pageCount) messages") }
+            let ids = collectedIds.union(extraIds)
+            let applied = await main { () -> Bool in
+                guard self.loadingMessagesGeneration == generation else { return false }
+                self.loadedMessageIds = ids
+                self.hasReachedEndOfHistory = true
+                self.hasReachedBeginningOfHistory = false
+                if let newestId = ids.max() {
+                    self.latestKnownMessageId = max(self.latestKnownMessageId, newestId)
+                    self.pendingJumpMessageId = newestId
+                }
+                return true
+            }
+            guard applied else { return }
+            self.service.mergeMessageHistory(chatId: chatId, messages: page)
+            await main {
+                guard self.loadingMessagesGeneration == generation else { return }
+                self.loadingMessagesTask = nil
+            }
         }
     }
 
