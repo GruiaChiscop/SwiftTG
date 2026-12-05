@@ -90,8 +90,8 @@ import SwiftUI
         submit(.unread(messageId))
     }
 
-    /// Moves VoiceOver to a message whose row owns its elements natively (see
-    /// `MessageAccessibilityModel.isCellManaged`); other messages still take SwiftUI focus.
+    /// Moves VoiceOver to a message's native element, owned by its row
+    /// (`ChatHistoryTableCell.messageElementView`).
     func focusMessageForAccessibility(_ messageId: Int64) {
         target?.focusMessageForAccessibility(messageId)
     }

@@ -8,6 +8,21 @@ import Testing
 struct TelegramMessageMetadataTests {
     // MARK: Internal
 
+    @Test func `typed content folds its owner into the type`() {
+        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .own) == "Your photo: Sunset")
+        #expect(telegramTypedContentDescription("Voice message, 5 seconds", owner: .own) == "Your voice message, 5 seconds")
+        #expect(telegramTypedContentDescription("Video message", owner: .own) == "Your video message")
+        #expect(telegramTypedContentDescription("GIF", owner: .own) == "Your GIF")
+        #expect(telegramTypedContentDescription("Live Location", owner: .own) == "Your live location")
+        #expect(telegramTypedContentDescription("Album with 3 items", owner: .own) == "Your album with 3 items")
+        #expect(telegramTypedContentDescription("Photography is fun", owner: .own) == nil)
+        #expect(telegramTypedContentDescription("Hello", owner: .own) == nil)
+        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .sender("Ion")) == "Photo from Ion: Sunset")
+        #expect(telegramTypedContentDescription("Voice message, 5 seconds", owner: .sender("Ion")) ==
+            "Voice message from Ion, 5 seconds")
+        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .none) == "Photo: Sunset")
+    }
+
     @Test func `day headings expose today and yesterday`() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(secondsFromGMT: 0))

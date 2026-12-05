@@ -42,6 +42,8 @@ struct MessageView: View {
     @State var accessibilityPlaybackElapsed = 0
     @State var accessibilityStatePrefix: String?
     @State var freezesAccessibilityPlaybackState = false
+    /// VoiceOver focus on the cell-owned message element (`MessageAccessibilityModel.onFocusChange`).
+    @State var isCellMessageFocused = false
 
     var accessibilityDescription: String {
         let playbackState = customMessage.messageVoiceNote != nil
@@ -77,12 +79,21 @@ struct MessageView: View {
                         ? translatedText!
                         : telegramMessageContentDescription(customMessage.message)
                 }
-                parts.append(sender.map { "\($0): \(content)" } ?? content)
+                // Not for text: a text message starting with "Photo: " is still just text.
+                if !isTextMessage, let typed = telegramTypedContentDescription(content, owner: contentOwner) {
+                    parts.append(typed)
+                } else {
+                    parts.append(sender.map { "\($0): \(content)" } ?? content)
+                }
             } else {
                 let albumDescription = telegramMediaAlbumAccessibilityDescription(
                     itemCount: customMessage.album.count,
                 )
-                parts.append(sender.map { "\($0): \(albumDescription)" } ?? albumDescription)
+                if let typed = telegramTypedContentDescription(albumDescription, owner: contentOwner) {
+                    parts.append(typed)
+                } else {
+                    parts.append(sender.map { "\($0): \(albumDescription)" } ?? albumDescription)
+                }
                 let caption = translatedText?.isEmpty == false ? translatedText : customMessage.formattedText?.text
                 if let caption, !caption.isEmpty {
                     parts.append(caption)
@@ -284,6 +295,11 @@ struct MessageView: View {
         )
     }
 
+    private var isTextMessage: Bool {
+        if case .messageText = customMessage.message.content { return true }
+        return false
+    }
+
     private var isPollMessage: Bool {
         customMessage.messagePoll != nil
     }
@@ -460,6 +476,18 @@ struct MessageView: View {
         }
     }
 
+    /// Whose typed content this is, for `telegramTypedContentDescription`: mirrors
+    /// `accessibilitySenderPrefix` (channel posts other than yours have no owner either).
+    private var contentOwner: TelegramContentOwner {
+        if customMessage.message.isOutgoing {
+            return .own
+        }
+        if case .group = chatVM.customChat.kind {
+            return .sender(channelOrGroupAwareSenderName)
+        }
+        return .none
+    }
+
     /// The date/delivery-status/view-count tail every accessibility description ends with. Pulled
     /// out so `accessibilityDescription`, `pollAccessibilityContextDescription`, and
     /// `checklistAccessibilityContextDescription` compute it identically instead of each keeping
@@ -479,9 +507,12 @@ struct MessageView: View {
     }
 
     private var pollAccessibilityContextDescription: String {
-        var parts = [accessibilitySenderPrefix].compactMap(\.self)
-        if let poll = customMessage.messagePoll?.poll {
-            parts.append(poll.type.isQuiz ? "Quiz" : "Poll")
+        var parts = [String]()
+        if let messagePoll = customMessage.messagePoll {
+            let poll = messagePoll.poll
+            let type = poll.type.isQuiz ? "Quiz" : "Poll"
+            parts.append(telegramTypedContentDescription(type, owner: contentOwner) ?? type)
+            parts += TelegramPollPresentation(messagePoll).typeQualifiers
             parts.append(poll.question.text)
         }
         parts.append(contentsOf: accessibilityMessageMetadataSuffix)
@@ -489,9 +520,10 @@ struct MessageView: View {
     }
 
     private var checklistAccessibilityContextDescription: String {
-        var parts = [accessibilitySenderPrefix].compactMap(\.self)
+        var parts = [String]()
         if let messageChecklist = customMessage.messageChecklist {
-            parts.append(TelegramChecklistPresentation(messageChecklist).contentDescription)
+            let description = TelegramChecklistPresentation(messageChecklist).contentDescription
+            parts.append(telegramTypedContentDescription(description, owner: contentOwner) ?? description)
         }
         parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         return parts.joined(separator: ", ")
@@ -673,12 +705,14 @@ struct MessageView: View {
                     message: customMessage.message,
                     service: chatVM.service,
                 ) {
-                    Text(messagePoll.poll.question.text)
-                        .accessibilityIdentifier("message-\(customMessage.id)")
-                        .accessibilityLabel(pollAccessibilityContextDescription)
-                        .accessibilityActions {
-                            messageAccessibilityActions
-                        }
+                    cellOwnableHeader(
+                        Text(messagePoll.poll.question.text)
+                            .accessibilityIdentifier("message-\(customMessage.id)")
+                            .accessibilityLabel(pollAccessibilityContextDescription)
+                            .accessibilityActions {
+                                messageAccessibilityActions
+                            },
+                    )
                 },
             )
         }
@@ -690,12 +724,14 @@ struct MessageView: View {
                     canMarkTasksAsDone: customMessage.properties.canMarkTasksAsDone,
                     service: chatVM.service,
                 ) {
-                    Text(messageChecklist.list.title.text)
-                        .accessibilityIdentifier("message-\(customMessage.id)")
-                        .accessibilityLabel(checklistAccessibilityContextDescription)
-                        .accessibilityActions {
-                            messageAccessibilityActions
-                        }
+                    cellOwnableHeader(
+                        Text(messageChecklist.list.title.text)
+                            .accessibilityIdentifier("message-\(customMessage.id)")
+                            .accessibilityLabel(checklistAccessibilityContextDescription)
+                            .accessibilityActions {
+                                messageAccessibilityActions
+                            },
+                    )
                 },
             )
         }
@@ -707,6 +743,8 @@ struct MessageView: View {
                     accessibilityContext: accessibilityDescription,
                     onTap: activateLocation,
                     accessibilityActions: { messageAccessibilityActions },
+                    hidesMessageElement: accessibilitySink != nil,
+                    onMessageElementFrame: { accessibilitySink?.onMessageFrame?($0) },
                 ),
             )
         }
@@ -750,7 +788,13 @@ struct MessageView: View {
         guard customMessage.messageVoiceNote != nil else { return AnyView(row) }
         return AnyView(row.accessibilityRepresentation {
             VStack {
-                messageAccessibilityGroupContents
+                if accessibilitySink == nil {
+                    messageAccessibilityGroupContents
+                } else {
+                    // The cell owns the description and reactions; only the playback controls
+                    // stay here.
+                    voiceNotePlaybackControls
+                }
             }
             .accessibilityElement(children: .contain)
         })
@@ -776,7 +820,10 @@ struct MessageView: View {
         .contextMenu {
             messageContextMenu
         }
-        .accessibilityHidden(hasAccessibilityGroup)
+        // No `.accessibilityHidden(hasAccessibilityGroup)` here: `false` on this container
+        // overrode every `.accessibilityHidden(true)` inside the bubble (the poll's type line and
+        // the visual date were read). Voice notes don't need it - `accessibilityGroupedRow`'s
+        // representation already replaces the whole row's accessibility tree.
 
         if customMessage.messageCall != nil, callPeer != nil {
             return AnyView(messageAccessibilityElement(
@@ -920,7 +967,7 @@ struct MessageView: View {
             }
             .onChange(of: liveAccessibilityPlaybackElapsed) { _, _ in
                 if customMessage.messageVoiceNote != nil {
-                    guard !isVoiceDescriptionFocused else { return }
+                    guard !isVoiceDescriptionFocused, !isCellMessageFocused else { return }
                     accessibilityPlaybackElapsed = liveAccessibilityPlaybackElapsed
                     return
                 }
@@ -935,6 +982,18 @@ struct MessageView: View {
             }
             .onChange(of: isVoiceDescriptionFocused) { _, _ in
                 accessibilityPlaybackElapsed = liveAccessibilityPlaybackElapsed
+            }
+            .onChange(of: isCellMessageFocused) { _, isFocused in
+                // Same freezing as the SwiftUI focus paths below, for the cell-owned element.
+                if customMessage.messageVoiceNote != nil {
+                    accessibilityPlaybackElapsed = liveAccessibilityPlaybackElapsed
+                } else if isFocused {
+                    synchronizeAccessibilityPlaybackState()
+                    freezesAccessibilityPlaybackState = true
+                } else {
+                    freezesAccessibilityPlaybackState = false
+                    synchronizeAccessibilityPlaybackState()
+                }
             }
             .onChange(of: messageAccessibilityFocused.wrappedValue) { _, focusedMessageId in
                 guard customMessage.messageVoiceNote == nil else { return }
@@ -965,6 +1024,9 @@ struct MessageView: View {
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
                 } action: { frame in
+                    // Polls, checklists and live-location shares report their own header's
+                    // frame, so the message element doesn't cover the controls below it.
+                    guard !hasHostedControlsBelowHeader else { return }
                     accessibilitySink?.onMessageFrame?(frame)
                 }
             trailingReactionsSlot
@@ -994,6 +1056,8 @@ struct MessageView: View {
             showReactionDetails = true
         }
         .accessibilitySortPriority(-1)
+        // The cell's own reactions element stands in for this one.
+        .accessibilityHidden(accessibilitySink != nil)
         .onGeometryChange(for: CGRect.self) {
             $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
         } action: { frame in
@@ -1016,6 +1080,11 @@ struct MessageView: View {
             reactionsButton
                 .accessibilitySortPriority(3)
         }
+        voiceNotePlaybackControls
+    }
+
+    @ViewBuilder
+    private var voiceNotePlaybackControls: some View {
         if let voiceNote = customMessage.messageVoiceNote {
             // Keep the controls' identity across playback changes. Only their
             // accessibility visibility changes when the note is loaded or released.
@@ -1036,6 +1105,24 @@ struct MessageView: View {
                 content: voiceNote,
             ).allowsSeeking)
         }
+    }
+
+    /// Polls, checklists and this device's active live-location share keep controls VoiceOver
+    /// reaches through SwiftUI below a header that is the message element itself.
+    private var hasHostedControlsBelowHeader: Bool {
+        isPollMessage || isChecklistMessage || isActiveOutgoingLiveLocation
+    }
+
+    /// A poll or checklist header: the message element, unless the cell owns it - then only its
+    /// frame is reported, for the cell's element to stand over.
+    private func cellOwnableHeader(_ header: some View) -> some View {
+        header
+            .accessibilityHidden(accessibilitySink != nil)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
+            } action: { frame in
+                accessibilitySink?.onMessageFrame?(frame)
+            }
     }
 
     private func messageAccessibilityElement(_ content: some View) -> some View {
@@ -1125,6 +1212,9 @@ struct MessageView: View {
     /// What `ChatHistoryTableCell` exposes for this message when it owns the VoiceOver elements:
     /// the same readout, activation and actions (in spoken order) as `messageAccessibilityElement`.
     private var cellAccessibilityModel: MessageAccessibilityModel {
+        if hasHostedControlsBelowHeader {
+            return headerCellAccessibilityModel
+        }
         var actions = [MessageAccessibilityAction]()
         for link in textLinks {
             actions.append(.init(name: accessibilityLinkActionTitle(for: link)) { openURL(link.url) })
@@ -1137,6 +1227,12 @@ struct MessageView: View {
                 chatVM.navigateToRepliedMessage(from: customMessage.message)
             })
         }
+        if customMessage.messageVoiceNote != nil {
+            actions.append(.init(name: "Skip Backward") {
+                guard isCurrentVoiceNoteActive else { return }
+                media.seekBackward()
+            })
+        }
         actions += messageAccessibilityActionItems
         if customMessage.messageContact != nil {
             actions.append(.init(name: contactActionTitle, handler: activateContact))
@@ -1146,10 +1242,19 @@ struct MessageView: View {
                 chatVM.navigateToForwardOrigin(from: customMessage.message)
             })
         }
+        if customMessage.messageVoiceNote != nil {
+            actions.append(.init(name: "Skip Forward") {
+                guard isCurrentVoiceNoteActive else { return }
+                media.seekForward()
+            })
+        }
 
         var traits: UIAccessibilityTraits = []
         let activate: (@MainActor () -> Void)?
-        if let messageVideoNote = customMessage.messageVideoNote {
+        if let messageVoiceNote = customMessage.messageVoiceNote {
+            traits.insert(.startsMediaSession)
+            activate = { toggleVoiceMessage(messageVoiceNote) }
+        } else if let messageVideoNote = customMessage.messageVideoNote {
             traits.insert(.startsMediaSession)
             activate = { toggleVideoMessage(messageVideoNote) }
         } else if let messageAudio = customMessage.messageAudio {
@@ -1178,10 +1283,44 @@ struct MessageView: View {
             traits: traits,
             activate: activate,
             actions: actions,
-            reactions: messageReactions.isEmpty ? nil : .init(
-                label: telegramReactionDescription(messageReactions) ?? "Reactions",
-                activate: { showReactionDetails = true },
-            ),
+            reactions: cellReactions,
+            hostedControls: customMessage.messageVoiceNote == nil ? .none : .afterReactions,
+            onFocusChange: { isCellMessageFocused = $0 },
+        )
+    }
+
+    /// Polls, checklists and active live-location shares: the header readout and the message
+    /// actions only, as their SwiftUI header element had; their controls stay SwiftUI's.
+    private var headerCellAccessibilityModel: MessageAccessibilityModel {
+        let label: String
+        var traits: UIAccessibilityTraits = []
+        var activate: (@MainActor () -> Void)?
+        if isPollMessage {
+            label = pollAccessibilityContextDescription
+        } else if isChecklistMessage {
+            label = checklistAccessibilityContextDescription
+        } else {
+            label = accessibilityDescription
+            traits.insert(.button)
+            activate = activateLocation
+        }
+        return MessageAccessibilityModel(
+            identifier: "message-\(customMessage.id)",
+            label: label,
+            value: "",
+            traits: traits,
+            activate: activate,
+            actions: messageAccessibilityActionItems,
+            reactions: cellReactions,
+            hostedControls: .beforeReactions,
+            onFocusChange: { isCellMessageFocused = $0 },
+        )
+    }
+
+    private var cellReactions: MessageAccessibilityModel.Reactions? {
+        messageReactions.isEmpty ? nil : .init(
+            label: telegramReactionDescription(messageReactions) ?? "Reactions",
+            activate: { showReactionDetails = true },
         )
     }
 

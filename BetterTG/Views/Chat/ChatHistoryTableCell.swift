@@ -43,11 +43,10 @@ import UIKit
             resetMessageAccessibility()
         }
         self.managedMessageId = managedMessageId
-        let ownsElements = unreadCount != nil || managedMessageId != nil
+        isUnreadHeader = unreadCount != nil
         // The table cell owns the header and message elements. Rebuilding SwiftUI's hosted visual
         // content must not replace the element under the VoiceOver cursor.
         isAccessibilityElement = unreadCount != nil
-        contentView.accessibilityElementsHidden = ownsElements
         accessibilityLabel = unreadCount.map { "\($0) unread \($0 == 1 ? "message" : "messages")" }
         accessibilityTraits = unreadCount == nil ? [] : .header
         updateAccessibilityElements()
@@ -76,6 +75,8 @@ import UIKit
     private var messageFrame: CGRect?
     private var reactionsFrame: CGRect?
     private var hasReactions = false
+    private var hostedControls = MessageAccessibilityModel.HostedControls.none
+    private var isUnreadHeader = false
 
     private func apply(_ model: MessageAccessibilityModel) {
         guard managedMessageId != nil else { return }
@@ -84,6 +85,7 @@ import UIKit
         messageElementView.accessibilityValue = model.value.isEmpty ? nil : model.value
         messageElementView.accessibilityTraits = model.traits
         messageElementView.activate = model.activate
+        messageElementView.onFocusChange = model.onFocusChange
         messageElementView.accessibilityCustomActions = model.actions.map { action in
             UIAccessibilityCustomAction(name: action.name) { _ in
                 action.handler()
@@ -97,23 +99,38 @@ import UIKit
         } else {
             reactionsElementView.reset()
         }
-        if hasReactions != (model.reactions != nil) {
+        if hasReactions != (model.reactions != nil) || hostedControls != model.hostedControls {
             hasReactions = model.reactions != nil
+            hostedControls = model.hostedControls
             updateAccessibilityElements()
         }
     }
 
     private func updateAccessibilityElements() {
-        // Cells VoiceOver reads through their SwiftUI content (day headers, unmanaged messages)
-        // would otherwise expose these unlabelled views as an empty stop.
+        // Cells VoiceOver reads through their SwiftUI content (day headers) would otherwise expose
+        // these unlabelled views as an empty stop.
         messageElementView.isHidden = managedMessageId == nil
         reactionsElementView.isHidden = managedMessageId == nil || !hasReactions
+        // A message's own SwiftUI content stays hidden unless it renders controls VoiceOver still
+        // reaches there (Speed and Seek, poll options...); its message and reactions elements are
+        // hidden on the SwiftUI side whenever the cell owns them.
+        contentView.accessibilityElementsHidden = isUnreadHeader || (managedMessageId != nil && hostedControls == .none)
         guard managedMessageId != nil else {
             accessibilityElements = nil
             return
         }
-        // Read after the message even when drawn on its left (outgoing), as before.
-        accessibilityElements = hasReactions ? [messageElementView, reactionsElementView] : [messageElementView]
+        // Reactions are read after the message even when drawn on its left (outgoing), as before.
+        var elements: [Any] = [messageElementView]
+        if hostedControls == .beforeReactions {
+            elements.append(contentView)
+        }
+        if hasReactions {
+            elements.append(reactionsElementView)
+        }
+        if hostedControls == .afterReactions {
+            elements.append(contentView)
+        }
+        accessibilityElements = elements
     }
 
     private func resetMessageAccessibility() {
@@ -122,5 +139,6 @@ import UIKit
         messageFrame = nil
         reactionsFrame = nil
         hasReactions = false
+        hostedControls = .none
     }
 }

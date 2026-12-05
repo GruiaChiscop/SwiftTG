@@ -106,12 +106,20 @@ struct TelegramPollPresentation: Equatable, Sendable {
         if isAnonymous {
             parts.insert("Anonymous", at: 0)
         }
-        if isClosed {
-            parts.append("closed")
-        } else if allowsMultipleAnswers {
-            parts.append("multiple answers allowed")
-        }
+        parts += typeQualifiers
         return parts.joined(separator: ", ")
+    }
+
+    /// What the message element reads after "Poll"/"Quiz": closed, or multiple answers allowed.
+    /// The visual type line underneath is hidden from VoiceOver; "Anonymous" isn't read at all.
+    var typeQualifiers: [String] {
+        if isClosed {
+            return ["closed"]
+        }
+        if allowsMultipleAnswers {
+            return ["multiple answers allowed"]
+        }
+        return []
     }
 
     var contentDescription: String {
@@ -134,7 +142,9 @@ func telegramPollSelection(
     in selection: Set<Int>,
     allowsMultipleAnswers: Bool,
 ) -> Set<Int> {
-    guard allowsMultipleAnswers else { return [position] }
+    // Tapping the chosen answer again unticks it, which retracts the vote (only reachable
+    // while the poll allows revoting - `canVote` keeps a voted poll's options otherwise inert).
+    guard allowsMultipleAnswers else { return selection.contains(position) ? [] : [position] }
     var updated = selection
     if updated.contains(position) {
         updated.remove(position)
@@ -210,6 +220,7 @@ struct TelegramPollView<MessageHeader: View>: View {
             Text(presentation.typeDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
 
             if !presentation.description.isEmpty {
                 Text(presentation.description)
@@ -217,11 +228,6 @@ struct TelegramPollView<MessageHeader: View>: View {
 
             ForEach(presentation.options) { option in
                 optionControl(option, presentation: presentation)
-            }
-
-            if presentation.hasVoted, presentation.allowsRevoting, presentation.canVote {
-                Button("Retract vote") { submit([]) }
-                    .disabled(isSubmitting)
             }
 
             if let restriction = presentation.voteRestriction, !presentation.isClosed {

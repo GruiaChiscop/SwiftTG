@@ -92,7 +92,7 @@ import UIKit
                     nil
                 }
             let managedMessageId: Int64? =
-                if case .message(let message, _, _) = item.kind, MessageAccessibilityModel.isCellManaged(message) {
+                if case .message(let message, _, _) = item.kind {
                     message.id
                 } else {
                     nil

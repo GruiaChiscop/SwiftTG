@@ -452,6 +452,7 @@ struct MacMessageRow: View {
         var parts = [message.isOutgoing ? "You" : model.cachedSenderName(for: message) ?? "Unknown sender"]
         if case .messagePoll(let content) = message.content {
             parts.append(content.poll.type.isQuiz ? "Quiz" : "Poll")
+            parts += TelegramPollPresentation(content).typeQualifiers
             parts.append(content.poll.question.text)
         }
         parts.append(telegramMessageDateDescription(message.date))

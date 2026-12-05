@@ -303,3 +303,37 @@ func telegramSpokenDuration(_ seconds: Int) -> String {
     guard remainingSeconds > 0 else { return minutePart }
     return "\(minutePart) \(remainingSeconds) \(remainingSeconds == 1 ? "second" : "seconds")"
 }
+
+/// Typed (non-text) content read with its owner folded into the type: "Your photo: …",
+/// "Photo from Ion: …", or just "Photo: …" in a private chat - instead of "Your message: Photo: …"
+/// or "Message from Ion: Photo: …". Returns nil for anything that isn't one of these typed
+/// contents; callers keep their message prefix for those.
+enum TelegramContentOwner {
+    case own
+    case sender(String)
+    /// Private chats and bots: the message is obviously theirs.
+    case none
+}
+
+func telegramTypedContentDescription(_ description: String, owner: TelegramContentOwner) -> String? {
+    // Longer prefixes first, so "Video message" isn't taken as "Video".
+    let typeNames = [
+        "Voice message", "Video message", "Live Location", "Location", "Photo", "Video", "GIF",
+        "File", "Poll", "Quiz", "Checklist", "Contact", "Sticker", "Audio", "Album",
+    ]
+    for typeName in typeNames where description.hasPrefix(typeName) {
+        let rest = description.dropFirst(typeName.count)
+        guard rest.isEmpty || [":", ",", " ", "."].contains(rest.first.map(String.init) ?? "") else {
+            continue
+        }
+        switch owner {
+        case .own:
+            return "Your \(typeName == "GIF" ? typeName : typeName.lowercased())\(rest)"
+        case .sender(let name):
+            return "\(typeName) from \(name)\(rest)"
+        case .none:
+            return description
+        }
+    }
+    return nil
+}

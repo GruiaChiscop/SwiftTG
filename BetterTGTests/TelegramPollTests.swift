@@ -30,6 +30,7 @@ struct TelegramPollTests {
 
     @Test func `single and multiple answer selections follow poll rules`() {
         #expect(telegramPollSelection(afterToggling: 2, in: [1], allowsMultipleAnswers: false) == [2])
+        #expect(telegramPollSelection(afterToggling: 1, in: [1], allowsMultipleAnswers: false) == [])
         #expect(telegramPollSelection(afterToggling: 2, in: [1], allowsMultipleAnswers: true) == [1, 2])
         #expect(telegramPollSelection(afterToggling: 1, in: [1, 2], allowsMultipleAnswers: true) == [2])
     }

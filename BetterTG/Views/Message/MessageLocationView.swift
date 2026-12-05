@@ -11,6 +11,9 @@ struct MessageLocationView<Actions: View>: View {
     var accessibilityContext: String?
     let onTap: () -> Void
     @ViewBuilder var accessibilityActions: () -> Actions
+    /// The chat row's cell owns the message element; this view only reports where it is.
+    var hidesMessageElement = false
+    var onMessageElementFrame: ((CGRect) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -40,6 +43,12 @@ struct MessageLocationView<Actions: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(accessibilityContext ?? presentation.contentDescription)
             .accessibilityActions { accessibilityActions() }
+            .accessibilityHidden(hidesMessageElement)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
+            } action: { frame in
+                onMessageElementFrame?(frame)
+            }
 
             if let activeShare {
                 HStack {

@@ -25,6 +25,16 @@ struct MessageAccessibilityModel {
         let activate: @MainActor () -> Void
     }
 
+    /// Where the controls SwiftUI still renders itself (voice-note Speed and Seek, poll and
+    /// checklist options, live-location Stop Sharing) sit in the message's reading order.
+    enum HostedControls: Equatable {
+        case none
+        /// Poll and checklist options, live-location controls: read before the reactions.
+        case beforeReactions
+        /// Voice-note Playback Speed and Seek: read after the reactions, as before.
+        case afterReactions
+    }
+
     /// Decides what the closures can't: whether anything VoiceOver exposes has changed.
     struct Signature: Equatable {
         let identifier: String
@@ -34,6 +44,7 @@ struct MessageAccessibilityModel {
         let hasActivation: Bool
         let actionNames: [String]
         let reactionsLabel: String?
+        let hostedControls: HostedControls
     }
 
     let identifier: String
@@ -44,6 +55,10 @@ struct MessageAccessibilityModel {
     let activate: (@MainActor () -> Void)?
     let actions: [MessageAccessibilityAction]
     let reactions: Reactions?
+    var hostedControls: HostedControls = .none
+    /// Told when VoiceOver focus enters or leaves the message element (voice notes freeze their
+    /// elapsed time while it's being read).
+    var onFocusChange: (@MainActor (Bool) -> Void)?
 
     var signature: Signature {
         Signature(
@@ -54,20 +69,8 @@ struct MessageAccessibilityModel {
             hasActivation: activate != nil,
             actionNames: actions.map(\.name),
             reactionsLabel: reactions?.label,
+            hostedControls: hostedControls,
         )
-    }
-
-    /// Messages whose VoiceOver structure has more than the message and its reactions stay
-    /// SwiftUI-owned for now: voice notes (Speed and Seek), polls and checklists (their options),
-    /// and live locations (their own controls).
-    @MainActor static func isCellManaged(_ message: CustomMessage) -> Bool {
-        if message.messageVoiceNote != nil || message.messagePoll != nil || message.messageChecklist != nil {
-            return false
-        }
-        if case .messageLiveLocation = message.message.content {
-            return false
-        }
-        return true
     }
 }
 
@@ -108,7 +111,18 @@ extension EnvironmentValues {
     // MARK: Internal
 
     var activate: (@MainActor () -> Void)?
+    var onFocusChange: (@MainActor (Bool) -> Void)?
     var onLayout: ((UIView) -> Void)?
+
+    override func accessibilityElementDidBecomeFocused() {
+        super.accessibilityElementDidBecomeFocused()
+        onFocusChange?(true)
+    }
+
+    override func accessibilityElementDidLoseFocus() {
+        super.accessibilityElementDidLoseFocus()
+        onFocusChange?(false)
+    }
 
     override func accessibilityActivate() -> Bool {
         guard let activate else { return false }
@@ -140,5 +154,6 @@ extension EnvironmentValues {
         accessibilityTraits = []
         accessibilityCustomActions = nil
         activate = nil
+        onFocusChange = nil
     }
 }
