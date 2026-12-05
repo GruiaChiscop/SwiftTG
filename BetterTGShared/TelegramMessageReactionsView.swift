@@ -18,7 +18,7 @@ struct TelegramMessageReactionsView: View {
         }
         .buttonStyle(.plain)
         .background(Color.secondary.opacity(0.14), in: Capsule())
-        .accessibilityValue(telegramReactionDescription(reactions) ?? "")
+        .accessibilityLabel(telegramReactionDescription(reactions) ?? "Reactions")
     }
 }
 

@@ -1133,8 +1133,7 @@ struct MacMessageRow: View {
         if !messageReactions.isEmpty {
             descriptors.append(MacMessageAccessibilityDescriptor(
                 role: .button,
-                label: "Reactions",
-                value: telegramReactionDescription(messageReactions) ?? "",
+                label: telegramReactionDescription(messageReactions) ?? "Reactions",
                 activate: { showReactionDetails = true },
             ))
         }

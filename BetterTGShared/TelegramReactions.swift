@@ -61,12 +61,21 @@ func telegramReactionActionTitle(_ type: ReactionType, existing: [MessageReactio
     return isRemovableAndChosen ? "Remove \(name)" : name
 }
 
+/// Caps how many distinct reaction emoji get named before falling back to "...", so a message with
+/// a dozen different reactions doesn't turn into a wall of emoji before VoiceOver reaches the total.
+private let maximumNamedReactionEmoji = 3
+
 func telegramReactionDescription(_ reactions: [MessageReaction]) -> String? {
     guard !reactions.isEmpty else { return nil }
-    let counts = reactions.map { "\(telegramReactionSymbol($0.type)) \($0.totalCount)" }.joined(separator: ", ")
-    let chosen = reactions.filter(\.isChosen).map { telegramReactionSymbol($0.type) }
-    if chosen.isEmpty {
-        return "Reactions: \(counts) in total"
+    let totalCount = reactions.reduce(0) { $0 + $1.totalCount }
+    let chosenSuffix = reactions.contains(where: \.isChosen) ? ". You also reacted" : ""
+
+    if totalCount == 1, let only = reactions.first {
+        return "Reaction: \(telegramReactionSymbol(only.type))\(chosenSuffix)"
     }
-    return "Reactions: \(counts) in total. You also reacted"
+
+    let emoji = reactions.sorted { $0.totalCount > $1.totalCount }.map { telegramReactionSymbol($0.type) }
+    let named = emoji.prefix(maximumNamedReactionEmoji).joined(separator: ", ")
+    let truncationSuffix = emoji.count > maximumNamedReactionEmoji ? ", ..." : ""
+    return "Reactions: \(named)\(truncationSuffix), \(totalCount) in total\(chosenSuffix)"
 }
