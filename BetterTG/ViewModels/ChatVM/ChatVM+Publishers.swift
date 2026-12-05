@@ -343,8 +343,12 @@ extension ChatVM {
             }
         }
 
-        let updatedAudioPlaylist = displayedMessages.compactMap { $0.messageAudio?.audio }
-        if audioPlaylist.map(\.audio.id) != updatedAudioPlaylist.map(\.audio.id) {
+        let updatedAudioPlaylist = displayedMessages.compactMap { message in
+            message.messageAudio.map {
+                TelegramAudioPlaylistItem(chatId: message.message.chatId, messageId: message.id, audio: $0.audio)
+            }
+        }
+        if audioPlaylist != updatedAudioPlaylist {
             audioPlaylist = updatedAudioPlaylist
         }
 

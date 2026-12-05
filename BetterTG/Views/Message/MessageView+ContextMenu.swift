@@ -65,7 +65,7 @@ extension MessageView {
         if savableGifFileID != nil, !isSavingGif {
             items.append(.init(name: "Save to GIFs", handler: saveGif))
         }
-        if customMessage.messageDocument != nil {
+        if savableFile != nil {
             items.append(.init(name: "Save to Files", handler: saveDocument))
         }
         if canTranslate {
@@ -172,7 +172,7 @@ extension MessageView {
             }
             .disabled(customMessage.isTranslating)
         }
-        if customMessage.messageDocument != nil {
+        if savableFile != nil {
             Button(action: saveDocument) {
                 Label("Save to Files", systemImage: "folder")
             }
@@ -420,8 +420,20 @@ extension MessageView {
         }
     }
 
+    /// Documents and audio files: what "Save to Files" exports, and under which name.
+    var savableFile: (fileId: Int, fileName: String)? {
+        if let messageDocument = customMessage.messageDocument {
+            return (messageDocument.document.document.id, messageDocument.document.fileName)
+        }
+        if let audio = customMessage.messageAudio?.audio {
+            let fileName = audio.fileName.isEmpty ? telegramAudioTitle(audio) : audio.fileName
+            return (audio.audio.id, fileName)
+        }
+        return nil
+    }
+
     func saveDocument() {
-        guard !isSavingDocument, let messageDocument = customMessage.messageDocument else { return }
+        guard !isSavingDocument, let savableFile else { return }
         isSavingDocument = true
         chatVM.messageActionError = nil
 
@@ -429,7 +441,7 @@ extension MessageView {
             defer { isSavingDocument = false }
             do {
                 let file = try await chatVM.service.downloadFile(
-                    fileId: messageDocument.document.document.id,
+                    fileId: savableFile.fileId,
                     limit: 0,
                     offset: 0,
                     priority: 24,
@@ -440,7 +452,7 @@ extension MessageView {
                 }
                 let exportURL = try await TelegramDocumentExport.exportURL(
                     sourceURL: URL(filePath: file.local.path),
-                    suggestedFileName: messageDocument.document.fileName,
+                    suggestedFileName: savableFile.fileName,
                     identifier: String(customMessage.id),
                 )
                 showDocumentExporter(exportURL)

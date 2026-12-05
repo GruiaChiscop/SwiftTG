@@ -196,7 +196,7 @@ import TDLibKit
     @ObservationIgnored var loadedMessageIds = Set<Int64>()
     @ObservationIgnored var renderStore = MessageRenderStore()
     @ObservationIgnored let messageRenderLimiter = MessageRenderLimiter(limit: 8)
-    @ObservationIgnored var audioPlaylist = [Audio]()
+    @ObservationIgnored var audioPlaylist = [TelegramAudioPlaylistItem]()
     @ObservationIgnored var displayedMessagesRebuildTask: Task<Void, Never>?
     @ObservationIgnored var pendingScrollMessageIds = Set<Int64>()
     /// Set by `jumpToLatestMessages`: scroll to the bottom once this message is displayed, even

@@ -83,12 +83,12 @@ struct MacMessageRow: View {
         model.messageCapabilities[message.id]
     }
 
-    private var audioPlaylist: [Audio] {
+    private var audioPlaylist: [TelegramAudioPlaylistItem] {
         model.messages.orderedMessageIds.compactMap { messageId in
             guard let queuedMessage = model.messages.messages[messageId],
                   case .messageAudio(let content) = queuedMessage.content
             else { return nil }
-            return content.audio
+            return TelegramAudioPlaylistItem(chatId: queuedMessage.chatId, messageId: messageId, audio: content.audio)
         }
     }
 
@@ -696,6 +696,8 @@ struct MacMessageRow: View {
             return AnyView(
                 MacAudioMessageContent(
                     audio: content.audio,
+                    messageId: message.id,
+                    chatId: message.chatId,
                     caption: content.caption,
                     playlist: audioPlaylist,
                     service: model.service,
@@ -1384,6 +1386,8 @@ struct MacMessageRow: View {
             player.stop()
             audioPlayer.toggle(
                 audio: content.audio,
+                messageId: message.id,
+                chatId: message.chatId,
                 service: model.service,
                 playlist: audioPlaylist,
             )

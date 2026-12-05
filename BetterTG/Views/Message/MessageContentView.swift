@@ -7,7 +7,7 @@ import TDLibKit
 
 struct MessageContentView: View {
     let customMessage: CustomMessage
-    let audioPlaylist: [Audio]
+    let audioPlaylist: [TelegramAudioPlaylistItem]
     let service: any TelegramService
     let onMediaTap: (Message?) -> Void
     var onContactTap: () -> Void = {}
@@ -61,7 +61,12 @@ struct MessageContentView: View {
                         onLocalPathResolved: onVoiceNoteLocalPathResolved,
                     )
                 case .messageAudio(let messageAudio):
-                    MessageAudioView(audio: messageAudio.audio, playlist: audioPlaylist)
+                    MessageAudioView(
+                        audio: messageAudio.audio,
+                        messageId: customMessage.id,
+                        chatId: customMessage.message.chatId,
+                        playlist: audioPlaylist,
+                    )
                 case .messageSticker(let messageSticker):
                     TelegramStickerView(
                         content: messageSticker,

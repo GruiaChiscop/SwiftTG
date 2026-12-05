@@ -117,14 +117,10 @@ struct MessageView: View {
             ).accessibilityDetails)
         }
         if let messageAudio = customMessage.messageAudio {
-            parts.append(telegramVoicePlaybackDescription(
-                duration: messageAudio.audio.duration,
-                elapsed: accessibilityPlaybackElapsed,
-            ))
+            // The duration is already read near the start ("duration 2:56"); only the progress
+            // is added here, as voice notes do. Buffering replaces "Playing" in the prefix.
+            parts.append("played \(telegramSpokenDuration(accessibilityPlaybackElapsed))")
             if audioPlayer.currentFileId == messageAudio.audio.audio.id {
-                if audioPlayer.isBuffering {
-                    parts.append("Buffering")
-                }
                 if let playbackError = audioPlayer.playbackError {
                     parts.append(playbackError)
                 }
@@ -215,11 +211,14 @@ struct MessageView: View {
         if let messageAudio = customMessage.messageAudio,
            audioPlayer.currentFileId == messageAudio.audio.audio.id
         {
-            if audioPlayer.isPlaying {
-                return "Playing"
+            if audioPlayer.isDownloadingFile {
+                return "Downloading"
             }
             if audioPlayer.isBuffering {
-                return "Downloading"
+                return "Buffering"
+            }
+            if audioPlayer.isPlaying {
+                return "Playing"
             }
         }
         if let messageVideoNote = customMessage.messageVideoNote,
@@ -408,7 +407,7 @@ struct MessageView: View {
         customMessage.messageVoiceNote != nil
     }
 
-    private var audioPlaylist: [Audio] {
+    private var audioPlaylist: [TelegramAudioPlaylistItem] {
         chatVM.audioPlaylist
     }
 
@@ -1348,6 +1347,8 @@ struct MessageView: View {
         Media.shared.stop()
         audioPlayer.toggle(
             audio: messageAudio.audio,
+            messageId: customMessage.id,
+            chatId: customMessage.message.chatId,
             service: chatVM.service,
             playlist: audioPlaylist,
         )

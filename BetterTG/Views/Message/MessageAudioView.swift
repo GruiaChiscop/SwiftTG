@@ -7,7 +7,9 @@ struct MessageAudioView: View {
     // MARK: Internal
 
     let audio: Audio
-    let playlist: [Audio]
+    let messageId: Int64
+    let chatId: Int64
+    let playlist: [TelegramAudioPlaylistItem]
 
     @State var player = TelegramAudioPlayer.shared
 
@@ -54,7 +56,7 @@ struct MessageAudioView: View {
         if isBuffering {
             let total = max(1, player.totalBytes)
             let percent = Int(Double(player.downloadedBytes) / Double(total) * 100)
-            return "Buffering \(min(100, max(0, percent)))%"
+            return "\(player.isDownloadingFile ? "Downloading" : "Buffering") \(min(100, max(0, percent)))%"
         }
         if isCurrent {
             return "\(telegramClockDuration(elapsed)) / \(telegramClockDuration(audio.duration))"
@@ -70,7 +72,7 @@ struct MessageAudioView: View {
         HStack(spacing: 10) {
             Button {
                 Media.shared.stop()
-                player.toggle(audio: audio, service: service, playlist: playlist)
+                player.toggle(audio: audio, messageId: messageId, chatId: chatId, service: service, playlist: playlist)
             } label: {
                 albumCover
             }

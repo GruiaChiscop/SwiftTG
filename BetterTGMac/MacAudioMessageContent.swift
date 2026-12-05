@@ -7,8 +7,10 @@ struct MacAudioMessageContent: View {
     // MARK: Internal
 
     let audio: Audio
+    let messageId: Int64
+    let chatId: Int64
     let caption: FormattedText
-    let playlist: [Audio]
+    let playlist: [TelegramAudioPlaylistItem]
     let service: any TelegramService
 
     @Bindable var player: TelegramAudioPlayer
@@ -21,7 +23,7 @@ struct MacAudioMessageContent: View {
                     systemImage: isPlaying ? "pause.fill" : "play.fill",
                 ) {
                     MacVoicePlayer.shared.stop()
-                    player.toggle(audio: audio, service: service, playlist: playlist)
+                    player.toggle(audio: audio, messageId: messageId, chatId: chatId, service: service, playlist: playlist)
                 }
                 .labelStyle(.iconOnly)
 

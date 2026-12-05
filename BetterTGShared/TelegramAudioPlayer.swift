@@ -1,10 +1,74 @@
 // TelegramAudioPlayer.swift
 
 @preconcurrency import AVFoundation
+import Combine
 import MediaPlayer
 import Observation
 import SwiftUI
 @preconcurrency import TDLibKit
+
+// MARK: - TelegramAudioPlaylistItem
+
+/// One audio message in the player's queue - the message id lets the queue grow past what the
+/// chat has loaded (`searchChatMessages`) and tell apart two messages sharing one file.
+struct TelegramAudioPlaylistItem: Equatable {
+    let chatId: Int64
+    let messageId: Int64
+    let audio: Audio
+
+    static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.chatId == rhs.chatId && lhs.messageId == rhs.messageId && lhs.audio.audio.id == rhs.audio.audio.id
+    }
+}
+
+// MARK: - TelegramAudioRepeatMode
+
+enum TelegramAudioRepeatMode: String, CaseIterable {
+    case off
+    case playlist
+    case track
+
+    var title: String {
+        switch self {
+        case .off: "Off"
+        case .playlist: "Playlist"
+        case .track: "Track"
+        }
+    }
+
+    var next: Self {
+        switch self {
+        case .off: .playlist
+        case .playlist: .track
+        case .track: .off
+        }
+    }
+}
+
+// MARK: - TelegramAudioPlaybackOrder
+
+/// `normal` is Telegram's: Next goes to the older message. `reversed` goes to the newer one.
+enum TelegramAudioPlaybackOrder: String, CaseIterable {
+    case normal
+    case reversed
+    case shuffle
+
+    var title: String {
+        switch self {
+        case .normal: "Normal"
+        case .reversed: "Reversed"
+        case .shuffle: "Shuffle"
+        }
+    }
+
+    var next: Self {
+        switch self {
+        case .normal: .reversed
+        case .reversed: .shuffle
+        case .shuffle: .normal
+        }
+    }
+}
 
 // MARK: - TelegramAudioPlayer
 
@@ -36,41 +100,81 @@ import SwiftUI
     var downloadedBytes: Int64 = 0
     var totalBytes: Int64 = 0
     var isBuffering = false
+    /// The whole file is downloading before playback (FLAC, or after streaming failed), as
+    /// opposed to buffering while streaming.
+    var isDownloadingFile = false
     var isDownloaded = false
     var isPlaying = false
     var playbackError: String?
-    private(set) var playlist = [Audio]()
+    private(set) var currentMessageId: Int64?
+    /// In play order (see `order`).
+    private(set) var playlist = [TelegramAudioPlaylistItem]()
+
+    var playbackRate: Float = TelegramAudioPlayer.storedRate {
+        didSet { UserDefaults.standard.set(playbackRate, forKey: Self.rateDefaultsKey) }
+    }
+
+    var repeatMode = TelegramAudioRepeatMode(
+        rawValue: UserDefaults.standard.string(forKey: TelegramAudioPlayer.repeatDefaultsKey) ?? "",
+    ) ?? .off {
+        didSet {
+            UserDefaults.standard.set(repeatMode.rawValue, forKey: Self.repeatDefaultsKey)
+            updateNowPlaying()
+        }
+    }
+
+    var order = TelegramAudioPlaybackOrder(
+        rawValue: UserDefaults.standard.string(forKey: TelegramAudioPlayer.orderDefaultsKey) ?? "",
+    ) ?? .normal {
+        didSet {
+            UserDefaults.standard.set(order.rawValue, forKey: Self.orderDefaultsKey)
+            rebuildPlayOrder()
+            updateNowPlaying()
+        }
+    }
 
     var canPlayNext: Bool {
         guard let currentPlaylistIndex else { return false }
-        return playlist.indices.contains(currentPlaylistIndex + 1)
+        return playlist.indices.contains(currentPlaylistIndex + 1) || canLoadMore
+            || (repeatMode == .playlist && playlist.count > 1)
     }
 
     var canPlayPrevious: Bool {
         guard let currentPlaylistIndex else { return false }
-        return currentPlaylistIndex > 0 || currentTime > 3
+        return currentPlaylistIndex > 0 || currentTime > 3 || (repeatMode == .playlist && playlist.count > 1)
     }
 
     var currentAudio: Audio? {
-        guard let currentFileId else { return nil }
-        return playlist.first { $0.audio.id == currentFileId }
+        guard let currentMessageId else { return nil }
+        return playlist.first { $0.messageId == currentMessageId }?.audio
     }
 
     func toggle(
         audio: Audio,
+        messageId: Int64,
+        chatId: Int64,
         service: any TelegramService,
-        playlist: [Audio] = [],
+        playlist: [TelegramAudioPlaylistItem] = [],
     ) {
-        configurePlaylist(playlist, current: audio)
+        let item = TelegramAudioPlaylistItem(chatId: chatId, messageId: messageId, audio: audio)
         self.service = service
-        if currentFileId != audio.audio.id {
-            prepare(audio: audio, service: service)
-            play()
+        if currentMessageId != messageId {
+            configurePlaylist(playlist, current: item)
+            start(item)
         } else if isPlaying {
             pause()
         } else {
             play()
         }
+    }
+
+    func cyclePlaybackRate() {
+        playbackRate = TelegramVoicePlaybackRateSettings.next(after: playbackRate)
+        player?.defaultRate = playbackRate
+        if isPlaying {
+            player?.rate = playbackRate
+        }
+        updateNowPlaying()
     }
 
     func togglePlayback() {
@@ -85,12 +189,7 @@ import SwiftUI
     }
 
     func playNext() {
-        guard let currentPlaylistIndex,
-              playlist.indices.contains(currentPlaylistIndex + 1),
-              let service
-        else { return }
-        prepare(audio: playlist[currentPlaylistIndex + 1], service: service)
-        play()
+        Task { await advance(automatically: false) }
     }
 
     func playPrevious() {
@@ -98,15 +197,17 @@ import SwiftUI
             seek(to: 0)
             return
         }
-        guard let currentPlaylistIndex,
-              currentPlaylistIndex > 0,
-              let service
-        else {
+        guard let currentPlaylistIndex else {
             seek(to: 0)
             return
         }
-        prepare(audio: playlist[currentPlaylistIndex - 1], service: service)
-        play()
+        if currentPlaylistIndex > 0 {
+            start(playlist[currentPlaylistIndex - 1])
+        } else if repeatMode == .playlist, let last = playlist.last, playlist.count > 1 {
+            start(last)
+        } else {
+            seek(to: 0)
+        }
     }
 
     func seekBackward() {
@@ -124,6 +225,8 @@ import SwiftUI
     func stop() {
         resetPlayback()
         playlist.removeAll()
+        chronological.removeAll()
+        currentMessageId = nil
         service = nil
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
         #if os(macOS)
@@ -143,10 +246,110 @@ import SwiftUI
     @ObservationIgnored private var timeControlObservation: NSKeyValueObservation?
     @ObservationIgnored private var registeredRemoteCommands = false
     @ObservationIgnored private var itemStatusObservation: NSKeyValueObservation?
+    @ObservationIgnored private var fallbackProgress: AnyCancellable?
+    /// Every known audio message of the chat, oldest first; `playlist` is this in play order.
+    @ObservationIgnored private var chronological = [TelegramAudioPlaylistItem]()
+    @ObservationIgnored private var isLoadingMore = false
+    @ObservationIgnored private var reachedOldest = false
+    @ObservationIgnored private var reachedNewest = false
+
+    private static let rateDefaultsKey = "BetterTG.audioPlayback.rate"
+    private static let repeatDefaultsKey = "BetterTG.audioPlayback.repeat"
+    private static let orderDefaultsKey = "BetterTG.audioPlayback.order"
+
+    private static var storedRate: Float {
+        let stored = UserDefaults.standard.float(forKey: rateDefaultsKey)
+        return TelegramVoicePlaybackRateSettings.presets.contains(stored) ? stored : 1
+    }
+
+    /// More of the chat's audio can still be fetched in the direction Next goes.
+    private var canLoadMore: Bool {
+        guard service != nil, !chronological.isEmpty else { return false }
+        switch order {
+        case .normal: return !reachedOldest
+        case .reversed: return !reachedNewest
+        case .shuffle: return false
+        }
+    }
 
     private var currentPlaylistIndex: Int? {
-        guard let currentFileId else { return nil }
-        return playlist.firstIndex { $0.audio.id == currentFileId }
+        guard let currentMessageId else { return nil }
+        return playlist.firstIndex { $0.messageId == currentMessageId }
+    }
+
+    private func start(_ item: TelegramAudioPlaylistItem) {
+        guard let service else { return }
+        currentMessageId = item.messageId
+        prepare(audio: item.audio, service: service)
+        play()
+    }
+
+    /// Next, or the end of a track: the next item in play order, fetching more of the chat's
+    /// audio first when the known list runs out, then wrapping round for Repeat Playlist.
+    private func advance(automatically: Bool) async {
+        if automatically, repeatMode == .track {
+            seek(to: 0)
+            play()
+            return
+        }
+        guard let index = currentPlaylistIndex else { return }
+        if !playlist.indices.contains(index + 1), canLoadMore {
+            await loadMore()
+        }
+        guard let index = currentPlaylistIndex else { return }
+        if playlist.indices.contains(index + 1) {
+            start(playlist[index + 1])
+        } else if repeatMode == .playlist, let first = playlist.first, playlist.count > 1 || automatically {
+            start(first)
+        } else if automatically {
+            isPlaying = false
+            isBuffering = false
+            currentTime = duration
+            updateNowPlaying()
+        }
+    }
+
+    private func loadMore() async {
+        guard !isLoadingMore, let service, let oldest = chronological.first, let newest = chronological.last
+        else { return }
+        isLoadingMore = true
+        defer { isLoadingMore = false }
+        let older = order == .normal
+        let result = try? await service.searchChatMessages(
+            chatId: oldest.chatId,
+            filter: .searchMessagesFilterAudio,
+            fromMessageId: older ? oldest.messageId : newest.messageId,
+            limit: older ? 20 : 21,
+            offset: older ? 0 : -20,
+            query: "",
+            senderId: nil,
+            topicId: nil,
+        )
+        let known = Set(chronological.map(\.messageId))
+        let found = (result?.messages ?? []).compactMap { message -> TelegramAudioPlaylistItem? in
+            guard case .messageAudio(let content) = message.content, !known.contains(message.id) else { return nil }
+            return TelegramAudioPlaylistItem(chatId: message.chatId, messageId: message.id, audio: content.audio)
+        }
+        let added = found.filter { older ? $0.messageId < oldest.messageId : $0.messageId > newest.messageId }
+        audioTrace("loaded \(added.count) more audio messages (\(older ? "older" : "newer"))")
+        guard !added.isEmpty else {
+            if older { reachedOldest = true } else { reachedNewest = true }
+            return
+        }
+        chronological = (chronological + added).sorted { $0.messageId < $1.messageId }
+        rebuildPlayOrder()
+    }
+
+    private func rebuildPlayOrder() {
+        switch order {
+        case .normal:
+            playlist = chronological.reversed()
+        case .reversed:
+            playlist = chronological
+        case .shuffle:
+            let current = chronological.filter { $0.messageId == currentMessageId }
+            playlist = current + chronological.filter { $0.messageId != currentMessageId }.shuffled()
+        }
     }
 
     private var currentSeconds: Double {
@@ -161,6 +364,8 @@ import SwiftUI
         resourceLoader = nil
         fallbackTask?.cancel()
         fallbackTask = nil
+        fallbackProgress = nil
+        isDownloadingFile = false
         player = nil
         currentFileId = nil
         currentTime = 0
@@ -278,33 +483,25 @@ import SwiftUI
             queue: .main,
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                guard self?.currentFileId == fileId else { return }
-                if self?.canPlayNext == true {
-                    self?.playNext()
-                } else {
-                    self?.isPlaying = false
-                    self?.isBuffering = false
-                    self?.currentTime = self?.duration ?? 0
-                    self?.updateNowPlaying()
-                }
+                guard let self, currentFileId == fileId else { return }
+                await advance(automatically: true)
             }
         }
     }
 
-    private func configurePlaylist(_ proposedPlaylist: [Audio], current audio: Audio) {
-        var unique = [Audio]()
-        var seenFileIds = Set<Int>()
-        for item in proposedPlaylist where seenFileIds.insert(item.audio.id).inserted {
+    private func configurePlaylist(_ proposedPlaylist: [TelegramAudioPlaylistItem], current: TelegramAudioPlaylistItem) {
+        var unique = [TelegramAudioPlaylistItem]()
+        var seen = Set<Int64>()
+        for item in proposedPlaylist + [current] where item.chatId == current.chatId
+            && seen.insert(item.messageId).inserted
+        {
             unique.append(item)
         }
-        // Callers pass the chat's audio oldest first; Telegram (iOS and Android) plays the other
-        // way round - Next, and auto-advance at the end of a track, go to the older message.
-        playlist =
-            if unique.contains(where: { $0.audio.id == audio.audio.id }) {
-                unique.reversed()
-            } else {
-                [audio]
-            }
+        chronological = unique.sorted { $0.messageId < $1.messageId }
+        reachedOldest = false
+        reachedNewest = false
+        currentMessageId = current.messageId
+        rebuildPlayOrder()
     }
 
     private func play() {
@@ -314,7 +511,9 @@ import SwiftUI
         try? session.setCategory(.playback, mode: .default, options: [])
         try? session.setActive(true)
         #endif
+        player.defaultRate = playbackRate
         player.play()
+        player.rate = playbackRate
         isPlaying = true
         updateNowPlaying()
     }
@@ -345,7 +544,8 @@ import SwiftUI
             MPMediaItemPropertyTitle: telegramAudioTitle(audio),
             MPMediaItemPropertyPlaybackDuration: Double(audio.duration),
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentSeconds,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(playbackRate) : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(playbackRate),
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
         ]
         if !audio.performer.isEmpty {
@@ -390,6 +590,16 @@ import SwiftUI
         resourceLoader = nil
         player = nil
         isBuffering = true
+        isDownloadingFile = true
+        // Keeps the buffering percentage moving while the whole file downloads.
+        fallbackProgress = service.filePublisher(fileId: fileId)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] file in
+                Task { @MainActor [weak self] in
+                    guard let self, currentFileId == fileId else { return }
+                    updateDownloadState(file)
+                }
+            }
         fallbackTask = Task { [weak self] in
             do {
                 let file = try await service.downloadFile(
@@ -403,6 +613,8 @@ import SwiftUI
                 await MainActor.run { [weak self] in
                     guard let self, currentFileId == fileId else { return }
                     fallbackTask = nil
+                    fallbackProgress = nil
+                    isDownloadingFile = false
                     updateDownloadState(file)
                     guard file.local.isDownloadingCompleted, !file.local.path.isEmpty else {
                         playbackError = "Audio download failed"
@@ -423,6 +635,8 @@ import SwiftUI
                 await MainActor.run { [weak self] in
                     guard let self, currentFileId == fileId else { return }
                     fallbackTask = nil
+                    fallbackProgress = nil
+                    isDownloadingFile = false
                     playbackError = error.localizedDescription
                     isBuffering = false
                     isPlaying = false
@@ -582,7 +796,32 @@ struct TelegramAudioPlayerBar: View {
                     .labelStyle(.iconOnly)
                 }
                 .padding(.horizontal, 12)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+
+                HStack(spacing: 16) {
+                    Button(TelegramVoicePlaybackRateSettings.title(for: player.playbackRate)) {
+                        player.cyclePlaybackRate()
+                    }
+                    .accessibilityLabel("Playback Speed")
+                    .accessibilityValue(TelegramVoicePlaybackRateSettings.title(for: player.playbackRate))
+
+                    Button("Order", systemImage: orderSymbol) {
+                        player.order = player.order.next
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityValue(player.order.title)
+
+                    Button("Repeat", systemImage: repeatSymbol) {
+                        player.repeatMode = player.repeatMode.next
+                    }
+                    .labelStyle(.iconOnly)
+                    .accessibilityValue(player.repeatMode.title)
+
+                    Spacer()
+                }
+                .font(.footnote.weight(.semibold))
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             }
             .background(.bar)
             .accessibilityElement(children: .contain)
@@ -593,4 +832,19 @@ struct TelegramAudioPlayerBar: View {
     // MARK: Private
 
     @State private var player = TelegramAudioPlayer.shared
+
+    private var orderSymbol: String {
+        switch player.order {
+        case .normal: "arrow.down"
+        case .reversed: "arrow.up"
+        case .shuffle: "shuffle"
+        }
+    }
+
+    private var repeatSymbol: String {
+        switch player.repeatMode {
+        case .off, .playlist: "repeat"
+        case .track: "repeat.1"
+        }
+    }
 }
