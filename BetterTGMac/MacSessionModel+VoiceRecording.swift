@@ -10,7 +10,7 @@ extension MacSessionModel {
               editingMessage == nil, let openedChatId
         else { return }
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
-            messageActionError = "Microphone access is required to record a voice message."
+            messageActionError = String(localized: .macMicrophoneRequired)
             return
         }
 
@@ -20,7 +20,7 @@ extension MacSessionModel {
         do {
             try recorder.start(warmupDuration: 0)
         } catch {
-            messageActionError = "Voice recording could not start: \(error.localizedDescription)"
+            messageActionError = String(localized: .macVoiceRecordingStartFailed(error.localizedDescription))
             return
         }
 
@@ -87,7 +87,7 @@ extension MacSessionModel {
         do {
             duration = try max(1, Int(ceil(recorder.stopAndWrite(to: url))))
         } catch {
-            messageActionError = "Voice recording could not be finalised: \(error.localizedDescription)"
+            messageActionError = String(localized: .macVoiceRecordingFinaliseFailed(error.localizedDescription))
             cancelVoiceRecording()
             return
         }
@@ -121,7 +121,7 @@ extension MacSessionModel {
                 replyingToMessage = nil
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "Voice message couldn't be sent: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatVoiceMessageSendFailed(telegramErrorDescription(error)))
             }
         }
     }

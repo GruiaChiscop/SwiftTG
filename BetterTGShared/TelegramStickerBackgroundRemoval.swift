@@ -18,9 +18,9 @@ enum TelegramStickerBackgroundRemoval {
         var errorDescription: String? {
             switch self {
             case .noSubjectFound:
-                "Couldn't find anything to cut out of this photo."
+                String(localized: .stickerBackgroundCouldntFindAnythingToCut)
             case .renderingFailed:
-                "Couldn't process this photo."
+                String(localized: .stickerBackgroundCouldntProcessThisPhoto)
             }
         }
     }

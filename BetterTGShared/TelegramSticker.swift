@@ -57,7 +57,7 @@ struct TelegramStickerPresentation: Equatable {
     let kind: TelegramStickerKind
 
     var accessibilityLabel: String {
-        emoji.isEmpty ? "Sticker" : "Sticker \(emoji)"
+        String(localized: emoji.isEmpty ? .stickerLabel : .stickerLabelEmoji(emoji))
     }
 
     var isEditable: Bool {
@@ -65,12 +65,12 @@ struct TelegramStickerPresentation: Equatable {
     }
 
     func pickerAccessibilityLabel(packTitle: String?) -> String {
-        var parts = [isPremium ? "Premium sticker" : "Sticker"]
+        var parts = [String(localized: isPremium ? .stickerPremium : .stickerLabel)]
         if !emoji.isEmpty {
             parts.append(emoji)
         }
         if let packTitle, !packTitle.isEmpty {
-            parts.append("from \(packTitle)")
+            parts.append(String(localized: .stickerFromPack(packTitle)))
         }
         return parts.joined(separator: ", ")
     }

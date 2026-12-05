@@ -57,5 +57,5 @@ func telegramIsSavedMessages(entityUserId: Int64?, currentUserId: Int64?) -> Boo
 /// "Saved Messages" when `isSavedMessages`, otherwise the chat's real title - TDLib doesn't
 /// special-case the chat with yourself, so every client overrides this client-side.
 func telegramDisplayTitle(title: String, isSavedMessages: Bool) -> String {
-    isSavedMessages ? "Saved Messages" : title
+    isSavedMessages ? String(localized: .savedMessagesTitle) : title
 }

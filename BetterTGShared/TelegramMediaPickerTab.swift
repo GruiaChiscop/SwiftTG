@@ -12,8 +12,8 @@ enum TelegramMediaPickerTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .stickers: "Stickers"
-        case .gifs: "GIFs"
+        case .stickers: String(localized: .mediaPickerTabStickers)
+        case .gifs: String(localized: .mediaPickerTabGifs)
         }
     }
 

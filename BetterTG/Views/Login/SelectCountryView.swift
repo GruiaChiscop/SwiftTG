@@ -33,12 +33,12 @@ struct SelectCountryView: View {
             }
             .background(.black)
             .contentMargins(.top, 0, for: .scrollContent)
-            .navigationTitle("Country")
+            .navigationTitle(Text(.loginCountryTitle))
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always))
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") {
+                    Button(.commonCancel) {
                         showSelectCountryView.toggle()
                     }
                 }

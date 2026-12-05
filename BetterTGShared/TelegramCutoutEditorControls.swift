@@ -11,7 +11,7 @@ struct TelegramCutoutEditorControls: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            Picker("Mask tool", selection: $editorState.mode) {
+            Picker(String(localized: .cutoutControlsMaskTool), selection: $editorState.mode) {
                 ForEach(TelegramCutoutMaskMode.allCases) { mode in
                     Text(mode.title)
                         .tag(mode)
@@ -19,12 +19,12 @@ struct TelegramCutoutEditorControls: View {
             }
             .pickerStyle(.segmented)
 
-            LabeledContent("Brush size") {
+            LabeledContent(String(localized: .cutoutControlsBrushSize)) {
                 Slider(value: $editorState.brushWidth, in: 0.02...0.25)
                     .frame(minWidth: 140)
             }
 
-            Text("Mask edits: \(editorState.strokes.count)")
+            Text(.cutoutControlsMaskEdits(editorState.strokes.count))
                 .foregroundStyle(.secondary)
 
             ViewThatFits(in: .horizontal) {
@@ -42,12 +42,12 @@ struct TelegramCutoutEditorControls: View {
     // MARK: Private
 
     @ViewBuilder private var actionButtons: some View {
-        Button("Undo Mask Edit", systemImage: "arrow.uturn.backward", action: editorState.undo)
+        Button(.cutoutControlsUndoMaskEdit, systemImage: "arrow.uturn.backward", action: editorState.undo)
             .disabled(!editorState.canUndo)
-        Button("Redo Mask Edit", systemImage: "arrow.uturn.forward", action: editorState.redo)
+        Button(.cutoutControlsRedoMaskEdit, systemImage: "arrow.uturn.forward", action: editorState.redo)
             .disabled(!editorState.canRedo)
-        Button("Reset Mask Edits", systemImage: "arrow.counterclockwise", action: editorState.resetEdits)
+        Button(.cutoutControlsResetMaskEdits, systemImage: "arrow.counterclockwise", action: editorState.resetEdits)
             .disabled(!editorState.canReset)
-        Button("Choose Different Photo", systemImage: "photo", action: chooseDifferentPhoto)
+        Button(.cutoutControlsChooseDifferentPhoto, systemImage: "photo", action: chooseDifferentPhoto)
     }
 }

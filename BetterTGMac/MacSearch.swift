@@ -128,7 +128,7 @@ extension MacSessionModel {
                     title = resolvedTitle
                     titles[message.chatId] = resolvedTitle
                 } else {
-                    title = "Chat"
+                    title = String(localized: .macSearchFallbackChat)
                 }
                 messageResults.append(.init(message: message, chatTitle: title))
             }

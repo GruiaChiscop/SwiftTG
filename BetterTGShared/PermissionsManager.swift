@@ -84,9 +84,9 @@ enum LocationAccessError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .accessDenied:
-            "Location access was denied. Turn it on in Settings to share your location."
+            String(localized: .permissionsLocationAccessWasDeniedTurn)
         case .noLocationReturned:
-            "Couldn't determine your location."
+            String(localized: .permissionsCouldntDetermineYourLocation)
         }
     }
 }

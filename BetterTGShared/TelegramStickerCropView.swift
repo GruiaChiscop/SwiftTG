@@ -43,9 +43,9 @@ struct TelegramStickerCropView: View {
             accessibleControls
 
             VStack(spacing: 12) {
-                Button("Use This Photo") { commitCrop() }
+                Button(.stickerCropUseThisPhoto) { commitCrop() }
                     .buttonStyle(.borderedProminent)
-                Button("Choose a Different Photo", role: .cancel) { onChooseDifferentPhoto() }
+                Button(.stickerCropChooseADifferentPhoto, role: .cancel) { onChooseDifferentPhoto() }
             }
 
             Spacer()
@@ -109,12 +109,22 @@ struct TelegramStickerCropView: View {
 
     private var cropSummary: String {
         let zoomPercent = Int((zoom * 100).rounded())
-        let horizontal = offset.width < -0.05 ? "left" : (offset.width > 0.05 ? "right" : nil)
-        let vertical = offset.height < -0.05 ? "up" : (offset.height > 0.05 ? "down" : nil)
-        let pan = [vertical, horizontal].compactMap(\.self).joined(separator: " and ")
-        return pan.isEmpty
-            ? "Zoom \(zoomPercent) percent, centered"
-            : "Zoom \(zoomPercent) percent, panned \(pan)"
+        let horizontal = offset.width < -0.05 ? -1 : (offset.width > 0.05 ? 1 : 0)
+        let vertical = offset.height < -0.05 ? -1 : (offset.height > 0.05 ? 1 : 0)
+        // One full sentence per pan direction, so translations needn't glue "up" + "and" + "left".
+        let resource: LocalizedStringResource =
+            switch (vertical, horizontal) {
+            case (-1, -1): .stickerCropPannedUpLeft(zoomPercent)
+            case (-1, 1): .stickerCropPannedUpRight(zoomPercent)
+            case (1, -1): .stickerCropPannedDownLeft(zoomPercent)
+            case (1, 1): .stickerCropPannedDownRight(zoomPercent)
+            case (-1, _): .stickerCropPannedUp(zoomPercent)
+            case (1, _): .stickerCropPannedDown(zoomPercent)
+            case (_, -1): .stickerCropPannedLeft(zoomPercent)
+            case (_, 1): .stickerCropPannedRight(zoomPercent)
+            default: .stickerCropCentered(zoomPercent)
+            }
+        return String(localized: resource)
     }
 
     private var magnificationGesture: some Gesture {
@@ -159,7 +169,7 @@ struct TelegramStickerCropView: View {
         let imageAspectRatio = imagePixelSize.width > 0 ? imagePixelSize.height / imagePixelSize.width : 1
         let displayHeight = displayWidth * imageAspectRatio
 
-        return Image(currentImage, scale: 1, label: Text("Photo"))
+        return Image(currentImage, scale: 1, label: Text(.stickerCropPhoto))
             .resizable()
             .frame(width: displayWidth, height: displayHeight)
             .offset(x: -rect.minX * displayWidth, y: -rect.minY * displayHeight)
@@ -169,7 +179,7 @@ struct TelegramStickerCropView: View {
             .contentShape(Rectangle())
             .gesture(SimultaneousGesture(magnificationGesture, dragGesture))
             .accessibilityElement()
-            .accessibilityLabel("Sticker crop preview")
+            .accessibilityLabel(Text(.stickerCropStickerCropPreview))
             .accessibilityValue(cropSummary)
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -181,9 +191,9 @@ struct TelegramStickerCropView: View {
     }
 
     private var aspectRatioControls: some View {
-        Picker("Aspect Ratio", selection: $aspectRatioOption) {
-            Text("Square").tag(AspectRatioOption.square)
-            Text("Original").tag(AspectRatioOption.original)
+        Picker(String(localized: .stickerCropAspectRatio), selection: $aspectRatioOption) {
+            Text(.stickerCropSquare).tag(AspectRatioOption.square)
+            Text(.stickerCropOriginal).tag(AspectRatioOption.original)
         }
         .pickerStyle(.segmented)
         .onChange(of: aspectRatioOption) {
@@ -196,11 +206,11 @@ struct TelegramStickerCropView: View {
 
     private var transformControls: some View {
         HStack {
-            Button("Rotate") { rotate() }
+            Button(.stickerCropRotate) { rotate() }
             Spacer()
-            Button("Mirror") { mirror() }
+            Button(.stickerCropMirror) { mirror() }
             Spacer()
-            Button("Reset") { reset() }
+            Button(.stickerCropReset) { reset() }
         }
     }
 
@@ -209,14 +219,14 @@ struct TelegramStickerCropView: View {
             if isRemovingBackground {
                 ProgressView()
             } else {
-                Button("Remove Background") { removeBackground() }
+                Button(.stickerCropRemoveBackground) { removeBackground() }
             }
         }
         .alert(
-            "Couldn't Remove Background",
+            Text(.stickerCropCouldntRemoveBackground),
             isPresented: backgroundRemovalErrorIsPresented,
         ) {
-            Button("OK") {}
+            Button(.commonOK) {}
         } message: {
             Text(backgroundRemovalErrorMessage ?? "")
         }
@@ -225,19 +235,19 @@ struct TelegramStickerCropView: View {
     private var accessibleControls: some View {
         VStack(spacing: 12) {
             HStack {
-                Button("Zoom Out") { adjustZoom(by: -zoomStep) }
+                Button(.stickerCropZoomOut) { adjustZoom(by: -zoomStep) }
                 Spacer()
-                Button("Zoom In") { adjustZoom(by: zoomStep) }
+                Button(.stickerCropZoomIn) { adjustZoom(by: zoomStep) }
             }
             HStack {
-                Button("Move Left") { adjustOffset(dx: -panStep, dy: 0) }
+                Button(.stickerCropMoveLeft) { adjustOffset(dx: -panStep, dy: 0) }
                 Spacer()
-                Button("Move Right") { adjustOffset(dx: panStep, dy: 0) }
+                Button(.stickerCropMoveRight) { adjustOffset(dx: panStep, dy: 0) }
             }
             HStack {
-                Button("Move Up") { adjustOffset(dx: 0, dy: -panStep) }
+                Button(.stickerCropMoveUp) { adjustOffset(dx: 0, dy: -panStep) }
                 Spacer()
-                Button("Move Down") { adjustOffset(dx: 0, dy: panStep) }
+                Button(.stickerCropMoveDown) { adjustOffset(dx: 0, dy: panStep) }
             }
         }
     }

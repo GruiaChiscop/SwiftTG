@@ -19,12 +19,12 @@ struct TelegramStickerSuggestionBar<Preview: View>: View {
     var body: some View {
         Group {
             if isLoading {
-                ProgressView("Loading sticker suggestions")
+                ProgressView(.stickerSuggestionsLoadingStickerSuggestions)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal)
             } else if !stickers.isEmpty {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Sticker Suggestions")
+                    Text(.stickerSuggestionsStickerSuggestions)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .accessibilityAddTraits(.isHeader)
@@ -100,24 +100,24 @@ struct TelegramStickerSuggestionBar<Preview: View>: View {
         .accessibilityLabel(presentation.accessibilityLabel)
         .contextMenu {
             if let packReference {
-                Button("View Sticker Pack", systemImage: "square.stack.3d.up") {
+                Button(.stickerSuggestionsViewStickerPack, systemImage: "square.stack.3d.up") {
                     selectedPack = packReference
                 }
             }
 
             Button(
-                isFavorite ? "Remove from Favourites" : "Add to Favourites",
+                isFavorite ? String(localized: .stickerRemoveFromFavourites) : String(localized: .stickerAddToFavourites),
                 systemImage: isFavorite ? "star.slash" : "star",
             ) {
                 favoriteMutation = sticker
             }
         }
-        .accessibilityAction(named: isFavorite ? "Remove from Favourites" : "Add to Favourites") {
+        .accessibilityAction(named: isFavorite ? String(localized: .stickerRemoveFromFavourites) : String(localized: .stickerAddToFavourites)) {
             favoriteMutation = sticker
         }
 
         if let packReference {
-            button.accessibilityAction(named: "View Sticker Pack") {
+            button.accessibilityAction(named: Text(.stickerSuggestionsViewStickerPack)) {
                 selectedPack = packReference
             }
         } else {
@@ -182,7 +182,7 @@ struct TelegramStickerSuggestionBar<Preview: View>: View {
         } catch is CancellationError {
             return
         } catch {
-            showError("Sticker couldn't be sent: \(telegramErrorDescription(error))")
+            showError(String(localized: .stickerSendFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -202,7 +202,7 @@ struct TelegramStickerSuggestionBar<Preview: View>: View {
         } catch is CancellationError {
             return
         } catch {
-            showError("Favourites couldn't be updated: \(telegramErrorDescription(error))")
+            showError(String(localized: .stickerFavouritesUpdateFailed(telegramErrorDescription(error))))
         }
     }
 

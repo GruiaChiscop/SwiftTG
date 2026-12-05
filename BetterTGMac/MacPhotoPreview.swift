@@ -13,11 +13,11 @@ struct MacPhotoPreview: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Photo")
+                Text(.macMediaViewerPhoto)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
+                Button(.albumViewerClose, systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.cancelAction)
             }
@@ -27,7 +27,9 @@ struct MacPhotoPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(minWidth: 320, minHeight: 240)
-                    .accessibilityLabel(caption.isEmpty ? "Photo" : "Photo: \(caption)")
+                    .accessibilityLabel(caption.isEmpty
+                        ? String(localized: .macMediaViewerPhoto)
+                        : String(localized: .macMediaViewerPhotoCaption(caption)))
             }
 
             if !caption.isEmpty {

@@ -10,8 +10,8 @@ enum TelegramEditorOverlayPickerSection: String, CaseIterable, Identifiable, Sen
 
     var title: String {
         switch self {
-        case .stickers: "Stickers"
-        case .gifs: "GIFs"
+        case .stickers: String(localized: .editorOverlayStickers)
+        case .gifs: String(localized: .editorOverlayGifs)
         }
     }
 
@@ -24,8 +24,8 @@ enum TelegramEditorOverlayPickerSection: String, CaseIterable, Identifiable, Sen
 
     var searchPrompt: String {
         switch self {
-        case .stickers: "Search stickers"
-        case .gifs: "Search GIFs"
+        case .stickers: String(localized: .editorOverlaySearchStickers)
+        case .gifs: String(localized: .editorOverlaySearchGifs)
         }
     }
 }

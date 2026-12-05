@@ -154,8 +154,8 @@ extension MacSessionModel {
         }
         if succeededCount < chatIds.count {
             messageActionError = succeededCount == 0
-                ? "This message couldn't be forwarded."
-                : "The message couldn't be forwarded to all the selected chats."
+                ? String(localized: .chatForwardFailed)
+                : String(localized: .chatForwardPartiallyFailed)
         }
         return succeededCount == chatIds.count
     }

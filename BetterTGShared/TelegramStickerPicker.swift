@@ -94,7 +94,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                         }
 
                         if normalizedQuery.isEmpty, selectedEmojiCategory == nil {
-                            Button("Create Sticker", systemImage: "plus") {
+                            Button(.stickerPickerCreateSticker, systemImage: "plus") {
                                 showsCreationComposer = true
                             }
                             .buttonStyle(.bordered)
@@ -132,10 +132,10 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
             }
         }
         .refreshable { await loadLibrary(force: true) }
-        .alert("Telegram Premium Required", isPresented: $showsPremiumRequiredAlert) {
-            Button("OK", role: .cancel) {}
+        .alert(Text(.stickerPickerTelegramPremiumRequired), isPresented: $showsPremiumRequiredAlert) {
+            Button(.commonOK, role: .cancel) {}
         } message: {
-            Text("Telegram Premium is required to send this sticker.")
+            Text(.stickerPickerTelegramPremiumIsRequiredTo)
         }
         .sheet(isPresented: $showsCreationComposer) {
             TelegramStickerCreationComposerView(service: service) { _ in
@@ -215,15 +215,15 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
 
     @ViewBuilder private var libraryContent: some View {
         if isLoadingLibrary, !hasLoadedLibrary {
-            ProgressView("Loading stickers")
+            ProgressView(.stickerPickerLoadingStickers)
         } else {
             if let peerStickerSet, !peerStickerSet.stickers.isEmpty {
-                sectionHeading("\(peerStickerSet.title) · Group Stickers")
+                sectionHeading(String(localized: .stickerPickerGroupStickers(peerStickerSet.title)))
                 stickerGrid(peerStickerSet.stickers)
             }
 
             if !trendingStickerSets.isEmpty {
-                sectionHeading("Featured Sticker Packs")
+                sectionHeading(String(localized: .stickerPickerFeatured))
                 LazyVStack(spacing: 8) {
                     ForEach(trendingStickerSets) { stickerSet in
                         TelegramStickerSetPickerRow(
@@ -238,31 +238,31 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
             }
 
             if !favoriteStickers.isEmpty {
-                sectionHeading("Favourites")
+                sectionHeading(String(localized: .stickerPickerFavourites))
                 stickerGrid(favoriteStickers)
             }
 
             if !recentStickers.isEmpty {
                 HStack {
-                    sectionHeading("Recent")
+                    sectionHeading(String(localized: .stickerPickerRecent))
                     Spacer()
-                    Button("Clear", role: .destructive) {
+                    Button(.stickerPickerClear, role: .destructive) {
                         showsClearRecentConfirmation = true
                     }
-                    .alert("Clear Recent Stickers?", isPresented: $showsClearRecentConfirmation) {
-                        Button("Clear", role: .destructive) {
+                    .alert(Text(.stickerPickerClearRecentStickers), isPresented: $showsClearRecentConfirmation) {
+                        Button(.stickerPickerClear, role: .destructive) {
                             Task { await clearRecentStickers() }
                         }
-                        Button("Cancel", role: .cancel) {}
+                        Button(.commonCancel, role: .cancel) {}
                     } message: {
-                        Text("This empties your Recent stickers list.")
+                        Text(.stickerPickerThisEmptiesYourRecentStickers)
                     }
                 }
                 stickerGrid(recentStickers, allowsRemovingFromRecent: true)
             }
 
             if !stickerSets.isEmpty {
-                sectionHeading("Sticker Packs")
+                sectionHeading(String(localized: .stickerPickerPacks))
                 LazyVStack(spacing: 8) {
                     ForEach(stickerSets) { stickerSet in
                         TelegramStickerSetPickerRow(
@@ -284,9 +284,9 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                feedbackMessage == nil
             {
                 ContentUnavailableView(
-                    "No Stickers",
+                    String(localized: .stickerPickerNoStickers),
                     systemImage: "face.smiling",
-                    description: Text("Install a sticker pack in Telegram, or search for a sticker."),
+                    description: Text(.stickerPickerInstallAStickerPackIn),
                 )
                 .frame(maxWidth: .infinity)
             }
@@ -295,13 +295,13 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
 
     @ViewBuilder private var searchContent: some View {
         if isSearching {
-            ProgressView("Searching stickers")
+            ProgressView(.stickerPickerSearchingStickers)
         } else if searchResults.isEmpty, feedbackMessage == nil {
             if let selectedEmojiCategory {
                 ContentUnavailableView(
-                    "No Stickers",
+                    String(localized: .stickerPickerNoStickers),
                     systemImage: "face.smiling",
-                    description: Text("No stickers were found in \(selectedEmojiCategory.name)."),
+                    description: Text(String(localized: .stickerPickerNoneInCategory(selectedEmojiCategory.name))),
                 )
                 .frame(maxWidth: .infinity)
             } else {
@@ -309,7 +309,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                     .frame(maxWidth: .infinity)
             }
         } else if !searchResults.isEmpty {
-            sectionHeading(selectedEmojiCategory?.name ?? "Search Results")
+            sectionHeading(selectedEmojiCategory?.name ?? String(localized: .stickerPickerSearchResults))
             stickerGrid(searchResults)
         }
     }
@@ -353,21 +353,21 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 ))
                 .contextMenu {
                     if let packReference {
-                        Button("View Sticker Pack", systemImage: "square.stack.3d.up") {
+                        Button(.stickerPickerViewStickerPack, systemImage: "square.stack.3d.up") {
                             selectedStickerPackReference = packReference
                         }
                     }
 
-                    Button("Send Silently", systemImage: "bell.slash") {
+                    Button(.stickerPickerSendSilently, systemImage: "bell.slash") {
                         send(sticker, disableNotification: true)
                     }
 
-                    Button("Schedule Send…", systemImage: "clock") {
+                    Button(.stickerPickerScheduleSend, systemImage: "clock") {
                         stickerToSchedule = TelegramScheduledSticker(sticker: sticker)
                     }
 
                     Button(
-                        isFavorite ? "Remove from Favourites" : "Add to Favourites",
+                        isFavorite ? String(localized: .stickerRemoveFromFavourites) : String(localized: .stickerAddToFavourites),
                         systemImage: isFavorite ? "star.slash" : "star",
                     ) {
                         toggleFavorite(sticker)
@@ -375,7 +375,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                     .disabled(mutatingStickerFileId != nil)
 
                     if allowsRemovingFromRecent {
-                        Button("Remove from Recent", systemImage: "trash", role: .destructive) {
+                        Button(.stickerPickerRemoveFromRecent, systemImage: "trash", role: .destructive) {
                             removeFromRecent(sticker)
                         }
                         .disabled(mutatingStickerFileId != nil)
@@ -387,21 +387,21 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 .accessibilityActions {
                     // SwiftUI presents custom actions in reverse declaration order.
                     if allowsRemovingFromRecent {
-                        Button("Remove from Recent") { removeFromRecent(sticker) }
+                        Button(.stickerPickerRemoveFromRecent) { removeFromRecent(sticker) }
                             .disabled(mutatingStickerFileId != nil)
                     }
-                    Button(isFavorite ? "Remove from Favourites" : "Add to Favourites") {
+                    Button(isFavorite ? String(localized: .stickerRemoveFromFavourites) : String(localized: .stickerAddToFavourites)) {
                         toggleFavorite(sticker)
                     }
                     .disabled(mutatingStickerFileId != nil)
-                    Button("Send Later") {
+                    Button(.stickerPickerSendLater) {
                         stickerToSchedule = TelegramScheduledSticker(sticker: sticker)
                     }
-                    Button("Send Silently") {
+                    Button(.stickerPickerSendSilently) {
                         send(sticker, disableNotification: true)
                     }
                     if let packReference {
-                        Button("View Sticker Pack") {
+                        Button(.stickerPickerViewStickerPack) {
                             selectedStickerPackReference = packReference
                         }
                     }
@@ -466,7 +466,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 service.getFavoriteStickers().stickers,
             )
         } catch {
-            errors.append("Favourite stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerFavouritesLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         guard !Task.isCancelled else {
@@ -480,7 +480,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 excluding: favoriteStickers,
             )
         } catch {
-            errors.append("Recent stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerRecentLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         guard !Task.isCancelled else {
@@ -493,7 +493,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 .sets
                 .filter(\.isInstalled)
         } catch {
-            errors.append("Sticker packs couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerPacksLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         guard !Task.isCancelled else {
@@ -551,7 +551,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 isSearching = false
             } catch {
                 isSearching = false
-                showFeedback("Premium stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+                showFeedback(String(localized: .stickerPremiumLoadFailed(telegramStickerErrorDescription(error))))
             }
             return
         }
@@ -577,7 +577,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
         searchResults = telegramUniqueStickers((installedResult?.stickers ?? []) + (catalogResult ?? []))
         isSearching = false
         if installedResult == nil, catalogResult == nil {
-            showFeedback("Sticker search failed.")
+            showFeedback(String(localized: .stickerSearchFailed))
         }
     }
 
@@ -607,7 +607,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 )
                 await onSent()
             } catch {
-                showFeedback("Sticker couldn't be sent: \(telegramStickerErrorDescription(error))")
+                showFeedback(String(localized: .stickerSendFailed(telegramStickerErrorDescription(error))))
             }
             sendingStickerFileId = nil
         }
@@ -628,7 +628,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                     recentStickers.removeAll { $0.sticker.id == fileId }
                 }
             } catch {
-                showFeedback("Favourites couldn't be updated: \(telegramStickerErrorDescription(error))")
+                showFeedback(String(localized: .stickerFavouritesUpdateFailed(telegramStickerErrorDescription(error))))
             }
             mutatingStickerFileId = nil
         }
@@ -646,7 +646,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 )
                 recentStickers.removeAll { $0.sticker.id == fileId }
             } catch {
-                showFeedback("The sticker couldn't be removed from Recent: \(telegramStickerErrorDescription(error))")
+                showFeedback(String(localized: .stickerRecentRemoveFailed(telegramStickerErrorDescription(error))))
             }
             mutatingStickerFileId = nil
         }
@@ -657,7 +657,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
             _ = try await service.clearRecentStickers(isAttached: false)
             recentStickers.removeAll()
         } catch {
-            showFeedback("Recent stickers couldn't be cleared: \(telegramStickerErrorDescription(error))")
+            showFeedback(String(localized: .stickerRecentClearFailed(telegramStickerErrorDescription(error))))
         }
     }
 
@@ -673,7 +673,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 )
                 await loadLibrary(force: true)
             } catch {
-                showFeedback("\(stickerSet.title) couldn't be installed: \(telegramStickerErrorDescription(error))")
+                showFeedback(String(localized: .stickerPackInstallFailed(stickerSet.title, telegramStickerErrorDescription(error))))
             }
             installingStickerSetId = nil
         }
@@ -710,7 +710,7 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Button("Sticker Packs", systemImage: "chevron.left", action: onBack)
+                Button(.stickerPickerStickerPacks, systemImage: "chevron.left", action: onBack)
                 Spacer()
                 Text(stickerSetInfo.title)
                     .bold()
@@ -752,17 +752,17 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
                                     packTitle: stickerSet.title,
                                 ))
                                 .contextMenu {
-                                    Button("Send Silently", systemImage: "bell.slash") {
+                                    Button(.stickerPickerSendSilently, systemImage: "bell.slash") {
                                         onSelectSilently(sticker)
                                     }
 
-                                    Button("Schedule Send…", systemImage: "clock") {
+                                    Button(.stickerPickerScheduleSend, systemImage: "clock") {
                                         onSchedule(sticker)
                                     }
 
                                     let isFavorite = favoriteStickerFileIds.contains(sticker.sticker.id)
                                     Button(
-                                        isFavorite ? "Remove from Favourites" : "Add to Favourites",
+                                        isFavorite ? String(localized: .stickerRemoveFromFavourites) : String(localized: .stickerAddToFavourites),
                                         systemImage: isFavorite ? "star.slash" : "star",
                                     ) {
                                         onToggleFavorite(sticker)
@@ -771,7 +771,7 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
                                     contextPreview(sticker)
                                         .frame(width: 200, height: 200)
                                 }
-                                .accessibilityAction(named: "Send Later") {
+                                .accessibilityAction(named: Text(.stickerPickerSendLater)) {
                                     onSchedule(sticker)
                                 }
                             }
@@ -785,13 +785,13 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
                     ))
                 } else if let errorMessage {
                     ContentUnavailableView(
-                        "Sticker Pack Unavailable",
+                        String(localized: .stickerPickerStickerPackUnavailable),
                         systemImage: "exclamationmark.triangle",
                         description: Text(errorMessage),
                     )
                     .accessibilityFocused($errorIsFocused)
                 } else {
-                    ProgressView("Loading \(stickerSetInfo.title)")
+                    ProgressView(String(localized: .stickerPackLoading(stickerSetInfo.title)))
                 }
             }
         }
@@ -839,7 +839,7 @@ private enum TelegramStickerSendingError: LocalizedError {
     // MARK: Internal
 
     var errorDescription: String? {
-        "Telegram accepted the sticker but didn't return the sent message."
+        String(localized: .stickerNoMessageReturned)
     }
 }
 

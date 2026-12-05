@@ -143,6 +143,6 @@ enum TelegramFileTransferError: LocalizedError {
     // MARK: Internal
 
     var errorDescription: String? {
-        "The file is no longer available."
+        String(localized: .documentExportUnavailable)
     }
 }

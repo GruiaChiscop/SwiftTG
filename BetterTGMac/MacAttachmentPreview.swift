@@ -16,7 +16,9 @@ struct MacAttachmentPreview: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text(itemCount > 1 ? "\(itemCount) Items" : (isPhotos ? "Photo" : "Document"))
+                Text(itemCount > 1
+                    ? .attachmentPreviewItemCount(itemCount)
+                    : (isPhotos ? .attachmentPreviewPhoto : .attachmentPreviewDocument))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
@@ -29,10 +31,10 @@ struct MacAttachmentPreview: View {
                 }
                 .labelStyle(.iconOnly)
                 if itemCount > 1 {
-                    Button("Remove", systemImage: "trash", role: .destructive, action: removeSelectedItem)
+                    Button(.attachmentPreviewRemove, systemImage: "trash", role: .destructive, action: removeSelectedItem)
                         .labelStyle(.iconOnly)
                 }
-                Button("Cancel", systemImage: "xmark") { cancel() }
+                Button(.commonCancel, systemImage: "xmark") { cancel() }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.cancelAction)
             }
@@ -47,17 +49,17 @@ struct MacAttachmentPreview: View {
             HStack(alignment: .bottom, spacing: 10) {
                 MacComposerTextField(
                     text: $model.messageText,
-                    accessibilityLabel: "Caption",
+                    accessibilityLabel: String(localized: .macAttachmentCaption),
                     onPasteFiles: { _ in false },
                     onSubmit: send,
                 )
                 .frame(minHeight: 32, idealHeight: 48, maxHeight: 96)
 
-                Button("Send", systemImage: "paperplane.fill", action: send)
+                Button(.commonSend, systemImage: "paperplane.fill", action: send)
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.return, modifiers: [.command])
                     .contextMenu {
-                        Button("Send Later…", systemImage: "clock") { showsScheduleSendPicker = true }
+                        Button(.chatComposerSendLaterMenu, systemImage: "clock") { showsScheduleSendPicker = true }
                     }
             }
         }
@@ -73,7 +75,7 @@ struct MacAttachmentPreview: View {
             }
         }
         .alert(
-            "Send Failed",
+            Text(.attachmentPreviewSendFailed),
             isPresented: Binding(
                 get: { model.messageActionError != nil },
                 set: {
@@ -83,9 +85,9 @@ struct MacAttachmentPreview: View {
                 },
             ),
         ) {
-            Button("OK") { model.messageActionError = nil }
+            Button(.commonOK) { model.messageActionError = nil }
         } message: {
-            Text(model.messageActionError ?? "Telegram couldn't send the message.")
+            Text(model.messageActionError ?? String(localized: .macAttachmentSendFailedMessage))
         }
     }
 
@@ -105,7 +107,7 @@ struct MacAttachmentPreview: View {
                 Image(nsImage: image)
                     .resizable()
                     .scaledToFit()
-                    .accessibilityLabel("Photo \(selectedIndex + 1) of \(currentURLs.count)")
+                    .accessibilityLabel(Text(.macAttachmentPhotoPosition(selectedIndex + 1, currentURLs.count)))
             } else {
                 VStack(spacing: 16) {
                     Image(systemName: "doc.fill")
@@ -117,7 +119,7 @@ struct MacAttachmentPreview: View {
                         .multilineTextAlignment(.center)
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel("Document \(selectedIndex + 1) of \(currentURLs.count): \(url.lastPathComponent)")
+                .accessibilityLabel(Text(.macAttachmentDocumentPosition(selectedIndex + 1, currentURLs.count, url.lastPathComponent)))
             }
         }
     }
@@ -134,7 +136,7 @@ struct MacAttachmentPreview: View {
                                 .stroke(index == selectedIndex ? Color.accentColor : .clear, lineWidth: 2)
                         }
                         .onTapGesture { selectedIndex = index }
-                        .accessibilityLabel("Item \(index + 1) of \(currentURLs.count)")
+                        .accessibilityLabel(Text(.macAttachmentItemPosition(index + 1, currentURLs.count)))
                         .accessibilityAddTraits(index == selectedIndex ? [.isSelected] : [])
                 }
             }

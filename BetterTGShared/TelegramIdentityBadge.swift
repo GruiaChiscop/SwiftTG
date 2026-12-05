@@ -34,10 +34,10 @@ enum TelegramIdentityBadge: Equatable, Sendable {
 
     var accessibilityLabel: String {
         switch self {
-        case .fake: "Fake account"
-        case .premium: "Premium account"
-        case .scam: "Scam account"
-        case .verified: "Verified"
+        case .fake: String(localized: .identityBadgeFakeAccount)
+        case .premium: String(localized: .identityBadgePremiumAccount)
+        case .scam: String(localized: .identityBadgeScamAccount)
+        case .verified: String(localized: .identityBadgeVerified)
         }
     }
 }

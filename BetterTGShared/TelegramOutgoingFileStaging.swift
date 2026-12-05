@@ -5,7 +5,7 @@ import Foundation
 // MARK: - TelegramFileName
 
 enum TelegramFileName {
-    static func sanitized(_ suggestedName: String, fallback: String = "Document") -> String {
+    static func sanitized(_ suggestedName: String, fallback: String = String(localized: .fileStagingDocument)) -> String {
         let trimmedName = suggestedName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedName.isEmpty else { return fallback }
 

@@ -15,25 +15,25 @@ struct TelegramEditorToolbar: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack {
-                Button("Select", systemImage: editorState.tool == .select ? "cursorarrow.rays" : "cursorarrow") {
+                Button(.editorToolbarSelect, systemImage: editorState.tool == .select ? "cursorarrow.rays" : "cursorarrow") {
                     editorState.tool = .select
                 }
                 .tint(editorState.tool == .select ? .accentColor : .secondary)
                 .accessibilityAddTraits(editorState.tool == .select ? .isSelected : [])
 
-                Button("Draw", systemImage: editorState.tool == .draw ? "pencil.tip.crop.circle.fill" : "pencil.tip") {
+                Button(.editorToolbarDraw, systemImage: editorState.tool == .draw ? "pencil.tip.crop.circle.fill" : "pencil.tip") {
                     editorState.tool = .draw
                     editorState.select(nil)
                 }
                 .tint(editorState.tool == .draw ? .accentColor : .secondary)
                 .accessibilityAddTraits(editorState.tool == .draw ? .isSelected : [])
 
-                Button("Text", systemImage: "textformat", action: addText)
-                Button("Emoji", systemImage: "face.smiling", action: addEmoji)
-                Button("Sticker", systemImage: "photo.on.rectangle.angled", action: addSticker)
-                Button("Cutout", systemImage: "person.crop.rectangle", action: addCutout)
+                Button(.editorToolbarText, systemImage: "textformat", action: addText)
+                Button(.editorToolbarEmoji, systemImage: "face.smiling", action: addEmoji)
+                Button(.editorToolbarSticker, systemImage: "photo.on.rectangle.angled", action: addSticker)
+                Button(.editorToolbarCutout, systemImage: "person.crop.rectangle", action: addCutout)
                 Button(
-                    "Effects",
+                    .editorToolbarEffects,
                     systemImage: "camera.filters",
                     action: showEffects,
                 )
@@ -41,7 +41,7 @@ struct TelegramEditorToolbar: View {
                 .accessibilityAddTraits(editorState.tool == .effects ? .isSelected : [])
 
                 Button(
-                    "Crop",
+                    .editorToolbarCrop,
                     systemImage: "crop.rotate",
                     action: showCrop,
                 )
@@ -51,9 +51,9 @@ struct TelegramEditorToolbar: View {
                 Divider()
                     .frame(height: 24)
 
-                Button("Undo", systemImage: "arrow.uturn.backward", action: editorState.undo)
+                Button(.editorToolbarUndo, systemImage: "arrow.uturn.backward", action: editorState.undo)
                     .disabled(!editorState.canUndo)
-                Button("Redo", systemImage: "arrow.uturn.forward", action: editorState.redo)
+                Button(.editorToolbarRedo, systemImage: "arrow.uturn.forward", action: editorState.redo)
                     .disabled(!editorState.canRedo)
             }
             .buttonStyle(.bordered)

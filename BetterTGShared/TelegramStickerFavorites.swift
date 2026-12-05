@@ -19,8 +19,8 @@ enum TelegramStickerFavoriteAction: Equatable, Sendable {
 
     var title: String {
         switch self {
-        case .add: "Add to Favourites"
-        case .remove: "Remove from Favourites"
+        case .add: String(localized: .stickerFavouritesAddToFavourites)
+        case .remove: String(localized: .stickerFavouritesRemoveFromFavourites)
         }
     }
 

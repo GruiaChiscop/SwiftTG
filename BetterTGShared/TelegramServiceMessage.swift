@@ -35,62 +35,65 @@ enum TelegramServiceMessage {
         guard isServiceMessage(message.content) else { return nil }
         let actor: String =
             if message.isOutgoing {
-                "You"
+                String(localized: .serviceActorYou)
             } else {
-                await TelegramSenderName.displayName(service: service, senderId: message.senderId) ?? "Someone"
+                await TelegramSenderName.displayName(service: service, senderId: message.senderId)
+                    ?? String(localized: .serviceActorSomeone)
             }
 
         switch message.content {
         case .messageBasicGroupChatCreate(let content):
-            return "\(actor) created the group \(content.title)"
+            return String(localized: .serviceCreatedGroup(actor, content.title))
         case .messageSupergroupChatCreate(let content):
-            return "\(actor) created \(content.title)"
+            return String(localized: .serviceCreatedChat(actor, content.title))
         case .messageChatChangeTitle(let content):
-            return "\(actor) changed the group name to \(content.title)"
+            return String(localized: .serviceChangedGroupName(actor, content.title))
         case .messageChatChangePhoto:
-            return "\(actor) changed the group photo"
+            return String(localized: .serviceChangedGroupPhoto(actor))
         case .messageChatDeletePhoto:
-            return "\(actor) removed the group photo"
+            return String(localized: .serviceRemovedGroupPhoto(actor))
         case .messageChatOwnerLeft(let content):
             guard content.newOwnerUserId != 0,
                   let newOwner = await userName(service: service, userId: content.newOwnerUserId)
-            else { return "The group owner left" }
-            return "The group owner left. \(newOwner) will become the new owner"
+            else { return String(localized: .serviceOwnerLeft) }
+            return String(localized: .serviceOwnerLeftNewOwner(newOwner))
         case .messageChatOwnerChanged(let content):
-            let newOwner = await userName(service: service, userId: content.newOwnerUserId) ?? "another member"
-            return "\(actor) transferred group ownership to \(newOwner)"
+            let newOwner = await userName(service: service, userId: content.newOwnerUserId) ?? String(localized: .serviceAnotherMember)
+            return String(localized: .serviceTransferredOwnership(actor, newOwner))
         case .messageChatAddMembers(let content):
             if content.memberUserIds.count == 1,
                case .messageSenderUser(let sender) = message.senderId,
                sender.userId == content.memberUserIds[0]
             {
-                return "\(actor) joined the group"
+                return String(localized: .serviceJoinedGroup(actor))
             }
             let names = await userNames(service: service, userIds: content.memberUserIds)
-            return "\(actor) added \(names.isEmpty ? "new members" : names.joined(separator: ", "))"
+            return names.isEmpty
+                ? String(localized: .serviceAddedNewMembers(actor))
+                : String(localized: .serviceAddedMembers(actor, names.joined(separator: ", ")))
         case .messageChatJoinByLink:
-            return "\(actor) joined the group via an invite link"
+            return String(localized: .serviceJoinedByLink(actor))
         case .messageChatJoinByRequest:
-            return "\(actor) joined the group after their request was approved"
+            return String(localized: .serviceJoinedByRequest(actor))
         case .messageChatDeleteMember(let content):
             if case .messageSenderUser(let sender) = message.senderId, sender.userId == content.userId {
-                return "\(actor) left the group"
+                return String(localized: .serviceLeftGroup(actor))
             }
-            let member = await userName(service: service, userId: content.userId) ?? "a member"
-            return "\(actor) removed \(member)"
+            let member = await userName(service: service, userId: content.userId) ?? String(localized: .serviceAMember)
+            return String(localized: .serviceRemovedMember(actor, member))
         case .messageChatUpgradeTo:
-            return "The group was upgraded to a supergroup"
+            return String(localized: .serviceUpgraded)
         case .messageChatUpgradeFrom:
-            return "The group was upgraded to a supergroup"
+            return String(localized: .serviceUpgraded)
         case .messagePinMessage:
-            return "\(actor) pinned a message"
+            return String(localized: .servicePinned(actor))
         case .messageScreenshotTaken:
-            return "\(actor) took a screenshot"
+            return String(localized: .serviceScreenshot(actor))
         case .messageChatSetMessageAutoDeleteTime(let content):
             if content.messageAutoDeleteTime == 0 {
-                return "\(actor) disabled auto-delete"
+                return String(localized: .serviceAutoDeleteDisabled(actor))
             }
-            return "\(actor) set messages to auto-delete after \(durationDescription(content.messageAutoDeleteTime))"
+            return String(localized: .serviceAutoDeleteSet(actor, durationDescription(content.messageAutoDeleteTime)))
         case .messageCustomServiceAction(let content):
             return content.text
         default:
@@ -113,7 +116,7 @@ enum TelegramServiceMessage {
             }
         }
         if userIds.count > 10 {
-            names.append("\(userIds.count - 10) others")
+            names.append(String(localized: .serviceOthers(userIds.count - 10)))
         }
         return names
     }
@@ -121,16 +124,16 @@ enum TelegramServiceMessage {
     private static func durationDescription(_ seconds: Int) -> String {
         if seconds.isMultiple(of: 86400) {
             let days = seconds / 86400
-            return "\(days) \(days == 1 ? "day" : "days")"
+            return String(localized: .callDurationDays(days))
         }
         if seconds.isMultiple(of: 3600) {
             let hours = seconds / 3600
-            return "\(hours) \(hours == 1 ? "hour" : "hours")"
+            return String(localized: .callDurationHours(hours))
         }
         if seconds.isMultiple(of: 60) {
             let minutes = seconds / 60
-            return "\(minutes) \(minutes == 1 ? "minute" : "minutes")"
+            return String(localized: .callDurationMinutes(minutes))
         }
-        return "\(seconds) \(seconds == 1 ? "second" : "seconds")"
+        return String(localized: .callDurationSeconds(seconds))
     }
 }

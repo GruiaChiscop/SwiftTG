@@ -28,7 +28,7 @@ struct LoginView: View {
                                 HStack {
                                     Text("+")
 
-                                    TextField("Country Code", text: $model.callingCode)
+                                    TextField(String(localized: .loginCountryCode), text: $model.callingCode)
                                         .frame(width: 54)
                                         .focused($focused, equals: .callingCode)
                                         .keyboardType(.numberPad)
@@ -43,7 +43,7 @@ struct LoginView: View {
                                             }
                                         }
 
-                                    TextField("Phone Number", text: $model.phoneNumber)
+                                    TextField(String(localized: .loginPhoneNumber), text: $model.phoneNumber)
                                         .focused($focused, equals: .phoneNumber)
                                         .keyboardType(.numberPad)
                                         .textContentType(.telephoneNumber)
@@ -55,7 +55,7 @@ struct LoginView: View {
                                     if let country = model.selectedCountryNum {
                                         Text("\(country.flagEmoji) \(country.name)")
                                     } else {
-                                        Text("Select Country")
+                                        Text(.loginSelectCountry)
                                     }
                                 }
                             }
@@ -85,7 +85,7 @@ struct LoginView: View {
                 case .code:
                     loginStateView {
                         VStack(spacing: 12) {
-                            TextField("Code", text: $model.code)
+                            TextField(String(localized: .loginCode), text: $model.code)
                                 .focused($focused, equals: .code)
                                 .keyboardType(model.codeIsNumeric ? .numberPad : .default)
                                 .textContentType(.oneTimeCode)
@@ -113,14 +113,14 @@ struct LoginView: View {
                                 model.resendCode()
                             } label: {
                                 Text(model.codeResendCountdown > 0
-                                    ? "\(model.codeResendActionTitle) in \(model.codeResendClock)"
+                                    ? model.codeResendCountdownTitle
                                     : model.codeResendActionTitle)
                             }
                             .font(.footnote)
                             .disabled(model.codeResendCountdown > 0 || model.isSubmittingCode)
                             .frame(maxWidth: .infinity, alignment: .leading)
 
-                            Button("Change Number") { model.changePhoneNumber() }
+                            Button(.loginChangeNumber) { model.changePhoneNumber() }
                                 .font(.footnote)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -129,7 +129,7 @@ struct LoginView: View {
                 case .twoFactor:
                     loginStateView {
                         VStack(spacing: 12) {
-                            SecureField("Password", text: $model.twoFactor)
+                            SecureField(String(localized: .loginPassword), text: $model.twoFactor)
                                 .focused($focused, equals: .twoFactor)
                                 .textContentType(.password)
                                 .keyboardType(.alphabet)
@@ -140,13 +140,13 @@ struct LoginView: View {
                                 .clipShape(.rect(cornerRadius: 10))
 
                             Text(model.hint.isEmpty
-                                ? "Enter your two-step verification password."
-                                : "Hint: \(model.hint)")
+                                ? String(localized: .loginEnterTwoStepPassword)
+                                : String(localized: .loginPasswordHint(model.hint)))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                            Button("Forgot Password?") {
+                            Button(.loginForgotPassword) {
                                 model.startPasswordRecovery()
                             }
                             .font(.footnote)
@@ -157,7 +157,7 @@ struct LoginView: View {
                 case .passwordRecovery:
                     loginStateView {
                         VStack(spacing: 12) {
-                            TextField("Recovery Code", text: $model.recoveryCode)
+                            TextField(String(localized: .loginRecoveryCode), text: $model.recoveryCode)
                                 .focused($focused, equals: .recoveryCode)
                                 .keyboardType(.numberPad)
                                 .textContentType(.oneTimeCode)
@@ -165,7 +165,7 @@ struct LoginView: View {
                                 .background(Color.gray6)
                                 .clipShape(.rect(cornerRadius: 10))
 
-                            SecureField("New Password", text: $model.newPassword)
+                            SecureField(String(localized: .loginNewPassword), text: $model.newPassword)
                                 .focused($focused, equals: .newPassword)
                                 .textContentType(.newPassword)
                                 .keyboardType(.alphabet)
@@ -173,7 +173,7 @@ struct LoginView: View {
                                 .background(Color.gray6)
                                 .clipShape(.rect(cornerRadius: 10))
 
-                            TextField("New Hint (optional)", text: $model.newPasswordHint)
+                            TextField(String(localized: .loginNewHint), text: $model.newPasswordHint)
                                 .focused($focused, equals: .newPasswordHint)
                                 .keyboardType(.alphabet)
                                 .padding()
@@ -181,8 +181,8 @@ struct LoginView: View {
                                 .clipShape(.rect(cornerRadius: 10))
 
                             Text(model.recoveryEmailPattern.isEmpty
-                                ? "Enter the code sent to your recovery email, then choose a new password."
-                                : "Enter the code sent to \(model.recoveryEmailPattern), then choose a new password.")
+                                ? String(localized: .loginRecoveryInstructions)
+                                : String(localized: .loginRecoveryInstructionsTo(model.recoveryEmailPattern)))
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -191,7 +191,7 @@ struct LoginView: View {
                 case .emailAddress:
                     loginStateView {
                         VStack(spacing: 12) {
-                            TextField("Enter your email", text: $model.emailAddress)
+                            TextField(String(localized: .loginEnterEmail), text: $model.emailAddress)
                                 .focused($focused, equals: .emailAddress)
                                 .keyboardType(.emailAddress)
                                 .textContentType(.emailAddress)
@@ -201,7 +201,7 @@ struct LoginView: View {
                                 .background(Color.gray6)
                                 .clipShape(.rect(cornerRadius: 10))
 
-                            Text("Please enter your valid email address to protect your account.")
+                            Text(.loginEmailExplanation)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.leading)
@@ -210,7 +210,7 @@ struct LoginView: View {
                 case .emailCode:
                     loginStateView {
                         VStack(spacing: 12) {
-                            TextField("Code", text: $model.emailCode)
+                            TextField(String(localized: .loginCode), text: $model.emailCode)
                                 .onChange(of: model.emailCode) { _, code in
                                     if let expected = model.expectedEmailCodeLength, code.count == expected {
                                         model.continueLogin()
@@ -223,7 +223,7 @@ struct LoginView: View {
                                 .clipShape(.rect(cornerRadius: 10))
 
                             if !model.emailAddressPattern.isEmpty {
-                                Text("Please enter the code we have sent to your email \(model.emailAddressPattern).")
+                                Text(.loginEmailCodeSent(model.emailAddressPattern))
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                                     .multilineTextAlignment(.leading)
@@ -235,21 +235,21 @@ struct LoginView: View {
                         VStack(spacing: 12) {
                             registrationPhoto
 
-                            TextField("First Name", text: $model.registrationFirstName)
+                            TextField(String(localized: .loginFirstName), text: $model.registrationFirstName)
                                 .focused($focused, equals: .firstName)
                                 .textContentType(.givenName)
                                 .padding()
                                 .background(Color.gray6)
                                 .clipShape(.rect(cornerRadius: 10))
 
-                            TextField("Last Name", text: $model.registrationLastName)
+                            TextField(String(localized: .loginLastName), text: $model.registrationLastName)
                                 .focused($focused, equals: .lastName)
                                 .textContentType(.familyName)
                                 .padding()
                                 .background(Color.gray6)
                                 .clipShape(.rect(cornerRadius: 10))
 
-                            Text("Enter your name and add a profile photo.")
+                            Text(.loginRegistrationExplanation)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.leading)
@@ -277,7 +277,7 @@ struct LoginView: View {
                     if model.isSubmittingCode || model.isSubmittingPhoneNumber || model.isSubmittingStep {
                         ProgressView()
                     } else {
-                        Text("Continue")
+                        Text(.loginContinue)
                     }
                 }
                 .padding(.vertical, 5)
@@ -293,7 +293,7 @@ struct LoginView: View {
             .padding()
         }
         .alert(
-            "Login Failed",
+            Text(.loginFailed),
             isPresented: Binding(
                 get: { model.errorMessage != nil },
                 set: {
@@ -303,37 +303,34 @@ struct LoginView: View {
                 },
             ),
         ) {
-            Button("OK") { model.errorMessage = nil }
+            Button(.commonOK) { model.errorMessage = nil }
         } message: {
-            Text(model.errorMessage ?? "Telegram couldn't complete the login.")
+            Text(model.errorMessage ?? String(localized: .loginFailedMessage))
         }
-        .alert("Error", isPresented: $model.waitPremiumErrorShown) {
-            Text("In order to login, you need to upgrade to Telegram Premium. Please do it in the Telegram app.")
+        .alert(Text(.loginErrorTitle), isPresented: $model.waitPremiumErrorShown) {
+            Text(.loginPremiumRequired)
         }
         .alert(model.formattedPhoneNumber, isPresented: $model.showPhoneConfirmation) {
-            Button("Edit", role: .cancel) {
+            Button(.loginEditNumber, role: .cancel) {
                 focused = .phoneNumber
             }
-            Button("Yes") {
+            Button(.loginConfirmNumberYes) {
                 model.submitPhoneNumber()
             }
         } message: {
-            Text("Is this the correct number?")
+            Text(.loginConfirmNumber)
         }
-        .alert("Reset Account?", isPresented: $model.showsAccountResetConfirmation) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset Account", role: .destructive) {
+        .alert(Text(.loginResetAccountConfirm), isPresented: $model.showsAccountResetConfirmation) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(.loginResetAccount, role: .destructive) {
                 model.resetAccount()
             }
         } message: {
-            Text(
-                "You have no recovery email set, so the password can't be restored. "
-                    + "Resetting deletes this account and all its messages. This can't be undone.",
-            )
+            Text(.loginResetAccountMessage)
         }
-        .alert("Terms of Service", isPresented: $model.showsTermsConfirmation) {
-            Button("Decline", role: .cancel) {}
-            Button("Agree") {
+        .alert(Text(.loginTermsOfService), isPresented: $model.showsTermsConfirmation) {
+            Button(.loginDeclineTerms, role: .cancel) {}
+            Button(.loginAgreeTerms) {
                 model.acceptTermsAndContinue()
             }
         } message: {
@@ -399,7 +396,7 @@ struct LoginView: View {
             .accessibilityHidden(true)
 
             PhotosPicker(selection: $pickedRegistrationPhotoItem, matching: .images) {
-                Text(hasPhoto ? "Change Photo" : "Add Photo")
+                Text(hasPhoto ? .loginChangePhoto : .loginAddPhoto)
             }
         }
         .onChange(of: pickedRegistrationPhotoItem) { _, newValue in

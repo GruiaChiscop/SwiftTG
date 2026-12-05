@@ -187,11 +187,11 @@ struct MacAlbumMediaPreview: View {
     private func photoPreview(_ content: MessagePhoto) -> some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Photo")
+                Text(.macMediaViewerPhoto)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
+                Button(.albumViewerClose, systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.cancelAction)
             }
@@ -204,17 +204,19 @@ struct MacAlbumMediaPreview: View {
                             .scaledToFit()
                             .frame(minWidth: 320, minHeight: 240)
                             .accessibilityLabel(
-                                content.caption.text.isEmpty ? "Photo" : "Photo: \(content.caption.text)",
+                                content.caption.text.isEmpty
+                                    ? String(localized: .macMediaViewerPhoto)
+                                    : String(localized: .macMediaViewerPhotoCaption(content.caption.text)),
                             )
                     }
                 } else if didFail {
                     ContentUnavailableView(
-                        "Photo Unavailable",
+                        String(localized: .macMediaViewerPhotoUnavailable),
                         systemImage: "exclamationmark.triangle",
-                        description: Text("The photo could not be downloaded."),
+                        description: Text(.macMediaViewerPhotoUnavailableMessage),
                     )
                 } else {
-                    ProgressView("Downloading photo…")
+                    ProgressView(.macMediaViewerDownloadingPhoto)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
             }

@@ -1,0 +1,114 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "shareExtensionCancel" : {
+      "comment" : "Share extension: button that closes without sharing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "shareExtensionDeliveryNote" : {
+      "comment" : "Share extension: note under the chat list. \"SwiftTG\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For now, open SwiftTG afterward to actually deliver this."
+          }
+        }
+      }
+    },
+    "shareExtensionDocument" : {
+      "comment" : "VoiceOver only: an attached file. %@ is its file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document: %@"
+          }
+        }
+      }
+    },
+    "shareExtensionNoChats" : {
+      "comment" : "Share extension: title shown when no chats are cached yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Chats Available"
+          }
+        }
+      }
+    },
+    "shareExtensionNoChatsMessage" : {
+      "comment" : "Share extension: explanation shown when no chats are cached yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open SwiftTG at least once so it can remember your chats here."
+          }
+        }
+      }
+    },
+    "shareExtensionPhoto" : {
+      "comment" : "VoiceOver only: an attached photo. %@ is its file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo: %@"
+          }
+        }
+      }
+    },
+    "shareExtensionSearchChats" : {
+      "comment" : "Share extension: search field prompt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search chats"
+          }
+        }
+      }
+    },
+    "shareExtensionSend" : {
+      "comment" : "Share extension: button that sends to the selected chats.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "shareExtensionTitle" : {
+      "comment" : "Share extension: screen title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share to…"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

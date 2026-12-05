@@ -43,7 +43,7 @@ struct TelegramLiveLocationBar: View {
                         .foregroundStyle(Color.accentColor)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Sharing Live Location")
+                        Text(.liveLocationBarSharingLiveLocation)
                             .font(.subheadline.weight(.semibold))
                         Text(share.chatTitle)
                             .font(.caption)
@@ -53,7 +53,7 @@ struct TelegramLiveLocationBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                     if share.isIndefinite {
-                        Text("Indefinitely")
+                        Text(.liveLocationBarIndefinitely)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
@@ -67,16 +67,16 @@ struct TelegramLiveLocationBar: View {
             .buttonStyle(.plain)
             .accessibilityLabel(
                 share.isIndefinite
-                    ? "Sharing live location indefinitely in \(share.chatTitle)"
-                    : "Sharing live location in \(share.chatTitle)",
+                    ? String(localized: .liveLocationBarSharingIndefinitely(share.chatTitle))
+                    : String(localized: .liveLocationBarSharing(share.chatTitle)),
             )
 
-            Button("Stop") {
+            Button(.liveLocationBarStop) {
                 Task { await manager.stop(messageId: share.messageId) }
             }
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(.red)
-            .accessibilityLabel("Stop sharing live location in \(share.chatTitle)")
+            .accessibilityLabel(Text(.liveLocationBarStopSharing(share.chatTitle)))
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

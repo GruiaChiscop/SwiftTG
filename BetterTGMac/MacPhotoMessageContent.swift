@@ -19,7 +19,7 @@ struct MacPhotoMessageContent: View {
                         .frame(maxWidth: 360, maxHeight: 320)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                 } else {
-                    ProgressView("Loading photo…")
+                    ProgressView(.macLoadingPhoto)
                         .frame(minWidth: 180, minHeight: 100)
                 }
             }

@@ -23,12 +23,12 @@ struct MacForumTopicsListView: View {
                 if topics.isEmpty, isLoading {
                     HStack {
                         Spacer()
-                        ProgressView("Loading topics…")
+                        ProgressView(.forumTopicsLoading)
                         Spacer()
                     }
                 } else if topics.isEmpty, let errorMessage {
                     ContentUnavailableView(
-                        "Couldn't Load Topics",
+                        String(localized: .forumTopicsLoadFailed),
                         systemImage: "exclamationmark.triangle",
                         description: Text(errorMessage),
                     )
@@ -45,29 +45,29 @@ struct MacForumTopicsListView: View {
                         .accessibilityAction { open(topic) }
                         .contextMenu {
                             Button(
-                                topic.isPinned ? "Unpin" : "Pin",
+                                topic.isPinned ? .forumTopicsUnpin : .forumTopicsPin,
                                 systemImage: topic.isPinned ? "pin.slash" : "pin",
                             ) {
                                 togglePinned(topic)
                             }
                             Button(
-                                topic.info.isClosed ? "Reopen" : "Close",
+                                topic.info.isClosed ? .forumTopicsReopen : .forumTopicsClose,
                                 systemImage: topic.info.isClosed ? "lock.open" : "lock",
                             ) {
                                 toggleClosed(topic)
                             }
                             Button(
-                                isMuted(topic) ? "Unmute" : "Mute",
+                                isMuted(topic) ? .forumTopicsUnmute : .forumTopicsMute,
                                 systemImage: isMuted(topic) ? "speaker.wave.2" : "speaker.slash",
                             ) {
                                 muteOrShowOptions(topic)
                             }
-                            Button("Sound", systemImage: "music.note") {
+                            Button(.forumTopicsSound, systemImage: "music.note") {
                                 soundSheetTopic = topic
                             }
                             if !topic.info.isGeneral {
-                                Button("Edit", systemImage: "pencil") { editedTopic = topic.info }
-                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                Button(.forumTopicsEdit, systemImage: "pencil") { editedTopic = topic.info }
+                                Button(.forumTopicsDelete, systemImage: "trash", role: .destructive) {
                                     topicPendingDeletion = topic
                                 }
                             }
@@ -109,14 +109,14 @@ struct MacForumTopicsListView: View {
                 }
             }
         }
-        .alert("Delete Topic", isPresented: deletionAlertIsPresented, presenting: topicPendingDeletion) { topic in
-            Button("Delete", role: .destructive) { delete(topic) }
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.forumTopicsDeleteTitle), isPresented: deletionAlertIsPresented, presenting: topicPendingDeletion) { topic in
+            Button(.forumTopicsDelete, role: .destructive) { delete(topic) }
+            Button(.commonCancel, role: .cancel) {}
         } message: { topic in
-            Text("This will permanently delete \"\(topic.info.name)\" and all of its messages.")
+            Text(.forumTopicsDeleteMessage(topic.info.name))
         }
-        .alert("Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.forumTopicsErrorTitle), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(actionErrorMessage ?? "")
         }
@@ -139,10 +139,10 @@ struct MacForumTopicsListView: View {
                             settings: topic.notificationSettings,
                         )
                     }
-                    .navigationTitle("Sound")
+                    .navigationTitle(Text(.forumTopicsSound))
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { soundSheetTopic = nil }
+                            Button(.commonDone) { soundSheetTopic = nil }
                         }
                     }
                 }
@@ -233,7 +233,7 @@ struct MacForumTopicsListView: View {
                 .font(.headline)
                 .lineLimit(1)
             Spacer()
-            Button("New Topic", systemImage: "plus") { showsCreateComposer = true }
+            Button(.forumTopicsNewTopic, systemImage: "plus") { showsCreateComposer = true }
                 .buttonStyle(.plain)
                 .labelStyle(.iconOnly)
         }
@@ -394,16 +394,16 @@ struct MacForumTopicsListView: View {
     private func accessibilityDescription(for topic: ForumTopic) -> String {
         var parts = [topic.info.name]
         if topic.info.isClosed {
-            parts.append("Closed")
+            parts.append(String(localized: .forumTopicsClosed))
         }
         if topic.isPinned {
-            parts.append("Pinned")
+            parts.append(String(localized: .forumTopicsPinned))
         }
         if isMuted(topic) {
-            parts.append("Muted")
+            parts.append(String(localized: .forumTopicsMuted))
         }
         if topic.unreadCount > 0 {
-            parts.append("\(topic.unreadCount) unread")
+            parts.append(String(localized: .forumTopicsUnreadCount(String(topic.unreadCount), unread: topic.unreadCount)))
         }
         if let lastMessage = topic.lastMessage {
             parts.append(telegramChatListMessageDescription(lastMessage))

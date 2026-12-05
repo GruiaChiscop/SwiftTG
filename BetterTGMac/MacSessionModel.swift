@@ -61,7 +61,7 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
     static let initialHistoryWindowSize = 30
 
     var authorizationState: AuthorizationState?
-    var authorizationStatus = "Starting Telegram…"
+    var authorizationStatus = String(localized: .macAuthStarting)
     var sessionEnded = false
     var canReauthenticate = false
     var chatList = ChatListSnapshot.empty
@@ -267,39 +267,55 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
 
     var loginCodeDeliveryDescription: String {
         guard case .authorizationStateWaitCode(let details) = authorizationState else {
-            return "Enter the code you received."
+            return String(localized: .loginCodeEnterReceived)
         }
-        let target = details.codeInfo.phoneNumber.isEmpty ? "your phone" : details.codeInfo.phoneNumber
-        switch details.codeInfo.type {
-        case .authenticationCodeTypeTelegramMessage:
-            return "We sent the code to your other Telegram apps."
-        case .authenticationCodeTypeFirebaseAndroid, .authenticationCodeTypeFirebaseIos, .authenticationCodeTypeSms,
-             .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
-            return "We sent an SMS with the code to \(target)."
-        case .authenticationCodeTypeCall:
-            return "Telegram is calling \(target) to dictate the code."
-        case .authenticationCodeTypeMissedCall(let missed):
-            return "Telegram is calling \(target). Enter the last \(missed.length) digits of the number that calls."
-        case .authenticationCodeTypeFlashCall:
-            return "Telegram is calling \(target); the call ends by itself."
-        case .authenticationCodeTypeFragment:
-            return "Your code is available on Fragment for \(target)."
-        }
+        let target = details.codeInfo.phoneNumber
+        let hasTarget = !target.isEmpty
+        let resource: LocalizedStringResource =
+            switch details.codeInfo.type {
+            case .authenticationCodeTypeTelegramMessage:
+                .loginCodeSentToApps
+            case .authenticationCodeTypeFirebaseAndroid, .authenticationCodeTypeFirebaseIos, .authenticationCodeTypeSms,
+                 .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
+                hasTarget ? .loginCodeSentBySMS(target) : .loginCodeSentBySMSToPhone
+            case .authenticationCodeTypeCall:
+                hasTarget ? .loginCodeByCall(target) : .loginCodeByCallToPhone
+            case .authenticationCodeTypeMissedCall(let missed):
+                hasTarget
+                    ? .loginCodeByMissedCall(target, missed.length)
+                    : .loginCodeByMissedCallToPhone(missed.length)
+            case .authenticationCodeTypeFlashCall:
+                hasTarget ? .loginCodeByFlashCall(target) : .loginCodeByFlashCallToPhone
+            case .authenticationCodeTypeFragment:
+                hasTarget ? .loginCodeOnFragment(target) : .loginCodeOnFragmentForPhone
+            }
+        return String(localized: resource)
     }
 
     var loginCodeResendActionTitle: String {
-        guard case .authorizationStateWaitCode(let details) = authorizationState else { return "Resend code" }
+        String(localized: loginCodeResendResource(clock: nil))
+    }
+
+    /// The resend button while it's counting down, e.g. "Resend code in 0:45".
+    var loginCodeResendCountdownTitle: String {
+        String(localized: loginCodeResendResource(clock: loginCodeResendClock))
+    }
+
+    private func loginCodeResendResource(clock: String?) -> LocalizedStringResource {
+        guard case .authorizationStateWaitCode(let details) = authorizationState else {
+            return clock.map { .loginResendIn($0) } ?? .loginResend
+        }
         switch details.codeInfo.nextType {
         case .authenticationCodeTypeCall, .authenticationCodeTypeFlashCall, .authenticationCodeTypeMissedCall:
-            return "Call me with the code"
+            return clock.map { .loginResendCallIn($0) } ?? .loginResendCall
         case .authenticationCodeTypeTelegramMessage:
-            return "Send the code via Telegram"
+            return clock.map { .loginResendTelegramIn($0) } ?? .loginResendTelegram
         case .authenticationCodeTypeSms, .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
-            return "Send the code by SMS"
+            return clock.map { .loginResendSMSIn($0) } ?? .loginResendSMS
         case .authenticationCodeTypeFragment:
-            return "Get the code on Fragment"
+            return clock.map { .loginResendFragmentIn($0) } ?? .loginResendFragment
         default:
-            return "Resend code"
+            return clock.map { .loginResendIn($0) } ?? .loginResend
         }
     }
 
@@ -340,7 +356,7 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
             applicationVersion: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0",
             databaseDirectory: directory.path(),
             deviceModel: Host.current().localizedName ?? "Mac",
-            systemLanguageCode: Locale.current.identifier,
+            systemLanguageCode: Locale.current.identifier(.bcp47),
             systemVersion: ProcessInfo.processInfo.operatingSystemVersionString,
         ))
     }
@@ -379,7 +395,7 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
             canReuseSessionForReauthentication = false
             sessionEnded = false
             canReauthenticate = false
-            authorizationStatus = "Phone number required"
+            authorizationStatus = String(localized: .macAuthPhoneRequired)
             loadCountriesIfNeeded()
             return
         }
@@ -403,7 +419,7 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
         observeSession()
 
         authorizationState = nil
-        authorizationStatus = "Preparing reauthentication…"
+        authorizationStatus = String(localized: .macSessionEndedPreparing)
         sessionEnded = false
         canReauthenticate = false
         isStopping = false
@@ -466,15 +482,15 @@ private func isMacSessionPresentationUpdate(_ update: Update) -> Bool {
 
     private static func title(for state: AuthorizationState) -> String {
         switch state {
-        case .authorizationStateReady: "Telegram is ready"
-        case .authorizationStateWaitPhoneNumber: "Phone number required"
-        case .authorizationStateWaitCode: "Login code required"
-        case .authorizationStateWaitPassword: "Two-step verification required"
-        case .authorizationStateWaitTdlibParameters: "Configuring Telegram…"
-        case .authorizationStateClosed: "Telegram session closed"
-        case .authorizationStateClosing: "Closing Telegram session…"
-        case .authorizationStateLoggingOut: "Logging out…"
-        default: "Additional authorisation required"
+        case .authorizationStateReady: String(localized: .macAuthReady)
+        case .authorizationStateWaitPhoneNumber: String(localized: .macAuthPhoneRequired)
+        case .authorizationStateWaitCode: String(localized: .macAuthCodeRequired)
+        case .authorizationStateWaitPassword: String(localized: .macAuthPasswordRequired)
+        case .authorizationStateWaitTdlibParameters: String(localized: .macAuthConfiguring)
+        case .authorizationStateClosed: String(localized: .macAuthClosed)
+        case .authorizationStateClosing: String(localized: .macAuthClosing)
+        case .authorizationStateLoggingOut: String(localized: .macAuthLoggingOut)
+        default: String(localized: .macAuthOther)
         }
     }
 

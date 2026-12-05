@@ -28,9 +28,8 @@ struct TelegramCutoutCanvas: View {
         .background(.secondary.opacity(0.15))
         .clipShape(.rect(cornerRadius: 12))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Cutout mask editing canvas")
-        .accessibilityValue("\(editorState.mode.title), \(editorState.strokes.count) edits")
-        .accessibilityHint("Drag over the image to erase or restore parts of the subject")
+        .accessibilityLabel(Text(.cutoutCanvasCutoutMaskEditingCanvas))
+        .accessibilityValue(Text(.cutoutCanvasValue(editorState.mode.title, edits: editorState.strokes.count)))
     }
 
     // MARK: Private

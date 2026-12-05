@@ -173,16 +173,16 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Name") {
-                    TextField("Topic Name", text: $name)
+                Section(.topicComposerName) {
+                    TextField(String(localized: .topicComposerTopicName), text: $name)
                         .autocorrectionDisabled(false)
                 }
 
-                Section("Icon Colour") {
+                Section(.topicComposerIconColour) {
                     colorPicker
                 }
 
-                Section("Icon") {
+                Section(.topicComposerIcon) {
                     iconPicker
                 }
 
@@ -193,19 +193,19 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
                     }
                 }
             }
-            .navigationTitle(existingTopic == nil ? "New Topic" : "Edit Topic")
+            .navigationTitle(Text(existingTopic == nil ? .topicComposerNewTitle : .topicComposerEditTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         if isSaving {
                             ProgressView()
                         } else {
-                            Button("Save", action: save)
+                            Button(.topicComposerSave, action: save)
                                 .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                         }
                     }
@@ -244,7 +244,7 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Colour")
+                .accessibilityLabel(Text(.topicComposerColour))
                 .accessibilityAddTraits(color == iconColor ? .isSelected : [])
             }
         }
@@ -279,7 +279,7 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
                             }
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("No icon, use initial")
+                    .accessibilityLabel(Text(.topicComposerNoIconUseInitial))
                     .accessibilityAddTraits(iconCustomEmojiId.rawValue == 0 ? .isSelected : [])
 
                     ForEach(defaultIcons, id: \.id) { icon in
@@ -295,7 +295,7 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
                                 }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(icon.emoji.isEmpty ? "Icon" : "Icon \(icon.emoji)")
+                        .accessibilityLabel(Text(icon.emoji.isEmpty ? .topicComposerIconNoEmoji : .topicComposerIconEmoji(icon.emoji)))
                         .accessibilityAddTraits(icon.id == iconCustomEmojiId ? .isSelected : [])
                     }
                 }
@@ -329,7 +329,7 @@ struct TelegramForumTopicComposerView<IconPreview: View>: View {
                 ))
                 dismiss()
             } catch {
-                errorMessage = "Couldn't save this topic: \(telegramErrorDescription(error))"
+                errorMessage = String(localized: .topicComposerSaveFailed(telegramErrorDescription(error)))
             }
         }
     }

@@ -30,7 +30,7 @@ struct MacGifMessageContent: View {
                             .frame(width: 280, height: 180)
                     }
 
-                    Text("GIF")
+                    Text(.contentTypeGif)
                         .font(.caption.bold())
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)

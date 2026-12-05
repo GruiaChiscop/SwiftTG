@@ -39,10 +39,10 @@ struct TelegramMediaOverlayItemView: View {
 
     private var accessibilityLabel: String {
         switch overlay.content {
-        case .text(let text): "Text overlay, \(text)"
-        case .emoji(let emoji): "Emoji overlay, \(emoji)"
+        case .text(let text): String(localized: .overlayText(text))
+        case .emoji(let emoji): String(localized: .overlayEmoji(emoji))
         case .sticker(let sticker):
-            sticker.kind == .cutout ? "Cutout overlay" : "Sticker overlay"
+            String(localized: sticker.kind == .cutout ? .overlayCutout : .overlaySticker)
         }
     }
 

@@ -41,7 +41,7 @@ extension MacSessionModel {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "Message couldn't be sent: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -58,7 +58,7 @@ extension MacSessionModel {
             return (url, size)
         }
         guard !photos.isEmpty else {
-            messageActionError = "The selected files could not be read as photos."
+            messageActionError = String(localized: .macErrorFilesNotPhotos)
             return
         }
 
@@ -97,7 +97,7 @@ extension MacSessionModel {
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "Message couldn't be sent: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -161,7 +161,7 @@ extension MacSessionModel {
                     TelegramOutgoingFileStaging.shared.discard(fileURL: stagedURL)
                 }
                 guard !Task.isCancelled else { return }
-                messageActionError = "Message couldn't be sent: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -187,7 +187,7 @@ extension MacSessionModel {
                     linkPreviewOptions: linkPreviewOptions,
                 )
                 guard supported else {
-                    messageActionError = "This type of message can't be edited."
+                    messageActionError = String(localized: .macErrorCantEdit)
                     return
                 }
                 guard openedChatId == message.chatId, editingMessage?.id == message.id else { return }
@@ -195,7 +195,7 @@ extension MacSessionModel {
                 editMessageText = NSAttributedString(string: "")
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "Message couldn't be updated: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatMessageUpdateFailed(telegramErrorDescription(error)))
             }
         }
     }

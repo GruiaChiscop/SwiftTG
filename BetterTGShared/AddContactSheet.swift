@@ -31,37 +31,37 @@ struct AddContactSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("First name", text: $firstName)
-                    TextField("Last name", text: $lastName)
+                    TextField(String(localized: .addContactFirstName), text: $firstName)
+                    TextField(String(localized: .addContactLastName), text: $lastName)
                 }
 
                 Section {
-                    Toggle("Share My Phone Number", isOn: $sharePhoneNumber)
+                    Toggle(.addContactShareMyPhoneNumber, isOn: $sharePhoneNumber)
                 } footer: {
-                    Text("If on, this contact will be able to see your phone number.")
+                    Text(.addContactIfOnThisContactWill)
                 }
 
                 if isSaving {
                     Section {
-                        ProgressView("Adding…")
+                        ProgressView(.addContactAdding)
                     }
                 }
             }
-            .navigationTitle("Add to Contacts")
+            .navigationTitle(Text(.addContactAddToContacts))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Add") { Task { await add() } }
+                        Button(.addContactAdd) { Task { await add() } }
                             .disabled(isSaving || trimmedFirstName.isEmpty)
                     }
                 }
-                .alert("Couldn't Add Contact", isPresented: errorIsPresented) {
-                    Button("OK") {}
+                .alert(Text(.addContactCouldntAddContact), isPresented: errorIsPresented) {
+                    Button(.commonOK) {}
                 } message: {
                     Text(errorMessage ?? "")
                 }

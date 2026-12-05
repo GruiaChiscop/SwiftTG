@@ -68,8 +68,8 @@ enum TelegramMediaSendPermission: Equatable, Sendable {
     func message(for tab: TelegramMediaPickerTab) -> String? {
         guard self == .restricted else { return nil }
         return switch tab {
-        case .stickers: "You don't have permission to send stickers in this chat."
-        case .gifs: "You don't have permission to send GIFs in this chat."
+        case .stickers: String(localized: .mediaPermissionYouDontHavePermissionTo)
+        case .gifs: String(localized: .mediaPermissionYouDontHavePermissionTo2)
         }
     }
 }

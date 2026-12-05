@@ -7,13 +7,13 @@ enum LoginState {
 
     var title: String {
         switch self {
-        case .phoneNumber: "Phone number"
-        case .code: "Enter Code"
-        case .twoFactor: "Password"
-        case .passwordRecovery: "Reset Password"
-        case .emailAddress: "Add Email"
-        case .emailCode: "Check Your Email"
-        case .registration: "Your Info"
+        case .phoneNumber: String(localized: .loginStepPhoneNumber)
+        case .code: String(localized: .loginStepEnterCode)
+        case .twoFactor: String(localized: .loginStepPassword)
+        case .passwordRecovery: String(localized: .loginStepResetPassword)
+        case .emailAddress: String(localized: .loginStepAddEmail)
+        case .emailCode: String(localized: .loginStepCheckEmail)
+        case .registration: String(localized: .loginStepYourInfo)
         }
     }
 }

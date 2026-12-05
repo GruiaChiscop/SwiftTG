@@ -142,8 +142,8 @@ private final class ComposerTextView: NSTextView {
                 notification: .announcementRequested,
                 userInfo: [
                     .announcement: urls.count == 1
-                        ? "Attached \(urls[0].lastPathComponent)"
-                        : "Attached \(urls.count) files",
+                        ? String(localized: .macComposerAttachedFile(urls[0].lastPathComponent))
+                        : String(localized: .macComposerAttachedFiles(urls.count)),
                     .priority: NSAccessibilityPriorityLevel.high.rawValue,
                 ],
             )

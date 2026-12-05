@@ -16,11 +16,11 @@ struct MacVideoPreview: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Video")
+                Text(.macMediaViewerVideo)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
+                Button(.albumViewerClose, systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.cancelAction)
             }
@@ -28,15 +28,15 @@ struct MacVideoPreview: View {
             Group {
                 if let player {
                     VideoPlayer(player: player)
-                        .accessibilityLabel("Video, duration \(telegramClockDuration(duration))")
+                        .accessibilityLabel(Text(.contentVideoWithDuration(telegramClockDuration(duration))))
                 } else if didFail {
                     ContentUnavailableView(
-                        "Video Unavailable",
+                        String(localized: .macMediaViewerVideoUnavailable),
                         systemImage: "exclamationmark.triangle",
-                        description: Text("The video could not be downloaded."),
+                        description: Text(.macMediaViewerVideoUnavailableMessage),
                     )
                 } else {
-                    ProgressView("Downloading video…")
+                    ProgressView(.albumViewerDownloadingVideo)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
             }

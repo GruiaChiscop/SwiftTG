@@ -1,0 +1,30 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "broadcastUploadContainerFailed" : {
+      "comment" : "Screen sharing error shown by the system when the broadcast can't start. \"SwiftTG\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SwiftTG couldn't open its shared screen-share container."
+          }
+        }
+      }
+    },
+    "broadcastUploadNotInVoiceChat" : {
+      "comment" : "Screen sharing error shown by the system when no call is active.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You're not in a voice chat"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -18,7 +18,7 @@ struct TelegramCommentsBar: View {
         Button(action: onTap) {
             HStack(spacing: 6) {
                 Image(systemName: "bubble.left")
-                Text(replyCount > 0 ? "\(replyCount) Comment\(replyCount == 1 ? "" : "s")" : "Leave a Comment")
+                Text(replyCount > 0 ? .commentsCount(replyCount) : .commentsLeaveComment)
                     .font(.footnote.weight(.medium))
                 Spacer()
                 if isLoading {

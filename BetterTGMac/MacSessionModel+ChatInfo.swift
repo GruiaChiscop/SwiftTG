@@ -59,7 +59,7 @@ extension MacSessionModel {
                     try? await service.getChat(chatId: value.chatId)
                 }
             guard let chat else {
-                messageActionError = "This member is private or unavailable."
+                messageActionError = String(localized: .macErrorMemberUnavailable)
                 return
             }
             await activateResolvedChat(chat, messageId: nil)

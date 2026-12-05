@@ -9,7 +9,7 @@ struct TelegramEffectsInspector: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            LabeledContent("Brightness") {
+            LabeledContent(String(localized: .effectsInspectorBrightness)) {
                 Text(editorState.effects.brightness, format: .number.precision(.fractionLength(2)))
                     .monospacedDigit()
             }
@@ -18,7 +18,7 @@ struct TelegramEffectsInspector: View {
                 in: -1...1,
                 onEditingChanged: editingChanged,
             )
-            LabeledContent("Contrast") {
+            LabeledContent(String(localized: .effectsInspectorContrast)) {
                 Text(editorState.effects.contrast, format: .number.precision(.fractionLength(2)))
                     .monospacedDigit()
             }
@@ -27,7 +27,7 @@ struct TelegramEffectsInspector: View {
                 in: 0.5...2,
                 onEditingChanged: editingChanged,
             )
-            LabeledContent("Saturation") {
+            LabeledContent(String(localized: .effectsInspectorSaturation)) {
                 Text(editorState.effects.saturation, format: .number.precision(.fractionLength(2)))
                     .monospacedDigit()
             }
@@ -36,7 +36,7 @@ struct TelegramEffectsInspector: View {
                 in: 0...2,
                 onEditingChanged: editingChanged,
             )
-            LabeledContent("Blur") {
+            LabeledContent(String(localized: .effectsInspectorBlur)) {
                 Text(editorState.effects.blurRadius, format: .number.precision(.fractionLength(1)))
                     .monospacedDigit()
             }
@@ -45,7 +45,7 @@ struct TelegramEffectsInspector: View {
                 in: 0...20,
                 onEditingChanged: editingChanged,
             )
-            Button("Reset Effects", systemImage: "arrow.counterclockwise", action: editorState.resetEffects)
+            Button(.effectsInspectorResetEffects, systemImage: "arrow.counterclockwise", action: editorState.resetEffects)
                 .buttonStyle(.bordered)
                 .disabled(editorState.effects.isIdentity)
         }

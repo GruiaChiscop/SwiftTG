@@ -23,7 +23,7 @@ struct MacConversationHeader: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Back to Topics")
+                .accessibilityLabel(Text(.macHeaderBackToTopics))
             }
 
             Button(action: onOpenInfo) {
@@ -55,14 +55,14 @@ struct MacConversationHeader: View {
 extension MacSessionModel {
     var conversationHeaderStatus: String? {
         if conversationHeaderActivities.count > 1 {
-            return "\(conversationHeaderActivities.count) people are active…"
+            return String(localized: .macHeaderPeopleActive(conversationHeaderActivities.count))
         }
         if let action = conversationHeaderActivities.values.first {
             return macConversationActionDescription(action)
         }
         guard let base = conversationHeaderBaseStatus else { return nil }
         if conversationHeaderOnlineMemberCount > 0, isOpenedChatGroup {
-            return "\(base), \(conversationHeaderOnlineMemberCount.formatted()) online"
+            return String(localized: .chatStatusOnlineCount(base, conversationHeaderOnlineMemberCount.formatted()))
         }
         return base
     }
@@ -215,11 +215,11 @@ extension MacSessionModel {
         case .userTypeBot:
             conversationHeaderPresenceExpiryTask?.cancel()
             conversationHeaderPresenceExpiryTask = nil
-            conversationHeaderBaseStatus = "Bot"
+            conversationHeaderBaseStatus = String(localized: .macHeaderBot)
         case .userTypeDeleted:
             conversationHeaderPresenceExpiryTask?.cancel()
             conversationHeaderPresenceExpiryTask = nil
-            conversationHeaderBaseStatus = "Deleted account"
+            conversationHeaderBaseStatus = String(localized: .macHeaderDeletedAccount)
         case .userTypeRegular, .userTypeUnknown:
             applyConversationHeaderPresence(user.status)
         }
@@ -251,9 +251,9 @@ extension MacSessionModel {
 private func macConversationFallbackStatus(_ kind: ChatListItemKind) -> String? {
     switch kind {
     case .privateChat: nil
-    case .secretChat: "Secret chat"
-    case .group: "Group"
-    case .channel: "Channel"
+    case .secretChat: String(localized: .chatKindSecretChat)
+    case .group: String(localized: .chatStatusGroup)
+    case .channel: String(localized: .chatStatusChannel)
     }
 }
 
@@ -266,34 +266,34 @@ private func macConversationUserId(_ chatType: ChatType) -> Int64? {
 }
 
 private func macConversationGroupStatus(memberCount: Int) -> String {
-    guard memberCount > 0 else { return "Group" }
-    return memberCount == 1 ? "1 member" : "\(memberCount.formatted()) members"
+    guard memberCount > 0 else { return String(localized: .chatStatusGroup) }
+    return String(localized: .chatInfoMemberCount(memberCount))
 }
 
 private func macConversationSupergroupStatus(isChannel: Bool, memberCount: Int) -> String {
-    guard memberCount > 0 else { return isChannel ? "Channel" : "Group" }
+    guard memberCount > 0 else { return String(localized: isChannel ? .chatStatusChannel : .chatStatusGroup) }
     if isChannel {
-        return memberCount == 1 ? "1 subscriber" : "\(memberCount.formatted()) subscribers"
+        return String(localized: .chatInfoSubscriberCount(memberCount))
     }
     return macConversationGroupStatus(memberCount: memberCount)
 }
 
 private func macConversationActionDescription(_ action: ChatAction) -> String? {
     switch action {
-    case .chatActionTyping: "Typing…"
-    case .chatActionRecordingVideo: "Recording a video…"
-    case .chatActionUploadingVideo: "Uploading a video…"
-    case .chatActionRecordingVoiceNote: "Recording a voice message…"
-    case .chatActionUploadingVoiceNote: "Uploading a voice message…"
-    case .chatActionUploadingPhoto: "Uploading a photo…"
-    case .chatActionUploadingDocument: "Uploading a file…"
-    case .chatActionChoosingSticker: "Choosing a sticker…"
-    case .chatActionChoosingLocation: "Choosing a location…"
-    case .chatActionChoosingContact: "Choosing a contact…"
-    case .chatActionStartPlayingGame: "Playing a game…"
-    case .chatActionRecordingVideoNote: "Recording a video message…"
-    case .chatActionUploadingVideoNote: "Uploading a video message…"
-    case .chatActionWatchingAnimations: "Watching an animation…"
+    case .chatActionTyping: String(localized: .macChatActionTyping)
+    case .chatActionRecordingVideo: String(localized: .macChatActionRecordingVideo)
+    case .chatActionUploadingVideo: String(localized: .macChatActionUploadingVideo)
+    case .chatActionRecordingVoiceNote: String(localized: .macChatActionRecordingVoice)
+    case .chatActionUploadingVoiceNote: String(localized: .macChatActionUploadingVoice)
+    case .chatActionUploadingPhoto: String(localized: .macChatActionUploadingPhoto)
+    case .chatActionUploadingDocument: String(localized: .macChatActionUploadingFile)
+    case .chatActionChoosingSticker: String(localized: .macChatActionChoosingSticker)
+    case .chatActionChoosingLocation: String(localized: .macChatActionChoosingLocation)
+    case .chatActionChoosingContact: String(localized: .macChatActionChoosingContact)
+    case .chatActionStartPlayingGame: String(localized: .macChatActionPlayingGame)
+    case .chatActionRecordingVideoNote: String(localized: .macChatActionRecordingVideoMessage)
+    case .chatActionUploadingVideoNote: String(localized: .macChatActionUploadingVideoMessage)
+    case .chatActionWatchingAnimations: String(localized: .macChatActionWatchingAnimation)
     case .chatActionCancel: nil
     }
 }

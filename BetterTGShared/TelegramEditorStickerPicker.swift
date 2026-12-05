@@ -12,7 +12,7 @@ struct TelegramEditorStickerPicker: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Picker("Overlay Type", selection: $selectedSection) {
+                Picker(String(localized: .editorStickerPickerOverlayType), selection: $selectedSection) {
                     ForEach(TelegramEditorOverlayPickerSection.allCases) { section in
                         Label(section.title, systemImage: section.systemImage)
                             .tag(section)
@@ -38,14 +38,14 @@ struct TelegramEditorStickerPicker: View {
                     )
                 }
             }
-            .navigationTitle("Add Overlay")
+            .navigationTitle(Text(.editorStickerPickerAddOverlay))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .searchable(text: $query, prompt: selectedSection.searchPrompt)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                     }
                 }
         }

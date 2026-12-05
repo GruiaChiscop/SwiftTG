@@ -274,17 +274,17 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
             : []
         let reply = UNTextInputNotificationAction(
             identifier: replyActionIdentifier,
-            title: "Reply",
+            title: String(localized: .notificationActionReply),
             options: [],
-            textInputButtonTitle: "Send",
-            textInputPlaceholder: "Message",
+            textInputButtonTitle: String(localized: .notificationActionSend),
+            textInputPlaceholder: String(localized: .notificationActionMessagePlaceholder),
         )
         let repliableCategories = repliableCategoryIdentifiers.map { identifier in
             UNNotificationCategory(
                 identifier: identifier,
                 actions: [reply],
                 intentIdentifiers: [],
-                hiddenPreviewsBodyPlaceholder: "New Message",
+                hiddenPreviewsBodyPlaceholder: String(localized: .notificationHiddenNewMessage),
                 options: options,
             )
         }
@@ -295,14 +295,14 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
                 identifier: "c",
                 actions: [],
                 intentIdentifiers: [],
-                hiddenPreviewsBodyPlaceholder: "New Message",
+                hiddenPreviewsBodyPlaceholder: String(localized: .notificationHiddenNewMessage),
                 options: options,
             ),
             UNNotificationCategory(
                 identifier: "t",
                 actions: [],
                 intentIdentifiers: [],
-                hiddenPreviewsBodyPlaceholder: "New Reaction",
+                hiddenPreviewsBodyPlaceholder: String(localized: .notificationHiddenNewReaction),
                 options: options,
             ),
         ]

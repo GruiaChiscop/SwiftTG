@@ -67,10 +67,10 @@ func telegramChatMemberRole(_ status: ChatMemberStatus, customTitle: String = ""
         return customTitle
     }
     return switch status {
-    case .chatMemberStatusCreator: "Owner"
-    case .chatMemberStatusAdministrator: "Administrator"
-    case .chatMemberStatusRestricted: "Restricted"
-    case .chatMemberStatusBanned: "Banned"
+    case .chatMemberStatusCreator: String(localized: .memberRoleOwner)
+    case .chatMemberStatusAdministrator: String(localized: .memberRoleAdministrator)
+    case .chatMemberStatusRestricted: String(localized: .memberRoleRestricted)
+    case .chatMemberStatusBanned: String(localized: .memberRoleBanned)
     case .chatMemberStatusLeft, .chatMemberStatusMember: nil
     }
 }

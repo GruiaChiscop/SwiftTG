@@ -70,10 +70,12 @@ extension MacSessionModel {
         switch notification.type {
         case .notificationTypeNewMessage(let value):
             guard !value.message.isOutgoing else { return nil }
-            return value.showPreview ? macMessageText(value.message) : "You have a new message."
+            return value.showPreview ? macMessageText(value.message) : String(localized: .notificationNewMessage)
         case .notificationTypeNewPushMessage(let value):
             guard !value.isOutgoing else { return nil }
-            return value.senderName.isEmpty ? "You have a new message." : "New message from \(value.senderName)."
+            return value.senderName.isEmpty
+                ? String(localized: .notificationNewMessage)
+                : String(localized: .notificationNewMessageFrom(value.senderName))
         case .notificationTypeNewCall, .notificationTypeNewSecretChat:
             return nil
         }

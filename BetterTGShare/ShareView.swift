@@ -58,15 +58,15 @@ struct ShareView: View {
                     // `ShareViewController.send` / `RootVM.processPendingShareRequests`) - a Share
                     // Extension can't launch its containing app, so the request just sits staged in
                     // the App Group container until SwiftTG itself is next opened or foregrounded.
-                    Text("For now, open SwiftTG afterward to actually deliver this.")
+                    Text(.shareExtensionDeliveryNote)
                 }
 
                 if cachedChats.isEmpty {
                     Section {
                         ContentUnavailableView(
-                            "No Chats Available",
+                            String(localized: .shareExtensionNoChats),
                             systemImage: "bubble.left.and.bubble.right",
-                            description: Text("Open SwiftTG at least once so it can remember your chats here."),
+                            description: Text(.shareExtensionNoChatsMessage),
                         )
                     }
                 } else {
@@ -77,18 +77,18 @@ struct ShareView: View {
                     }
                 }
             }
-            .searchable(text: $query, prompt: "Search chats")
-            .navigationTitle("Share to…")
+            .searchable(text: $query, prompt: Text(.shareExtensionSearchChats))
+            .navigationTitle(Text(.shareExtensionTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { onCancel() }
+                    Button(.shareExtensionCancel, role: .cancel) { onCancel() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isSending {
                         ProgressView()
                     } else {
-                        Button("Send") {
+                        Button(.shareExtensionSend) {
                             isSending = true
                             onSend(Array(selectedChatIds), comment.trimmingCharacters(in: .whitespacesAndNewlines))
                         }
@@ -172,7 +172,7 @@ struct ShareView: View {
                 .lineLimit(1)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(attachment.isImage ? "Photo: \(attachment.name)" : "Document: \(attachment.name)")
+        .accessibilityLabel(Text(attachment.isImage ? .shareExtensionPhoto(attachment.name) : .shareExtensionDocument(attachment.name)))
     }
 
     /// Reads a downsized thumbnail directly from the file's image metadata rather than decoding the

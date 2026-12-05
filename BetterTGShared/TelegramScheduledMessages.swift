@@ -18,7 +18,7 @@ func telegramScheduledMessageTimeDescription(_ state: MessageSchedulingState?) -
     case .messageSchedulingStateSendAtDate(let value):
         telegramMessageDateDescription(value.sendDate)
     case .messageSchedulingStateSendWhenOnline:
-        "Send When Online"
+        String(localized: .scheduledSendWhenOnline)
     case .messageSchedulingStateSendWhenVideoProcessed(let value):
         telegramMessageDateDescription(value.sendDate)
     case nil:

@@ -19,7 +19,7 @@ struct TelegramGifCaptionComposer<Preview: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Add Caption")
+            Text(.gifCaptionAddCaption)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
 
@@ -28,7 +28,7 @@ struct TelegramGifCaptionComposer<Preview: View>: View {
                 .clipShape(.rect(cornerRadius: 12))
                 .accessibilityHidden(true)
 
-            TextField("Add a caption…", text: $caption, axis: .vertical)
+            TextField(String(localized: .gifCaptionAddACaption), text: $caption, axis: .vertical)
                 .lineLimit(2...5)
 
             if let errorMessage {
@@ -39,10 +39,10 @@ struct TelegramGifCaptionComposer<Preview: View>: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(.commonCancel, role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .disabled(isSending)
-                Button("Send", systemImage: "paperplane.fill", action: send)
+                Button(.commonSend, systemImage: "paperplane.fill", action: send)
                     .keyboardShortcut(.defaultAction)
                     .disabled(isSending)
             }

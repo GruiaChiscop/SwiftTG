@@ -15,8 +15,8 @@ enum TelegramContactSourceKind: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .existing: "My Contacts"
-        case .manual: "New Contact"
+        case .existing: String(localized: .contactComposerMyContacts)
+        case .manual: String(localized: .contactComposerNewContact)
         }
     }
 }
@@ -80,11 +80,11 @@ enum TelegramContactDraftValidationError: Swift.Error, Equatable, LocalizedError
     var errorDescription: String? {
         switch self {
         case .contactRequired:
-            "Choose a contact."
+            String(localized: .contactComposerChooseAContact)
         case .firstNameRequired:
-            "Enter a first name."
+            String(localized: .contactComposerEnterAFirstName)
         case .phoneNumberRequired:
-            "Enter a phone number."
+            String(localized: .contactComposerEnterAPhoneNumber)
         }
     }
 }
@@ -127,7 +127,7 @@ private enum TelegramContactSendingError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noMessageReturned:
-            "Telegram accepted the contact but didn't return the sent message."
+            String(localized: .contactComposerTelegramAcceptedTheContactBut)
         }
     }
 }
@@ -172,22 +172,22 @@ struct TelegramContactComposerView: View {
             Group {
                 if draft.sourceKind == .existing {
                     existingContactsForm
-                        .searchable(text: $query, prompt: "Search contacts")
+                        .searchable(text: $query, prompt: String(localized: .contactComposerSearchContacts))
                 } else {
                     manualContactForm
                 }
             }
-            .navigationTitle("Share Contact")
+            .navigationTitle(Text(.contactComposerShareContact))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                             .disabled(isSending)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send") { send() }
+                        Button(.commonSend) { send() }
                             .disabled(isSending || !draft.isValid)
                     }
                 }
@@ -233,7 +233,7 @@ struct TelegramContactComposerView: View {
 
     private var sourcePickerSection: some View {
         Section {
-            Picker("Source", selection: $draft.sourceKind) {
+            Picker(String(localized: .contactComposerSource), selection: $draft.sourceKind) {
                 ForEach(TelegramContactSourceKind.allCases) { kind in
                     Text(kind.title).tag(kind)
                 }
@@ -245,7 +245,7 @@ struct TelegramContactComposerView: View {
 
     @ViewBuilder private var feedbackSection: some View {
         if isSending {
-            Section { ProgressView("Sending contact") }
+            Section { ProgressView(.contactComposerSendingContact) }
         }
         if let feedbackMessage {
             Section {
@@ -260,13 +260,13 @@ struct TelegramContactComposerView: View {
         if deviceContactsAccessIsDenied {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Contacts Access Is Off")
+                    Text(.contactComposerContactsAccessIsOff)
                         .font(.subheadline.weight(.semibold))
-                    Text("Turn on Contacts access in Settings to find more people from your phone on Telegram.")
+                    Text(.contactComposerTurnOnContactsAccessIn)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     if let onOpenSettings {
-                        Button("Open Settings", action: onOpenSettings)
+                        Button(.commonOpenSettings, action: onOpenSettings)
                     }
                 }
             }
@@ -279,11 +279,11 @@ struct TelegramContactComposerView: View {
 
             deviceContactsAccessNotice
 
-            Section("My Contacts") {
+            Section(.contactComposerMyContacts) {
                 if isLoadingContacts, entries.isEmpty {
-                    ProgressView("Loading contacts")
+                    ProgressView(.contactComposerLoadingContacts)
                 } else if filteredEntries.isEmpty {
-                    Text(query.isEmpty ? "No contacts" : "No matching contacts")
+                    Text(query.isEmpty ? .contactComposerNoContacts : .contactComposerNoMatches)
                         .foregroundStyle(.secondary)
                 } else {
                     ForEach(filteredEntries) { entry in
@@ -300,13 +300,13 @@ struct TelegramContactComposerView: View {
         Form {
             sourcePickerSection
 
-            Section("Name") {
-                TextField("First Name", text: $draft.firstName)
-                TextField("Last Name", text: $draft.lastName)
+            Section(.contactComposerName) {
+                TextField(String(localized: .contactComposerFirstName), text: $draft.firstName)
+                TextField(String(localized: .contactComposerLastName), text: $draft.lastName)
             }
 
-            Section("Phone") {
-                TextField("Phone Number", text: $draft.phoneNumber)
+            Section(.contactComposerPhone) {
+                TextField(String(localized: .contactComposerPhoneNumber), text: $draft.phoneNumber)
                     #if os(iOS)
                     .keyboardType(.phonePad)
                     #endif
@@ -329,7 +329,7 @@ struct TelegramContactComposerView: View {
                             Text(entry.phoneNumber)
                         }
                         if entry.isOnTelegram {
-                            Text("· On Telegram")
+                            Text(.contactComposerOnTelegram)
                         }
                     }
                     .font(.caption)

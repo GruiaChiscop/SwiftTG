@@ -11,10 +11,10 @@ struct MacPinnedMessagesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Pinned Messages")
+                Text(.pinnedMessagesTitle)
                     .font(.headline)
                 Spacer()
-                Button("Done", action: dismiss.callAsFunction)
+                Button(.commonDone, action: dismiss.callAsFunction)
                     .keyboardShortcut(.cancelAction)
             }
             .padding()
@@ -22,19 +22,19 @@ struct MacPinnedMessagesView: View {
             Divider()
 
             if model.isLoadingPinnedMessages, model.pinnedMessages.isEmpty {
-                ProgressView("Loading pinned messages…")
+                ProgressView(.pinnedMessagesLoading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = model.pinnedMessagesError, model.pinnedMessages.isEmpty {
                 ContentUnavailableView(
-                    "Pinned Messages Unavailable",
+                    String(localized: .pinnedMessagesUnavailable),
                     systemImage: "exclamationmark.triangle",
                     description: Text(error),
                 )
             } else if model.pinnedMessages.isEmpty {
                 ContentUnavailableView(
-                    "No Pinned Messages",
+                    String(localized: .pinnedMessagesEmpty),
                     systemImage: "pin",
-                    description: Text("Pinned messages will appear here."),
+                    description: Text(.pinnedMessagesEmptyMessage),
                 )
             } else {
                 List(model.pinnedMessages, id: \.id) { message in

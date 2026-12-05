@@ -19,21 +19,21 @@ enum TelegramGifEditorError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .animatedStickerRenderingFailed:
-            "An animated sticker couldn't be rendered."
+            String(localized: .gifEditorErrorAnAnimatedStickerCouldntBe)
         case .cutoutProcessingFailed:
-            "The subject couldn't be prepared as an overlay."
+            String(localized: .gifEditorErrorTheSubjectCouldntBePrepared)
         case .downloadFailed:
-            "The GIF couldn't be downloaded for editing."
+            String(localized: .gifEditorErrorTheGifCouldntBeDownloaded)
         case .exportUnavailable:
-            "This GIF can't be edited on this device."
+            String(localized: .gifEditorErrorThisGifCantBeEdited)
         case .invalidDuration:
-            "This GIF is too short to edit."
+            String(localized: .gifEditorErrorThisGifIsTooShort)
         case .invalidCutoutImage:
-            "The selected photo couldn't be opened."
+            String(localized: .gifEditorErrorTheSelectedPhotoCouldntBe)
         case .overlayRenderingFailed:
-            "The drawing and overlays couldn't be rendered."
+            String(localized: .gifEditorErrorTheDrawingAndOverlaysCouldnt)
         case .stickerRenderingFailed:
-            "One of the sticker overlays couldn't be rendered."
+            String(localized: .gifEditorErrorOneOfTheStickerOverlays)
         }
     }
 }

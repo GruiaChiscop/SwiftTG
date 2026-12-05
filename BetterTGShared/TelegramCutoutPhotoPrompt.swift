@@ -15,17 +15,17 @@ struct TelegramCutoutPhotoPrompt: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            Text("Choose a photo and BetterTG will isolate its main subject automatically.")
+            Text(.cutoutPromptChooseAPhotoAndBettertg)
                 .multilineTextAlignment(.center)
 
             PhotosPicker(selection: $photoItem, matching: .images) {
-                Label("Choose Photo", systemImage: "photo.badge.plus")
+                Label(.cutoutPromptChoosePhoto, systemImage: "photo.badge.plus")
             }
             .buttonStyle(.borderedProminent)
             .disabled(isProcessing)
 
             if isProcessing {
-                ProgressView("Cutting out subject…")
+                ProgressView(.cutoutPromptCuttingOutSubject)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

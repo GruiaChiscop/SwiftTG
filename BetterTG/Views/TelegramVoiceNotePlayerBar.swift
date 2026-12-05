@@ -19,32 +19,32 @@ struct TelegramVoiceNotePlayerBar: View {
                     value: Double(media.currentTime),
                     total: Double(max(1, media.duration)),
                 )
-                .accessibilityLabel("Playback progress")
+                .accessibilityLabel(Text(.voicePlayerBarPlaybackProgress))
                 .accessibilityValue(
-                    "\(telegramClockDuration(Int(media.currentTime))) of \(telegramClockDuration(media.duration))",
+                    String(localized: .voicePlayerBarProgress(telegramClockDuration(Int(media.currentTime)), telegramClockDuration(media.duration))),
                 )
 
                 HStack(spacing: 12) {
-                    Text("Voice Message")
+                    Text(.voicePlayerBarVoiceMessage)
                         .font(.subheadline.weight(.semibold))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Button("Skip Backward", systemImage: "gobackward.5") {
+                    Button(.voicePlayerBarSkipBackward, systemImage: "gobackward.5") {
                         media.seekBackward()
                     }
                     .labelStyle(.iconOnly)
                     .disabled(!media.allowsSeeking)
 
                     Button(
-                        media.isPlaying ? "Pause" : "Play",
+                        media.isPlaying ? .voicePlayerBarPause : .voicePlayerBarPlay,
                         systemImage: media.isPlaying ? "pause.fill" : "play.fill",
                     ) {
                         media.togglePlayPause()
                     }
                     .labelStyle(.iconOnly)
 
-                    Button("Skip Forward", systemImage: "goforward.5") {
+                    Button(.voicePlayerBarSkipForward, systemImage: "goforward.5") {
                         media.seekForward()
                     }
                     .labelStyle(.iconOnly)
@@ -54,10 +54,10 @@ struct TelegramVoiceNotePlayerBar: View {
                         media.cyclePlaybackRate()
                     }
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .accessibilityLabel("Playback Speed")
+                    .accessibilityLabel(Text(.voicePlayerBarPlaybackSpeed))
                     .accessibilityValue(TelegramVoicePlaybackRateSettings.title(for: media.playbackRate))
 
-                    Button("Close Player", systemImage: "xmark") {
+                    Button(.voicePlayerBarClosePlayer, systemImage: "xmark") {
                         media.stop()
                     }
                     .labelStyle(.iconOnly)
@@ -67,7 +67,7 @@ struct TelegramVoiceNotePlayerBar: View {
             }
             .background(.bar)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Voice message player")
+            .accessibilityLabel(Text(.voicePlayerBarVoiceMessagePlayer))
         }
     }
 

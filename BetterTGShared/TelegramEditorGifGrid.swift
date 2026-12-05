@@ -32,7 +32,7 @@ struct TelegramEditorGifGrid: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(selectingFileId != nil)
-                .accessibilityLabel("GIF")
+                .accessibilityLabel(Text(.editorGifGridGif))
             }
         }
         .padding(.vertical, 4)

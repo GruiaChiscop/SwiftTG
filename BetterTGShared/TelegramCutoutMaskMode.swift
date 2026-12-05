@@ -10,8 +10,8 @@ enum TelegramCutoutMaskMode: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .erase: "Erase"
-        case .restore: "Restore"
+        case .erase: String(localized: .cutoutMaskErase)
+        case .restore: String(localized: .cutoutMaskRestore)
         }
     }
 }

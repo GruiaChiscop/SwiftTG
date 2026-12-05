@@ -167,7 +167,7 @@ extension MacSessionModel {
     func openCommentThread(discussionChatId: Int64, messageThreadId: Int64, title: String) async {
         if chatList.items[discussionChatId] == nil {
             guard let chat = try? await service.getChat(chatId: discussionChatId) else {
-                messageActionError = "Couldn't load this discussion."
+                messageActionError = String(localized: .macErrorDiscussionLoadFailed)
                 return
             }
             service.mergeChatListChats([chat])
@@ -205,7 +205,7 @@ extension MacSessionModel {
         Task { [weak self] in
             guard let self else { return }
             guard let chat = try? await service.getChat(chatId: context.chatId) else {
-                messageActionError = "This chat is private or unavailable."
+                messageActionError = String(localized: .chatPrivateOrUnavailable)
                 return
             }
             await activateResolvedChat(chat, messageId: messageId)
@@ -216,7 +216,7 @@ extension MacSessionModel {
         Task { [weak self] in
             guard let self else { return }
             guard let chat = try? await service.createPrivateChat(force: false, userId: userId) else {
-                messageActionError = "This contact can't be opened."
+                messageActionError = String(localized: .chatContactOpenFailed)
                 return
             }
             await activateResolvedChat(chat, messageId: nil)
@@ -227,7 +227,7 @@ extension MacSessionModel {
         Task { [weak self] in
             guard let self else { return }
             guard let chat = try? await service.getChat(chatId: chatId) else {
-                messageActionError = "That chat couldn't be opened."
+                messageActionError = String(localized: .macErrorChatOpenFailed)
                 return
             }
             await activateResolvedChat(chat, messageId: nil)
@@ -243,7 +243,7 @@ extension MacSessionModel {
                 await activateResolvedChat(chat, messageId: nil)
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "The secret chat couldn't be started: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .macSecretChatStartFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -264,7 +264,7 @@ extension MacSessionModel {
                 )
                 let result = try await service.importContacts(contacts: [imported])
                 guard result.userIds.first.map({ $0 != 0 }) == true else {
-                    messageActionError = "No Telegram account was found for this phone number."
+                    messageActionError = String(localized: .macErrorNoAccountForNumber)
                     return
                 }
                 if let window = NSApp.keyWindow ?? NSApp.mainWindow {
@@ -272,14 +272,14 @@ extension MacSessionModel {
                         element: window,
                         notification: .announcementRequested,
                         userInfo: [
-                            .announcement: "Added to Contacts",
+                            .announcement: String(localized: .macAddedToContacts),
                             .priority: NSAccessibilityPriorityLevel.high.rawValue,
                         ],
                     )
                 }
             } catch {
                 guard !Task.isCancelled else { return }
-                messageActionError = "Contact couldn't be added: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .contactAddFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -312,7 +312,7 @@ extension MacSessionModel {
                 return
             }
             guard let destination else {
-                messageActionError = "This user or chat is private or unavailable."
+                messageActionError = String(localized: .macErrorUserOrChatUnavailable)
                 return
             }
             await activateResolvedChat(destination.chat, messageId: destination.messageId)
@@ -416,7 +416,7 @@ extension MacSessionModel {
             where update.message.isOutgoing && messageMatchesOpenedTopic(update.message):
             MacServiceSoundManager.shared.playMessageDelivered()
         case .messageSendFailed(let update) where messageMatchesOpenedTopic(update.message):
-            messageActionError = "Message couldn't be sent: \(telegramErrorDescription(update.error))"
+            messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(update.error)))
         default:
             break
         }

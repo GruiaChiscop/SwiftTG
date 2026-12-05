@@ -45,19 +45,19 @@ enum TelegramStickerCreationError: Swift.Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .emojiRequired:
-            "Enter at least one emoji for this sticker."
+            String(localized: .stickerCreationEnterAtLeastOneEmoji)
         case .emojiTooLong:
-            "The emoji can have at most \(TelegramStickerCreationDraft.maximumEmojiLength) characters."
+            String(localized: .stickerCreationEmojiTooLong(TelegramStickerCreationDraft.maximumEmojiLength))
         case .emojiMustBeEmoji:
-            "The sticker's emoji field can only contain emoji."
+            String(localized: .stickerCreationTheStickersEmojiFieldCan)
         case .couldNotSuggestName:
-            "Telegram couldn't suggest a link for this sticker pack."
+            String(localized: .stickerCreationTelegramCouldntSuggestALink)
         case .noAvailableNameFound:
-            "Couldn't find an available link for this sticker pack."
+            String(localized: .stickerCreationCouldntFindAnAvailableLink)
         case .invalidTitleForName:
-            "Telegram couldn't create a sticker pack with that name."
+            String(localized: .stickerCreationTelegramCouldntCreateASticker)
         case .createdSetHadNoStickers:
-            "Telegram created the sticker pack but didn't return the sticker."
+            String(localized: .stickerCreationTelegramCreatedTheStickerPack)
         }
     }
 }
@@ -75,29 +75,29 @@ func telegramStickerErrorDescription(_ error: Swift.Error) -> String {
     }
     let message = tdError.message.trimmingCharacters(in: .whitespacesAndNewlines)
     if tdError.code == 429 || message.hasPrefix("FLOOD_WAIT") || message.hasPrefix("Too Many Requests") {
-        return "You're doing that too often. Please wait a moment and try again."
+        return String(localized: .stickerCreationYoureDoingThatTooOften)
     }
     switch message {
     case "STICKERS_TOO_MANY", "STICKERS_TOO_MUCH":
-        return "This sticker pack is full. Telegram allows up to 120 stickers per pack."
+        return String(localized: .stickerCreationThisStickerPackIsFull)
     case "STICKERSET_INVALID", "STICKERSET_NOT_MODIFIED":
-        return "That sticker pack is no longer available."
+        return String(localized: .stickerCreationThatStickerPackIsNo)
     case "STICKERSET_NOT_OWNER", "STICKERSET_OWNER_ONLY":
-        return "Only the pack's creator can edit its stickers."
+        return String(localized: .stickerCreationOnlyThePacksCreatorCan)
     case "EMOJI_INVALID", "STICKER_EMOJI_INVALID":
-        return "Choose a different emoji for this sticker."
+        return String(localized: .stickerCreationChooseADifferentEmojiFor)
     case "IMAGE_PROCESS_FAILED", "STICKER_DIMENSIONS_INVALID", "STICKER_PNG_DIMENSIONS":
-        return "The image doesn't meet Telegram's sticker size requirements - one side must be exactly 512 pixels."
+        return String(localized: .stickerCreationTheImageDoesntMeetTelegrams)
     case "FILE_PARTS_INVALID", "IMAGE_INVALID", "STICKER_FILE_INVALID", "STICKER_PNG_NOPNG":
-        return "That file couldn't be used as a sticker. Try a different image."
+        return String(localized: .stickerCreationThatFileCouldntBeUsed)
     case "STICKER_VIDEO_BIG", "STICKER_VIDEO_NOWEBM", "VIDEO_FILE_INVALID":
-        return "That animation couldn't be used as a video sticker."
+        return String(localized: .stickerCreationThatAnimationCouldntBeUsed)
     case "PACK_TITLE_INVALID":
-        return "Telegram couldn't create a sticker pack with that name."
+        return String(localized: .stickerCreationTelegramCouldntCreateASticker)
     case "PACK_SHORT_NAME_INVALID", "PACK_SHORT_NAME_OCCUPIED", "SHORT_NAME_INVALID", "SHORT_NAME_OCCUPIED":
-        return "Couldn't find an available link for this sticker pack. Please try again."
+        return String(localized: .stickerCreationCouldntFindAnAvailableLink2)
     case "CHAT_SEND_STICKERS_FORBIDDEN", "PEER_ID_INVALID":
-        return "Stickers can't be sent in this chat."
+        return String(localized: .stickerCreationStickersCantBeSentIn)
     default:
         return telegramErrorDescription(error)
     }
@@ -204,7 +204,8 @@ enum TelegramStickerCreation {
 
     private static func createFreshPack(sticker: NewSticker, service: any TelegramService) async throws -> StickerSet {
         let currentUser = try? await service.getMe()
-        let title = currentUser.map { "\($0.firstName)’s Stickers" } ?? "My Stickers"
+        let title = currentUser.map { String(localized: .stickerCreationDefaultPackTitle($0.firstName)) }
+            ?? String(localized: .stickerCreationDefaultPackTitleFallback)
         let name = try await resolveAvailableName(title: title, service: service)
 
         let stickerSet = try await service.createNewStickerSet(

@@ -22,7 +22,7 @@ extension MacSessionModel {
         pendingDeepLinkJoin = nil
         Task {
             guard let chatId = await TelegramDeepLink.join(inviteLink: pending.inviteLink, service: service) else {
-                deepLinkErrorMessage = "Couldn't join this chat."
+                deepLinkErrorMessage = String(localized: .chatJoinFailed)
                 return
             }
             activateChat(chatId)
@@ -36,19 +36,19 @@ extension MacSessionModel {
         case .confirmJoin(let info, let inviteLink):
             pendingDeepLinkJoin = TelegramPendingDeepLinkJoin(info: info, inviteLink: inviteLink)
         case .confirmGroupCallJoin:
-            deepLinkErrorMessage = "Group calls aren't supported on macOS yet."
+            deepLinkErrorMessage = String(localized: .macDeepLinkGroupCallsUnsupported)
         case .confirmVideoChatJoin:
-            deepLinkErrorMessage = "Video chats aren't supported on macOS yet."
+            deepLinkErrorMessage = String(localized: .macDeepLinkVideoChatsUnsupported)
         case .addProxy(let proxy):
             do {
                 _ = try await service.addProxy(comment: nil, enable: true, proxy: proxy)
             } catch {
-                deepLinkErrorMessage = "Couldn't add this proxy."
+                deepLinkErrorMessage = String(localized: .deepLinkProxyAddFailed)
             }
         case .openExternally(let url):
             NSWorkspace.shared.open(url)
         case .unsupported:
-            deepLinkErrorMessage = "This link isn't supported yet."
+            deepLinkErrorMessage = String(localized: .deepLinkUnsupported)
         }
     }
 }

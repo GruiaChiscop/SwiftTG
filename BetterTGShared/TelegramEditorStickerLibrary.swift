@@ -24,7 +24,7 @@ struct TelegramEditorStickerLibrary: View {
 
             if let selectedStickerSetInfo {
                 HStack {
-                    Button("Sticker Packs", systemImage: "chevron.left", action: closeStickerSet)
+                    Button(.editorStickersStickerPacks, systemImage: "chevron.left", action: closeStickerSet)
                     Spacer()
                     Text(selectedStickerSetInfo.title)
                         .bold()
@@ -98,18 +98,18 @@ struct TelegramEditorStickerLibrary: View {
                     onSelect: selectSticker,
                 )
             } else if errorMessage == nil {
-                ProgressView("Loading \(selectedStickerSetInfo.title)")
+                ProgressView(String(localized: .stickerPackLoading(selectedStickerSetInfo.title)))
                     .frame(maxWidth: .infinity)
             }
         } else if !normalizedQuery.isEmpty || selectedEmojiCategory != nil {
             if isSearching {
-                ProgressView("Searching stickers")
+                ProgressView(.editorStickersSearchingStickers)
                     .frame(maxWidth: .infinity)
             } else if searchResults.isEmpty, errorMessage == nil {
                 ContentUnavailableView.search(text: normalizedQuery)
                     .frame(maxWidth: .infinity)
             } else {
-                Text(selectedEmojiCategory?.name ?? "Search Results")
+                Text(selectedEmojiCategory?.name ?? String(localized: .stickerPickerSearchResults))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorStickerGrid(
@@ -121,18 +121,18 @@ struct TelegramEditorStickerLibrary: View {
                 )
             }
         } else if isLoading {
-            ProgressView("Loading stickers")
+            ProgressView(.editorStickersLoadingStickers)
                 .frame(maxWidth: .infinity)
         } else if favoriteStickers.isEmpty, recentStickers.isEmpty, stickerSets.isEmpty, errorMessage == nil {
             ContentUnavailableView(
-                "No Stickers",
+                String(localized: .editorStickersNoStickers),
                 systemImage: "face.smiling",
-                description: Text("Install a sticker pack, or search for a sticker."),
+                description: Text(.editorStickersInstallAStickerPackOr),
             )
             .frame(maxWidth: .infinity)
         } else {
             if !favoriteStickers.isEmpty {
-                Text("Favourites")
+                Text(.editorStickersFavourites)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorStickerGrid(
@@ -144,7 +144,7 @@ struct TelegramEditorStickerLibrary: View {
                 )
             }
             if !recentStickers.isEmpty {
-                Text("Recent")
+                Text(.editorStickersRecent)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorStickerGrid(
@@ -156,7 +156,7 @@ struct TelegramEditorStickerLibrary: View {
                 )
             }
             if !stickerSets.isEmpty {
-                Text("Sticker Packs")
+                Text(.editorStickersStickerPacks)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(stickerSets) { stickerSet in
@@ -184,7 +184,7 @@ struct TelegramEditorStickerLibrary: View {
             isLoading = false
             return
         } catch {
-            errors.append("Favourite stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerFavouritesLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         do {
@@ -196,7 +196,7 @@ struct TelegramEditorStickerLibrary: View {
             isLoading = false
             return
         } catch {
-            errors.append("Recent stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerRecentLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         do {
@@ -207,7 +207,7 @@ struct TelegramEditorStickerLibrary: View {
             isLoading = false
             return
         } catch {
-            errors.append("Sticker packs couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            errors.append(String(localized: .stickerPacksLoadFailed(telegramStickerErrorDescription(error))))
         }
 
         if let categories = try? await service.getEmojiCategories(type: .emojiCategoryTypeRegularStickers) {
@@ -246,7 +246,7 @@ struct TelegramEditorStickerLibrary: View {
                 isSearching = false
                 return
             } catch {
-                showError("Premium stickers couldn't be loaded: \(telegramStickerErrorDescription(error))")
+                showError(String(localized: .stickerPremiumLoadFailed(telegramStickerErrorDescription(error))))
             }
             isSearching = false
             return
@@ -272,7 +272,7 @@ struct TelegramEditorStickerLibrary: View {
         searchResults = telegramUniqueStickers((installedResult?.stickers ?? []) + (catalogResult ?? []))
         isSearching = false
         if installedResult == nil, catalogResult == nil {
-            showError("Sticker search failed.")
+            showError(String(localized: .stickerSearchFailed))
         }
     }
 
@@ -311,7 +311,7 @@ struct TelegramEditorStickerLibrary: View {
         } catch is CancellationError {
             return
         } catch {
-            showError("\(selectedStickerSetInfo.title) couldn't be loaded: \(telegramStickerErrorDescription(error))")
+            showError(String(localized: .stickerPackLoadFailed(selectedStickerSetInfo.title, telegramStickerErrorDescription(error))))
         }
     }
 
@@ -340,7 +340,7 @@ struct TelegramEditorStickerLibrary: View {
                 selectingFileId = nil
             } catch {
                 selectingFileId = nil
-                showError("Sticker couldn't be added: \(telegramStickerErrorDescription(error))")
+                showError(String(localized: .stickerAddFailed(telegramStickerErrorDescription(error))))
             }
         }
     }

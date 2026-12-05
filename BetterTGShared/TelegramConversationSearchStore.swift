@@ -27,18 +27,18 @@ import TDLibKit
     var status: String {
         let normalizedQuery = query.trimmingCharacters(in: .whitespacesAndNewlines)
         if normalizedQuery.isEmpty {
-            return "Enter a search term"
+            return String(localized: .conversationSearchEnterASearchTerm)
         }
         if isSearching, resultIds.isEmpty {
-            return "Searching"
+            return String(localized: .conversationSearchSearching)
         }
         if let error {
             return error
         }
         guard let selectedIndex else {
-            return "No results"
+            return String(localized: .conversationSearchNoResults)
         }
-        return "\(selectedIndex + 1) of \(max(totalCount, resultIds.count))"
+        return String(localized: .conversationSearchPosition(String(selectedIndex + 1), String(max(totalCount, resultIds.count))))
     }
 
     var canSelectOlderResult: Bool {

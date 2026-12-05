@@ -20,20 +20,20 @@ struct TelegramStickerCreationComposerView: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Create Sticker")
+                .navigationTitle(Text(.stickerComposerCreateSticker))
                 #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
                 #endif
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel", role: .cancel) { dismiss() }
+                            Button(.commonCancel, role: .cancel) { dismiss() }
                         }
                         if croppedPNGData != nil {
                             ToolbarItem(placement: .confirmationAction) {
                                 if isCreating {
                                     ProgressView()
                                 } else {
-                                    Button("Create") { Task { await create() } }
+                                    Button(.stickerComposerCreate) { Task { await create() } }
                                         .disabled(!draft.isValid)
                                 }
                             }
@@ -46,8 +46,8 @@ struct TelegramStickerCreationComposerView: View {
         .onChange(of: pickedPhotoItem) { _, newValue in
             Task { await loadPickedPhoto(newValue) }
         }
-        .alert("Couldn't Create Sticker", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.stickerComposerCouldntCreateSticker), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -97,7 +97,7 @@ struct TelegramStickerCreationComposerView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             PhotosPicker(selection: $pickedPhotoItem, matching: .images) {
-                Text("Choose Photo")
+                Text(.stickerComposerChoosePhoto)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -109,14 +109,14 @@ struct TelegramStickerCreationComposerView: View {
                 if let previewImage = Self.cgImage(from: pngData) {
                     HStack {
                         Spacer()
-                        Image(previewImage, scale: 1, label: Text("Sticker preview"))
+                        Image(previewImage, scale: 1, label: Text(.stickerComposerStickerPreview))
                             .resizable()
                             .frame(width: 120, height: 120)
                             .accessibilityHidden(true)
                         Spacer()
                     }
                 }
-                Button("Choose a Different Photo") {
+                Button(.stickerComposerChooseADifferentPhoto) {
                     croppedPNGData = nil
                     pickedCGImage = nil
                     pickedPhotoItem = nil
@@ -124,7 +124,7 @@ struct TelegramStickerCreationComposerView: View {
             }
 
             Section {
-                TextField("Emoji", text: $draft.emojis)
+                TextField(String(localized: .stickerComposerEmoji), text: $draft.emojis)
                     .onChange(of: draft.emojis) { _, newValue in
                         let filtered = TelegramStickerCreationDraft.filteredToEmoji(newValue)
                         if filtered != newValue {
@@ -132,12 +132,12 @@ struct TelegramStickerCreationComposerView: View {
                         }
                     }
             } footer: {
-                Text("Pick an emoji for this sticker.")
+                Text(.stickerComposerPickAnEmojiForThis)
             }
 
             if isCreating {
                 Section {
-                    ProgressView("Creating…")
+                    ProgressView(.stickerComposerCreating)
                 }
             }
         }

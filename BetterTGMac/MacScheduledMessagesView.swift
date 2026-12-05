@@ -11,10 +11,10 @@ struct MacScheduledMessagesView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Scheduled Messages")
+                Text(.scheduledMessagesTitle)
                     .font(.headline)
                 Spacer()
-                Button("Done", action: dismiss.callAsFunction)
+                Button(.commonDone, action: dismiss.callAsFunction)
                     .keyboardShortcut(.cancelAction)
             }
             .padding()
@@ -22,19 +22,19 @@ struct MacScheduledMessagesView: View {
             Divider()
 
             if model.isLoadingScheduledMessages, model.scheduledMessages.isEmpty {
-                ProgressView("Loading scheduled messages…")
+                ProgressView(.scheduledMessagesLoading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let error = model.scheduledMessagesError, model.scheduledMessages.isEmpty {
                 ContentUnavailableView(
-                    "Scheduled Messages Unavailable",
+                    String(localized: .macScheduledMessagesUnavailable),
                     systemImage: "exclamationmark.triangle",
                     description: Text(error),
                 )
             } else if model.scheduledMessages.isEmpty {
                 ContentUnavailableView(
-                    "No Scheduled Messages",
+                    String(localized: .scheduledMessagesEmpty),
                     systemImage: "clock",
-                    description: Text("Messages you schedule will appear here."),
+                    description: Text(.scheduledMessagesEmptyMessage),
                 )
             } else {
                 List(model.scheduledMessages, id: \.id) { message in
@@ -58,7 +58,7 @@ struct MacScheduledMessagesView: View {
                         Button("Reschedule", systemImage: "clock") {
                             rescheduledMessage = message
                         }
-                        Button("Delete", systemImage: "trash", role: .destructive) {
+                        Button(.scheduledMessagesDelete, systemImage: "trash", role: .destructive) {
                             model.deleteScheduledMessage(message)
                         }
                     }
@@ -69,7 +69,7 @@ struct MacScheduledMessagesView: View {
         .frame(minWidth: 440, minHeight: 420)
         .sheet(item: $rescheduledMessage) { message in
             MacScheduleSendView(
-                title: "Reschedule Message",
+                title: String(localized: .scheduleSendRescheduleTitle),
                 allowsSendWhenOnline: model.openedChat?.kind == .privateChat,
             ) { schedulingState in
                 model.rescheduleMessage(message, to: schedulingState)

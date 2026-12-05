@@ -33,13 +33,13 @@ struct TelegramGifEditorPreview: View {
                     }
                 }
             } else {
-                ProgressView("Loading GIF")
+                ProgressView(.gifEditorPreviewLoadingGif)
             }
         }
         .frame(minHeight: 180, maxHeight: 300)
         .background(.black)
         .clipShape(.rect(cornerRadius: 12))
-        .accessibilityLabel("GIF editor preview")
+        .accessibilityLabel(Text(.gifEditorPreviewGifEditorPreview))
     }
 
     // MARK: Private

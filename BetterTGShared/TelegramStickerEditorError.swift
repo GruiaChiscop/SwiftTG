@@ -13,13 +13,13 @@ enum TelegramStickerEditorError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .downloadFailed:
-            "The sticker couldn't be downloaded for editing."
+            String(localized: .stickerEditorErrorTheStickerCouldntBeDownloaded)
         case .imageDecodingFailed:
-            "The sticker image couldn't be opened."
+            String(localized: .stickerEditorErrorTheStickerImageCouldntBe)
         case .renderingFailed:
-            "The edited sticker couldn't be rendered."
+            String(localized: .stickerEditorErrorTheEditedStickerCouldntBe)
         case .videoRenderingFailed:
-            "The animated sticker couldn't be rendered."
+            String(localized: .stickerEditorErrorTheAnimatedStickerCouldntBe)
         }
     }
 }

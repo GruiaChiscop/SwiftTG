@@ -33,7 +33,7 @@ func macChatFolders(from snapshot: ChatListSnapshot) -> [MacChatFolder] {
         MacChatFolder(id: .folder($0.id), title: $0.name.text.text)
     }
     let mainPosition = min(max(0, snapshot.mainChatListPosition), folders.count)
-    folders.insert(MacChatFolder(id: .main, title: "All Chats"), at: mainPosition)
-    folders.append(MacChatFolder(id: .archive, title: "Archive"))
+    folders.insert(MacChatFolder(id: .main, title: String(localized: .macFolderAllChats)), at: mainPosition)
+    folders.append(MacChatFolder(id: .archive, title: String(localized: .macFolderArchive)))
     return folders
 }

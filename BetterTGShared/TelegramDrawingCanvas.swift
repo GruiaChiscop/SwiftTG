@@ -20,8 +20,7 @@ struct TelegramDrawingCanvas: View {
             .gesture(drawingGesture(in: proxy.size))
         }
         .allowsHitTesting(editorState.tool == .draw)
-        .accessibilityLabel("Drawing canvas")
-        .accessibilityHint("Drag to draw on the media")
+        .accessibilityLabel(Text(.drawingCanvasDrawingCanvas))
     }
 
     // MARK: Private

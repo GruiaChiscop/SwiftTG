@@ -22,7 +22,7 @@ struct TelegramChatInfoLoader {
         var info = TelegramChatInfoData(
             chatId: chat.id,
             title: telegramDisplayTitle(title: chat.title, isSavedMessages: isSavedMessages),
-            kind: ChatListItemKind(chat.type).accessibilityTitle ?? "Private chat",
+            kind: ChatListItemKind(chat.type).accessibilityTitle ?? String(localized: .chatKindPrivateChat),
             photoFileId: isSavedMessages ? nil : chat.photo?.small.id,
             isSavedMessages: isSavedMessages,
         )
@@ -343,8 +343,8 @@ struct TelegramChatInfoLoader {
 
 private func telegramChatInfoUserPresence(_ user: User) -> String {
     switch user.type {
-    case .userTypeBot: "Bot"
-    case .userTypeDeleted: "Deleted account"
+    case .userTypeBot: String(localized: .chatInfoLoaderBot)
+    case .userTypeDeleted: String(localized: .chatInfoLoaderDeletedAccount)
     case .userTypeRegular, .userTypeUnknown: telegramUserPresenceDescription(user.status)
     }
 }

@@ -25,10 +25,10 @@ struct MacSharedMediaView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Shared Media")
+                Text(.sharedMediaTitle)
                     .font(.headline)
                 Spacer()
-                Button("Done") { dismiss() }
+                Button(.commonDone) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
             .padding([.horizontal, .top])
@@ -47,7 +47,7 @@ struct MacSharedMediaView: View {
             content
         }
         .frame(minWidth: 620, idealWidth: 760, minHeight: 500, idealHeight: 680)
-        .navigationTitle("Shared Media")
+        .navigationTitle(Text(.sharedMediaTitle))
         .task(id: selection) { await store.load(selection) }
     }
 
@@ -65,20 +65,20 @@ struct MacSharedMediaView: View {
 
     @ViewBuilder private var content: some View {
         if !page.hasLoaded, page.isLoading {
-            ProgressView("Loading \(selection.title.lowercased())…")
+            ProgressView(selection.loadingTitle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = page.error, page.messages.isEmpty {
             ContentUnavailableView(
-                "Couldn't Load \(selection.title)",
+                String(localized: selection.loadFailedTitle),
                 systemImage: "exclamationmark.triangle",
                 description: Text(error),
             )
-            Button("Try Again") { Task { await store.load(selection, reset: true) } }
+            Button(.commonTryAgain) { Task { await store.load(selection, reset: true) } }
         } else if page.messages.isEmpty {
             ContentUnavailableView(
-                "No \(selection.title)",
+                String(localized: selection.emptyTitle),
                 systemImage: selection.systemImage,
-                description: Text("No \(selection.title.lowercased()) were found in \(chat.title)."),
+                description: Text(selection.emptyMessage(chatTitle: chat.title)),
             )
         } else if selection == .media {
             mediaGrid
@@ -238,7 +238,11 @@ private struct MacSharedMediaTable: NSViewRepresentable {
         table.target = context.coordinator
         table.doubleAction = #selector(Coordinator.activateSelection)
         table.onActivate = context.coordinator.activateSelection
-        table.setAccessibilityLabel("\(category.title) in \(messages.count) results")
+        table.setAccessibilityLabel(String(localized: .macSharedMediaTableInitial(
+            category.title,
+            String(messages.count),
+            results: messages.count,
+        )))
 
         let scroll = NSScrollView()
         scroll.documentView = table
@@ -252,7 +256,11 @@ private struct MacSharedMediaTable: NSViewRepresentable {
         let categoryChanged = context.coordinator.parent.category != category
         let oldSelection = context.coordinator.selectedMessageId
         context.coordinator.parent = self
-        context.coordinator.table?.setAccessibilityLabel("\(category.title), \(messages.count) results")
+        context.coordinator.table?.setAccessibilityLabel(String(localized: .macSharedMediaTable(
+            category.title,
+            String(messages.count),
+            results: messages.count,
+        )))
         context.coordinator.table?.reloadData()
         if categoryChanged {
             context.coordinator.table?.deselectAll(nil)

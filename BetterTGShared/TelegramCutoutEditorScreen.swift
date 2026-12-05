@@ -10,7 +10,7 @@ struct TelegramCutoutEditorScreen: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Refine the automatic mask with Erase or Restore, then add the cutout.")
+            Text(.cutoutScreenRefineTheAutomaticMaskWith)
                 .multilineTextAlignment(.center)
 
             TelegramCutoutCanvas(document: document, editorState: editorState)

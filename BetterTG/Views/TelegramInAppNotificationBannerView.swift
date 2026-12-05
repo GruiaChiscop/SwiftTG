@@ -17,7 +17,7 @@ struct TelegramInAppNotificationBannerView: View {
                 .onAppear {
                     // `.announcement`, not `.screenChanged` - reads the banner aloud without moving
                     // VoiceOver's focus away from wherever the user actually is.
-                    AccessibilityNotification.Announcement("\(banner.title). \(banner.body)").post()
+                    AccessibilityNotification.Announcement(String(localized: .inAppBannerAnnouncement(banner.title, banner.body))).post()
                 }
         }
     }
@@ -55,11 +55,11 @@ struct TelegramInAppNotificationBannerView: View {
         .shadow(radius: 8, y: 2)
         .padding(.horizontal, 8)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("New message, \(banner.title), \(banner.body)")
-        .accessibilityAction(named: "Open Chat") {
+        .accessibilityLabel(Text(.inAppBannerLabel(banner.title, banner.body)))
+        .accessibilityAction(named: Text(.inAppBannerOpenChat)) {
             withAnimation { rootVM.openInAppNotification(banner) }
         }
-        .accessibilityAction(named: "Dismiss") {
+        .accessibilityAction(named: Text(.commonDismiss)) {
             withAnimation { rootVM.dismissInAppNotification() }
         }
         .gesture(

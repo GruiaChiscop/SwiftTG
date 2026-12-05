@@ -1,5 +1,6 @@
 // TelegramChatInfoMemberFilter.swift
 
+import Foundation
 import TDLibKit
 
 enum TelegramChatInfoMemberFilter: String, Hashable, Identifiable {
@@ -14,10 +15,28 @@ enum TelegramChatInfoMemberFilter: String, Hashable, Identifiable {
 
     var title: String {
         switch self {
-        case .members: "Members"
-        case .administrators: "Administrators"
-        case .restricted: "Restricted"
-        case .banned: "Banned"
+        case .members: String(localized: .chatInfoMembers)
+        case .administrators: String(localized: .chatInfoAdministrators)
+        case .restricted: String(localized: .chatInfoRestricted)
+        case .banned: String(localized: .chatInfoBanned)
+        }
+    }
+
+    func loadingTitle(isChannel: Bool) -> LocalizedStringResource {
+        switch self {
+        case .members: isChannel ? .chatInfoLoadingSubscribers : .chatInfoLoadingMembers
+        case .administrators: .chatInfoLoadingAdministrators
+        case .restricted: .chatInfoLoadingRestricted
+        case .banned: .chatInfoLoadingBanned
+        }
+    }
+
+    func searchPrompt(isChannel: Bool) -> LocalizedStringResource {
+        switch self {
+        case .members: isChannel ? .chatInfoSearchSubscribers : .chatInfoSearchMembers
+        case .administrators: .chatInfoSearchAdministrators
+        case .restricted: .chatInfoSearchRestricted
+        case .banned: .chatInfoSearchBanned
         }
     }
 

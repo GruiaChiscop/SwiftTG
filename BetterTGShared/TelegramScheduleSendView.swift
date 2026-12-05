@@ -21,14 +21,14 @@ enum TelegramMessageRepeatPeriod: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .never: "Never"
-        case .daily: "Daily"
-        case .weekly: "Weekly"
-        case .everyTwoWeeks: "Every Two Weeks"
-        case .monthly: "Monthly"
-        case .everyThreeMonths: "Every Three Months"
-        case .everySixMonths: "Every Six Months"
-        case .yearly: "Yearly"
+        case .never: String(localized: .scheduleSendSharedNever)
+        case .daily: String(localized: .scheduleSendSharedDaily)
+        case .weekly: String(localized: .scheduleSendSharedWeekly)
+        case .everyTwoWeeks: String(localized: .scheduleSendSharedEveryTwoWeeks)
+        case .monthly: String(localized: .scheduleSendSharedMonthly)
+        case .everyThreeMonths: String(localized: .scheduleSendSharedEveryThreeMonths)
+        case .everySixMonths: String(localized: .scheduleSendSharedEverySixMonths)
+        case .yearly: String(localized: .scheduleSendSharedYearly)
         }
     }
 }
@@ -44,25 +44,25 @@ struct TelegramScheduleSendView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Schedule Message")
+            Text(.scheduleSendSharedScheduleMessage)
                 .font(.headline)
                 .accessibilityAddTraits(.isHeader)
 
             if allowsSendWhenOnline {
-                Button("Send When Online") {
+                Button(.scheduleSendSharedSendWhenOnline) {
                     schedule(.messageSchedulingStateSendWhenOnline)
                 }
             }
 
             DatePicker(
-                "Send at",
+                String(localized: .scheduleSendAt),
                 selection: $sendDate,
                 in: Date.now...Date.now.addingTimeInterval(Self.maximumScheduleInterval),
                 displayedComponents: [.date, .hourAndMinute],
             )
 
             if allowsRepeat {
-                Picker("Repeat", selection: $repeatPeriod) {
+                Picker(String(localized: .scheduleSendSharedRepeat), selection: $repeatPeriod) {
                     ForEach(TelegramMessageRepeatPeriod.allCases) { period in
                         Text(period.title).tag(period)
                     }
@@ -71,9 +71,9 @@ struct TelegramScheduleSendView: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(.commonCancel, role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Schedule") {
+                Button(.scheduleSendSharedSchedule) {
                     schedule(.messageSchedulingStateSendAtDate(.init(
                         repeatPeriod: repeatPeriod.rawValue,
                         sendDate: Int(sendDate.timeIntervalSince1970),

@@ -43,15 +43,19 @@ struct MacCommonGroupsView: View {
             }
             .overlay {
                 if groups.isEmpty, isLoading {
-                    ProgressView("Loading groups in common…")
+                    ProgressView(.chatInfoLoadingCommonGroups)
                 } else if groups.isEmpty {
-                    ContentUnavailableView("No Groups in Common", systemImage: "person.2.slash")
+                    ContentUnavailableView(String(localized: .chatInfoNoCommonGroups), systemImage: "person.2.slash")
                 }
             }
-            .navigationTitle(expectedCount > 0 ? "Groups in Common, \(expectedCount)" : "Groups in Common")
+            .navigationTitle(Text(
+                expectedCount > 0
+                    ? .chatInfoCommonGroupsTitleWithCount(String(expectedCount))
+                    : .chatInfoCommonGroupsTitle,
+            ))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }

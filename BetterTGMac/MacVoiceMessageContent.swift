@@ -26,7 +26,7 @@ struct MacVoiceMessageContent: View {
                 }
 
                 Button(
-                    isPlaying ? "Pause Voice Message" : "Play Voice Message",
+                    isPlaying ? .macVoicePause : .macVoicePlay,
                     systemImage: isPlaying
                         ? "pause.fill"
                         : isViewOnce ? "1.circle.fill" : "play.fill",

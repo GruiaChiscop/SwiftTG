@@ -103,7 +103,7 @@ struct RootView: View {
             }
         }
         .alert(
-            "Join Chat?",
+            Text(.rootJoinChat),
             isPresented: Binding(
                 get: { rootVM.pendingDeepLinkJoin != nil },
                 set: { isPresented in
@@ -114,15 +114,17 @@ struct RootView: View {
             ),
             presenting: rootVM.pendingDeepLinkJoin,
         ) { _ in
-            Button("Join") { rootVM.confirmPendingDeepLinkJoin() }
-            Button("Cancel", role: .cancel) { rootVM.pendingDeepLinkJoin = nil }
+            Button(.rootJoin) { rootVM.confirmPendingDeepLinkJoin() }
+            Button(.commonCancel, role: .cancel) { rootVM.pendingDeepLinkJoin = nil }
         } message: { pending in
-            Text(
-                "\(pending.info.title) · \(pending.info.memberCount) member\(pending.info.memberCount == 1 ? "" : "s")",
-            )
+            Text(.rootJoinChatMembers(
+                pending.info.title,
+                String(pending.info.memberCount),
+                members: pending.info.memberCount,
+            ))
         }
         .alert(
-            "Join Voice Chat?",
+            Text(.rootJoinVoiceChat),
             isPresented: Binding(
                 get: { rootVM.pendingGroupCallJoin != nil },
                 set: { isPresented in
@@ -133,18 +135,17 @@ struct RootView: View {
             ),
             presenting: rootVM.pendingGroupCallJoin,
         ) { _ in
-            Button("Join", action: rootVM.confirmPendingGroupCallJoin)
-            Button("Cancel", role: .cancel) { rootVM.pendingGroupCallJoin = nil }
+            Button(.rootJoin, action: rootVM.confirmPendingGroupCallJoin)
+            Button(.commonCancel, role: .cancel) { rootVM.pendingGroupCallJoin = nil }
         } message: { pending in
             Text(
                 pending.totalCount == 1
-                    ? "1 participant is in this voice chat. You will join with your microphone off."
-                    :
-                    "\(pending.totalCount) participants are in this voice chat. You will join with your microphone off.",
+                    ? .rootGroupCallOneParticipant
+                    : .rootGroupCallParticipants(String(pending.totalCount), participants: pending.totalCount),
             )
         }
         .alert(
-            rootVM.pendingVideoChatJoin?.isLiveStream == true ? "Join Live Stream?" : "Join Voice Chat?",
+            Text(rootVM.pendingVideoChatJoin?.isLiveStream == true ? .rootJoinLiveStreamConfirm : .rootJoinVoiceChatConfirm),
             isPresented: Binding(
                 get: { rootVM.pendingVideoChatJoin != nil },
                 set: { isPresented in
@@ -155,17 +156,17 @@ struct RootView: View {
             ),
             presenting: rootVM.pendingVideoChatJoin,
         ) { pending in
-            Button(pending.isLiveStream ? "Watch" : "Join", action: rootVM.confirmPendingVideoChatJoin)
-            Button("Cancel", role: .cancel) { rootVM.pendingVideoChatJoin = nil }
+            Button(pending.isLiveStream ? .rootWatch : .rootJoin, action: rootVM.confirmPendingVideoChatJoin)
+            Button(.commonCancel, role: .cancel) { rootVM.pendingVideoChatJoin = nil }
         } message: { pending in
             Text(
                 pending.isLiveStream
-                    ? "Watch the live stream from \(pending.title)."
-                    : "Join \(pending.title) with your microphone off.",
+                    ? .rootWatchLiveStream(pending.title)
+                    : .rootJoinVoiceChatMuted(pending.title),
             )
         }
         .alert(
-            "Link Error",
+            Text(.rootLinkError),
             isPresented: Binding(
                 get: { rootVM.deepLinkErrorMessage != nil },
                 set: { isPresented in
@@ -175,12 +176,12 @@ struct RootView: View {
                 },
             ),
         ) {
-            Button("OK") {}
+            Button(.commonOK) {}
         } message: {
             Text(rootVM.deepLinkErrorMessage ?? "")
         }
         .alert(
-            "Couldn't Complete Request",
+            Text(.rootCouldntCompleteRequest),
             isPresented: Binding(
                 get: { rootVM.unconfirmedSessionActionError != nil },
                 set: { isPresented in
@@ -190,22 +191,20 @@ struct RootView: View {
                 },
             ),
         ) {
-            Button("OK") {}
+            Button(.commonOK) {}
         } message: {
             Text(rootVM.unconfirmedSessionActionError ?? "")
         }
         .alert(
-            "Login Denied",
+            Text(.rootLoginDenied),
             isPresented: Binding(
                 get: { rootVM.showsDeniedSessionNotice },
                 set: { rootVM.showsDeniedSessionNotice = $0 },
             ),
         ) {
-            Button("OK") {}
+            Button(.commonOK) {}
         } message: {
-            Text(
-                "The session was terminated. If this wasn't you, consider changing your password in Two-Step Verification.",
-            )
+            Text(.rootTheSessionWasTerminatedIf)
         }
         .fullScreenCover(isPresented: Binding(
             get: { callSession.shouldShowCallView },
@@ -235,7 +234,7 @@ struct RootView: View {
             return
         }
         guard callSession.callRatingSuccessToken == token else { return }
-        UIAccessibility.post(notification: .announcement, argument: "Thanks for your feedback")
+        UIAccessibility.post(notification: .announcement, argument: String(localized: .rootThanksForFeedback))
         do {
             try await Task.sleep(for: .seconds(2))
         } catch {

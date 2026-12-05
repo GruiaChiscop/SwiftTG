@@ -10,7 +10,7 @@ import TDLibKit
 struct MacScheduleSendView: View {
     // MARK: Internal
 
-    var title = "Schedule Message"
+    var title = String(localized: .scheduleSendTitle)
     /// Only offered for private chats, where TDLib can resolve "when the other user comes online";
     /// the caller is responsible for that check.
     var allowsSendWhenOnline: Bool
@@ -23,20 +23,20 @@ struct MacScheduleSendView: View {
                 .font(.headline)
 
             if allowsSendWhenOnline {
-                Button("Send When Online") {
+                Button(.scheduleSendWhenOnline) {
                     schedule(.messageSchedulingStateSendWhenOnline)
                 }
             }
 
             DatePicker(
-                "Send at",
+                String(localized: .scheduleSendAt),
                 selection: $sendDate,
                 in: Date()...Date().addingTimeInterval(Self.maximumScheduleInterval),
                 displayedComponents: [.date, .hourAndMinute],
             )
 
             if allowsRepeat {
-                Picker("Repeat", selection: $repeatPeriod) {
+                Picker(String(localized: .scheduleSendRepeat), selection: $repeatPeriod) {
                     ForEach(TelegramMessageRepeatPeriod.allCases) { period in
                         Text(period.title).tag(period)
                     }
@@ -45,9 +45,9 @@ struct MacScheduleSendView: View {
 
             HStack {
                 Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(.commonCancel, role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
-                Button("Schedule") {
+                Button(.scheduleSendSchedule) {
                     schedule(.messageSchedulingStateSendAtDate(.init(
                         repeatPeriod: repeatPeriod.rawValue,
                         sendDate: Int(sendDate.timeIntervalSince1970),

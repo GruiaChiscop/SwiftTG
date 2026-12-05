@@ -15,7 +15,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
 
     override func broadcastStarted(withSetupInfo _: [String: NSObject]?) {
         guard let directory = Self.sharedDirectory else {
-            finishBroadcastWithError(Self.error("SwiftTG couldn't open its shared screen-share container."))
+            finishBroadcastWithError(Self.error(String(localized: .broadcastUploadContainerFailed)))
             return
         }
         isFinishing = false
@@ -50,7 +50,7 @@ final class SampleHandler: RPBroadcastSampleHandler {
         guard Self.isCallActive(in: directory) else {
             isFinishing = true
             stopHeartbeat()
-            finishBroadcastWithError(Self.error("You're not in a voice chat"))
+            finishBroadcastWithError(Self.error(String(localized: .broadcastUploadNotInVoiceChat)))
             return
         }
 

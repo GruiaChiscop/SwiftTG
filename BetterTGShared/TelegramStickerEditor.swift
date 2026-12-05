@@ -47,7 +47,7 @@ struct TelegramStickerEditor: View {
 
                         TelegramEditorInspector(editorState: editorState)
 
-                        TextField("Sticker Emoji", text: $draft.emojis)
+                        TextField(String(localized: .stickerEditorStickerEmoji), text: $draft.emojis)
                             .onChange(of: draft.emojis) { _, newValue in
                                 let filtered = TelegramStickerCreationDraft.filteredToEmoji(newValue)
                                 if filtered != newValue {
@@ -55,7 +55,7 @@ struct TelegramStickerEditor: View {
                                 }
                             }
                     } else if errorMessage == nil {
-                        ProgressView("Loading sticker")
+                        ProgressView(.stickerEditorLoadingSticker)
                             .frame(maxWidth: .infinity, minHeight: 240)
                     }
 
@@ -67,19 +67,19 @@ struct TelegramStickerEditor: View {
                 }
                 .padding()
             }
-            .navigationTitle("Edit Sticker")
+            .navigationTitle(Text(.stickerEditorEditSticker))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel, action: dismissEditor)
+                        Button(.commonCancel, role: .cancel, action: dismissEditor)
                             .disabled(isSaving)
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         if isSaving {
                             ProgressView()
-                                .accessibilityLabel("Saving sticker")
+                                .accessibilityLabel(Text(.stickerEditorSavingSticker))
                         } else {
                             Button(actionTitle, action: save)
                                 .disabled(source == nil || !draft.isValid)
@@ -90,17 +90,17 @@ struct TelegramStickerEditor: View {
         .task(id: sticker.sticker.id) { await load() }
         .interactiveDismissDisabled(isSaving)
         .onDisappear(perform: cleanupTemporaryCutouts)
-        .alert("Add Text", isPresented: $showsTextPrompt) {
-            TextField("Text", text: $draftText)
-            Button("Add", action: addText)
+        .alert(Text(.stickerEditorAddText), isPresented: $showsTextPrompt) {
+            TextField(String(localized: .stickerEditorText), text: $draftText)
+            Button(.stickerEditorAdd, action: addText)
                 .disabled(draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) { draftText = "" }
+            Button(.commonCancel, role: .cancel) { draftText = "" }
         }
-        .alert("Add Emoji", isPresented: $showsEmojiPrompt) {
-            TextField("Emoji", text: $draftEmoji)
-            Button("Add", action: addEmoji)
+        .alert(Text(.stickerEditorAddEmoji), isPresented: $showsEmojiPrompt) {
+            TextField(String(localized: .stickerEditorEmoji), text: $draftEmoji)
+            Button(.stickerEditorAdd, action: addEmoji)
                 .disabled(draftEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) { draftEmoji = "" }
+            Button(.commonCancel, role: .cancel) { draftEmoji = "" }
         }
         .sheet(isPresented: $showsStickerPicker) {
             TelegramEditorStickerPicker(service: service, chatId: chatId, onSelected: addSticker)

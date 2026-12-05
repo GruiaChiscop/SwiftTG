@@ -28,7 +28,7 @@ struct TelegramStickerEditorPreview: View {
                 TelegramCropGestureOverlay(editorState: editorState)
             }
         }
-        .accessibilityLabel(hasAnimation ? "Animated sticker editor preview" : "Sticker editor preview")
+        .accessibilityLabel(Text(hasAnimation ? .stickerEditorPreviewAnimated : .stickerEditorPreview))
     }
 
     // MARK: Private

@@ -93,7 +93,7 @@ final class VoiceNoteRecorder: @unchecked Sendable {
     }
 
     private let engine = AVAudioEngine()
-    private let encodingQueue = DispatchQueue(label: "BetterTG.VoiceNoteRecorder")
+    private let encodingQueue = DispatchQueue(label: String(localized: .voiceRecorderBettertgVoicenoterecorder))
     private var converter: AVAudioConverter?
     private var encoder: OGGEncoder?
     private var compressedData = Data()

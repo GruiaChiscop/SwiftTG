@@ -10,14 +10,14 @@ struct TelegramEditorInspector: View {
     var body: some View {
         if editorState.tool == .draw {
             VStack(alignment: .leading) {
-                Picker("Brush", selection: $editorState.brushStyle) {
+                Picker(String(localized: .editorInspectorBrush), selection: $editorState.brushStyle) {
                     ForEach(TelegramBrushStyle.allCases) { style in
                         Text(style.title)
                             .tag(style)
                     }
                 }
-                ColorPicker("Brush colour", selection: $editorState.brushColor, supportsOpacity: true)
-                LabeledContent("Brush size") {
+                ColorPicker(String(localized: .editorInspectorBrushColour), selection: $editorState.brushColor, supportsOpacity: true)
+                LabeledContent(String(localized: .editorInspectorBrushSize)) {
                     Slider(value: $editorState.brushWidth, in: 0.003...0.05)
                         .frame(minWidth: 140)
                 }
@@ -28,7 +28,7 @@ struct TelegramEditorInspector: View {
             TelegramCropInspector(editorState: editorState)
         } else if editorState.selectedOverlay != nil {
             VStack(alignment: .leading) {
-                LabeledContent("Scale") {
+                LabeledContent(String(localized: .editorInspectorScale)) {
                     Slider(
                         value: $editorState.selectedScale,
                         in: 0.25...4,
@@ -36,7 +36,7 @@ struct TelegramEditorInspector: View {
                     )
                     .frame(minWidth: 140)
                 }
-                LabeledContent("Rotation") {
+                LabeledContent(String(localized: .editorInspectorRotation)) {
                     Slider(
                         value: $editorState.selectedRotationDegrees,
                         in: -180...180,
@@ -45,7 +45,7 @@ struct TelegramEditorInspector: View {
                     .frame(minWidth: 140)
                 }
                 if editorState.timelineDuration >= 0.1 {
-                    LabeledContent("Visible from") {
+                    LabeledContent(String(localized: .editorInspectorVisibleFrom)) {
                         Text(editorState.selectedStartTime, format: .number.precision(.fractionLength(1)))
                             .monospacedDigit()
                     }
@@ -55,7 +55,7 @@ struct TelegramEditorInspector: View {
                         step: 0.1,
                         onEditingChanged: timelineEditingChanged,
                     )
-                    LabeledContent("Visible until") {
+                    LabeledContent(String(localized: .editorInspectorVisibleUntil)) {
                         Text(editorState.selectedEndTime, format: .number.precision(.fractionLength(1)))
                             .monospacedDigit()
                     }
@@ -68,13 +68,13 @@ struct TelegramEditorInspector: View {
                     )
                 }
                 HStack {
-                    Button("Duplicate", systemImage: "plus.square.on.square", action: editorState.duplicateSelected)
+                    Button(.editorInspectorDuplicate, systemImage: "plus.square.on.square", action: editorState.duplicateSelected)
                     Button(
-                        "Bring Forward",
+                        .editorInspectorBringForward,
                         systemImage: "square.2.layers.3d.top.filled",
                         action: editorState.bringSelectedForward,
                     )
-                    Button("Delete", systemImage: "trash", role: .destructive, action: editorState.deleteSelected)
+                    Button(.editorInspectorDelete, systemImage: "trash", role: .destructive, action: editorState.deleteSelected)
                 }
                 .buttonStyle(.bordered)
             }

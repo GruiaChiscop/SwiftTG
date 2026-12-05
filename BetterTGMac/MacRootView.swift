@@ -22,7 +22,7 @@ struct MacRootView: View {
                     return .handled
                 })
                 .alert(
-                    "Join Chat?",
+                    Text(.macDeepLinkJoinChat),
                     isPresented: Binding(
                         get: { model.pendingDeepLinkJoin != nil },
                         set: { isPresented in
@@ -33,15 +33,17 @@ struct MacRootView: View {
                     ),
                     presenting: model.pendingDeepLinkJoin,
                 ) { _ in
-                    Button("Join") { model.confirmPendingDeepLinkJoin() }
-                    Button("Cancel", role: .cancel) { model.pendingDeepLinkJoin = nil }
+                    Button(.macDeepLinkJoin) { model.confirmPendingDeepLinkJoin() }
+                    Button(.commonCancel, role: .cancel) { model.pendingDeepLinkJoin = nil }
                 } message: { pending in
-                    Text(
-                        "\(pending.info.title) · \(pending.info.memberCount) member\(pending.info.memberCount == 1 ? "" : "s")",
-                    )
+                    Text(.macDeepLinkJoinDetails(
+                        pending.info.title,
+                        String(pending.info.memberCount),
+                        members: pending.info.memberCount,
+                    ))
                 }
                 .alert(
-                    "Link Error",
+                    Text(.macDeepLinkError),
                     isPresented: Binding(
                         get: { model.deepLinkErrorMessage != nil },
                         set: { isPresented in
@@ -51,12 +53,12 @@ struct MacRootView: View {
                         },
                     ),
                 ) {
-                    Button("OK") {}
+                    Button(.commonOK) {}
                 } message: {
                     Text(model.deepLinkErrorMessage ?? "")
                 }
                 .alert(
-                    "Couldn't Complete Request",
+                    Text(.dataPrivacyRequestFailed),
                     isPresented: Binding(
                         get: { model.unconfirmedSessionActionError != nil },
                         set: { isPresented in
@@ -66,16 +68,14 @@ struct MacRootView: View {
                         },
                     ),
                 ) {
-                    Button("OK") {}
+                    Button(.commonOK) {}
                 } message: {
                     Text(model.unconfirmedSessionActionError ?? "")
                 }
-                .alert("Login Denied", isPresented: $model.showsDeniedSessionNotice) {
-                    Button("OK") {}
+                .alert(Text(.macLoginDenied), isPresented: $model.showsDeniedSessionNotice) {
+                    Button(.commonOK) {}
                 } message: {
-                    Text(
-                        "The session was terminated. If this wasn't you, consider changing your password in Two-Step Verification.",
-                    )
+                    Text(.macLoginDeniedMessage)
                 }
     }
 
@@ -83,7 +83,7 @@ struct MacRootView: View {
 
     private var whatsNewLink: some View {
         Link(destination: TelegramSwiftTGNewsChannel.url) {
-            Label("What's New in SwiftTG", systemImage: "megaphone.fill")
+            Label(.chatListWhatsNew, systemImage: "megaphone.fill")
         }
     }
 
@@ -142,7 +142,7 @@ private struct MacAuthorizationView: View {
             if isPreview {
                 HStack {
                     Spacer()
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                         .keyboardShortcut(.cancelAction)
                 }
             }
@@ -158,14 +158,14 @@ private struct MacAuthorizationView: View {
             Group {
                 switch step {
                 case .phoneNumber:
-                    Text("Select your country and enter your phone number.")
+                    Text(.macLoginPhoneInstructions)
                     countryButton
                     phoneNumberFields
                     Text(TelegramLoginGuidance.smsWarning)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
-                    Button("Continue") {
+                    Button(.loginContinue) {
                         confirmsPhoneNumber = !phoneNumber.wrappedValue.isEmpty
                     }
                     .keyboardShortcut(.defaultAction)
@@ -174,15 +174,15 @@ private struct MacAuthorizationView: View {
                         number: phoneNumber.wrappedValue,
                     ) == nil)
                     if !isPreview {
-                        Button("Quick log in using QR code") {
+                        Button(.macLoginQRCode) {
                             model.requestQrCodeLogin()
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
                     }
                 case .code:
-                    Text(isPreview ? "Enter the code sent by Telegram." : model.loginCodeDeliveryDescription)
-                    TextField("Login code", text: loginCode)
+                    Text(isPreview ? String(localized: .macLoginCodeSentByTelegram) : model.loginCodeDeliveryDescription)
+                    TextField(String(localized: .macLoginCodePlaceholder), text: loginCode)
                         .textContentType(.oneTimeCode)
                         .focused($loginCodeFocused)
                         .onSubmit { submitCode() }
@@ -193,7 +193,7 @@ private struct MacAuthorizationView: View {
                             else { return }
                             submitCode()
                         }
-                    Button("Log In") { submitCode() }
+                    Button(.macLoginLogIn) { submitCode() }
                         .keyboardShortcut(.defaultAction)
                         .disabled(loginCode.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     if !isPreview {
@@ -201,81 +201,81 @@ private struct MacAuthorizationView: View {
                             model.resendLoginCode()
                         } label: {
                             Text(model.codeResendCountdown > 0
-                                ? "\(model.loginCodeResendActionTitle) in \(model.loginCodeResendClock)"
+                                ? model.loginCodeResendCountdownTitle
                                 : model.loginCodeResendActionTitle)
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.tint)
                         .disabled(model.codeResendCountdown > 0)
-                        Button("Change number") { model.changePhoneNumberForLogin() }
+                        Button(.macLoginChangeNumber) { model.changePhoneNumberForLogin() }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint)
                     }
                 case .password:
                     Text(passwordHint.isEmpty
-                        ? "Enter your two-step verification password."
-                        : "Hint: \(passwordHint)")
-                    SecureField("Password", text: password)
+                        ? String(localized: .loginEnterTwoStepPassword)
+                        : String(localized: .loginPasswordHint(passwordHint)))
+                    SecureField(String(localized: .loginPassword), text: password)
                         .onSubmit { submitPassword() }
-                    Button("Sign In") { submitPassword() }
+                    Button(.macLoginSignIn) { submitPassword() }
                         .keyboardShortcut(.defaultAction)
                     if !isPreview {
-                        Button("Forgot Password?") { model.startPasswordRecovery() }
+                        Button(.loginForgotPassword) { model.startPasswordRecovery() }
                             .buttonStyle(.plain)
                             .foregroundStyle(.tint)
                     }
                 case .passwordRecovery:
                     Text(recoveryEmailPattern.isEmpty
-                        ? "Enter the code sent to your recovery email, then choose a new password."
-                        : "Enter the code sent to \(recoveryEmailPattern), then choose a new password.")
-                    TextField("Recovery code", text: $model.recoveryCode)
+                        ? String(localized: .loginRecoveryInstructions)
+                        : String(localized: .loginRecoveryInstructionsTo(recoveryEmailPattern)))
+                    TextField(String(localized: .macLoginRecoveryCode), text: $model.recoveryCode)
                         .textContentType(.oneTimeCode)
-                    SecureField("New password", text: $model.newPassword)
+                    SecureField(String(localized: .macLoginNewPassword), text: $model.newPassword)
                         .textContentType(.newPassword)
                         .onSubmit { model.submitPasswordRecovery() }
-                    TextField("New hint (optional)", text: $model.newPasswordHint)
-                    Button("Reset Password") { model.submitPasswordRecovery() }
+                    TextField(String(localized: .macLoginNewHint), text: $model.newPasswordHint)
+                    Button(.loginStepResetPassword) { model.submitPasswordRecovery() }
                         .keyboardShortcut(.defaultAction)
                 case .emailAddress:
-                    Text("Please enter your valid email address to protect your account.")
-                    TextField("Enter your email", text: $model.emailAddress)
+                    Text(.loginEmailExplanation)
+                    TextField(String(localized: .loginEnterEmail), text: $model.emailAddress)
                         .textContentType(.emailAddress)
                         .onSubmit { model.submitEmailAddress() }
-                    Button("Continue") { model.submitEmailAddress() }
+                    Button(.loginContinue) { model.submitEmailAddress() }
                         .keyboardShortcut(.defaultAction)
                 case .emailCode:
                     if !model.emailAddressPattern.isEmpty {
-                        Text("Please enter the code we have sent to your email \(model.emailAddressPattern).")
+                        Text(.loginEmailCodeSent(model.emailAddressPattern))
                     }
-                    TextField("Code", text: $model.emailCode)
+                    TextField(String(localized: .loginCode), text: $model.emailCode)
                         .onSubmit { model.submitEmailCode() }
                         .onChange(of: model.emailCode) { _, code in
                             if let expected = model.expectedEmailCodeLength, code.count == expected {
                                 model.submitEmailCode()
                             }
                         }
-                    Button("Continue") { model.submitEmailCode() }
+                    Button(.loginContinue) { model.submitEmailCode() }
                         .keyboardShortcut(.defaultAction)
                 case .registration:
                     registrationPhoto
-                    TextField("First Name", text: $model.registrationFirstName)
+                    TextField(String(localized: .loginFirstName), text: $model.registrationFirstName)
                         .textContentType(.givenName)
-                    TextField("Last Name", text: $model.registrationLastName)
+                    TextField(String(localized: .loginLastName), text: $model.registrationLastName)
                         .textContentType(.familyName)
-                    Text("Enter your name and add a profile photo.")
+                    Text(.loginRegistrationExplanation)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
-                    Button("Continue") { model.submitRegistration() }
+                    Button(.loginContinue) { model.submitRegistration() }
                         .keyboardShortcut(.defaultAction)
                 case .qrCode:
                     qrCodeView
-                    Text("Scan From Mobile Telegram")
+                    Text(.macLoginQRTitle)
                         .font(.headline)
-                    Text("Open Telegram on your phone")
-                    Text("Go to Settings > Devices > Link Desktop Device")
-                    Text("Scan this image to Log In")
-                    Button("Log in with phone number") {
+                    Text(.macLoginQRStep1)
+                    Text(.macLoginQRStep2)
+                    Text(.macLoginQRStep3)
+                    Button(.macLoginWithPhone) {
                         model.cancelQrCodeLogin()
                     }
                     .buttonStyle(.plain)
@@ -312,20 +312,20 @@ private struct MacAuthorizationView: View {
             focusedPhoneField = .phoneNumber
         }
         .alert(
-            "Is this number correct?",
+            Text(.macLoginConfirmNumber),
             isPresented: $confirmsPhoneNumber,
         ) {
-            Button("Edit Number", role: .cancel) {}
-            Button("Yes, continue") { submitPhoneNumber() }
+            Button(.macLoginEditNumber, role: .cancel) {}
+            Button(.macLoginConfirmContinue) { submitPhoneNumber() }
         } message: {
             if isPreview {
-                Text("Debug preview only. No request will be sent to Telegram.")
+                Text(.macLoginDebugPreview)
             } else {
-                Text("Telegram will send the login code to \(formattedPhoneNumber).")
+                Text(.macLoginWillSendCode(formattedPhoneNumber))
             }
         }
         .alert(
-            "Terms of Service",
+            Text(.loginTermsOfService),
             isPresented: Binding(
                 get: { !isPreview && model.showsRegistrationTermsConfirmation },
                 set: {
@@ -335,13 +335,13 @@ private struct MacAuthorizationView: View {
                 },
             ),
         ) {
-            Button("Decline", role: .cancel) {}
-            Button("Agree") { model.acceptRegistrationTermsAndContinue() }
+            Button(.loginDeclineTerms, role: .cancel) {}
+            Button(.loginAgreeTerms) { model.acceptRegistrationTermsAndContinue() }
         } message: {
             Text(model.registrationTermsOfService?.text.text ?? "")
         }
         .alert(
-            "Reset Account?",
+            Text(.loginResetAccountConfirm),
             isPresented: Binding(
                 get: { !isPreview && model.showsAccountResetConfirmation },
                 set: {
@@ -351,13 +351,10 @@ private struct MacAuthorizationView: View {
                 },
             ),
         ) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset Account", role: .destructive) { model.resetAccount() }
+            Button(.commonCancel, role: .cancel) {}
+            Button(.loginResetAccount, role: .destructive) { model.resetAccount() }
         } message: {
-            Text(
-                "You have no recovery email set, so the password can't be restored. "
-                    + "Resetting deletes this account and all its messages. This can't be undone.",
-            )
+            Text(.loginResetAccountMessage)
         }
     }
 
@@ -527,7 +524,7 @@ private struct MacAuthorizationView: View {
             .accessibilityHidden(true)
 
             PhotosPicker(selection: $pickedRegistrationPhotoItem, matching: .images) {
-                Text(hasPhoto ? "Change Photo" : "Add Photo")
+                Text(hasPhoto ? .loginChangePhoto : .loginAddPhoto)
             }
         }
         .onChange(of: pickedRegistrationPhotoItem) { _, newValue in
@@ -544,7 +541,7 @@ private struct MacAuthorizationView: View {
                 .resizable()
                 .interpolation(.none)
                 .frame(width: 200, height: 200)
-                .accessibilityLabel("QR code to scan with your phone's Telegram app")
+                .accessibilityLabel(Text(.macLoginQRCodeImage))
         } else {
             ProgressView()
                 .frame(width: 200, height: 200)
@@ -559,7 +556,7 @@ private struct MacAuthorizationView: View {
                 Text("\(country.flagEmoji) \(country.name)")
                     .lineLimit(1)
             } else {
-                Text("Select Country")
+                Text(.loginSelectCountry)
             }
         }
     }
@@ -567,7 +564,7 @@ private struct MacAuthorizationView: View {
     private var phoneNumberFields: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("+")
-            TextField("Country Code", text: callingCode, prompt: Text("1"))
+            TextField(String(localized: .loginCountryCode), text: callingCode, prompt: Text("1"))
                 .frame(width: 54)
                 .textContentType(.telephoneNumber)
                 .focused($focusedPhoneField, equals: .callingCode)
@@ -579,7 +576,7 @@ private struct MacAuthorizationView: View {
                 }
                 .onSubmit { focusedPhoneField = .phoneNumber }
 
-            TextField("Phone number", text: phoneNumber)
+            TextField(String(localized: .macLoginPhoneNumber), text: phoneNumber)
                 .textContentType(.telephoneNumber)
                 .focused($focusedPhoneField, equals: .phoneNumber)
                 .onSubmit { confirmsPhoneNumber = !phoneNumber.wrappedValue.isEmpty }

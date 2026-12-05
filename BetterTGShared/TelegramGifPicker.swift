@@ -324,23 +324,23 @@ struct TelegramGifPickerContent<Preview: View>: View {
 
     @ViewBuilder private var savedContent: some View {
         if isLoadingSaved, !hasLoadedSaved {
-            ProgressView("Loading GIFs")
+            ProgressView(.gifPickerLoadingGifs)
         } else if savedAnimations.isEmpty, trendingResults.isEmpty, feedbackMessage == nil {
             ContentUnavailableView(
-                "No GIFs",
+                String(localized: .gifPickerNoGifs),
                 systemImage: "photo.on.rectangle",
-                description: Text("Search for a GIF to send one."),
+                description: Text(.gifPickerSearchForAGifTo),
             )
             .frame(maxWidth: .infinity)
         } else {
             if !savedAnimations.isEmpty {
-                sectionHeading("Saved")
+                sectionHeading(String(localized: .gifPickerSaved))
                 gifGrid(savedAnimations.map {
                     GifPickerItem(id: "saved:\($0.animation.id)", animation: $0, source: .saved, isSaved: true)
                 })
             }
             if !trendingResults.isEmpty {
-                sectionHeading("Trending")
+                sectionHeading(String(localized: .gifPickerTrending))
                 gifGrid(trendingResults.map {
                     GifPickerItem(
                         id: "trending:\($0.resultId)",
@@ -350,9 +350,9 @@ struct TelegramGifPickerContent<Preview: View>: View {
                     )
                 })
                 if isLoadingMoreTrendingResults {
-                    ProgressView("Loading more trending GIFs")
+                    ProgressView(.gifPickerLoadingMoreTrendingGifs)
                 } else if !nextTrendingOffset.isEmpty {
-                    Button("Load More Trending GIFs", systemImage: "arrow.down.circle") {
+                    Button(.gifPickerLoadMoreTrendingGifs, systemImage: "arrow.down.circle") {
                         Task { await loadMoreTrendingResults() }
                     }
                     .task(id: nextTrendingOffset) { await loadMoreTrendingResults() }
@@ -363,13 +363,13 @@ struct TelegramGifPickerContent<Preview: View>: View {
 
     @ViewBuilder private var searchContent: some View {
         if isSearching {
-            ProgressView("Searching GIFs")
+            ProgressView(.gifPickerSearchingGifs)
         } else if searchResults.isEmpty, feedbackMessage == nil {
             if let selectedEmojiCategory {
                 ContentUnavailableView(
-                    "No GIFs",
+                    String(localized: .gifPickerNoGifs),
                     systemImage: "photo.on.rectangle",
-                    description: Text("No GIFs were found in \(selectedEmojiCategory.name)."),
+                    description: Text(String(localized: .gifPickerNoneInCategory(selectedEmojiCategory.name))),
                 )
                 .frame(maxWidth: .infinity)
             } else {
@@ -377,7 +377,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
                     .frame(maxWidth: .infinity)
             }
         } else {
-            sectionHeading(selectedEmojiCategory?.name ?? "Search Results")
+            sectionHeading(selectedEmojiCategory?.name ?? String(localized: .stickerPickerSearchResults))
             gifGrid(searchResults.map {
                 GifPickerItem(
                     id: "search:\($0.resultId)",
@@ -388,9 +388,9 @@ struct TelegramGifPickerContent<Preview: View>: View {
             })
 
             if isLoadingMoreSearchResults {
-                ProgressView("Loading more GIFs")
+                ProgressView(.gifPickerLoadingMoreGifs)
             } else if !nextSearchOffset.isEmpty {
-                Button("Load More GIFs", systemImage: "arrow.down.circle") {
+                Button(.gifPickerLoadMoreGifs, systemImage: "arrow.down.circle") {
                     Task { await loadMoreSearchResults() }
                 }
                 .task(id: nextSearchOffset) { await loadMoreSearchResults() }
@@ -424,33 +424,33 @@ struct TelegramGifPickerContent<Preview: View>: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(sendingItemId != nil)
-                .accessibilityLabel("GIF")
+                .accessibilityLabel(Text(.gifPickerGif))
                 .contextMenu {
-                    Button("Send Silently", systemImage: "bell.slash") {
+                    Button(.gifPickerSendSilently, systemImage: "bell.slash") {
                         send(item, disableNotification: true)
                     }
 
                     if item.isSaved {
-                        Button("Schedule Send…", systemImage: "clock") {
+                        Button(.gifPickerScheduleSend, systemImage: "clock") {
                             itemToSchedule = item
                         }
                     }
 
-                    Button("Add Caption…", systemImage: "text.bubble") {
+                    Button(.gifPickerAddCaption, systemImage: "text.bubble") {
                         itemForCaption = item
                     }
 
-                    Button("Edit GIF…", systemImage: "slider.horizontal.3") {
+                    Button(.gifPickerEditGif, systemImage: "slider.horizontal.3") {
                         itemForEditing = item
                     }
 
                     if item.isSaved {
-                        Button("Delete from Saved GIFs", systemImage: "trash", role: .destructive) {
+                        Button(.gifPickerDeleteFromSavedGifs, systemImage: "trash", role: .destructive) {
                             updateSavedState(for: item)
                         }
                         .disabled(mutatingItemId != nil)
                     } else {
-                        Button("Save GIF", systemImage: "bookmark") {
+                        Button(.gifPickerSaveGif, systemImage: "bookmark") {
                             updateSavedState(for: item)
                         }
                         .disabled(mutatingItemId != nil)
@@ -461,14 +461,14 @@ struct TelegramGifPickerContent<Preview: View>: View {
                         .frame(width: 240, height: 200)
                 }
                 .accessibilityActions {
-                    Button("Add Caption") {
+                    Button(.gifPickerAddCaption2) {
                         itemForCaption = item
                     }
-                    Button("Edit GIF") {
+                    Button(.gifPickerEditGif2) {
                         itemForEditing = item
                     }
                     if item.isSaved {
-                        Button("Send Later") {
+                        Button(.gifPickerSendLater) {
                             itemToSchedule = item
                         }
                     }
@@ -522,7 +522,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
         do {
             savedAnimations = try await service.getSavedAnimations().animations
         } catch {
-            showFeedback("Saved GIFs couldn't be loaded: \(telegramErrorDescription(error))")
+            showFeedback(String(localized: .gifSavedLoadFailed(telegramErrorDescription(error))))
         }
         hasLoadedSaved = true
         isLoadingSaved = false
@@ -589,7 +589,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
             nextTrendingOffset = results.nextOffset
         } catch {
             guard !Task.isCancelled else { return }
-            showFeedback("More trending GIFs couldn't be loaded: \(telegramErrorDescription(error))")
+            showFeedback(String(localized: .gifTrendingMoreLoadFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -628,7 +628,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
             searchResults = []
             nextSearchOffset = ""
             isSearching = false
-            showFeedback("GIF search isn't available right now.")
+            showFeedback(String(localized: .gifSearchUnavailable))
             return
         }
 
@@ -653,7 +653,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
             searchResults = []
             nextSearchOffset = ""
             isSearching = false
-            showFeedback("GIF search failed: \(telegramErrorDescription(error))")
+            showFeedback(String(localized: .gifSearchFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -705,7 +705,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
                 }
                 await onSent()
             } catch {
-                showFeedback("GIF couldn't be sent: \(telegramErrorDescription(error))")
+                showFeedback(String(localized: .gifSendFailed(telegramErrorDescription(error))))
             }
             sendingItemId = nil
         }
@@ -748,7 +748,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
             nextSearchOffset = results.nextOffset
         } catch {
             guard !Task.isCancelled else { return }
-            showFeedback("More GIFs couldn't be loaded: \(telegramErrorDescription(error))")
+            showFeedback(String(localized: .gifMoreLoadFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -766,7 +766,7 @@ struct TelegramGifPickerContent<Preview: View>: View {
                     }
                 await loadSaved(force: true)
             } catch {
-                showFeedback("Saved GIFs couldn't be updated: \(telegramErrorDescription(error))")
+                showFeedback(String(localized: .gifSavedUpdateFailed(telegramErrorDescription(error))))
             }
             mutatingItemId = nil
         }
@@ -818,9 +818,9 @@ private enum TelegramAnimationSendingError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .downloadFailed:
-            "The GIF couldn't be downloaded for editing."
+            String(localized: .gifPickerTheGifCouldntBeDownloaded)
         case .noMessageReturned:
-            "Telegram accepted the GIF but didn't return the sent message."
+            String(localized: .gifPickerTelegramAcceptedTheGifBut)
         }
     }
 }

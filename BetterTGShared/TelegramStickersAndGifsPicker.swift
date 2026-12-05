@@ -44,7 +44,7 @@ struct TelegramStickersAndGifsPickerView<StickerPreview: View, StickerContextPre
     var body: some View {
         VStack(spacing: 0) {
             ZStack {
-                Picker("Content Type", selection: $selectedTabRawValue) {
+                Picker(String(localized: .stickersAndGifsContentType), selection: $selectedTabRawValue) {
                     ForEach(TelegramMediaPickerTab.allCases) { tab in
                         Text(tab.title).tag(tab.rawValue)
                     }
@@ -55,13 +55,13 @@ struct TelegramStickersAndGifsPickerView<StickerPreview: View, StickerContextPre
 
                 HStack {
                     Spacer()
-                    Button("Close", action: onClose)
+                    Button(.stickersAndGifsClose, action: onClose)
                 }
             }
             .padding(.horizontal)
             .padding(.vertical, 8)
 
-            TextField(selectedTab == .stickers ? "Search stickers" : "Search GIFs", text: $query)
+            TextField(String(localized: selectedTab == .stickers ? .stickersAndGifsSearchStickers : .stickersAndGifsSearchGifs), text: $query)
                 .textFieldStyle(.roundedBorder)
                 .padding(.horizontal)
                 .padding(.bottom, 8)
@@ -71,7 +71,7 @@ struct TelegramStickersAndGifsPickerView<StickerPreview: View, StickerContextPre
             if let sendPermission {
                 if let restrictionMessage = sendPermission.message(for: selectedTab) {
                     ContentUnavailableView(
-                        "Sending Restricted",
+                        String(localized: .stickersAndGifsSendingRestricted),
                         systemImage: "nosign",
                         description: Text(restrictionMessage),
                     )
@@ -80,7 +80,7 @@ struct TelegramStickersAndGifsPickerView<StickerPreview: View, StickerContextPre
                     pickerContent
                 }
             } else {
-                ProgressView("Checking permissions")
+                ProgressView(.stickersAndGifsCheckingPermissions)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }

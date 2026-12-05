@@ -185,17 +185,17 @@ func telegramSharedMediaThumbnailFileId(_ message: Message) -> Int? {
 func telegramSharedMediaTitle(_ message: Message) -> String {
     switch message.content {
     case .messageDocument(let content):
-        content.document.fileName.isEmpty ? "File" : content.document.fileName
+        content.document.fileName.isEmpty ? String(localized: .sharedMediaFileFallback) : content.document.fileName
     case .messageAudio(let content):
         telegramAudioTitle(content.audio)
     case .messageVoiceNote(let content):
-        "Voice message, \(telegramClockDuration(content.voiceNote.duration))"
+        String(localized: .sharedMediaVoiceMessage(telegramClockDuration(content.voiceNote.duration)))
     case .messageVideoNote(let content):
-        "Video message, \(telegramClockDuration(content.videoNote.duration))"
+        String(localized: .sharedMediaVideoMessage(telegramClockDuration(content.videoNote.duration)))
     case .messagePhoto:
-        "Photo"
+        String(localized: .sharedMediaPhoto)
     case .messageVideo(let content):
-        "Video, \(telegramClockDuration(content.video.duration))"
+        String(localized: .sharedMediaVideo(telegramClockDuration(content.video.duration)))
     default:
         telegramMessageContentDescription(message)
     }

@@ -18,12 +18,12 @@ struct TelegramGifLoopingPreview: View {
                 VideoPlayer(player: player)
                     .disabled(true)
             } else {
-                ProgressView("Loading GIF")
+                ProgressView(.gifLoopLoadingGif)
             }
         }
         .task(id: animation.animation.id) { await load() }
         .onDisappear { player?.pause() }
-        .accessibilityLabel("GIF preview")
+        .accessibilityLabel(Text(.gifLoopGifPreview))
     }
 
     // MARK: Private

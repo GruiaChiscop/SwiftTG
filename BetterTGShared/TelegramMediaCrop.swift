@@ -14,8 +14,8 @@ enum TelegramMediaCropAspectRatio: String, CaseIterable, Identifiable, Sendable 
 
     var title: String {
         switch self {
-        case .original: "Original"
-        case .square: "Square"
+        case .original: String(localized: .mediaCropOriginal)
+        case .square: String(localized: .mediaCropSquare)
         }
     }
 }

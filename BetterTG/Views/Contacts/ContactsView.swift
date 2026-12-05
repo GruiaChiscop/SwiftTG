@@ -33,39 +33,35 @@ struct ContactsView: View {
         }
         .overlay {
             if isLoading, contacts.isEmpty {
-                ProgressView("Loading contacts…")
+                ProgressView(.contactsLoadingContacts)
             } else if sortedContacts.isEmpty {
                 ContentUnavailableView(
-                    query.isEmpty ? "No Contacts" : "No Results",
+                    String(localized: query.isEmpty ? .contactsNoContacts : .contactsNoResults),
                     systemImage: query.isEmpty ? "person.crop.circle.badge.xmark" : "magnifyingglass",
-                    description: Text(
-                        query.isEmpty
-                            ? "Your Telegram contacts will appear here."
-                            : "No contacts match your search.",
-                    ),
+                    description: Text(query.isEmpty ? .contactsEmptyMessage : .contactsNoMatchMessage),
                 )
             }
         }
-        .navigationTitle("Contacts")
+        .navigationTitle(Text(.contactsContacts))
         .searchable(
             text: $query,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "Search contacts",
+            prompt: String(localized: .contactsSearchContacts),
         )
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                Menu("Sort") {
-                    Picker("Sort Contacts", selection: sortOrderBinding) {
-                        Label("Last Seen", systemImage: "clock")
+                Menu(.contactsSort) {
+                    Picker(String(localized: .contactsSortContacts), selection: sortOrderBinding) {
+                        Label(.contactsLastSeen, systemImage: "clock")
                             .tag(ContactsSortOrder.presence)
-                        Label("Name", systemImage: "textformat")
+                        Label(.contactsName, systemImage: "textformat")
                             .tag(ContactsSortOrder.name)
                     }
                 }
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Add Contact", systemImage: "plus") {
+                Button(.contactsAddContact, systemImage: "plus") {
                     showsNewContact = true
                 }
                 .labelStyle(.iconOnly)
@@ -93,8 +89,8 @@ struct ContactsView: View {
             guard newPhase == .active else { return }
             refreshContactsAccessStatus()
         }
-        .alert("Contacts Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.contactsContactsError), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -180,12 +176,12 @@ struct ContactsView: View {
 
     private var contactsAccessDeniedNotice: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Contacts Access Is Off")
+            Text(.contactsContactsAccessIsOff)
                 .font(.subheadline.weight(.semibold))
-            Text("Turn on Contacts access in Settings to find more people from your phone on Telegram.")
+            Text(.contactsTurnOnContactsAccessIn)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Open Settings") {
+            Button(.commonOpenSettings) {
                 guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
                 UIApplication.shared.open(url)
             }
@@ -228,7 +224,7 @@ struct ContactsView: View {
         do {
             let chat = try await service.createPrivateChat(force: false, userId: user.id)
             guard let customChat = await rootVM.getCustomChat(from: chat.id) else {
-                errorMessage = "The conversation couldn't be opened."
+                errorMessage = String(localized: .contactsTheConversationCouldntBeOpened)
                 return
             }
             pushedChat = customChat
@@ -342,39 +338,39 @@ private struct NewContactView: View {
 
     var body: some View {
         Form {
-            Section("Name") {
-                TextField("First Name", text: $firstName)
+            Section(.contactsName) {
+                TextField(String(localized: .contactsFirstName), text: $firstName)
                     .textContentType(.givenName)
-                TextField("Last Name", text: $lastName)
+                TextField(String(localized: .contactsLastName), text: $lastName)
                     .textContentType(.familyName)
             }
 
-            Section("Phone") {
-                TextField("Phone Number", text: $phoneNumber)
+            Section(.contactsPhone) {
+                TextField(String(localized: .contactsPhoneNumber), text: $phoneNumber)
                     .keyboardType(.phonePad)
                     .textContentType(.telephoneNumber)
             }
         }
-        .navigationTitle("New Contact")
+        .navigationTitle(Text(.contactsNewContact))
         .navigationBarTitleDisplayMode(.inline)
         .interactiveDismissDisabled(isSaving)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") {
+                Button(.commonCancel) {
                     dismiss()
                 }
                 .disabled(isSaving)
             }
 
             ToolbarItem(placement: .confirmationAction) {
-                Button("Add") {
+                Button(.contactsAdd) {
                     Task { await addContact() }
                 }
                 .disabled(!canAdd || isSaving)
             }
         }
-        .alert("Contact couldn't be added", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.contactsContactCouldntBeAdded), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -423,7 +419,7 @@ private struct NewContactView: View {
         do {
             let result = try await service.importContacts(contacts: [contact])
             guard result.userIds.first.map({ $0 != 0 }) == true else {
-                errorMessage = "No Telegram account was found for this phone number."
+                errorMessage = String(localized: .contactsNoTelegramAccountWasFound)
                 return
             }
             onAdded()

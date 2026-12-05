@@ -18,7 +18,7 @@ struct TelegramStickerSetPickerRow: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(stickerSet.title)
-                        Text("\(stickerSet.size) stickers")
+                        Text(.stickerSetCount(stickerSet.size))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -35,9 +35,9 @@ struct TelegramStickerSetPickerRow: View {
                 if isInstalling {
                     ProgressView()
                         .controlSize(.small)
-                        .accessibilityLabel("Installing \(stickerSet.title)")
+                        .accessibilityLabel(Text(.stickerSetInstalling(stickerSet.title)))
                 } else {
-                    Button("Install", systemImage: "plus", action: onInstall)
+                    Button(.stickerSetRowInstall, systemImage: "plus", action: onInstall)
                         .buttonStyle(.bordered)
                 }
             }

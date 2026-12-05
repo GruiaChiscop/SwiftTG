@@ -17,7 +17,7 @@ struct TelegramGifEditor: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text("Edit GIF")
+                Text(.gifEditorEditGif)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
 
@@ -46,7 +46,7 @@ struct TelegramGifEditor: View {
                     )
                 }
 
-                TextField("Add a caption…", text: $caption, axis: .vertical)
+                TextField(String(localized: .gifEditorAddACaption), text: $caption, axis: .vertical)
                     .lineLimit(2...5)
 
                 if let errorMessage {
@@ -57,10 +57,10 @@ struct TelegramGifEditor: View {
 
                 HStack {
                     Spacer()
-                    Button("Cancel", role: .cancel, action: dismissEditor)
+                    Button(.commonCancel, role: .cancel, action: dismissEditor)
                         .keyboardShortcut(.cancelAction)
                         .disabled(isSending)
-                    Button("Send Edited GIF", systemImage: "paperplane.fill", action: exportAndSend)
+                    Button(.gifEditorSendEditedGif, systemImage: "paperplane.fill", action: exportAndSend)
                         .keyboardShortcut(.defaultAction)
                         .disabled(localURL == nil || duration == 0 || isSending)
                 }
@@ -71,17 +71,17 @@ struct TelegramGifEditor: View {
         .task(id: animation.animation.id) { await load() }
         .onDisappear(perform: stopAndCleanup)
         .interactiveDismissDisabled(isSending)
-        .alert("Add Text", isPresented: $showsTextPrompt) {
-            TextField("Text", text: $draftText)
-            Button("Add", action: addText)
+        .alert(Text(.gifEditorAddText), isPresented: $showsTextPrompt) {
+            TextField(String(localized: .gifEditorText), text: $draftText)
+            Button(.gifEditorAdd, action: addText)
                 .disabled(draftText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) { draftText = "" }
+            Button(.commonCancel, role: .cancel) { draftText = "" }
         }
-        .alert("Add Emoji", isPresented: $showsEmojiPrompt) {
-            TextField("Emoji", text: $draftEmoji)
-            Button("Add", action: addEmoji)
+        .alert(Text(.gifEditorAddEmoji), isPresented: $showsEmojiPrompt) {
+            TextField(String(localized: .gifEditorEmoji), text: $draftEmoji)
+            Button(.gifEditorAdd, action: addEmoji)
                 .disabled(draftEmoji.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            Button("Cancel", role: .cancel) { draftEmoji = "" }
+            Button(.commonCancel, role: .cancel) { draftEmoji = "" }
         }
         .sheet(isPresented: $showsStickerPicker) {
             TelegramEditorStickerPicker(service: service, chatId: chatId, onSelected: addSticker)

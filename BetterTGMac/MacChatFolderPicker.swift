@@ -7,7 +7,7 @@ struct MacChatFolderPicker: View {
 
     var body: some View {
         Picker(
-            "Chat folder",
+            String(localized: .macChatFolderPicker),
             selection: Binding(
                 get: { model.selectedChatFolderId },
                 set: { folderId in

@@ -26,7 +26,6 @@ enum TelegramStickerPackInstallationAction: Equatable, Sendable {
             switch self {
             case .install(let stickerCount), .remove(let stickerCount): stickerCount
             }
-        let noun = count == 1 ? "Sticker" : "Stickers"
-        return "\(installs ? "Add" : "Remove") \(count) \(noun)"
+        return String(localized: installs ? .stickerInstallAdd(count) : .stickerInstallRemove(count))
     }
 }

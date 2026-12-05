@@ -82,13 +82,13 @@ struct TelegramEditorGifLibrary: View {
     @ViewBuilder private var content: some View {
         if !activeSearchQuery.isEmpty {
             if isSearching {
-                ProgressView("Searching GIFs")
+                ProgressView(.editorGifsSearchingGifs)
                     .frame(maxWidth: .infinity)
             } else if searchResults.isEmpty, errorMessage == nil {
                 ContentUnavailableView.search(text: normalizedQuery)
                     .frame(maxWidth: .infinity)
             } else {
-                Text(selectedEmojiCategory?.name ?? "Search Results")
+                Text(selectedEmojiCategory?.name ?? String(localized: .stickerPickerSearchResults))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorGifGrid(
@@ -98,24 +98,24 @@ struct TelegramEditorGifLibrary: View {
                     onSelect: selectAnimation,
                 )
                 if isLoadingMore {
-                    ProgressView("Loading more GIFs")
+                    ProgressView(.editorGifsLoadingMoreGifs)
                 } else if !nextSearchOffset.isEmpty {
-                    Button("Load More GIFs", systemImage: "arrow.down.circle", action: loadMoreSearchResults)
+                    Button(.editorGifsLoadMoreGifs, systemImage: "arrow.down.circle", action: loadMoreSearchResults)
                 }
             }
         } else if isLoading {
-            ProgressView("Loading GIFs")
+            ProgressView(.editorGifsLoadingGifs)
                 .frame(maxWidth: .infinity)
         } else if savedAnimations.isEmpty, trendingAnimations.isEmpty, errorMessage == nil {
             ContentUnavailableView(
-                "No GIFs",
+                String(localized: .editorGifsNoGifs),
                 systemImage: "photo.on.rectangle",
-                description: Text("Save a GIF, or search for one."),
+                description: Text(.editorGifsSaveAGifOrSearch),
             )
             .frame(maxWidth: .infinity)
         } else {
             if !savedAnimations.isEmpty {
-                Text("Saved")
+                Text(.editorGifsSaved)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorGifGrid(
@@ -126,7 +126,7 @@ struct TelegramEditorGifLibrary: View {
                 )
             }
             if !trendingAnimations.isEmpty {
-                Text("Trending")
+                Text(.editorGifsTrending)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 TelegramEditorGifGrid(
@@ -136,9 +136,9 @@ struct TelegramEditorGifLibrary: View {
                     onSelect: selectAnimation,
                 )
                 if isLoadingMore {
-                    ProgressView("Loading more trending GIFs")
+                    ProgressView(.editorGifsLoadingMoreTrendingGifs)
                 } else if !nextTrendingOffset.isEmpty {
-                    Button("Load More Trending GIFs", systemImage: "arrow.down.circle", action: loadMoreTrending)
+                    Button(.editorGifsLoadMoreTrendingGifs, systemImage: "arrow.down.circle", action: loadMoreTrending)
                 }
             }
         }
@@ -154,7 +154,7 @@ struct TelegramEditorGifLibrary: View {
             isLoading = false
             return
         } catch {
-            showError("Saved GIFs couldn't be loaded: \(telegramErrorDescription(error))")
+            showError(String(localized: .gifSavedLoadFailed(telegramErrorDescription(error))))
         }
 
         await resolveSearchBotIfNeeded()
@@ -211,7 +211,7 @@ struct TelegramEditorGifLibrary: View {
         await resolveSearchBotIfNeeded()
         guard let animationSearchBotId else {
             isSearching = false
-            showError("GIF search isn't available right now.")
+            showError(String(localized: .gifSearchUnavailable))
             return
         }
         do {
@@ -232,7 +232,7 @@ struct TelegramEditorGifLibrary: View {
             searchResults = []
             nextSearchOffset = ""
             isSearching = false
-            showError("GIF search failed: \(telegramErrorDescription(error))")
+            showError(String(localized: .gifSearchFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -259,7 +259,7 @@ struct TelegramEditorGifLibrary: View {
         } catch is CancellationError {
             return
         } catch {
-            showError("More GIFs couldn't be loaded: \(telegramErrorDescription(error))")
+            showError(String(localized: .gifMoreLoadFailed(telegramErrorDescription(error))))
         }
     }
 
@@ -303,7 +303,7 @@ struct TelegramEditorGifLibrary: View {
                 selectingFileId = nil
             } catch {
                 selectingFileId = nil
-                showError("GIF couldn't be added: \(telegramErrorDescription(error))")
+                showError(String(localized: .gifAddFailed(telegramErrorDescription(error))))
             }
         }
     }

@@ -57,7 +57,7 @@ extension MacSessionModel {
                     replyingToMessage = nil
                 } catch {
                     guard !Task.isCancelled else { return }
-                    messageActionError = "Video message couldn't be sent: \(telegramErrorDescription(error))"
+                    messageActionError = String(localized: .chatVideoMessageSendFailed(telegramErrorDescription(error)))
                 }
             }
         }

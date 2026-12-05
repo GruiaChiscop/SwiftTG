@@ -14,11 +14,11 @@ struct MacGifPreview: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("GIF")
+                Text(.contentTypeGif)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Close", systemImage: "xmark") { dismiss() }
+                Button(.albumViewerClose, systemImage: "xmark") { dismiss() }
                     .labelStyle(.iconOnly)
                     .keyboardShortcut(.cancelAction)
             }
@@ -26,15 +26,15 @@ struct MacGifPreview: View {
             Group {
                 if let player {
                     VideoPlayer(player: player)
-                        .accessibilityLabel("GIF")
+                        .accessibilityLabel(Text(.contentTypeGif))
                 } else if didFail {
                     ContentUnavailableView(
-                        "GIF Unavailable",
+                        String(localized: .macMediaViewerGifUnavailable),
                         systemImage: "exclamationmark.triangle",
-                        description: Text("The GIF could not be downloaded."),
+                        description: Text(.macMediaViewerGifUnavailableMessage),
                     )
                 } else {
-                    ProgressView("Downloading GIF…")
+                    ProgressView(.albumViewerDownloadingGif)
                         .accessibilityAddTraits(.updatesFrequently)
                 }
             }

@@ -12,10 +12,10 @@ enum TelegramBrushStyle: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .pen: "Pen"
-        case .marker: "Marker"
-        case .highlighter: "Highlighter"
-        case .neon: "Neon"
+        case .pen: String(localized: .brushStylePen)
+        case .marker: String(localized: .brushStyleMarker)
+        case .highlighter: String(localized: .brushStyleHighlighter)
+        case .neon: String(localized: .brushStyleNeon)
         }
     }
 

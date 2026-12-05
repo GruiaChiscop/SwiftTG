@@ -14,19 +14,19 @@ struct MacCountryPicker: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Country")
+                Text(.loginCountryTitle)
                     .font(.title2.bold())
                 Spacer()
-                Button("Cancel") { dismiss() }
+                Button(.commonCancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
             }
 
-            TextField("Search countries", text: $query)
+            TextField(String(localized: .macLoginSearchCountries), text: $query)
                 .textFieldStyle(.roundedBorder)
 
             if countries.isEmpty {
                 Spacer()
-                ProgressView("Loading countries…")
+                ProgressView(.macLoginLoadingCountries)
                 Spacer()
             } else if filteredCountries.isEmpty {
                 Spacer()

@@ -33,7 +33,7 @@ struct MacMessageTable: NSViewRepresentable {
         tableView.usesAutomaticRowHeights = true
         tableView.dataSource = context.coordinator
         tableView.delegate = context.coordinator
-        tableView.setAccessibilityLabel("Messages")
+        tableView.setAccessibilityLabel(String(localized: .macMessagesTable))
 
         let scrollView = NSScrollView()
         scrollView.documentView = tableView
@@ -549,5 +549,5 @@ private struct MacUnreadMessagesHeader: View {
         }
         .frame(height: 24)
     }
-    private var title: String { "\(count) unread \(count == 1 ? "message" : "messages")" }
+    private var title: String { String(localized: .chatUnreadMessages(String(count), messages: count)) }
 }

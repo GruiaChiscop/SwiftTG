@@ -30,13 +30,13 @@ struct TelegramEditorCutoutComposer: View {
             }
             .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("Add Cutout")
+            .navigationTitle(Text(.cutoutComposerAddCutout))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(.commonCancel, role: .cancel) { dismiss() }
                         .disabled(isProcessing || isFinishing)
                 }
                 if document != nil {
@@ -44,7 +44,7 @@ struct TelegramEditorCutoutComposer: View {
                         if isFinishing {
                             ProgressView()
                         } else {
-                            Button("Add Cutout", action: finish)
+                            Button(.cutoutComposerAddCutout, action: finish)
                         }
                     }
                 }

@@ -51,14 +51,14 @@ struct TelegramViewOnceVideoNotePlayerView: View {
             }
             .buttonStyle(.plain)
             .disabled(player.isLoading || player.playbackError != nil)
-            .accessibilityLabel(player.isPlaying ? "Pause Video Message" : "Play Video Message")
-            .accessibilityValue("View once, duration \(telegramSpokenDuration(player.duration))")
+            .accessibilityLabel(Text(player.isPlaying ? .viewOnceVideoPause : .viewOnceVideoPlay))
+            .accessibilityValue(Text(.viewOnceVideoValue(telegramSpokenDuration(player.duration))))
             .accessibilityAddTraits(.startsMediaSession)
 
             VStack {
                 HStack {
                     Spacer()
-                    Button("Close", systemImage: "xmark", action: player.dismissPresentedViewOncePlayback)
+                    Button(.viewOnceVideoClose, systemImage: "xmark", action: player.dismissPresentedViewOncePlayback)
                         .labelStyle(.iconOnly)
                         .buttonStyle(.borderedProminent)
                 }

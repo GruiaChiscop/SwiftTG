@@ -9,26 +9,26 @@ struct TelegramCropInspector: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Picker("Aspect Ratio", selection: aspectRatio) {
+            Picker(String(localized: .cropInspectorAspectRatio), selection: aspectRatio) {
                 ForEach(TelegramMediaCropAspectRatio.allCases) { option in
                     Text(option.title).tag(option)
                 }
             }
             .pickerStyle(.segmented)
 
-            LabeledContent("Zoom") {
+            LabeledContent(String(localized: .cropInspectorZoom)) {
                 Slider(value: $editorState.cropZoom, in: 1...4, onEditingChanged: cropEditingChanged)
                     .frame(minWidth: 140)
             }
-            LabeledContent("Horizontal position") {
+            LabeledContent(String(localized: .cropInspectorHorizontalPosition)) {
                 Slider(value: $editorState.cropHorizontalOffset, in: -1...1, onEditingChanged: cropEditingChanged)
                     .frame(minWidth: 140)
             }
-            LabeledContent("Vertical position") {
+            LabeledContent(String(localized: .cropInspectorVerticalPosition)) {
                 Slider(value: $editorState.cropVerticalOffset, in: -1...1, onEditingChanged: cropEditingChanged)
                     .frame(minWidth: 140)
             }
-            LabeledContent("Rotation") {
+            LabeledContent(String(localized: .cropInspectorRotation)) {
                 Text(editorState.cropRotationDegrees, format: .number.precision(.fractionLength(0)))
                     .monospacedDigit()
             }
@@ -38,17 +38,17 @@ struct TelegramCropInspector: View {
                 step: 1,
                 onEditingChanged: cropEditingChanged,
             )
-            .accessibilityLabel("Rotation")
-            .accessibilityValue("\(Int(editorState.cropRotationDegrees.rounded())) degrees")
+            .accessibilityLabel(Text(.cropInspectorRotation))
+            .accessibilityValue(Text(.cropInspectorDegrees(Int(editorState.cropRotationDegrees.rounded()))))
 
             HStack {
-                Button("Rotate Left", systemImage: "rotate.left", action: editorState.rotateCropCounterclockwise)
+                Button(.cropInspectorRotateLeft, systemImage: "rotate.left", action: editorState.rotateCropCounterclockwise)
                 Button(
-                    editorState.crop.isMirrored ? "Remove Mirror" : "Mirror",
+                    editorState.crop.isMirrored ? .cropInspectorRemoveMirror : .cropInspectorMirror,
                     systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right",
                     action: editorState.toggleCropMirroring,
                 )
-                Button("Reset Crop", systemImage: "arrow.counterclockwise", action: editorState.resetCrop)
+                Button(.cropInspectorResetCrop, systemImage: "arrow.counterclockwise", action: editorState.resetCrop)
                     .disabled(editorState.crop.isIdentity)
             }
             .buttonStyle(.bordered)

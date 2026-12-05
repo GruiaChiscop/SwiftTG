@@ -42,8 +42,8 @@ import TDLibKit
     
     var name: String {
         switch type {
-        case .main: "All"
-        case .archive: "Archive"
+        case .main: String(localized: .folderAll)
+        case .archive: String(localized: .folderArchive)
         case .folder(let info, _): info.name.text.text
         }
     }

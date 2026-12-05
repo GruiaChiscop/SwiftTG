@@ -29,20 +29,20 @@ struct MacChatInfoView: View {
                     }
                     .listStyle(.inset)
                 } else if isLoading {
-                    ProgressView("Loading chat information…")
+                    ProgressView(.chatInfoLoading)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     ContentUnavailableView(
-                        "Chat Information Unavailable",
+                        String(localized: .chatInfoUnavailableTitle),
                         systemImage: "exclamationmark.triangle",
-                        description: Text("Telegram didn't return information for this chat."),
+                        description: Text(.chatInfoUnavailableMessage),
                     )
                 }
             }
-            .navigationTitle("Chat Info")
+            .navigationTitle(Text(.chatInfoTitle))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }
@@ -100,40 +100,40 @@ struct MacChatInfoView: View {
                 showMuteOptions = false
             }
         }
-        .alert("Leave \(chat.title)?", isPresented: $confirmLeave) {
-            Button("Leave", role: .destructive) {
+        .alert(Text(.chatInfoLeaveConfirmTitle(chat.title)), isPresented: $confirmLeave) {
+            Button(.macChatInfoLeave, role: .destructive) {
                 Task {
                     if await model.leaveChatFromInfo(currentChat) {
                         dismiss()
                     }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("You will leave this chat and may lose access to its messages.")
+            Text(.macChatInfoLeaveMessage)
         }
-        .alert("Start Secret Chat", isPresented: $confirmStartSecretChat) {
-            Button("Start") {
+        .alert(Text(.chatInfoStartSecretChat), isPresented: $confirmStartSecretChat) {
+            Button(.chatInfoStartSecretChatStart) {
                 if let userId = info?.privateChatUserId {
                     dismiss()
                     model.startSecretChat(userId: userId)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Start a secret chat with \(chat.displayTitle)?")
+            Text(.chatInfoStartSecretChatMessage(chat.displayTitle))
         }
         .alert(blockDialogTitle, isPresented: $confirmBlock) {
             Button(blockConfirmationTitle, role: info?.isBlocked == true ? nil : .destructive) {
                 toggleBlock()
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         }
         .alert(deleteDialogTitle, isPresented: $showDeleteOptions) {
             if chat.kind == .privateChat || chat.kind == .secretChat,
                currentChat.canBeDeletedOnlyForSelf
             {
-                Button("Delete only for me", role: .destructive) {
+                Button(.chatInfoDeleteOnlyForMe, role: .destructive) {
                     model.deleteChat(currentChat, forEveryone: false)
                     dismiss()
                 }
@@ -141,13 +141,13 @@ struct MacChatInfoView: View {
             if chat.kind == .privateChat || chat.kind == .secretChat,
                currentChat.canBeDeletedForAllUsers
             {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     model.deleteChat(currentChat, forEveryone: true)
                     dismiss()
                 }
             }
             if chat.kind == .group || chat.kind == .channel {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     Task {
                         if await model.deleteCommunityFromInfo(currentChat) {
                             dismiss()
@@ -155,25 +155,25 @@ struct MacChatInfoView: View {
                     }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         }
-        .alert("Clear history in \(chat.displayTitle)?", isPresented: $showClearHistoryOptions) {
+        .alert(Text(.chatInfoClearHistoryConfirmTitle(chat.displayTitle)), isPresented: $showClearHistoryOptions) {
             if currentChat.canBeDeletedOnlyForSelf {
-                Button("Clear only for me", role: .destructive) {
+                Button(.chatInfoClearOnlyForMe, role: .destructive) {
                     model.clearChatHistory(currentChat, forEveryone: false)
                 }
             }
             if currentChat.canBeDeletedForAllUsers {
-                Button("Clear for everyone", role: .destructive) {
+                Button(.chatInfoClearForEveryone, role: .destructive) {
                     model.clearChatHistory(currentChat, forEveryone: true)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("All messages will be removed, but the chat will remain in your chat list.")
+            Text(.chatInfoClearHistoryMessage)
         }
         .alert(
-            "Chat Info Error",
+            Text(.chatInfoErrorTitle),
             isPresented: Binding(
                 get: { errorMessage != nil },
                 set: { isPresented in
@@ -183,7 +183,7 @@ struct MacChatInfoView: View {
                 },
             ),
         ) {
-            Button("OK") { errorMessage = nil }
+            Button(.commonOK) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "")
         }
@@ -192,11 +192,11 @@ struct MacChatInfoView: View {
     // MARK: Private
 
     /// Telegram-iOS's `PeerAutoremoveSetupScreen` preset stops: Off, 1 day, 1 week, 31 days.
-    private static let autoDeletePresets: [(title: String, seconds: Int)] = [
-        ("Off", 0),
-        ("1 Day", 86400),
-        ("1 Week", 604_800),
-        ("1 Month", 2_678_400),
+    private static let autoDeletePresets: [(title: LocalizedStringResource, seconds: Int)] = [
+        (.chatInfoAutoDeleteOff, 0),
+        (.chatInfoAutoDeleteOneDayOption, 86400),
+        (.chatInfoAutoDeleteOneWeekOption, 604_800),
+        (.chatInfoAutoDeleteOneMonthOption, 2_678_400),
     ]
 
     @Environment(\.dismiss) private var dismiss
@@ -263,20 +263,32 @@ struct MacChatInfoView: View {
 
     private var blockDialogTitle: String {
         if info?.isBot == true {
-            return info?.isBlocked == true ? "Restart \(chat.title)?" : "Stop \(chat.title)?"
+            return String(
+                localized: info?.isBlocked == true
+                    ? .macChatInfoRestartBotConfirm(chat.title)
+                    : .macChatInfoStopBotConfirm(chat.title),
+            )
         }
-        return info?.isBlocked == true ? "Unblock \(chat.title)?" : "Block \(chat.title)?"
+        return String(
+            localized: info?.isBlocked == true
+                ? .macChatInfoUnblockConfirm(chat.title)
+                : .macChatInfoBlockConfirm(chat.title),
+        )
     }
 
     private var blockConfirmationTitle: String {
         if info?.isBot == true {
-            return info?.isBlocked == true ? "Restart" : "Stop"
+            return String(localized: info?.isBlocked == true ? .macChatInfoRestart : .macChatInfoStop)
         }
-        return info?.isBlocked == true ? "Unblock" : "Block"
+        return String(localized: info?.isBlocked == true ? .macChatInfoUnblock : .macChatInfoBlock)
     }
 
     private var deleteDialogTitle: String {
-        "\(currentChat.actionPolicy.deleteActionTitle) \(chat.displayTitle)?"
+        switch chat.kind {
+        case .group: String(localized: .macChatInfoDeleteGroupConfirm(chat.displayTitle))
+        case .channel: String(localized: .macChatInfoDeleteChannelConfirm(chat.displayTitle))
+        case .privateChat, .secretChat: String(localized: .macChatInfoDeleteChatConfirm(chat.displayTitle))
+        }
     }
 
     /// TDLib's `Chat.canBeReported` isn't carried on `ChatListItemState`, so approximate it: every
@@ -296,7 +308,7 @@ struct MacChatInfoView: View {
     }
 
     private func notificationsSection() -> some View {
-        Section("Notifications") {
+        Section(.chatInfoNotifications) {
             Button {
                 if isMuted {
                     model.setMuteDuration(0, for: currentChat)
@@ -304,7 +316,7 @@ struct MacChatInfoView: View {
                     showMuteOptions = true
                 }
             } label: {
-                Text(isMuted ? "Unmute" : "Mute")
+                Text(isMuted ? .macChatInfoUnmute : .macChatInfoMute)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -348,18 +360,18 @@ struct MacChatInfoView: View {
                     autoDeleteRowLabel
                 }
             } footer: {
-                Text("Automatically delete messages sent in this chat after a certain period of time.")
+                Text(.macChatInfoAutoDeleteFooter)
             }
         }
     }
 
     private func sharedMediaSection(_ info: TelegramChatInfoData) -> some View {
         Section {
-            Button("Shared Media", systemImage: "photo.on.rectangle") {
+            Button(.chatInfoSharedMedia, systemImage: "photo.on.rectangle") {
                 showsSharedMedia = true
             }
 
-            Button("Scheduled Messages", systemImage: "clock") {
+            Button(.chatInfoScheduledMessages, systemImage: "clock") {
                 showsScheduledMessages = true
             }
 
@@ -367,7 +379,7 @@ struct MacChatInfoView: View {
                 Button {
                     showsCommonGroups = true
                 } label: {
-                    LabeledContent("Groups in common", value: commonGroupCount.formatted())
+                    LabeledContent(String(localized: .chatInfoCommonGroupsRow), value: commonGroupCount.formatted())
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -402,20 +414,20 @@ struct MacChatInfoView: View {
         if info.isScam || info.isFake || info.isVerified || info.isPremium {
             HStack(spacing: 6) {
                 if info.isScam {
-                    badgeCapsule("SCAM")
+                    badgeCapsule(String(localized: .chatInfoScam))
                 }
                 if info.isFake {
-                    badgeCapsule("FAKE")
+                    badgeCapsule(String(localized: .chatInfoFake))
                 }
                 if info.isVerified {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(.blue)
-                        .accessibilityLabel("Verified")
+                        .accessibilityLabel(Text(.chatInfoVerified))
                 }
                 if info.isPremium {
                     Image(systemName: "star.circle.fill")
                         .foregroundStyle(.orange)
-                        .accessibilityLabel("Telegram Premium")
+                        .accessibilityLabel(Text(.macChatInfoPremium))
                 }
             }
             .font(.subheadline)
@@ -445,7 +457,7 @@ struct MacChatInfoView: View {
                 .scaledToFill()
                 .frame(width: 96, height: 96)
                 .clipShape(Circle())
-                .accessibilityLabel("Profile photo")
+                .accessibilityLabel(Text(.macChatInfoProfilePhoto))
         } else {
             Image(systemName: chat.kind.systemImage)
                 .font(.system(size: 42))
@@ -461,7 +473,7 @@ struct MacChatInfoView: View {
         {
             Section {
                 if let phoneNumber = info.phoneNumber {
-                    LabeledContent("Phone", value: phoneNumber)
+                    LabeledContent(String(localized: .chatInfoPhone), value: phoneNumber)
                         .textSelection(.enabled)
                 }
                 if let username = info.usernames.first,
@@ -477,7 +489,7 @@ struct MacChatInfoView: View {
                     )
                 }
                 if let birthdate = info.birthdate {
-                    LabeledContent("Birthdate", value: birthdate)
+                    LabeledContent(String(localized: .chatInfoBirthdate), value: birthdate)
                 }
                 if info.personalChatId != 0 {
                     Button {
@@ -485,7 +497,7 @@ struct MacChatInfoView: View {
                         model.openLinkedChat(chatId: info.personalChatId)
                     } label: {
                         LabeledContent {
-                            Text(info.personalChatTitle ?? "Open")
+                            Text(info.personalChatTitle ?? String(localized: .chatInfoOpen))
                         } label: {
                             Label("Channel", systemImage: "megaphone")
                         }
@@ -509,7 +521,7 @@ struct MacChatInfoView: View {
             Section {
                 if let memberCount = info.memberCount {
                     chatMemberCountRow(
-                        title: chat.kind == .channel ? "Subscribers" : "Members",
+                        title: String(localized: chat.kind == .channel ? .chatInfoSubscribers : .chatInfoMembers),
                         count: memberCount,
                         filter: .members,
                         enabled: info.canBrowseMembers,
@@ -520,17 +532,17 @@ struct MacChatInfoView: View {
                    administratorCount > 0
                 {
                     chatMemberCountRow(
-                        title: "Administrators",
+                        title: String(localized: .chatInfoAdministrators),
                         count: administratorCount,
                         filter: .administrators,
                         enabled: true,
                     )
                 }
                 if info.canRestrictMembers, let restrictedCount = info.restrictedCount, restrictedCount > 0 {
-                    chatMemberCountRow(title: "Restricted", count: restrictedCount, filter: .restricted, enabled: true)
+                    chatMemberCountRow(title: String(localized: .chatInfoRestricted), count: restrictedCount, filter: .restricted, enabled: true)
                 }
                 if info.canRestrictMembers, let bannedCount = info.bannedCount, bannedCount > 0 {
-                    chatMemberCountRow(title: "Banned", count: bannedCount, filter: .banned, enabled: true)
+                    chatMemberCountRow(title: String(localized: .chatInfoBanned), count: bannedCount, filter: .banned, enabled: true)
                 }
             }
         }
@@ -557,27 +569,27 @@ struct MacChatInfoView: View {
                         model.openLinkedChat(chatId: info.linkedChatId)
                     } label: {
                         LabeledContent(
-                            isChannel ? "Discussion Group" : "Linked Channel",
-                            value: info.linkedChatTitle ?? "Open",
+                            String(localized: isChannel ? .chatInfoDiscussionGroup : .chatInfoLinkedChannel),
+                            value: info.linkedChatTitle ?? String(localized: .chatInfoOpen),
                         )
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
                 if showsSlowMode {
-                    LabeledContent("Slow Mode", value: telegramSlowModeDescription(info.slowModeDelay))
+                    LabeledContent(String(localized: .chatInfoSlowMode), value: telegramSlowModeDescription(info.slowModeDelay))
                 }
                 if showsSignMessages {
-                    LabeledContent("Sign Messages", value: info.signMessages ? "On" : "Off")
+                    LabeledContent(String(localized: .chatInfoSignMessages), value: String(localized: info.signMessages ? .chatInfoOn : .chatInfoOff))
                 }
                 if showsReactions, let reactionsSummary = info.reactionsSummary {
-                    LabeledContent("Reactions", value: reactionsSummary)
+                    LabeledContent(String(localized: .chatInfoReactions), value: reactionsSummary)
                 }
                 if showsHiddenMembers {
-                    LabeledContent("Members", value: "Hidden")
+                    LabeledContent(String(localized: .chatInfoMembersVisibility), value: String(localized: .chatInfoMembersHidden))
                 }
                 if showsProtectedContent {
-                    LabeledContent("Saving Content", value: "Restricted")
+                    LabeledContent(String(localized: .chatInfoSavingContent), value: String(localized: .chatInfoSavingContentRestricted))
                 }
             }
         }
@@ -587,7 +599,7 @@ struct MacChatInfoView: View {
         if info.usesUnofficialApp {
             Section {
                 Label(
-                    "Telegram reports that this user uses an unofficial app that may pose a security risk.",
+                    .chatInfoUnofficialAppWarning,
                     systemImage: "exclamationmark.triangle",
                 )
                 .foregroundStyle(.orange)
@@ -650,15 +662,15 @@ struct MacChatInfoView: View {
         .buttonStyle(.plain)
         .contextMenu {
             if copyValue != url.absoluteString {
-                Button("Copy") { copyToPasteboard(copyValue) }
+                Button(.macChatInfoCopy) { copyToPasteboard(copyValue) }
             }
-            Button("Copy Link") { copyToPasteboard(url.absoluteString) }
+            Button(.chatInfoCopyLink) { copyToPasteboard(url.absoluteString) }
         }
     }
 
     @ViewBuilder private func membersSection(_ info: TelegramChatInfoData) -> some View {
         if info.memberTotalCount > 0, info.memberTotalCount <= 5, !info.members.isEmpty {
-            Section(chat.kind == .channel ? "Subscribers" : "Members") {
+            Section(chat.kind == .channel ? .chatInfoSubscribers : .chatInfoMembers) {
                 ForEach(info.members) { member in
                     Button {
                         dismiss()
@@ -693,41 +705,41 @@ struct MacChatInfoView: View {
                     }
                 }
                 if canStartSecretChat(info) {
-                    Button("Start Secret Chat", systemImage: "lock.fill") {
+                    Button(.chatInfoStartSecretChat, systemImage: "lock.fill") {
                         confirmStartSecretChat = true
                     }
                 }
                 if info.blockableUserId != nil {
                     let blockTitle = info.isBot
-                        ? (info.isBlocked ? "Restart Bot" : "Stop Bot")
-                        : (info.isBlocked ? "Unblock User" : "Block User")
+                        ? String(localized: info.isBlocked ? .chatInfoRestartBot : .chatInfoStopBot)
+                        : String(localized: info.isBlocked ? .chatInfoUnblockUser : .chatInfoBlockUser)
                     Button(blockTitle, role: info.isBlocked ? nil : .destructive) {
                         confirmBlock = true
                     }
                 }
                 if canReportChat {
-                    let title = chat.kind == .privateChat ? "Report User" : "Report"
+                    let title = String(localized: chat.kind == .privateChat ? .chatInfoReportUser : .chatInfoReport)
                     Button(title, role: .destructive) {
                         reportRequest = TelegramReportRequest(chatId: chat.chatId, messageIds: [], title: title)
                     }
                 }
                 if info.usesPrivacyCommand {
-                    Button("Bot Privacy Policy") {
+                    Button(.macChatInfoBotPrivacyPolicy) {
                         model.requestBotPrivacyPolicy(chatId: chat.chatId)
                         dismiss()
                     }
                 } else if let privacyPolicyURL = info.privacyPolicyURL,
                           let url = URL(string: privacyPolicyURL)
                 {
-                    Link("Bot Privacy Policy", destination: url)
+                    Link(.macChatInfoBotPrivacyPolicy, destination: url)
                 }
                 if info.canLeave {
-                    Button(chat.kind == .channel ? "Leave Channel" : "Leave Group", role: .destructive) {
+                    Button(chat.kind == .channel ? .chatInfoLeaveChannel : .chatInfoLeaveGroup, role: .destructive) {
                         confirmLeave = true
                     }
                 }
                 if currentChat.actionPolicy.canClearHistory {
-                    Button("Clear History", role: .destructive) {
+                    Button(.chatInfoClearHistory, role: .destructive) {
                         showClearHistoryOptions = true
                     }
                 }
@@ -742,12 +754,12 @@ struct MacChatInfoView: View {
 
     private static func autoDeleteLabel(_ seconds: Int) -> String {
         switch seconds {
-        case 0: "Off"
-        case 86400: "1 day"
-        case 604_800: "1 week"
-        case 2_678_400: "1 month"
-        case let value where value % 86400 == 0: "\(value / 86400) days"
-        default: "\(max(1, seconds / 3600)) hours"
+        case 0: String(localized: .chatInfoAutoDeleteOff)
+        case 86400: String(localized: .chatInfoAutoDeleteOneDay)
+        case 604_800: String(localized: .chatInfoAutoDeleteOneWeek)
+        case 2_678_400: String(localized: .chatInfoAutoDeleteOneMonth)
+        case let value where value % 86400 == 0: String(localized: .chatInfoAutoDeleteDays(value / 86400))
+        default: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
         }
     }
 
@@ -756,8 +768,11 @@ struct MacChatInfoView: View {
             return status
         }
         if chat.kind == .group || chat.kind == .channel, let memberCount = info.memberCount {
-            let unit = chat.kind == .channel ? "subscriber" : "member"
-            return "\(memberCount.formatted()) \(unit)\(memberCount == 1 ? "" : "s")"
+            return String(
+                localized: chat.kind == .channel
+                    ? .chatInfoSubscriberCount(memberCount)
+                    : .chatInfoMemberCount(memberCount),
+            )
         }
         return info.kind
     }
@@ -772,9 +787,9 @@ struct MacChatInfoView: View {
 
     private func profileInformationLabel(_ info: TelegramChatInfoData) -> String {
         if info.isBot {
-            return "Bot Info"
+            return String(localized: .chatInfoBotInfo)
         }
-        return chat.kind == .group || chat.kind == .channel ? "Description" : "Bio"
+        return String(localized: chat.kind == .group || chat.kind == .channel ? .chatInfoDescription : .chatInfoBio)
     }
 
     private func openConversationSearch() {
@@ -807,13 +822,13 @@ struct MacChatInfoView: View {
     }
 
     private func usernameSubtitle(_ usernames: [String]) -> String {
-        guard usernames.count > 1 else { return "Username" }
-        return "Username. Also: \(usernames.dropFirst().map { "@\($0)" }.joined(separator: ", "))"
+        guard usernames.count > 1 else { return String(localized: .chatInfoUsername) }
+        return String(localized: .chatInfoUsernameAlso(usernames.dropFirst().map { "@\($0)" }.joined(separator: ", ")))
     }
 
     private func publicLinkSubtitle(_ usernames: [String]) -> String {
-        guard usernames.count > 1 else { return "Link" }
-        return "Link. Also: \(usernames.dropFirst().map { "@\($0)" }.joined(separator: ", "))"
+        guard usernames.count > 1 else { return String(localized: .chatInfoLink) }
+        return String(localized: .chatInfoLinkAlso(usernames.dropFirst().map { "@\($0)" }.joined(separator: ", ")))
     }
 
     private func copyToPasteboard(_ value: String) {

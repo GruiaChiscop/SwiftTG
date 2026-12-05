@@ -27,7 +27,7 @@ import UserNotifications
         .defaultSize(width: 1100, height: 760)
         .commands {
             CommandGroup(replacing: .appTermination) {
-                Button("Quit SwiftTG") {
+                Button(.macAppQuit) {
                     appDelegate.requestTermination()
                 }
                 .keyboardShortcut("q", modifiers: .command)
@@ -100,11 +100,11 @@ UNUserNotificationCenterDelegate {
 
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Keep SwiftTG running?"
-        alert.informativeText = "SwiftTG can remain in the menu bar and receive Telegram updates and notifications."
-        alert.addButton(withTitle: "Keep in Menu Bar")
-        alert.addButton(withTitle: "Quit Completely")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: .macAppKeepRunningTitle)
+        alert.informativeText = String(localized: .macAppKeepRunningMessage)
+        alert.addButton(withTitle: String(localized: .macAppKeepInMenuBar))
+        alert.addButton(withTitle: String(localized: .macAppQuitCompletely))
+        alert.addButton(withTitle: String(localized: .commonCancel))
 
         switch alert.runModal() {
         case .alertFirstButtonReturn:
@@ -128,11 +128,11 @@ UNUserNotificationCenterDelegate {
 
         let alert = NSAlert()
         alert.alertStyle = .informational
-        alert.messageText = "Close SwiftTG?"
-        alert.informativeText = "You can keep SwiftTG in the menu bar to continue receiving Telegram updates and notifications."
-        alert.addButton(withTitle: "Keep in Menu Bar")
-        alert.addButton(withTitle: "Quit Completely")
-        alert.addButton(withTitle: "Cancel")
+        alert.messageText = String(localized: .macAppCloseTitle)
+        alert.informativeText = String(localized: .macAppCloseMessage)
+        alert.addButton(withTitle: String(localized: .macAppKeepInMenuBar))
+        alert.addButton(withTitle: String(localized: .macAppQuitCompletely))
+        alert.addButton(withTitle: String(localized: .commonCancel))
 
         switch alert.runModal() {
         case .alertFirstButtonReturn:
@@ -237,12 +237,12 @@ private struct MacMenuBarView: View {
 
         Divider()
 
-        Button("Open SwiftTG") {
+        Button(.macAppOpen) {
             appDelegate.showMainWindow()
             openWindow(id: "main")
         }
 
-        Button("Quit") {
+        Button(.macAppQuitShort) {
             appDelegate.requestTermination()
         }
     }

@@ -25,7 +25,7 @@ struct PhoneNumberInfo: Hashable, Identifiable {
     }
 
     var accessibilityLabel: String {
-        "\(flagEmoji) \(name), calling code plus \(phoneNumberPrefix)"
+        String(localized: .countryAccessibility(flagEmoji, name, phoneNumberPrefix))
     }
 
     func matches(_ query: String) -> Bool {

@@ -79,39 +79,62 @@ import TDLibKit
 
     /// Sentence under the field explaining where the code was sent, from `codeInfo.type`.
     var codeDeliveryDescription: String {
-        let target = codePhoneNumber.isEmpty ? "your phone" : codePhoneNumber
-        switch codeDeliveryType {
-        case .authenticationCodeTypeTelegramMessage:
-            return "We sent the code to your other Telegram apps."
-        case .authenticationCodeTypeFirebaseAndroid, .authenticationCodeTypeFirebaseIos, .authenticationCodeTypeSms,
-             .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
-            return "We sent an SMS with the code to \(target)."
-        case .authenticationCodeTypeCall:
-            return "Telegram is calling \(target) to dictate the code."
-        case .authenticationCodeTypeMissedCall(let details):
-            return "Telegram is calling \(target). Enter the last \(details.length) digits of the number that calls."
-        case .authenticationCodeTypeFlashCall:
-            return "Telegram is calling \(target); the call ends by itself."
-        case .authenticationCodeTypeFragment:
-            return "Your code is available on Fragment for \(target)."
-        case .none:
-            return "Enter the code you received."
-        }
+        let target = codePhoneNumber
+        let hasTarget = !target.isEmpty
+        let resource: LocalizedStringResource =
+            switch codeDeliveryType {
+            case .authenticationCodeTypeTelegramMessage:
+                .loginCodeSentToApps
+            case .authenticationCodeTypeFirebaseAndroid, .authenticationCodeTypeFirebaseIos, .authenticationCodeTypeSms,
+                 .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
+                hasTarget ? .loginCodeSentBySMS(target) : .loginCodeSentBySMSToPhone
+            case .authenticationCodeTypeCall:
+                hasTarget ? .loginCodeByCall(target) : .loginCodeByCallToPhone
+            case .authenticationCodeTypeMissedCall(let details):
+                hasTarget
+                    ? .loginCodeByMissedCall(target, details.length)
+                    : .loginCodeByMissedCallToPhone(details.length)
+            case .authenticationCodeTypeFlashCall:
+                hasTarget ? .loginCodeByFlashCall(target) : .loginCodeByFlashCallToPhone
+            case .authenticationCodeTypeFragment:
+                hasTarget ? .loginCodeOnFragment(target) : .loginCodeOnFragmentForPhone
+            case .none:
+                .loginCodeEnterReceived
+            }
+        return String(localized: resource)
     }
 
     /// Label for the resend button, from `codeInfo.nextType` (how a resend would be delivered).
     var codeResendActionTitle: String {
         switch codeNextType {
         case .authenticationCodeTypeCall, .authenticationCodeTypeFlashCall, .authenticationCodeTypeMissedCall:
-            "Call me with the code"
+            String(localized: .loginResendCall)
         case .authenticationCodeTypeTelegramMessage:
-            "Send the code via Telegram"
+            String(localized: .loginResendTelegram)
         case .authenticationCodeTypeSms, .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
-            "Send the code by SMS"
+            String(localized: .loginResendSMS)
         case .authenticationCodeTypeFragment:
-            "Get the code on Fragment"
+            String(localized: .loginResendFragment)
         default:
-            "Resend code"
+            String(localized: .loginResend)
+        }
+    }
+
+    /// The resend button while it's counting down, e.g. "Resend code in 0:45" - a whole sentence per
+    /// delivery type.
+    var codeResendCountdownTitle: String {
+        let clock = codeResendClock
+        return switch codeNextType {
+        case .authenticationCodeTypeCall, .authenticationCodeTypeFlashCall, .authenticationCodeTypeMissedCall:
+            String(localized: .loginResendCallIn(clock))
+        case .authenticationCodeTypeTelegramMessage:
+            String(localized: .loginResendTelegramIn(clock))
+        case .authenticationCodeTypeSms, .authenticationCodeTypeSmsPhrase, .authenticationCodeTypeSmsWord:
+            String(localized: .loginResendSMSIn(clock))
+        case .authenticationCodeTypeFragment:
+            String(localized: .loginResendFragmentIn(clock))
+        default:
+            String(localized: .loginResendIn(clock))
         }
     }
 

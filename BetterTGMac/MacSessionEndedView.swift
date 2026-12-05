@@ -15,13 +15,11 @@ struct MacSessionEndedView: View {
                 .foregroundStyle(.orange)
                 .accessibilityHidden(true)
 
-            Text("Telegram Session Ended")
+            Text(.macSessionEndedTitle)
                 .font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
 
-            Text(
-                "Your authorisation for SwiftTG is no longer active. The session may have been terminated from another Telegram client or by Telegram.",
-            )
+            Text(.macSessionEndedMessage)
             .multilineTextAlignment(.center)
 
             Text(TelegramLoginGuidance.smsWarning)
@@ -30,11 +28,11 @@ struct MacSessionEndedView: View {
                 .multilineTextAlignment(.center)
 
             if canReauthenticate {
-                Button("Reauthenticate") { reauthenticate() }
+                Button(.macSessionEndedReauthenticate) { reauthenticate() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
             } else {
-                ProgressView("Preparing reauthentication…")
+                ProgressView(.macSessionEndedPreparing)
             }
         }
         .frame(maxWidth: 520)

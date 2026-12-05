@@ -30,23 +30,23 @@ struct TelegramStickerPackPreview<Preview: View>: View {
                         }
                     } else if let loadErrorMessage {
                         ContentUnavailableView(
-                            "Sticker Pack Unavailable",
+                            String(localized: .stickerPackStickerPackUnavailable),
                             systemImage: "exclamationmark.triangle",
                             description: Text(loadErrorMessage),
                         )
                         .accessibilityFocused($loadErrorIsFocused)
                     } else {
-                        ProgressView("Loading sticker pack")
+                        ProgressView(.stickerPackLoadingStickerPack)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
                 installationControls
             }
-            .navigationTitle(stickerSet?.title ?? "Sticker Pack")
+            .navigationTitle(stickerSet?.title ?? String(localized: .stickerPackTitleFallback))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", action: dismiss.callAsFunction)
+                    Button(.stickerPackClose, action: dismiss.callAsFunction)
                 }
             }
         }
@@ -61,7 +61,7 @@ struct TelegramStickerPackPreview<Preview: View>: View {
                     sticker: sticker,
                     service: service,
                     chatId: chatId,
-                    actionTitle: "Save",
+                    actionTitle: String(localized: .stickerPackSave),
                     onSave: { output, emojis in
                         try await TelegramStickerEditing.replaceSticker(
                             sticker,
@@ -146,14 +146,14 @@ struct TelegramStickerPackPreview<Preview: View>: View {
         .accessibilityLabel(presentation.pickerAccessibilityLabel(packTitle: stickerSet.title))
         .contextMenu {
             if canEdit {
-                Button("Edit Sticker", systemImage: "pencil.and.outline") {
+                Button(.stickerPackEditSticker, systemImage: "pencil.and.outline") {
                     stickerToEdit = sticker
                 }
             }
         }
 
         if canEdit {
-            button.accessibilityAction(named: "Edit Sticker") {
+            button.accessibilityAction(named: Text(.stickerPackEditSticker)) {
                 stickerToEdit = sticker
             }
         } else {
@@ -198,7 +198,7 @@ struct TelegramStickerPackPreview<Preview: View>: View {
             return
         } catch {
             guard !Task.isCancelled else { return }
-            installationErrorMessage = "Sticker pack couldn't be updated: \(telegramStickerErrorDescription(error))"
+            installationErrorMessage = String(localized: .stickerPackUpdateFailed(telegramStickerErrorDescription(error)))
             await Task.yield()
             installationErrorIsFocused = true
         }

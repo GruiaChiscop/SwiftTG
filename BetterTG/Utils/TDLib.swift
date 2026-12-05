@@ -36,7 +36,7 @@ final class TDLib: @unchecked Sendable {
             applicationVersion: Utils.applicationVersion,
             databaseDirectory: dir,
             deviceModel: Utils.modelName,
-            systemLanguageCode: "en-US",
+            systemLanguageCode: Locale.current.identifier(.bcp47),
             systemVersion: UIDevice.current.systemVersion,
         ))
 

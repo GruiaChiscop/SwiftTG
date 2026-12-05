@@ -37,8 +37,8 @@ extension MacSessionModel {
     func choosePhotos() {
         guard !isRecordingVoice, editingMessage == nil else { return }
         let panel = NSOpenPanel()
-        panel.title = "Choose Photos"
-        panel.prompt = "Attach"
+        panel.title = String(localized: .macPanelChoosePhotos)
+        panel.prompt = String(localized: .macPanelAttach)
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
@@ -51,8 +51,8 @@ extension MacSessionModel {
     func chooseDocuments() {
         guard !isRecordingVoice, editingMessage == nil else { return }
         let panel = NSOpenPanel()
-        panel.title = "Choose Files"
-        panel.prompt = "Attach"
+        panel.title = String(localized: .macPanelChooseFiles)
+        panel.prompt = String(localized: .macPanelAttach)
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
@@ -68,8 +68,8 @@ extension MacSessionModel {
     func addPhotos() {
         guard !isRecordingVoice, editingMessage == nil else { return }
         let panel = NSOpenPanel()
-        panel.title = "Add Photos"
-        panel.prompt = "Add"
+        panel.title = String(localized: .attachmentPreviewAddPhotos)
+        panel.prompt = String(localized: .macPanelAdd)
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
@@ -82,8 +82,8 @@ extension MacSessionModel {
     func addDocuments() {
         guard !isRecordingVoice, editingMessage == nil else { return }
         let panel = NSOpenPanel()
-        panel.title = "Add Files"
-        panel.prompt = "Add"
+        panel.title = String(localized: .attachmentPreviewAddFiles)
+        panel.prompt = String(localized: .macPanelAdd)
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true

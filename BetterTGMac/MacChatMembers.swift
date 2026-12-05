@@ -17,11 +17,11 @@ struct MacChatMembersView: View {
     var body: some View {
         NavigationStack {
             List {
-                TextField("Search \(displayTitle.lowercased())", text: $query)
+                TextField(String(localized: filter.searchPrompt(isChannel: chat.kind == .channel)), text: $query)
                     .textFieldStyle(.roundedBorder)
 
                 if members.isEmpty, isLoading {
-                    ProgressView("Loading \(displayTitle.lowercased())…")
+                    ProgressView(filter.loadingTitle(isChannel: chat.kind == .channel))
                         .frame(maxWidth: .infinity)
                         .padding()
                 } else if members.isEmpty, !query.isEmpty {
@@ -57,10 +57,12 @@ struct MacChatMembersView: View {
                 }
             }
             .listStyle(.inset)
-            .navigationTitle(totalCount > 0 ? "\(displayTitle), \(totalCount)" : displayTitle)
+            .navigationTitle(totalCount > 0
+                ? String(localized: .chatInfoMembersListTitleWithCount(displayTitle, String(totalCount)))
+                : displayTitle)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }
@@ -82,7 +84,7 @@ struct MacChatMembersView: View {
     @State private var nextOffset = 0
 
     private var displayTitle: String {
-        filter == .members && chat.kind == .channel ? "Subscribers" : filter.title
+        filter == .members && chat.kind == .channel ? String(localized: .chatInfoSubscribers) : filter.title
     }
 
     private func loadNextPage() {

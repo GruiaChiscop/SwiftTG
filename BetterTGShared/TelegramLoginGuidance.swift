@@ -4,7 +4,7 @@ import Foundation
 import TDLibKit
 
 enum TelegramLoginGuidance {
-    static let smsWarning = "Important: Telegram may not deliver SMS or call login codes to third-party apps. If you have no other active Telegram session, or you are creating an account for the first time, use the official Telegram mobile app to sign in or create the account first."
+    static var smsWarning: String { String(localized: .loginSMSWarning) }
 
     static func errorDescription(_ error: Swift.Error) -> String {
         guard let error = error as? TDLibKit.Error else {
@@ -13,17 +13,17 @@ enum TelegramLoginGuidance {
 
         switch error.message.trimmingCharacters(in: .whitespacesAndNewlines) {
         case "PHONE_NUMBER_INVALID":
-            return "The phone number is invalid."
+            return String(localized: .loginErrorPhoneInvalid)
         case "PHONE_CODE_EMPTY":
-            return "Enter the login code."
+            return String(localized: .loginErrorCodeEmpty)
         case "PHONE_CODE_INVALID":
-            return "The login code is incorrect."
+            return String(localized: .loginErrorCodeInvalid)
         case "PHONE_CODE_EXPIRED":
-            return "The login code has expired. Request a new code and try again."
+            return String(localized: .loginErrorCodeExpired)
         case "PASSWORD_HASH_INVALID":
-            return "The two-step verification password is incorrect."
+            return String(localized: .loginErrorPasswordInvalid)
         case let message where message.hasPrefix("FLOOD_WAIT"):
-            return "Too many attempts. Please wait before trying again."
+            return String(localized: .loginErrorFlood)
         default:
             return telegramErrorDescription(error)
         }

@@ -24,25 +24,25 @@ struct TelegramNewChatMenu: View {
             Button {
                 showsNewChat = true
             } label: {
-                Label("New Chat", systemImage: "person")
+                Label(.newChatNewChat, systemImage: "person")
             }
             Button {
                 showsNewSecretChat = true
             } label: {
-                Label("New Secret Chat", systemImage: "lock")
+                Label(.newChatNewSecretChat, systemImage: "lock")
             }
             Button {
                 showsNewGroup = true
             } label: {
-                Label("New Group", systemImage: "person.3")
+                Label(.newChatNewGroup, systemImage: "person.3")
             }
             Button {
                 showsNewChannel = true
             } label: {
-                Label("New Channel", systemImage: "megaphone")
+                Label(.newChatNewChannel, systemImage: "megaphone")
             }
         } label: {
-            Label("New Chat", systemImage: "square.and.pencil")
+            Label(.newChatNewChat, systemImage: "square.and.pencil")
                 .labelStyle(.iconOnly)
         }
         .sheet(isPresented: $showsNewChat) {
@@ -94,8 +94,8 @@ struct NewPrivateChatView: View {
 
         var title: String {
             switch self {
-            case .regular: "New Chat"
-            case .secret: "New Secret Chat"
+            case .regular: String(localized: .newChatNewChat)
+            case .secret: String(localized: .newChatNewSecretChat)
             }
         }
     }
@@ -115,7 +115,7 @@ struct NewPrivateChatView: View {
                     if !isSearching {
                         EmptyView()
                     } else if !filteredContacts.isEmpty {
-                        Text("Contacts")
+                        Text(.newChatContacts)
                     }
                 }
 
@@ -133,7 +133,7 @@ struct NewPrivateChatView: View {
                         }
                     } header: {
                         if !globalResults.isEmpty {
-                            Text("Global Search")
+                            Text(.newChatGlobalSearch)
                         }
                     }
                 }
@@ -142,19 +142,19 @@ struct NewPrivateChatView: View {
                 if isLoadingContacts, contacts.isEmpty {
                     ProgressView()
                 } else if !isSearching, contacts.isEmpty {
-                    ContentUnavailableView("No Contacts", systemImage: "person.crop.circle.badge.xmark")
+                    ContentUnavailableView(String(localized: .newChatNoContacts), systemImage: "person.crop.circle.badge.xmark")
                 } else if isSearching, filteredContacts.isEmpty, globalResults.isEmpty, !isSearchingGlobally {
                     ContentUnavailableView.search(text: query)
                 }
             }
-            .searchable(text: $query, prompt: "Search by name or username")
+            .searchable(text: $query, prompt: String(localized: .newChatSearchByNameOrUsername))
             .navigationTitle(kind.title)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                 }
         }
@@ -166,8 +166,8 @@ struct NewPrivateChatView: View {
         .task(id: normalizedQuery) {
             await searchGlobally()
         }
-        .alert("Couldn't Start Chat", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.newChatCouldntStartChat), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -309,13 +309,13 @@ struct NewGroupView: View {
                     detailsForm
                 }
             }
-            .navigationTitle(step == .selectMembers ? "Add Members" : "New Group")
+            .navigationTitle(Text(step == .selectMembers ? .newChatAddMembersTitle : .newChatNewGroupTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") {
+                        Button(.commonCancel) {
                             if step == .details {
                                 step = .selectMembers
                             } else {
@@ -326,13 +326,13 @@ struct NewGroupView: View {
                     ToolbarItem(placement: .confirmationAction) {
                         switch step {
                         case .selectMembers:
-                            Button("Next") { step = .details }
+                            Button(.newChatNext) { step = .details }
                                 .disabled(selectedUserIds.isEmpty)
                         case .details:
                             if isCreating {
                                 ProgressView()
                             } else {
-                                Button("Create") { Task { await create() } }
+                                Button(.newChatCreate) { Task { await create() } }
                                     .disabled(title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                             }
                         }
@@ -350,8 +350,8 @@ struct NewGroupView: View {
         .onChange(of: pickedPhotoItem) { _, newValue in
             Task { await loadPickedPhoto(newValue) }
         }
-        .alert("Couldn't Create Group", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.newChatCouldntCreateGroup), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -390,10 +390,10 @@ struct NewGroupView: View {
 
     @ViewBuilder private var memberSelectionList: some View {
         if !hasLoadedContacts || isLoadingContacts {
-            ProgressView("Loading Contacts…")
+            ProgressView(.newChatLoadingContacts)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if contacts.isEmpty {
-            ContentUnavailableView("No Contacts", systemImage: "person.crop.circle.badge.xmark")
+            ContentUnavailableView(String(localized: .newChatNoContacts), systemImage: "person.crop.circle.badge.xmark")
         } else {
             #if os(macOS)
             ScrollView {
@@ -419,14 +419,14 @@ struct NewGroupView: View {
         Form {
             Section {
                 photoPicker
-                TextField("Group Name", text: $title)
+                TextField(String(localized: .newChatGroupName), text: $title)
             } footer: {
-                Text("\(selectedUserIds.count) member\(selectedUserIds.count == 1 ? "" : "s") selected.")
+                Text(.newChatMembersSelected(selectedUserIds.count))
             }
 
             if isCreating {
                 Section {
-                    ProgressView("Creating…")
+                    ProgressView(.newChatCreating)
                 }
             }
         }
@@ -439,7 +439,7 @@ struct NewGroupView: View {
             VStack(spacing: 10) {
                 groupPhotoPreview
                 PhotosPicker(selection: $pickedPhotoItem, matching: .images) {
-                    Text(hasPendingPhoto ? "Change Photo" : "Add Photo")
+                    Text(hasPendingPhoto ? .newChatChangePhoto : .newChatAddPhoto)
                 }
             }
             Spacer()
@@ -564,31 +564,27 @@ struct NewChannelView: View {
             Form {
                 Section {
                     photoPicker
-                    TextField("Channel Name", text: $title)
-                    TextField("Description (optional)", text: $channelDescription, axis: .vertical)
+                    TextField(String(localized: .newChatChannelName), text: $title)
+                    TextField(String(localized: .newChatDescriptionOptional), text: $channelDescription, axis: .vertical)
                 }
 
                 Section {
-                    Picker("Visibility", selection: $isPublic) {
-                        Text("Public").tag(true)
-                        Text("Private").tag(false)
+                    Picker(String(localized: .newChatVisibility), selection: $isPublic) {
+                        Text(.newChatPublic).tag(true)
+                        Text(.newChatPrivate).tag(false)
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
 
                     if isPublic {
-                        TextField("Username", text: $username)
+                        TextField(String(localized: .newChatUsername), text: $username)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
                             #endif
                             .autocorrectionDisabled()
                     }
                 } footer: {
-                    Text(
-                        isPublic
-                            ? "People can find this channel by its username and share it as a link."
-                            : "Only people with an invite link can join this channel.",
-                    )
+                    Text(isPublic ? .newChatPublicChannelFooter : .newChatPrivateChannelFooter)
                 }
 
                 if let usernameStatusText {
@@ -601,23 +597,23 @@ struct NewChannelView: View {
 
                 if isCreating {
                     Section {
-                        ProgressView("Creating…")
+                        ProgressView(.newChatCreating)
                     }
                 }
             }
-            .navigationTitle("New Channel")
+            .navigationTitle(Text(.newChatNewChannel))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
                         if isCreating {
                             ProgressView()
                         } else {
-                            Button("Create") { Task { await create() } }
+                            Button(.newChatCreate) { Task { await create() } }
                                 .disabled(!canCreate)
                         }
                     }
@@ -629,8 +625,8 @@ struct NewChannelView: View {
         .task(id: username) {
             await checkUsername()
         }
-        .alert("Couldn't Create Channel", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.newChatCouldntCreateChannel), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -660,11 +656,11 @@ struct NewChannelView: View {
     private var usernameStatusText: String? {
         guard isPublic, !username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
         if isChecking {
-            return "Checking availability…"
+            return String(localized: .newChatCheckingAvailability)
         }
         switch usernameIsAvailable {
-        case true: return "This username is available."
-        case false: return "This username is already taken or invalid."
+        case true: return String(localized: .newChatThisUsernameIsAvailable)
+        case false: return String(localized: .newChatThisUsernameIsAlreadyTaken)
         case nil: return nil
         }
     }
@@ -687,7 +683,7 @@ struct NewChannelView: View {
             VStack(spacing: 10) {
                 channelPhotoPreview
                 PhotosPicker(selection: $pickedPhotoItem, matching: .images) {
-                    Text(hasPendingPhoto ? "Change Photo" : "Add Photo")
+                    Text(hasPendingPhoto ? .newChatChangePhoto : .newChatAddPhoto)
                 }
             }
             Spacer()

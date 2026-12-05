@@ -19,8 +19,8 @@ enum TelegramComposerInputMode: Equatable, Sendable {
 
     var mediaButtonTitle: String {
         switch self {
-        case .media: "Return to Keyboard"
-        case .text: "Stickers and GIFs"
+        case .media: String(localized: .composerInputModeReturnToKeyboard)
+        case .text: String(localized: .composerInputModeStickersAndGifs)
         }
     }
 }

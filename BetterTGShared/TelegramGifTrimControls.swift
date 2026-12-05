@@ -11,7 +11,7 @@ struct TelegramGifTrimControls: View {
 
     var body: some View {
         VStack(alignment: .leading) {
-            LabeledContent("Start") {
+            LabeledContent(String(localized: .gifTrimStart)) {
                 Text(startTime, format: .number.precision(.fractionLength(1)))
                     .monospacedDigit()
             }
@@ -21,7 +21,7 @@ struct TelegramGifTrimControls: View {
                 step: 0.1,
             )
 
-            LabeledContent("End") {
+            LabeledContent(String(localized: .gifTrimEnd)) {
                 Text(endTime, format: .number.precision(.fractionLength(1)))
                     .monospacedDigit()
             }

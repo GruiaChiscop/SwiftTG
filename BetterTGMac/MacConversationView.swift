@@ -52,7 +52,7 @@ struct MacConversationView: View {
             } else if chat.kind != .channel || chat.canPostMessages == true {
                 composer
             } else {
-                Text("Only channel administrators can post.")
+                Text(.chatChannelAdminsOnly)
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,10 +183,10 @@ struct MacConversationView: View {
                 service: model.service,
             )
         }
-        .alert("Premium Required", isPresented: $showsChecklistPremiumAlert) {
-            Button("OK", role: .cancel) {}
+        .alert(Text(.chatComposerPremiumRequired), isPresented: $showsChecklistPremiumAlert) {
+            Button(.commonOK, role: .cancel) {}
         } message: {
-            Text("Checklists are a Telegram Premium feature.")
+            Text(.chatComposerChecklistsPremium)
         }
     }
 
@@ -210,7 +210,7 @@ struct MacConversationView: View {
     @State private var showsVideoEffectPicker = false
     @State private var showsStickersAndGifsPicker = false
     @State private var pollIsAvailable = false
-    @State private var sendAsAccessibilityLabel = "Send As"
+    @State private var sendAsAccessibilityLabel = String(localized: .chatComposerSendAs)
 
     private var isSendingAsChannel: Bool {
         if case .messageSenderChat = model.sendAsIdentity { return true }
@@ -264,9 +264,9 @@ struct MacConversationView: View {
 
     private var videoRecordingStatus: String {
         if model.videoRecorder.isFinalizing {
-            "Preparing video message…"
+            String(localized: .macComposerPreparingVideo)
         } else if model.videoRecorder.isPaused {
-            "Paused, \(telegramClockDuration(Int(model.videoRecorder.duration)))"
+            String(localized: .macComposerVideoPaused(telegramClockDuration(Int(model.videoRecorder.duration))))
         } else {
             telegramClockDuration(Int(model.videoRecorder.duration))
         }
@@ -288,7 +288,7 @@ struct MacConversationView: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
 
-            TextField("Search messages", text: $model.conversationSearchQuery)
+            TextField(String(localized: .chatSearchMessages), text: $model.conversationSearchQuery)
                 .textFieldStyle(.roundedBorder)
                 .focused($conversationSearchFocused)
                 .onSubmit {
@@ -297,7 +297,7 @@ struct MacConversationView: View {
                     }
                 }
 
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 model.endConversationSearch()
             }
             .keyboardShortcut(.cancelAction)
@@ -309,19 +309,19 @@ struct MacConversationView: View {
     private var chatTranslationBanner: some View {
         HStack(spacing: 8) {
             Text(model.isChatTranslationEnabled
-                ? "Translated from \(detectedChatLanguageName)"
-                : "Translate from \(detectedChatLanguageName)?")
+                ? String(localized: .chatTranslatedFrom(detectedChatLanguageName))
+                : String(localized: .chatTranslateFrom(detectedChatLanguageName)))
                 .font(.subheadline)
                 .foregroundStyle(.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if !model.isChatTranslationEnabled {
-                Button("Dismiss") {
+                Button(.commonDismiss) {
                     model.dismissChatTranslationSuggestion()
                 }
             }
 
-            Button(model.isChatTranslationEnabled ? "Show Original" : "Translate") {
+            Button(model.isChatTranslationEnabled ? .chatShowOriginal : .chatTranslate) {
                 if model.isChatTranslationEnabled {
                     model.disableChatTranslation()
                 } else {
@@ -341,7 +341,7 @@ struct MacConversationView: View {
                 model.activateChat(chat.chatId, messageId: message.id)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Pinned Message")
+                    Text(.pinnedBannerTitle)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.tint)
                     Text(pinnedMessageSummary)
@@ -353,7 +353,7 @@ struct MacConversationView: View {
             }
             .buttonStyle(.plain)
 
-            Button("Show All Pinned Messages", systemImage: "chevron.right") {
+            Button(.pinnedBannerShowAll, systemImage: "chevron.right") {
                 showsPinnedMessages = true
             }
             .labelStyle(.iconOnly)
@@ -374,17 +374,17 @@ struct MacConversationView: View {
 
             Text(model.conversationSearchStatus)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Search results, \(model.conversationSearchStatus)")
+                .accessibilityLabel(Text(.chatSearchResults(model.conversationSearchStatus)))
 
             Spacer()
 
-            Button("Older result", systemImage: "chevron.up") {
+            Button(.chatSearchOlderResult, systemImage: "chevron.up") {
                 model.selectOlderConversationSearchResult()
             }
             .labelStyle(.iconOnly)
             .disabled(!model.canSelectOlderConversationSearchResult || model.isSearchingConversation)
 
-            Button("Newer result", systemImage: "chevron.down") {
+            Button(.chatSearchNewerResult, systemImage: "chevron.down") {
                 model.selectNewerConversationSearchResult()
             }
             .labelStyle(.iconOnly)
@@ -423,7 +423,7 @@ struct MacConversationView: View {
                 if !isAtBottom,
                    model.messages.orderedMessageIds.last != nil
                 {
-                    Button("Scroll to Bottom", systemImage: "arrow.down") {
+                    Button(.macConversationScrollToBottom, systemImage: "arrow.down") {
                         Task { await model.loadLatestMessages() }
                     }
                     .labelStyle(.iconOnly)
@@ -434,7 +434,7 @@ struct MacConversationView: View {
             }
             .overlay(alignment: .top) {
                 if model.isLoadingOlderMessages {
-                    ProgressView("Loading...")
+                    ProgressView(.macConversationLoading)
                         .controlSize(.small)
                         .padding(8)
                         .background(.regularMaterial, in: Capsule())
@@ -443,7 +443,7 @@ struct MacConversationView: View {
                 }
             }
             if model.isLoadingMessages, model.messages.orderedMessageIds.isEmpty {
-                ProgressView("Loading messages…")
+                ProgressView(.macConversationLoadingMessages)
                     .padding()
             }
         }
@@ -459,7 +459,7 @@ struct MacConversationView: View {
                 if isJoiningChat {
                     ProgressView()
                 } else {
-                    Text(chat.kind == .channel ? "Join Channel" : "Join Group")
+                    Text(chat.kind == .channel ? .chatJoinChannel : .chatJoinGroup)
                         .font(.body.weight(.semibold))
                 }
                 Spacer()
@@ -483,14 +483,14 @@ struct MacConversationView: View {
                     Image(systemName: model.editingMessage == nil ? "arrowshape.turn.up.left" : "square.and.pencil")
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(model.editingMessage == nil ? "Replying to message" : "Editing message")
+                        Text(model.editingMessage == nil ? .macComposerReplyingToMessage : .macComposerEditingMessage)
                             .font(.caption.bold())
                         Text(macMessageText(contextMessage))
                             .lineLimit(1)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Cancel", systemImage: "xmark") {
+                    Button(.commonCancel, systemImage: "xmark") {
                         model.cancelReplyOrEdit()
                     }
                     .labelStyle(.iconOnly)
@@ -555,16 +555,16 @@ struct MacConversationView: View {
                             Text(videoRecordingStatus)
                                 .monospacedDigit()
                             if chat.kind == .privateChat {
-                                Toggle("View Once", isOn: $videoRecorder.isViewOnce)
+                                Toggle(.chatComposerViewOnce, isOn: $videoRecorder.isViewOnce)
                                     .toggleStyle(.checkbox)
                             }
                         }
                         Spacer()
-                        Button("Cancel Recording", systemImage: "xmark", role: .cancel) {
+                        Button(.chatComposerCancelRecording, systemImage: "xmark", role: .cancel) {
                             model.cancelVideoRecording()
                         }
                         Button(
-                            videoRecorder.hasPreview ? "Record More" : "Pause Recording",
+                            videoRecorder.hasPreview ? .chatComposerRecordMore : .chatComposerPauseRecording,
                             systemImage: videoRecorder.hasPreview ? "record.circle" : "pause.fill",
                         ) {
                             Task { await model.toggleVideoRecordingPause() }
@@ -572,27 +572,27 @@ struct MacConversationView: View {
                         .disabled(videoRecorder.isPreparing || videoRecorder.isFinalizing)
                         if videoRecorder.hasPreview {
                             Button(
-                                videoRecorder.isMuted ? "Unmute Preview" : "Mute Preview",
+                                videoRecorder.isMuted ? .chatComposerUnmutePreview : .chatComposerMutePreview,
                                 systemImage: videoRecorder.isMuted ? "speaker.wave.2.fill" : "speaker.slash.fill",
                             ) {
                                 videoRecorder.isMuted.toggle()
                             }
                         }
-                        Button("Send Video Message", systemImage: "paperplane.fill") {
+                        Button(.chatComposerSendVideoMessage, systemImage: "paperplane.fill") {
                             model.sendVideoRecording()
                         }
                         .keyboardShortcut(.return, modifiers: [.command])
                         .disabled(!videoRecorder.isRecording && !videoRecorder.isPaused)
                         .contextMenu {
-                            Button("Send Silently", systemImage: "bell.slash") {
+                            Button(.chatComposerSendSilently, systemImage: "bell.slash") {
                                 model.sendVideoRecording(disableNotification: true)
                             }
                             if chat.kind == .privateChat {
-                                Button("Send with Effect…", systemImage: "sparkles") {
+                                Button(.chatComposerSendWithEffectMenu, systemImage: "sparkles") {
                                     showsVideoEffectPicker = true
                                 }
                             }
-                            Button("Send Later…", systemImage: "clock") {
+                            Button(.chatComposerSendLaterMenu, systemImage: "clock") {
                                 showsScheduleVideoPicker = true
                             }
                             .disabled(videoRecorder.isViewOnce)
@@ -602,25 +602,25 @@ struct MacConversationView: View {
                     if videoRecorder.hasPreview {
                         let duration = max(0, videoRecorder.duration)
                         let minimumDuration = min(TelegramVideoNoteEditing.minimumTrimDuration, duration)
-                        LabeledContent("Trim Start") {
+                        LabeledContent(String(localized: .chatComposerTrimStart)) {
                             Slider(
                                 value: $videoRecorder.trimStart,
                                 in: 0...max(0, duration - minimumDuration),
                                 step: 0.1,
                             )
-                            .accessibilityValue(
-                                "\(videoRecorder.trimStart.formatted(.number.precision(.fractionLength(1)))) seconds",
-                            )
+                            .accessibilityValue(Text(.chatComposerTrimSeconds(
+                                videoRecorder.trimStart.formatted(.number.precision(.fractionLength(1))),
+                            )))
                         }
-                        LabeledContent("Trim End") {
+                        LabeledContent(String(localized: .chatComposerTrimEnd)) {
                             Slider(
                                 value: $videoRecorder.trimEnd,
                                 in: minimumDuration...max(minimumDuration, duration),
                                 step: 0.1,
                             )
-                            .accessibilityValue(
-                                "\(videoRecorder.trimEnd.formatted(.number.precision(.fractionLength(1)))) seconds",
-                            )
+                            .accessibilityValue(Text(.chatComposerTrimSeconds(
+                                videoRecorder.trimEnd.formatted(.number.precision(.fractionLength(1))),
+                            )))
                         }
                         .onChange(of: videoRecorder.trimStart) { videoRecorder.normalizeTrimValues() }
                         .onChange(of: videoRecorder.trimEnd) { videoRecorder.normalizeTrimValues() }
@@ -634,19 +634,19 @@ struct MacConversationView: View {
                     Text(telegramClockDuration(Int(model.voiceRecordingDuration)))
                         .monospacedDigit()
                     if chat.kind == .privateChat, !chat.isSavedMessages {
-                        Toggle("View Once", isOn: $model.voiceRecordingIsViewOnce)
+                        Toggle(.chatComposerViewOnce, isOn: $model.voiceRecordingIsViewOnce)
                             .toggleStyle(.checkbox)
                     }
                     Spacer()
-                    Button("Cancel Recording", systemImage: "xmark", role: .cancel) {
+                    Button(.chatComposerCancelRecording, systemImage: "xmark", role: .cancel) {
                         model.cancelVoiceRecording()
                     }
-                    Button("Send Voice Message", systemImage: "paperplane.fill") {
+                    Button(.chatComposerSendVoiceMessage, systemImage: "paperplane.fill") {
                         model.sendVoiceRecording()
                     }
                     .keyboardShortcut(.return, modifiers: [.command])
                     .contextMenu {
-                        Button("Send Later…", systemImage: "clock") {
+                        Button(.chatComposerSendLaterMenu, systemImage: "clock") {
                             showsScheduleVoicePicker = true
                         }
                         .disabled(model.voiceRecordingIsViewOnce)
@@ -661,7 +661,7 @@ struct MacConversationView: View {
                             Image(systemName: isSendingAsChannel ? "megaphone.fill" : "person.crop.circle.fill")
                         }
                         .labelStyle(.iconOnly)
-                        .help("Send As")
+                        .help(Text(.chatComposerSendAs))
                         .accessibilityLabel(sendAsAccessibilityLabel)
                         .disabled(model.editingMessage != nil)
                         .sheet(isPresented: $model.showsSendAsPicker) {
@@ -675,14 +675,14 @@ struct MacConversationView: View {
                         }
                     }
 
-                    Menu("Attach", systemImage: "paperclip") {
-                        Button("Photos", systemImage: "photo") { model.choosePhotos() }
-                        Button("Files", systemImage: "doc") { model.chooseDocuments() }
+                    Menu(.chatComposerAttach, systemImage: "paperclip") {
+                        Button(.macComposerAttachPhotos, systemImage: "photo") { model.choosePhotos() }
+                        Button(.macComposerAttachFiles, systemImage: "doc") { model.chooseDocuments() }
                         if pollIsAvailable {
-                            Button("Poll", systemImage: "chart.bar") { showsPollComposer = true }
+                            Button(.chatComposerAttachPoll, systemImage: "chart.bar") { showsPollComposer = true }
                                 .disabled(model.editingMessage != nil)
                         }
-                        Button("Checklist", systemImage: "checklist") {
+                        Button(.chatComposerAttachChecklist, systemImage: "checklist") {
                             guard checklistIsAvailable else {
                                 showsChecklistPremiumAlert = true
                                 return
@@ -690,29 +690,31 @@ struct MacConversationView: View {
                             showsChecklistComposer = true
                         }
                         .disabled(model.editingMessage != nil)
-                        Button("Contact", systemImage: "person.crop.circle") {
+                        Button(.chatComposerAttachContact, systemImage: "person.crop.circle") {
                             showsContactComposer = true
                         }
                         .disabled(model.editingMessage != nil)
-                        Button("Location", systemImage: "location") {
+                        Button(.chatComposerAttachLocation, systemImage: "location") {
                             showsLocationComposer = true
                         }
                         .disabled(model.editingMessage != nil)
                     }
                     .labelStyle(.iconOnly)
-                    .help("Attach photos or files")
+                    .help(Text(.macComposerAttachHelp))
 
                     let isEditing = model.editingMessage != nil
                     MacComposerTextField(
                         text: isEditing ? $model.editMessageText : $model.messageText,
-                        accessibilityLabel: isEditing ? "Edit message" : (model.composerPlaceholder ?? "Message"),
+                        accessibilityLabel: isEditing
+                            ? String(localized: .macComposerEditMessage)
+                            : (model.composerPlaceholder ?? String(localized: .macComposerMessage)),
                         contextID: model.editingMessage.map { AnyHashable($0.id) } ?? AnyHashable("composer"),
                         onPasteFiles: isEditing ? { _ in false } : model.attachPastedFiles,
                         onSubmit: { model.submitComposer() },
                     )
                     .frame(minHeight: 32, idealHeight: 48, maxHeight: 112)
 
-                    Button("Stickers and GIFs", systemImage: "face.smiling") {
+                    Button(.macComposerStickersAndGifs, systemImage: "face.smiling") {
                         showsStickersAndGifsPicker.toggle()
                     }
                     .labelStyle(.iconOnly)
@@ -756,17 +758,17 @@ struct MacConversationView: View {
                        model.selectedPhotoURLs.isEmpty,
                        composerText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     {
-                        Button("Record Voice Message", systemImage: "mic.fill") {
+                        Button(.chatComposerRecordVoiceMessage, systemImage: "mic.fill") {
                             Task { await model.startVoiceRecording() }
                         }
                         .labelStyle(.iconOnly)
-                        Button("Record Video Message", systemImage: "video.fill") {
+                        Button(.chatComposerRecordVideoMessage, systemImage: "video.fill") {
                             Task { await model.startVideoRecording() }
                         }
                         .labelStyle(.iconOnly)
                     } else {
                         Button(
-                            model.editingMessage == nil ? "Send" : "Save Changes",
+                            model.editingMessage == nil ? .commonSend : .macComposerSaveChanges,
                             systemImage: model.editingMessage == nil ? "paperplane.fill" : "checkmark",
                         ) {
                             model.submitComposer()
@@ -780,7 +782,7 @@ struct MacConversationView: View {
                         )
                         .contextMenu {
                             if model.editingMessage == nil {
-                                Button("Send Later…", systemImage: "clock") {
+                                Button(.chatComposerSendLaterMenu, systemImage: "clock") {
                                     showsScheduleSendPicker = true
                                 }
                             }
@@ -798,19 +800,23 @@ struct MacConversationView: View {
             MacLinkPreviewView(model: model, preview: preview)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Menu("Link Preview Options", systemImage: "ellipsis.circle") {
-                Button(model.activeLinkPreviewComposer.showsAboveText ? "Move Below Text" : "Move Above Text") {
+            Menu(.chatComposerLinkPreviewOptions, systemImage: "ellipsis.circle") {
+                Button(model.activeLinkPreviewComposer.showsAboveText ? .chatComposerLinkPreviewMoveBelow : .chatComposerLinkPreviewMoveAbove) {
                     model.activeLinkPreviewComposer.togglePosition()
                 }
                 if preview.hasLargeMedia {
-                    Button(model.activeLinkPreviewComposer.showsLargeMedia ? "Use Small Media" : "Use Large Media") {
+                    Button(
+                    model.activeLinkPreviewComposer.showsLargeMedia
+                        ? .chatComposerLinkPreviewSmallMedia
+                        : .chatComposerLinkPreviewLargeMedia,
+                ) {
                         model.activeLinkPreviewComposer.toggleMediaSize()
                     }
                 }
             }
             .labelStyle(.iconOnly)
 
-            Button("Remove Link Preview", systemImage: "xmark") {
+            Button(.chatComposerRemoveLinkPreview, systemImage: "xmark") {
                 model.activeLinkPreviewComposer.dismiss()
             }
             .labelStyle(.iconOnly)

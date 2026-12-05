@@ -129,7 +129,7 @@ extension MacSessionModel {
             } else if let content = reply.content {
                 telegramMessageContentDescription(content)
             } else {
-                "Message"
+                String(localized: .macReplyFallbackMessage)
             }
         guard openedChatId == message.chatId else { return }
         messageReplyContexts[message.id] = MacMessageReplyContext(
@@ -247,7 +247,7 @@ extension MacSessionModel {
                 translationShownMessageIds.insert(messageId)
             } catch {
                 guard !Task.isCancelled, openedChatId == chatId else { return }
-                messageActionError = "Message couldn't be translated: \(telegramErrorDescription(error))"
+                messageActionError = String(localized: .chatMessageTranslateFailed(telegramErrorDescription(error)))
             }
         }
     }
