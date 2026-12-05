@@ -114,6 +114,7 @@ struct ChatView: View {
                 .onChange(of: opening.focusTarget) { _, target in
                     if case .message(let id) = target {
                         accessibilityFocusedMessageId = id
+                        historyNavigator.focusMessageForAccessibility(id)
                     }
                 }
                 .onChange(of: chatVM.scrollRequestMessageId) { _, messageId in
@@ -581,6 +582,7 @@ struct ChatView: View {
             accessibilityFocusedMessageId = nil
             await Task.yield()
             accessibilityFocusedMessageId = messageId
+            historyNavigator.focusMessageForAccessibility(messageId)
             chatVM.accessibilityFocusRequestMessageId = nil
             Task.main(delay: 0.8) {
                 withAnimation { chatVM.highlightedMessageId = nil }

@@ -41,58 +41,68 @@ extension MessageView {
         .frame(width: max(140, min(CGFloat(reactionChoices.count) * 48 + 16, 320)))
     }
 
-    /// SwiftUI announces actions in reverse declaration order, so declare them from last to first.
-    @ViewBuilder var messageAccessibilityActions: some View {
-        if chatVM.customChat.kind == .channel, let replyInfo = customMessage.message.interactionInfo?.replyInfo {
-            Button(replyInfo.replyCount > 0 ? "View Comments" : "Add Comment") { openComments() }
+    /// The generic message actions, in the order VoiceOver announces them.
+    var messageAccessibilityActionItems: [MessageAccessibilityAction] {
+        var items = [MessageAccessibilityAction]()
+        if customMessage.properties.canBeReplied {
+            items.append(.init(name: "Reply", handler: reply))
         }
-        if customMessage.properties.canBeDeletedOnlyForSelf
-            || customMessage.properties.canBeDeletedForAllUsers
-        {
-            Button("Delete") { showDeleteOptions = true }
+        if customMessage.properties.canBeForwarded {
+            items.append(.init(name: "Forward", handler: forward))
         }
-        if !customMessage.message.isOutgoing {
-            Button("Report") { beginReportMessage() }
+        if !reactionChoices.isEmpty {
+            items.append(.init(name: "React") { showReactionOptions = true })
         }
-        if customMessage.properties.canBePinned {
-            Button(customMessage.message.isPinned ? "Unpin" : "Pin", action: togglePinnedMessage)
+        if editableSticker != nil {
+            items.append(.init(name: "Edit Sticker", handler: openStickerEditor))
         }
-        if customMessage.properties.canBeEdited {
-            Button("Edit", action: edit)
+        if let favoriteStickerAction, !isMutatingStickerFavorite {
+            items.append(.init(name: favoriteStickerAction.title, handler: toggleStickerFavorite))
+        }
+        if stickerPackReference != nil {
+            items.append(.init(name: "View Sticker Pack", handler: openStickerPack))
+        }
+        if savableGifFileID != nil, !isSavingGif {
+            items.append(.init(name: "Save to GIFs", handler: saveGif))
+        }
+        if customMessage.messageDocument != nil {
+            items.append(.init(name: "Save to Files", handler: saveDocument))
+        }
+        if canTranslate {
+            items.append(.init(
+                name: customMessage.showsTranslation ? "Show Original" : "Translate",
+                handler: toggleTranslation,
+            ))
         }
         if customMessage.properties.canBeCopied,
            telegramMessageFormattedText(customMessage.message) != nil
         {
-            Button("Copy", action: copyMessageText)
+            items.append(.init(name: "Copy", handler: copyMessageText))
         }
-        if canTranslate {
-            Button(customMessage.showsTranslation ? "Show Original" : "Translate", action: toggleTranslation)
+        if customMessage.properties.canBeEdited {
+            items.append(.init(name: "Edit", handler: edit))
         }
-        if customMessage.messageDocument != nil {
-            Button("Save to Files", action: saveDocument)
+        if customMessage.properties.canBePinned {
+            items.append(.init(name: customMessage.message.isPinned ? "Unpin" : "Pin", handler: togglePinnedMessage))
         }
-        if savableGifFileID != nil {
-            Button("Save to GIFs", action: saveGif)
-                .disabled(isSavingGif)
+        if !customMessage.message.isOutgoing {
+            items.append(.init(name: "Report", handler: beginReportMessage))
         }
-        if stickerPackReference != nil {
-            Button("View Sticker Pack", action: openStickerPack)
+        if customMessage.properties.canBeDeletedOnlyForSelf
+            || customMessage.properties.canBeDeletedForAllUsers
+        {
+            items.append(.init(name: "Delete") { showDeleteOptions = true })
         }
-        if let favoriteStickerAction {
-            Button(favoriteStickerAction.title, action: toggleStickerFavorite)
-                .disabled(isMutatingStickerFavorite)
+        if chatVM.customChat.kind == .channel, let replyInfo = customMessage.message.interactionInfo?.replyInfo {
+            items.append(.init(name: replyInfo.replyCount > 0 ? "View Comments" : "Add Comment", handler: openComments))
         }
-        if editableSticker != nil {
-            Button("Edit Sticker", action: openStickerEditor)
-        }
-        if !reactionChoices.isEmpty {
-            Button("React") { showReactionOptions = true }
-        }
-        if customMessage.properties.canBeForwarded {
-            Button("Forward", action: forward)
-        }
-        if customMessage.properties.canBeReplied {
-            Button("Reply", action: reply)
+        return items
+    }
+
+    /// SwiftUI announces actions in reverse declaration order, so declare them from last to first.
+    @ViewBuilder var messageAccessibilityActions: some View {
+        ForEach(messageAccessibilityActionItems.reversed()) { item in
+            Button(item.name, action: item.handler)
         }
     }
 

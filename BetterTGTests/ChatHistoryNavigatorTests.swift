@@ -89,6 +89,8 @@ import Testing
     var messageRequests = [MessageRequest]()
     var unreadRequests = [Int64]()
 
+    func focusMessageForAccessibility(_: Int64) {}
+
     func performInitial(_ request: ChatHistoryNavigator.Request) -> Bool {
         perform(request)
     }

@@ -89,7 +89,17 @@ import UIKit
                 } else {
                     nil
                 }
-            cell.configure(rootView: rootView(for: item, configuration: configuration), unreadCount: unreadCount)
+            let managedMessageId: Int64? =
+                if case .message(let message, _, _) = item.kind, MessageAccessibilityModel.isCellManaged(message) {
+                    message.id
+                } else {
+                    nil
+                }
+            cell.configure(
+                rootView: rootView(for: item, configuration: configuration),
+                unreadCount: unreadCount,
+                managedMessageId: managedMessageId,
+            )
             return cell
         }
 
@@ -130,6 +140,7 @@ import UIKit
         hasAppeared = true
         navigator.flushPendingRequest()
         focusInitialUnreadHeaderIfNeeded()
+        focusPendingMessageIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -145,6 +156,7 @@ import UIKit
         defer {
             navigator.flushPendingRequest()
             focusInitialUnreadHeaderIfNeeded()
+            focusPendingMessageIfNeeded()
         }
         let newSize = tableView.bounds.size
         guard newSize != lastBoundsSize else { return }
@@ -217,6 +229,7 @@ import UIKit
             }
             reportVisibleMessages()
             focusInitialUnreadHeaderIfNeeded()
+            focusPendingMessageIfNeeded()
             return
         }
 
@@ -268,6 +281,7 @@ import UIKit
             updateScrollState()
             reportVisibleMessages()
             focusInitialUnreadHeaderIfNeeded()
+            focusPendingMessageIfNeeded()
         }
     }
 
@@ -317,8 +331,17 @@ import UIKit
         return VoiceOverFocusController.isVisible(cell)
     }
 
+    func focusMessageForAccessibility(_ messageId: Int64) {
+        messageFocusController.cancel()
+        pendingMessageFocusView = nil
+        pendingMessageFocusId = messageId
+        focusPendingMessageIfNeeded()
+    }
+
     func navigatorDidDismantle() {
         unreadFocusController.cancel()
+        messageFocusController.cancel()
+        pendingMessageFocusId = nil
         navigator.detach(self)
         // Drop the strong ChatVM/message references immediately rather than waiting on however
         // long UIKit takes to actually deallocate this controller after SwiftUI dismantles it -
@@ -353,6 +376,9 @@ import UIKit
     private static let measurementChunkSize = 20
 
     private let unreadFocusController: VoiceOverFocusController
+    private let messageFocusController = VoiceOverFocusController()
+    private var pendingMessageFocusId: Int64?
+    private weak var pendingMessageFocusView: UIView?
     private var hasAppeared = false
     private var deliveredUnreadFocusRequest = 0
     private var pendingUnreadFocusRequest = 0
@@ -597,8 +623,15 @@ import UIKit
         )
     }
 
+    /// Prefers the first visible *message*: a day header's id comes from its day's first loaded
+    /// message, so loading older messages of that same day renames it, and an anchor on it was
+    /// lost - leaving the table at the very top of the new page, where paging never re-triggered.
     private func captureVisibleAnchor() -> VisibleAnchor? {
-        guard let indexPath = tableView.indexPathsForVisibleRows?.min(),
+        guard let visible = tableView.indexPathsForVisibleRows?.sorted(), !visible.isEmpty else { return nil }
+        let messagePath = visible.first { indexPath in
+            if case .message = dataSource.itemIdentifier(for: indexPath) { true } else { false }
+        }
+        guard let indexPath = messagePath ?? visible.first,
               let id = dataSource.itemIdentifier(for: indexPath)
         else { return nil }
         let rowFrame = tableView.rectForRow(at: indexPath)
@@ -651,6 +684,7 @@ import UIKit
         defer {
             navigator.flushPendingRequest()
             focusInitialUnreadHeaderIfNeeded()
+            focusPendingMessageIfNeeded()
         }
         let shouldKeepBottom = lastIsAtBottom && allowsAutomaticBottomScroll
             && !tableView.isDragging && !tableView.isDecelerating
@@ -701,6 +735,31 @@ import UIKit
             updateScrollState()
         }
         return true
+    }
+
+    /// Delivers a pending message focus request once its row exists. A row that isn't
+    /// cell-managed drops the request: SwiftUI's focus binding handles that message.
+    private func focusPendingMessageIfNeeded() {
+        guard let messageId = pendingMessageFocusId,
+              let indexPath = dataSource.indexPath(for: .message(messageId)),
+              let cell = tableView.cellForRow(at: indexPath) as? ChatHistoryTableCell
+        else { return }
+        guard cell.managedMessageId == messageId else {
+            pendingMessageFocusId = nil
+            return
+        }
+        let element = cell.messageElementView
+        guard pendingMessageFocusView !== element else {
+            messageFocusController.viewDidLayout(element)
+            return
+        }
+        pendingMessageFocusView = element
+        messageFocusController.requestFocus(on: element, canDeliver: { [weak cell] in
+            cell?.managedMessageId == messageId
+        }, onDelivery: { [weak self] in
+            self?.pendingMessageFocusId = nil
+            self?.pendingMessageFocusView = nil
+        })
     }
 
     private func focusInitialUnreadHeaderIfNeeded() {

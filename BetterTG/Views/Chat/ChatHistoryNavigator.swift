@@ -7,6 +7,7 @@ import SwiftUI
 @MainActor protocol ChatHistoryNavigating: AnyObject {
     func perform(_ request: ChatHistoryNavigator.Request) -> Bool
     func performInitial(_ request: ChatHistoryNavigator.Request) -> Bool
+    func focusMessageForAccessibility(_ messageId: Int64)
 }
 
 // MARK: - ChatHistoryNavigator
@@ -87,6 +88,12 @@ import SwiftUI
 
     func scrollToUnreadHeader(startingAt messageId: Int64) {
         submit(.unread(messageId))
+    }
+
+    /// Moves VoiceOver to a message whose row owns its elements natively (see
+    /// `MessageAccessibilityModel.isCellManaged`); other messages still take SwiftUI focus.
+    func focusMessageForAccessibility(_ messageId: Int64) {
+        target?.focusMessageForAccessibility(messageId)
     }
 
     func flushPendingRequest() {

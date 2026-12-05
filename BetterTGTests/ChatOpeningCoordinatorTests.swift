@@ -171,6 +171,8 @@ import Testing
         var initialPositions = 0
         var explicitPositions = 0
 
+        func focusMessageForAccessibility(_: Int64) {}
+
         func makeReady() {
             hasRows = true
             hasViewport = true

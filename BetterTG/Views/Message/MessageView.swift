@@ -14,6 +14,7 @@ struct MessageView: View {
     @Environment(ChatVM.self) var chatVM
     @Environment(\.telegramBubbleCornerRadius) var bubbleCornerRadius
     @Environment(\.openURL) var openURL
+    @Environment(\.messageAccessibilitySink) private var accessibilitySink
     @State var shownAlbum: CustomMessageAlbum?
     @State var media = Media.shared
     @State var audioPlayer = TelegramAudioPlayer.shared
@@ -134,7 +135,12 @@ struct MessageView: View {
     /// needs metadata for `AnyView` itself (common, already resolved everywhere), not for this
     /// view's actual sprawling generic shape.
     var body: some View {
-        AnyView(messageBody)
+        AnyView(
+            messageBody
+                .onChange(of: accessibilitySink.map { _ in cellAccessibilityModel.signature }, initial: true) {
+                    accessibilitySink?.onModel?(cellAccessibilityModel)
+                },
+        )
     }
 
     func openAlbum(albumMessage: Message?) {
@@ -956,6 +962,11 @@ struct MessageView: View {
         HStack(alignment: .bottom, spacing: 5) {
             leadingReactionsSlot
             mainColumn
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
+                } action: { frame in
+                    accessibilitySink?.onMessageFrame?(frame)
+                }
             trailingReactionsSlot
         }
     }
@@ -983,6 +994,11 @@ struct MessageView: View {
             showReactionDetails = true
         }
         .accessibilitySortPriority(-1)
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
+        } action: { frame in
+            accessibilitySink?.onReactionsFrame?(frame)
+        }
     }
 
     @ViewBuilder
@@ -1104,6 +1120,69 @@ struct MessageView: View {
                     Button(accessibilityLinkActionTitle(for: link)) { openURL(link.url) }
                 }
             }
+    }
+
+    /// What `ChatHistoryTableCell` exposes for this message when it owns the VoiceOver elements:
+    /// the same readout, activation and actions (in spoken order) as `messageAccessibilityElement`.
+    private var cellAccessibilityModel: MessageAccessibilityModel {
+        var actions = [MessageAccessibilityAction]()
+        for link in textLinks {
+            actions.append(.init(name: accessibilityLinkActionTitle(for: link)) { openURL(link.url) })
+        }
+        if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
+            actions.append(.init(name: preview.accessibilityLinkLabel) { openURL(destination) })
+        }
+        if hasNavigableReply {
+            actions.append(.init(name: "Go to Quoted Message") {
+                chatVM.navigateToRepliedMessage(from: customMessage.message)
+            })
+        }
+        actions += messageAccessibilityActionItems
+        if customMessage.messageContact != nil {
+            actions.append(.init(name: contactActionTitle, handler: activateContact))
+        }
+        if let forwardedFrom = customMessage.forwardedFrom, canNavigateToForwardOrigin {
+            actions.append(.init(name: "Go to \(forwardedFrom)") {
+                chatVM.navigateToForwardOrigin(from: customMessage.message)
+            })
+        }
+
+        var traits: UIAccessibilityTraits = []
+        let activate: (@MainActor () -> Void)?
+        if let messageVideoNote = customMessage.messageVideoNote {
+            traits.insert(.startsMediaSession)
+            activate = { toggleVideoMessage(messageVideoNote) }
+        } else if let messageAudio = customMessage.messageAudio {
+            traits.insert(.startsMediaSession)
+            activate = { toggleAudioMessage(messageAudio) }
+        } else if customMessage.messageDocument != nil {
+            activate = { documentPreviewRequest &+= 1 }
+        } else if hasOpenableMedia {
+            activate = { openAlbum(albumMessage: nil) }
+        } else if customMessage.messageCall != nil, callPeer != nil {
+            traits.insert(.button)
+            activate = startCallBack
+        } else if customMessage.messageGroupCall != nil {
+            traits.insert(.button)
+            activate = openConferenceCall
+        } else if case .messageText = customMessage.message.content {
+            activate = dismissKeyboard
+        } else {
+            activate = nil
+        }
+
+        return MessageAccessibilityModel(
+            identifier: "message-\(customMessage.id)",
+            label: accessibilityDescription,
+            value: documentTransferStatus ?? "",
+            traits: traits,
+            activate: activate,
+            actions: actions,
+            reactions: messageReactions.isEmpty ? nil : .init(
+                label: telegramReactionDescription(messageReactions) ?? "Reactions",
+                activate: { showReactionDetails = true },
+            ),
+        )
     }
 
     private func dismissKeyboard() {
