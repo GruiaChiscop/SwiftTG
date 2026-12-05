@@ -9,19 +9,21 @@ struct TelegramMessageMetadataTests {
     // MARK: Internal
 
     @Test func `typed content folds its owner into the type`() {
-        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .own) == "Your photo: Sunset")
-        #expect(telegramTypedContentDescription("Voice message, 5 seconds", owner: .own) == "Your voice message, 5 seconds")
-        #expect(telegramTypedContentDescription("Video message", owner: .own) == "Your video message")
-        #expect(telegramTypedContentDescription("GIF", owner: .own) == "Your GIF")
-        #expect(telegramTypedContentDescription("Audio message, Song", owner: .own) == "Your audio message, Song")
-        #expect(telegramTypedContentDescription("Live Location", owner: .own) == "Your live location")
-        #expect(telegramTypedContentDescription("Album with 3 items", owner: .own) == "Your album with 3 items")
-        #expect(telegramTypedContentDescription("Photography is fun", owner: .own) == nil)
-        #expect(telegramTypedContentDescription("Hello", owner: .own) == nil)
-        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .sender("Ion")) == "Photo from Ion: Sunset")
-        #expect(telegramTypedContentDescription("Voice message, 5 seconds", owner: .sender("Ion")) ==
-            "Voice message from Ion, 5 seconds")
-        #expect(telegramTypedContentDescription("Photo: Sunset", owner: .none) == "Photo: Sunset")
+        let photo = TelegramTypedContent(kind: .photo, detail: "Sunset")
+        #expect(photo.description(owner: .own) == "Your photo: Sunset")
+        #expect(photo.description(owner: .sender("Ion")) == "Photo from Ion: Sunset")
+        #expect(photo.description(owner: .none) == "Photo: Sunset")
+        let voice = TelegramTypedContent(kind: .voiceMessage, detail: "5 seconds", detailStyle: .comma)
+        #expect(voice.description(owner: .own) == "Your voice message, 5 seconds")
+        #expect(voice.description(owner: .sender("Ion")) == "Voice message from Ion, 5 seconds")
+        #expect(TelegramTypedContent(kind: .videoMessage).description(owner: .own) == "Your video message")
+        #expect(TelegramTypedContent(kind: .gif).description(owner: .own) == "Your GIF")
+        #expect(TelegramTypedContent(kind: .liveLocation).description(owner: .own) == "Your live location")
+        #expect(TelegramTypedContent(kind: .album(itemCount: 3)).description(owner: .own) == "Your album with 3 items")
+        #expect(TelegramTypedContent(kind: .album(itemCount: 1)).description(owner: .sender("Ion")) ==
+            "Album from Ion with 1 item")
+        #expect(TelegramTypedContent(kind: .sticker, detail: "😀", detailStyle: .space).description(owner: .own) ==
+            "Your sticker 😀")
     }
 
     @Test func `day headings expose today and yesterday`() throws {
@@ -69,7 +71,7 @@ struct TelegramMessageMetadataTests {
         #expect(telegramClockDuration(65) == "1:05")
         #expect(telegramClockDuration(-1) == "0:00")
         #expect(telegramVoicePlaybackDescription(duration: 65, elapsed: 12) ==
-            "Duration 1 minute 5 seconds, played 12 seconds")
+            "Duration 1 minute, 5 seconds, played 12 seconds")
     }
 
     @Test func `video messages have Telegram-style descriptions`() {
@@ -87,13 +89,13 @@ struct TelegramMessageMetadataTests {
 
         #expect(telegramMessageContentDescription(.messageVideoNote(regular)) == "Video message")
         #expect(TelegramVideoNotePresentation(regular, isOutgoing: false).accessibilityDescription ==
-            "Video message, duration 1 minute 5 seconds")
+            "Video message, duration 1 minute, 5 seconds")
         #expect(TelegramVideoNotePresentation(regular, isOutgoing: false).accessibilityDetails ==
-            "duration 1 minute 5 seconds")
+            "duration 1 minute, 5 seconds")
         #expect(TelegramVideoNotePresentation(viewOnce, isOutgoing: true).accessibilityDescription ==
-            "Your video message, view once, duration 1 minute 5 seconds")
+            "Your video message, view once, duration 1 minute, 5 seconds")
         #expect(TelegramVideoNotePresentation(viewOnce, isOutgoing: true).accessibilityDetails ==
-            "view once, duration 1 minute 5 seconds")
+            "view once, duration 1 minute, 5 seconds")
         #expect(TelegramVideoNotePresentation(regular, isOutgoing: false).usesDedicatedPresentation == false)
         #expect(TelegramVideoNotePresentation(viewOnce, isOutgoing: false).usesDedicatedPresentation)
         #expect(TelegramVideoNotePresentation(regular, isOutgoing: false).shouldOpenMessageContent)

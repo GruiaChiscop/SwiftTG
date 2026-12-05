@@ -29,11 +29,14 @@ struct TelegramContactPresentation: Equatable, Sendable {
     var hasTelegramAccount: Bool { userId != 0 }
 
     var contentDescription: String {
-        var parts = ["Contact: \(displayName)"]
-        if !phoneNumber.isEmpty {
-            parts.append(phoneNumber)
-        }
-        return parts.joined(separator: ", ")
+        typedContent.description(owner: .none)
+    }
+
+    var typedContent: TelegramTypedContent {
+        TelegramTypedContent(
+            kind: .contact,
+            detail: phoneNumber.isEmpty ? displayName : String(localized: .contactDetails(displayName, phoneNumber)),
+        )
     }
 }
 

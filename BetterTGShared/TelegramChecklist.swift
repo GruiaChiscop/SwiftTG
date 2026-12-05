@@ -38,16 +38,26 @@ struct TelegramChecklistPresentation: Equatable, Sendable {
     var doneCount: Int { tasks.count(where: \.isDone) }
 
     var progressDescription: String {
-        "\(doneCount) of \(tasks.count) done"
+        String(localized: .checklistProgress(doneCount, tasks.count))
     }
 
     var contentDescription: String {
-        var parts = ["Checklist: \(title)"]
+        typedContent.description(owner: .none)
+    }
+
+    /// "Checklist: title. Tasks: …; …" - with the type owner-aware.
+    var typedContent: TelegramTypedContent {
+        var parts = [title]
         if !tasks.isEmpty {
-            let taskDescriptions = tasks.map { "\($0.text), \($0.isDone ? "done" : "not done")" }
-            parts.append("Tasks: " + taskDescriptions.joined(separator: "; "))
+            let taskDescriptions = tasks.map {
+                String(localized: .checklistTaskWithState(
+                    $0.text,
+                    $0.isDone ? String(localized: .checklistTaskDone) : String(localized: .checklistTaskNotDone),
+                ))
+            }
+            parts.append(String(localized: .checklistTasksList(taskDescriptions.joined(separator: "; "))))
         }
-        return parts.joined(separator: ". ")
+        return TelegramTypedContent(kind: .checklist, detail: parts.joined(separator: ". "))
     }
 }
 
@@ -120,11 +130,11 @@ struct TelegramChecklistView<MessageHeader: View>: View {
             }
             .buttonStyle(.plain)
             .disabled(togglingTaskIds.contains(task.taskId))
-            .accessibilityValue(task.isDone ? "Checked" : "Not checked")
+            .accessibilityValue(task.isDone ? Text(.checklistTaskChecked) : Text(.checklistTaskNotChecked))
         } else {
             taskLabel(task)
                 .accessibilityElement(children: .combine)
-                .accessibilityValue(task.isDone ? "Checked" : "Not checked")
+                .accessibilityValue(task.isDone ? Text(.checklistTaskChecked) : Text(.checklistTaskNotChecked))
         }
     }
 
@@ -155,7 +165,7 @@ struct TelegramChecklistView<MessageHeader: View>: View {
                     messageId: message.id,
                 )
             } catch {
-                errorMessage = "Task couldn't be updated: \(telegramErrorDescription(error))"
+                errorMessage = String(localized: .checklistUpdateFailed(telegramErrorDescription(error)))
                 await Task.yield()
                 errorIsFocused = true
             }

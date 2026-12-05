@@ -9,7 +9,7 @@ func telegramMessageContentDescription(_ message: Message) -> String {
     // list) - `isChannelPost` is set on every message posted in a channel, so it's the only
     // way to tell them apart here.
     if case .messageSupergroupChatCreate = message.content, message.isChannelPost {
-        return "Channel created"
+        return String(localized: .serviceChannelCreated)
     }
     if case .messageCall(let content) = message.content {
         return TelegramCallMessagePresentation(
@@ -50,7 +50,7 @@ func telegramChatListMessageDescription(_ message: Message) -> String {
     if let caption = telegramMessageFormattedText(message)?.text, !caption.isEmpty {
         return caption
     }
-    return "Album"
+    return String(localized: .contentTypeAlbumNoCount)
 }
 
 func telegramMessageFormattedText(_ message: Message) -> FormattedText? {
@@ -68,7 +68,10 @@ func telegramMessageFormattedText(_ message: Message) -> FormattedText? {
 }
 
 func telegramMessageContentDescription(_ content: MessageContent) -> String {
-    switch content {
+    if let typed = telegramTypedContent(content) {
+        return typed.description(owner: .none)
+    }
+    return switch content {
     case .messageText(let content):
         if let preview = content.linkPreview {
             [content.text.text, TelegramLinkPreviewPresentation(preview).accessibilityDescription]
@@ -77,72 +80,84 @@ func telegramMessageContentDescription(_ content: MessageContent) -> String {
         } else {
             content.text.text
         }
-    case .messagePhoto(let content):
-        content.caption.text.isEmpty ? "Photo" : "Photo: \(content.caption.text)"
-    case .messageVoiceNote(let content):
-        content.caption.text.isEmpty ? "Voice message" : "Voice message: \(content.caption.text)"
-    case .messageExpiredVoiceNote:
-        "Voice message expired"
-    case .messageAudio(let content):
-        telegramAudioDescription(content)
-    case .messageVideo(let content):
-        content.caption.text.isEmpty ? "Video" : "Video: \(content.caption.text)"
-    case .messageVideoNote:
-        "Video message"
-    case .messageExpiredVideoNote:
-        "Video message expired"
-    case .messageAnimation(let content):
-        content.caption.text.isEmpty ? "GIF" : "GIF: \(content.caption.text)"
-    case .messageDocument(let content):
-        content.caption.text.isEmpty
-            ? "File: \(content.document.fileName)"
-            : "File: \(content.document.fileName), \(content.caption.text)"
-    case .messagePoll(let content):
-        TelegramPollPresentation(content).contentDescription
-    case .messageChecklist(let content):
-        TelegramChecklistPresentation(content).contentDescription
-    case .messageContact(let content):
-        TelegramContactPresentation(content).contentDescription
-    case .messageLiveLocation, .messageLocation, .messageVenue:
-        TelegramLocationPresentation(content)?.contentDescription ?? "Location"
-    case .messageSticker(let content):
-        content.sticker.emoji.isEmpty ? "Sticker" : "Sticker \(content.sticker.emoji)"
     case .messageCall:
-        "Call"
+        String(localized: .messageCall)
     case .messageGroupCall(let content):
-        content.wasMissed ? "Declined Group Call" : "Group Call"
+        content.wasMissed ? String(localized: .messageGroupCallDeclined) : String(localized: .messageGroupCall)
     case .messageBasicGroupChatCreate, .messageSupergroupChatCreate:
-        "Group created"
+        String(localized: .serviceGroupCreated)
     case .messageChatChangeTitle:
-        "Group name changed"
+        String(localized: .serviceGroupNameChanged)
     case .messageChatChangePhoto:
-        "Group photo changed"
+        String(localized: .serviceGroupPhotoChanged)
     case .messageChatDeletePhoto:
-        "Group photo removed"
+        String(localized: .serviceGroupPhotoRemoved)
     case .messageChatAddMembers:
-        "New members were added"
+        String(localized: .serviceMembersAdded)
     case .messageChatJoinByLink:
-        "A member joined via an invite link"
+        String(localized: .serviceMemberJoinedByLink)
     case .messageChatJoinByRequest:
-        "A member joined the group"
+        String(localized: .serviceMemberJoinedByRequest)
     case .messageChatDeleteMember:
-        "A member left or was removed"
+        String(localized: .serviceMemberLeftOrRemoved)
     case .messageChatOwnerChanged, .messageChatOwnerLeft:
-        "Group owner changed"
+        String(localized: .serviceGroupOwnerChanged)
     case .messageChatUpgradeFrom, .messageChatUpgradeTo:
-        "Group upgraded"
+        String(localized: .serviceGroupUpgraded)
     case .messagePinMessage:
-        "A message was pinned"
+        String(localized: .serviceMessagePinned)
     case .messageScreenshotTaken:
-        "Screenshot taken"
+        String(localized: .serviceScreenshotTaken)
     case .messageChatSetMessageAutoDeleteTime:
-        "Auto-delete settings changed"
+        String(localized: .serviceAutoDeleteChanged)
     case .messageCustomServiceAction(let content):
         content.text
     case .messageUnsupported:
-        "Unsupported message"
+        String(localized: .messageUnsupported)
     default:
-        "Message"
+        String(localized: .messageGeneric)
+    }
+}
+
+/// Non-text content as a type plus details, so callers that know the sender can fold the owner
+/// into the type ("Your photo: …"). `nil` for text, calls and service messages.
+func telegramTypedContent(_ content: MessageContent) -> TelegramTypedContent? {
+    switch content {
+    case .messagePhoto(let content):
+        TelegramTypedContent(kind: .photo, detail: content.caption.text)
+    case .messageVoiceNote(let content):
+        TelegramTypedContent(kind: .voiceMessage, detail: content.caption.text)
+    case .messageExpiredVoiceNote:
+        TelegramTypedContent(kind: .expiredVoiceMessage)
+    case .messageAudio(let content):
+        TelegramTypedContent(kind: .audioMessage, detail: telegramAudioDetails(content), detailStyle: .comma)
+    case .messageVideo(let content):
+        TelegramTypedContent(kind: .video, detail: content.caption.text)
+    case .messageVideoNote:
+        TelegramTypedContent(kind: .videoMessage)
+    case .messageExpiredVideoNote:
+        TelegramTypedContent(kind: .expiredVideoMessage)
+    case .messageAnimation(let content):
+        TelegramTypedContent(kind: .gif, detail: content.caption.text)
+    case .messageDocument(let content):
+        TelegramTypedContent(
+            kind: .file,
+            detail: content.caption.text.isEmpty
+                ? content.document.fileName
+                : "\(content.document.fileName), \(content.caption.text)",
+        )
+    case .messagePoll(let content):
+        TelegramPollPresentation(content).typedContent
+    case .messageChecklist(let content):
+        TelegramChecklistPresentation(content).typedContent
+    case .messageContact(let content):
+        TelegramContactPresentation(content).typedContent
+    case .messageLiveLocation, .messageLocation, .messageVenue:
+        TelegramLocationPresentation(content)?.typedContent ?? TelegramTypedContent(kind: .location)
+    case .messageSticker(let content):
+        TelegramTypedContent(kind: .sticker, detail: content.sticker.emoji, detailStyle: .space)
+    default:
+        nil
     }
 }
 
@@ -163,7 +178,7 @@ func telegramMessageDateDescription(_ timestamp: Int) -> String {
 /// abbreviating ("1.2K") to match this app's own convention for member/subscriber counts.
 func telegramMessageViewCountDescription(_ message: Message) -> String? {
     guard let viewCount = message.interactionInfo?.viewCount, viewCount > 0 else { return nil }
-    return viewCount == 1 ? "1 view" : "\(viewCount.formatted()) views"
+    return String(localized: .messageViewCount(viewCount))
 }
 
 /// Short label for a chat list row's preview date: just the time for today, otherwise the date -
@@ -193,7 +208,7 @@ func telegramCallListTimestamp(
         return time
     }
     if calendar.isDateInYesterday(date) {
-        return "Yesterday \(time)"
+        return String(localized: .dateYesterdayAtTime(time))
     }
     let dayGap = calendar.dateComponents(
         [.day],
@@ -202,12 +217,12 @@ func telegramCallListTimestamp(
     )
     .day ?? .max
     if (1..<7).contains(dayGap) {
-        return "\(date.formatted(.dateTime.weekday(.abbreviated))) \(time)"
+        return String(localized: .dateWeekdayAtTime(date.formatted(.dateTime.weekday(.abbreviated)), time))
     }
     if calendar.isDate(date, equalTo: now, toGranularity: .year) {
-        return "\(date.formatted(.dateTime.month(.abbreviated).day())), \(time)"
+        return String(localized: .dateDayAtTime(date.formatted(.dateTime.month(.abbreviated).day()), time))
     }
-    return "\(date.formatted(.dateTime.year().month(.abbreviated).day())), \(time)"
+    return String(localized: .dateDayAtTime(date.formatted(.dateTime.year().month(.abbreviated).day()), time))
 }
 
 /// Call duration as `m:ss`, or `h:mm:ss` once it passes an hour.
@@ -229,12 +244,12 @@ func telegramMessageDayHeading(
 ) -> String {
     let date = Foundation.Date(timeIntervalSince1970: TimeInterval(timestamp))
     if calendar.isDate(date, inSameDayAs: now) {
-        return "Today"
+        return String(localized: .dateToday)
     }
     if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
        calendar.isDate(date, inSameDayAs: yesterday)
     {
-        return "Yesterday"
+        return String(localized: .dateYesterday)
     }
 
     let formatter = DateFormatter()
@@ -247,35 +262,43 @@ func telegramMessageDayHeading(
 }
 
 func telegramMessageEditStatus(_ message: Message) -> String? {
-    message.editDate > 0 ? "Edited" : nil
+    message.editDate > 0 ? String(localized: .messageEdited) : nil
 }
 
 func telegramMessageDeliveryStatus(_ message: Message, lastReadOutboxMessageId: Int64) -> String? {
     guard message.isOutgoing else { return nil }
     switch message.sendingState {
     case .messageSendingStatePending:
-        return "Sending"
+        return String(localized: .messageStatusSending)
     case .messageSendingStateFailed:
-        return "Failed to send"
+        return String(localized: .messageStatusFailed)
     case nil:
-        return message.id <= lastReadOutboxMessageId ? "Seen" : "Sent"
+        return message.id <= lastReadOutboxMessageId
+            ? String(localized: .messageStatusSeen)
+            : String(localized: .messageStatusSent)
     }
 }
 
 func telegramVoicePlaybackDescription(duration: Int, elapsed: Int) -> String {
-    "Duration \(telegramSpokenDuration(duration)), played \(telegramSpokenDuration(elapsed))"
+    String(localized: .voiceMessageDurationPlayed(telegramSpokenDuration(duration), telegramSpokenDuration(elapsed)))
 }
 
 func telegramAudioDescription(_ content: MessageAudio) -> String {
-    var parts = ["Audio message", telegramAudioTitle(content.audio)]
-    if !content.audio.performer.isEmpty {
-        parts.append("by \(content.audio.performer)")
-    }
-    parts.append("duration \(telegramClockDuration(content.audio.duration))")
-    if !content.caption.text.isEmpty {
-        parts.append(content.caption.text)
-    }
-    return parts.joined(separator: ", ")
+    TelegramTypedContent(kind: .audioMessage, detail: telegramAudioDetails(content), detailStyle: .comma)
+        .description(owner: .none)
+}
+
+/// "Song, by Artist, duration 2:56[, caption]" - what follows "Audio message".
+func telegramAudioDetails(_ content: MessageAudio) -> String {
+    let title = telegramAudioTitle(content.audio)
+    let duration = telegramClockDuration(content.audio.duration)
+    let details =
+        if content.audio.performer.isEmpty {
+            String(localized: .audioMessageDetails(title, duration))
+        } else {
+            String(localized: .audioMessageDetailsWithPerformer(title, content.audio.performer, duration))
+        }
+    return content.caption.text.isEmpty ? details : "\(details), \(content.caption.text)"
 }
 
 func telegramAudioTitle(_ audio: Audio) -> String {
@@ -285,55 +308,15 @@ func telegramAudioTitle(_ audio: Audio) -> String {
     if !audio.fileName.isEmpty {
         return audio.fileName
     }
-    return "Unknown track"
+    return String(localized: .audioUnknownTrack)
 }
 
 func telegramClockDuration(_ seconds: Int) -> String {
     String(format: "%d:%02d", max(0, seconds) / 60, max(0, seconds) % 60)
 }
 
+/// "2 minutes, 56 seconds", in the user's language.
 func telegramSpokenDuration(_ seconds: Int) -> String {
-    let value = max(0, seconds)
-    let minutes = value / 60
-    let remainingSeconds = value % 60
-    if minutes == 0 {
-        return "\(remainingSeconds) \(remainingSeconds == 1 ? "second" : "seconds")"
-    }
-    let minutePart = "\(minutes) \(minutes == 1 ? "minute" : "minutes")"
-    guard remainingSeconds > 0 else { return minutePart }
-    return "\(minutePart) \(remainingSeconds) \(remainingSeconds == 1 ? "second" : "seconds")"
-}
-
-/// Typed (non-text) content read with its owner folded into the type: "Your photo: …",
-/// "Photo from Ion: …", or just "Photo: …" in a private chat - instead of "Your message: Photo: …"
-/// or "Message from Ion: Photo: …". Returns nil for anything that isn't one of these typed
-/// contents; callers keep their message prefix for those.
-enum TelegramContentOwner {
-    case own
-    case sender(String)
-    /// Private chats and bots: the message is obviously theirs.
-    case none
-}
-
-func telegramTypedContentDescription(_ description: String, owner: TelegramContentOwner) -> String? {
-    // Longer prefixes first, so "Video message" isn't taken as "Video".
-    let typeNames = [
-        "Voice message", "Video message", "Audio message", "Live Location", "Location", "Photo",
-        "Video", "GIF", "File", "Poll", "Quiz", "Checklist", "Contact", "Sticker", "Album",
-    ]
-    for typeName in typeNames where description.hasPrefix(typeName) {
-        let rest = description.dropFirst(typeName.count)
-        guard rest.isEmpty || [":", ",", " ", "."].contains(rest.first.map(String.init) ?? "") else {
-            continue
-        }
-        switch owner {
-        case .own:
-            return "Your \(typeName == "GIF" ? typeName : typeName.lowercased())\(rest)"
-        case .sender(let name):
-            return "\(typeName) from \(name)\(rest)"
-        case .none:
-            return description
-        }
-    }
-    return nil
+    Duration.seconds(max(0, seconds))
+        .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide))
 }

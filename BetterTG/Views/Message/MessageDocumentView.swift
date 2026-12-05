@@ -10,7 +10,7 @@ struct MessageDocumentView: View {
     let document: TDLibKit.Document
     let service: any TelegramService
     let previewRequest: Int
-    var onTransferStatusChange: (String?) -> Void = { _ in }
+    var onTransferStatusChange: (MessageDocumentTransferStatus?) -> Void = { _ in }
 
     var body: some View {
         AsyncTdFile(
@@ -36,7 +36,7 @@ struct MessageDocumentView: View {
                             .foregroundStyle(.primary)
                             .lineLimit(2)
                         if isPreparingPreview {
-                            Text("Preparing preview…")
+                            Text(.documentPreparingPreview)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         } else if let size = documentSizeLabel {
@@ -52,9 +52,10 @@ struct MessageDocumentView: View {
             .buttonStyle(.plain)
             .disabled(isPreparingPreview)
             .accessibilityLabel(
-                documentSizeLabel.map { "Document \(document.fileName), \($0)" } ?? "Document \(document.fileName)",
+                documentSizeLabel.map { String(localized: .documentLabelWithSize(document.fileName, $0)) }
+                    ?? String(localized: .documentLabel(document.fileName)),
             )
-            .accessibilityValue(isPreparingPreview ? "Preparing preview" : "")
+            .accessibilityValue(isPreparingPreview ? Text(.messageStatePreparingPreview) : Text(verbatim: ""))
             .onAppear {
                 availableFile = file
                 if !isPreparingPreview {
@@ -76,8 +77,9 @@ struct MessageDocumentView: View {
             // `.accessibilityLabel` already states the filename via "File: <name>", so repeating
             // it in the value read right after would just be the same name twice.
             let rowTransferStatus = TelegramFileTransferProgress.downloadLabel(file: file)
-                ?? TelegramFileTransferProgress.idleSizeLabel(file: file)
-                ?? documentSizeLabel
+                .map(MessageDocumentTransferStatus.downloading)
+                ?? (TelegramFileTransferProgress.idleSizeLabel(file: file) ?? documentSizeLabel)
+                .map(MessageDocumentTransferStatus.idle)
             Button(action: requestPreview) {
                 HStack(spacing: 10) {
                     if let progress = TelegramFileTransferProgress.fraction(file) {
@@ -121,8 +123,8 @@ struct MessageDocumentView: View {
             requestPreview()
         }
         .quickLookPreview($previewURL)
-        .alert("Document couldn't be previewed", isPresented: previewErrorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.documentPreviewFailed), isPresented: previewErrorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(previewError ?? "")
         }
@@ -189,7 +191,7 @@ struct MessageDocumentView: View {
         previewError = nil
         // Same reasoning as `rowTransferStatus` above: this becomes the row's accessibility
         // value, and the row's own label already names the file.
-        onTransferStatusChange("Preparing preview")
+        onTransferStatusChange(.preparingPreview)
         Task { @MainActor in
             defer {
                 isPreparingPreview = false

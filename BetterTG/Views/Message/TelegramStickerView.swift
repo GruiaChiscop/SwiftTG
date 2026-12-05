@@ -130,7 +130,7 @@ struct TelegramStickerView: View {
         } else {
             ZStack {
                 Color.secondary.opacity(0.12)
-                Text(presentation.emoji.isEmpty ? "Sticker" : presentation.emoji)
+                Text(presentation.emoji.isEmpty ? String(localized: .contentTypeSticker) : presentation.emoji)
                     .font(presentation.emoji.isEmpty ? .caption : .system(size: 56))
                     .foregroundStyle(.secondary)
             }
@@ -141,7 +141,7 @@ struct TelegramStickerView: View {
     private var fallbackPreview: some View {
         ZStack {
             Color.secondary.opacity(0.12)
-            Text(presentation.emoji.isEmpty ? "Sticker" : presentation.emoji)
+            Text(presentation.emoji.isEmpty ? String(localized: .contentTypeSticker) : presentation.emoji)
                 .font(presentation.emoji.isEmpty ? .caption : .system(size: min(56, maxSide * 0.5)))
                 .foregroundStyle(.secondary)
         }

@@ -183,9 +183,9 @@ struct MacMessageRow: View {
         case .downloading:
             TelegramFileTransferProgress.downloadLabel(file: documentDownloadFile)
         case .paused:
-            "Download paused"
+            String(localized: .fileDownloadPaused)
         case .preparingPreview:
-            "Preparing preview"
+            String(localized: .messageStatePreparingPreview)
         case nil:
             nil
         }
@@ -349,27 +349,27 @@ struct MacMessageRow: View {
         var items = [MacRowAction]()
         if isChannelMessage, let replyInfo = message.interactionInfo?.replyInfo {
             items.append(.button(
-                title: replyInfo.replyCount > 0 ? "View Comments" : "Add Comment",
+                title: replyInfo.replyCount > 0 ? String(localized: .messageActionViewComments) : String(localized: .messageActionAddComment),
                 systemImage: "bubble.left",
             ) { openComments() })
         }
         if capabilities?.properties.canBeReplied == true {
-            items.append(.button(title: "Reply", systemImage: "arrowshape.turn.up.left") {
+            items.append(.button(title: String(localized: .messageActionReply), systemImage: "arrowshape.turn.up.left") {
                 model.beginReply(to: message)
             })
         }
         if capabilities?.properties.canBeForwarded == true {
-            items.append(.button(title: "Forward", systemImage: "arrowshape.turn.up.right") {
+            items.append(.button(title: String(localized: .messageActionForward), systemImage: "arrowshape.turn.up.right") {
                 showForwardPicker = true
             })
         }
         if model.messageReplyContexts[message.id]?.messageId != nil {
-            items.append(.button(title: "Go to Replied Message", systemImage: "arrow.up.left") {
+            items.append(.button(title: String(localized: .messageGoToRepliedMessage), systemImage: "arrow.up.left") {
                 model.navigateToRepliedMessage(from: message)
             })
         }
         if let forwardedFrom = model.messageForwardedFrom[message.id], canNavigateToForwardOrigin {
-            items.append(.button(title: "Go to \(forwardedFrom)", systemImage: "arrow.up.right.square") {
+            items.append(.button(title: String(localized: .messageGoTo(forwardedFrom)), systemImage: "arrow.up.right.square") {
                 model.navigateToForwardOrigin(from: message)
             })
         }
@@ -377,7 +377,7 @@ struct MacMessageRow: View {
             items.append(.reactions)
         }
         if stickerPackReference != nil {
-            items.append(.button(title: "View Sticker Pack", systemImage: "square.stack.3d.up") {
+            items.append(.button(title: String(localized: .messageActionViewStickerPack), systemImage: "square.stack.3d.up") {
                 selectedStickerPack = stickerPackReference
             })
         }
@@ -388,60 +388,64 @@ struct MacMessageRow: View {
             ) { toggleStickerFavorite() })
         }
         if editableSticker != nil {
-            items.append(.button(title: "Edit Sticker", systemImage: "pencil.and.outline") {
+            items.append(.button(title: String(localized: .messageActionEditSticker), systemImage: "pencil.and.outline") {
                 stickerToEdit = editableSticker
             })
         }
         if savableGifFileID != nil {
             items.append(.button(
-                title: "Save to GIFs",
+                title: String(localized: .messageActionSaveToGifs),
                 systemImage: "photo.on.rectangle.angled",
                 isEnabled: !isSavingGif,
                 action: saveGif,
             ))
         }
         if canCopy {
-            items.append(.button(title: "Copy", systemImage: "doc.on.doc") { copyMessageText() })
+            items.append(.button(title: String(localized: .messageActionCopy), systemImage: "doc.on.doc") { copyMessageText() })
         }
         if canTranslate {
             items.append(.button(
-                title: model.translationShownMessageIds.contains(message.id) ? "Show Original" : "Translate",
+                title: model.translationShownMessageIds.contains(message.id)
+                    ? String(localized: .messageActionShowOriginal)
+                    : String(localized: .messageActionTranslate),
                 systemImage: "character.bubble",
             ) { model.toggleTranslation(for: message) })
         }
         if documentFileId != nil {
-            items.append(.button(title: "Save As…", systemImage: "square.and.arrow.down") {
+            items.append(.button(title: String(localized: .messageActionSaveAs), systemImage: "square.and.arrow.down") {
                 saveDocument()
             })
         }
         if !isVisualAlbum, photoImage != nil {
-            items.append(.button(title: "Open Photo", systemImage: "photo") { showPhotoPreview = true })
+            items.append(.button(title: String(localized: .messageActionOpenPhoto), systemImage: "photo") { showPhotoPreview = true })
         }
         if !isVisualAlbum, videoFileId != nil {
-            items.append(.button(title: "Play Video", systemImage: "play.rectangle") { showVideoPreview = true })
+            items.append(.button(title: String(localized: .messageActionPlayVideo), systemImage: "play.rectangle") { showVideoPreview = true })
         }
         if videoNoteFileId != nil {
-            items.append(.button(title: "Play Video Message", systemImage: "video.circle") { activateMessage() })
+            items.append(.button(title: String(localized: .messageActionPlayVideoMessage), systemImage: "video.circle") { activateMessage() })
         }
         if !isVisualAlbum, gifFileId != nil {
-            items.append(.button(title: "Play GIF", systemImage: "play.rectangle") { showGifPreview = true })
+            items.append(.button(title: String(localized: .messageActionPlayGif), systemImage: "play.rectangle") { showGifPreview = true })
         }
         if let messageContact {
             let presentation = TelegramContactPresentation(messageContact)
             items.append(.button(
-                title: presentation.hasTelegramAccount ? "Message" : "Add to Contacts",
+                title: presentation.hasTelegramAccount
+                    ? String(localized: .contactActionMessage)
+                    : String(localized: .contactActionAddToContacts),
                 systemImage: presentation.hasTelegramAccount ? "message" : "person.crop.circle.badge.plus",
             ) { activateMessage() })
         }
         if locationPresentation != nil {
-            items.append(.button(title: "Open in Maps", systemImage: "location") { activateMessage() })
+            items.append(.button(title: String(localized: .messageActionOpenInMaps), systemImage: "location") { activateMessage() })
         }
         if capabilities?.properties.canBeEdited == true, editableMessageText(message) != nil {
-            items.append(.button(title: "Edit", systemImage: "square.and.pencil") { model.beginEditing(message) })
+            items.append(.button(title: String(localized: .messageActionEdit), systemImage: "square.and.pencil") { model.beginEditing(message) })
         }
         if capabilities?.properties.canBePinned == true {
             items.append(.button(
-                title: message.isPinned ? "Unpin" : "Pin",
+                title: message.isPinned ? String(localized: .messageActionUnpin) : String(localized: .messageActionPin),
                 systemImage: message.isPinned ? "pin.slash" : "pin",
             ) { model.togglePin(for: message) })
         }
@@ -449,9 +453,9 @@ struct MacMessageRow: View {
     }
 
     private var pollAccessibilityContextDescription: String {
-        var parts = [message.isOutgoing ? "You" : model.cachedSenderName(for: message) ?? "Unknown sender"]
+        var parts = [message.isOutgoing ? String(localized: .messageSenderYou) : model.cachedSenderName(for: message) ?? String(localized: .messageUnknownSender)]
         if case .messagePoll(let content) = message.content {
-            parts.append(content.poll.type.isQuiz ? "Quiz" : "Poll")
+            parts.append(TelegramTypedContent(kind: content.poll.type.isQuiz ? .quiz : .poll).description(owner: .none))
             parts += TelegramPollPresentation(content).typeQualifiers
             parts.append(content.poll.question.text)
         }
@@ -469,7 +473,7 @@ struct MacMessageRow: View {
     }
 
     private var checklistAccessibilityContextDescription: String {
-        var parts = [message.isOutgoing ? "You" : model.cachedSenderName(for: message) ?? "Unknown sender"]
+        var parts = [message.isOutgoing ? String(localized: .messageSenderYou) : model.cachedSenderName(for: message) ?? String(localized: .messageUnknownSender)]
         if case .messageChecklist(let content) = message.content {
             parts.append(TelegramChecklistPresentation(content).contentDescription)
         }
@@ -487,7 +491,7 @@ struct MacMessageRow: View {
     }
 
     private var albumAccessibilityDescription: String {
-        var parts = [message.isOutgoing ? "You" : model.cachedSenderName(for: message) ?? "Unknown sender"]
+        var parts = [message.isOutgoing ? String(localized: .messageSenderYou) : model.cachedSenderName(for: message) ?? String(localized: .messageUnknownSender)]
         parts.append(telegramMediaAlbumAccessibilityDescription(itemCount: albumMessages.count))
         if let albumCaption {
             parts.append(albumCaption.text)
@@ -538,7 +542,7 @@ struct MacMessageRow: View {
                     Button {
                         model.navigateToForwardOrigin(from: message)
                     } label: {
-                        Text("Forwarded from \(forwardedFrom)")
+                        Text(.messageForwardedFromName(forwardedFrom))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
                     }
@@ -546,7 +550,7 @@ struct MacMessageRow: View {
                 ))
             } else {
                 pieces.append(AnyView(
-                    Text("Forwarded from \(forwardedFrom)")
+                    Text(.messageForwardedFromName(forwardedFrom))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary),
                 ))
@@ -559,7 +563,7 @@ struct MacMessageRow: View {
                     model.navigateToRepliedMessage(from: message)
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Replying to \(replyContext.senderName)")
+                        Text(.messageReplyingTo(replyContext.senderName))
                             .font(.caption.weight(.semibold))
                         Text(replyContext.quotedText)
                             .lineLimit(2)
@@ -568,7 +572,7 @@ struct MacMessageRow: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Go to Replied Message"),
+                .accessibilityLabel(Text(.messageGoToRepliedMessage)),
             ))
         }
 
@@ -754,7 +758,7 @@ struct MacMessageRow: View {
                     if !content.text.text.isEmpty {
                         MacFormattedTextView(formattedText: displayedFormattedText ?? content.text)
                         if showsTranslation {
-                            Text("Translated")
+                            Text(.messageTranslated)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .accessibilityHidden(true)
@@ -896,21 +900,21 @@ struct MacMessageRow: View {
             guard file.id == documentFileId else { return }
             documentDownloadFile = file
         }
-        .alert("Delete message?", isPresented: $showDeleteOptions) {
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.messageDeleteTitle), isPresented: $showDeleteOptions) {
+            Button(.commonCancel, role: .cancel) {}
             if capabilities?.properties.canBeDeletedOnlyForSelf == true {
-                Button("Delete only for me", role: .destructive) {
+                Button(.messageDeleteForMe, role: .destructive) {
                     model.delete(message, forEveryone: false)
                 }
             }
             if capabilities?.properties.canBeDeletedForAllUsers == true {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.messageDeleteForEveryone, role: .destructive) {
                     model.delete(message, forEveryone: true)
                 }
             }
         }
-        .alert("React", isPresented: $showReactionOptions) {
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.messageActionReact), isPresented: $showReactionOptions) {
+            Button(.commonCancel, role: .cancel) {}
             ForEach(reactionChoices, id: \.self) { reaction in
                 Button(telegramReactionActionTitle(reaction, existing: messageReactions)) {
                     model.toggleReaction(reaction, on: message)
@@ -973,7 +977,7 @@ struct MacMessageRow: View {
                 sticker: sticker,
                 service: model.service,
                 chatId: message.chatId,
-                actionTitle: "Send",
+                actionTitle: String(localized: .messageStickerSend),
                 onSave: { output, emojis in
                     try await TelegramStickerEditing.sendEditedSticker(
                         output: output,
@@ -994,8 +998,8 @@ struct MacMessageRow: View {
                 canGetAddedReactions: canGetAddedReactions,
             )
         }
-        .alert("Couldn't Open Comments", isPresented: commentsErrorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.messageCommentsErrorTitle), isPresented: commentsErrorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(commentsErrorMessage ?? "")
         }
@@ -1031,7 +1035,7 @@ struct MacMessageRow: View {
         }
         if canDelete {
             Divider()
-            Button("Delete", systemImage: "trash", role: .destructive) {
+            Button(.messageActionDelete, systemImage: "trash", role: .destructive) {
                 showDeleteOptions = true
             }
         }
@@ -1042,7 +1046,7 @@ struct MacMessageRow: View {
         // list (row actions, then Delete) is reversed as a whole here to have VoiceOver announce
         // them in the intended order, ending with Delete.
         let items = rowActions + (canDelete
-            ? [.button(title: "Delete", systemImage: "trash") { showDeleteOptions = true }]
+            ? [.button(title: String(localized: .messageActionDelete), systemImage: "trash") { showDeleteOptions = true }]
             : [])
         ForEach(Array(items.reversed().enumerated()), id: \.offset) { _, item in
             switch item {
@@ -1050,14 +1054,14 @@ struct MacMessageRow: View {
                 Button(title, action: action)
                     .disabled(!isEnabled)
             case .reactions:
-                Button("React") { showReactionOptions = true }
+                Button(.messageActionReact) { showReactionOptions = true }
             }
         }
         if !messageReactions.isEmpty {
-            Button("Reactions") { showReactionDetails = true }
+            Button(.reactionsTitle) { showReactionDetails = true }
         }
         if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
-            Button("Open \(preview.accessibilityLinkLabel)") {
+            Button(.messageActionOpenLink(preview.accessibilityLinkLabel)) {
                 NSWorkspace.shared.open(destination)
             }
         }
@@ -1067,7 +1071,7 @@ struct MacMessageRow: View {
             }
         }
         ForEach(messageLinks.reversed()) { link in
-            Button("Open \(link.displayedText)") {
+            Button(.messageActionOpenLink(link.displayedText)) {
                 NSWorkspace.shared.open(link.url)
             }
         }
@@ -1099,11 +1103,11 @@ struct MacMessageRow: View {
                 guard isEnabled else { continue }
                 items.append((title, action))
             case .reactions:
-                items.append(("React", { showReactionOptions = true }))
+                items.append((String(localized: .messageActionReact), { showReactionOptions = true }))
             }
         }
         if canDelete {
-            items.append(("Delete", { showDeleteOptions = true }))
+            items.append((String(localized: .messageActionDelete), { showDeleteOptions = true }))
         }
         for (index, albumMessage) in albumMessages.enumerated() {
             items.append((albumItemAccessibilityLabel(albumMessage, index: index), {
@@ -1111,7 +1115,7 @@ struct MacMessageRow: View {
             }))
         }
         for link in messageLinks {
-            items.append(("Open \(link.displayedText)", { NSWorkspace.shared.open(link.url) }))
+            items.append((String(localized: .messageActionOpenLink(link.displayedText)), { NSWorkspace.shared.open(link.url) }))
         }
         return items
     }
@@ -1136,7 +1140,7 @@ struct MacMessageRow: View {
         if !messageReactions.isEmpty {
             descriptors.append(MacMessageAccessibilityDescriptor(
                 role: .button,
-                label: telegramReactionDescription(messageReactions) ?? "Reactions",
+                label: telegramReactionDescription(messageReactions) ?? String(localized: .reactionsTitle),
                 activate: { showReactionDetails = true },
             ))
         }
@@ -1176,7 +1180,7 @@ struct MacMessageRow: View {
     }
 
     private func albumItemAccessibilityLabel(_ albumMessage: Message, index: Int) -> String {
-        "Item \(index + 1) of \(albumMessages.count), \(telegramMessageContentDescription(albumMessage))"
+        String(localized: .messageAlbumItem(index + 1, albumMessages.count, telegramMessageContentDescription(albumMessage)))
     }
 
     private func copyMessageText() {
@@ -1196,7 +1200,7 @@ struct MacMessageRow: View {
             } catch is CancellationError {
                 return
             } catch {
-                model.messageActionError = "Favourites couldn't be updated: \(telegramErrorDescription(error))"
+                model.messageActionError = String(localized: .gifFavouritesFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -1212,7 +1216,7 @@ struct MacMessageRow: View {
             } catch is CancellationError {
                 return
             } catch {
-                model.messageActionError = "GIF couldn't be saved: \(telegramErrorDescription(error))"
+                model.messageActionError = String(localized: .gifSaveFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -1232,7 +1236,7 @@ struct MacMessageRow: View {
         } catch is CancellationError {
             return
         } catch {
-            model.messageActionError = "Sticker couldn't be sent: \(telegramErrorDescription(error))"
+            model.messageActionError = String(localized: .stickerSendFailed(telegramErrorDescription(error)))
         }
     }
 
@@ -1290,7 +1294,7 @@ struct MacMessageRow: View {
                 )
             } catch {
                 guard !Task.isCancelled, documentTransferID == transferID else { return }
-                model.messageActionError = "File couldn't be previewed: \(telegramErrorDescription(error))"
+                model.messageActionError = String(localized: .filePreviewFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -1314,8 +1318,8 @@ struct MacMessageRow: View {
         else { return }
 
         let panel = NSSavePanel()
-        panel.title = "Save File"
-        panel.prompt = "Save"
+        panel.title = String(localized: .saveFilePanelTitle)
+        panel.prompt = String(localized: .saveFilePanelPrompt)
         panel.canCreateDirectories = true
         panel.nameFieldStringValue = TelegramDocumentExport.fileName(content.document.fileName)
         guard panel.runModal() == .OK, let destinationURL = panel.url else { return }
@@ -1331,7 +1335,7 @@ struct MacMessageRow: View {
                     await model.localDocumentCachePath(fileId: content.document.document.id)
                 }
             guard let path = resolvedPath else {
-                model.messageActionError = "File couldn't be downloaded."
+                model.messageActionError = String(localized: .fileDownloadFailed)
                 return
             }
 
@@ -1341,7 +1345,7 @@ struct MacMessageRow: View {
                     to: destinationURL,
                 )
             } catch {
-                model.messageActionError = "File couldn't be saved: \(telegramErrorDescription(error))"
+                model.messageActionError = String(localized: .fileSaveFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -1361,7 +1365,7 @@ struct MacMessageRow: View {
                     messageId: message.id,
                 )
                 let replyCount = message.interactionInfo?.replyInfo?.replyCount ?? 0
-                let title = replyCount > 0 ? "\(replyCount) Comment\(replyCount == 1 ? "" : "s")" : "Comments"
+                let title = replyCount > 0 ? String(localized: .commentsCount(replyCount)) : String(localized: .commentsTitle)
                 await model.openCommentThread(
                     discussionChatId: thread.chatId,
                     messageThreadId: thread.messageThreadId,
@@ -1431,7 +1435,7 @@ struct MacMessageRow: View {
                 } catch {
                     guard !Task.isCancelled else { return }
                     model.messageActionError =
-                        "Voice message couldn't be opened: \(telegramErrorDescription(error))"
+                        String(localized: .voiceMessageOpenFailed(telegramErrorDescription(error)))
                     return
                 }
             }
@@ -1456,10 +1460,10 @@ struct MacMessageRow: View {
 ) -> String {
     var parts = [String]()
     if let forwardedFrom = model.messageForwardedFrom[message.id] {
-        parts.append("Forwarded from \(forwardedFrom)")
+        parts.append(String(localized: .messageForwardedFromName(forwardedFrom)))
     }
     if let replyContext = model.messageReplyContexts[message.id] {
-        parts.append("Replying to \(replyContext.senderName)")
+        parts.append(String(localized: .messageReplyingTo(replyContext.senderName)))
     }
 
     let translatedText = model.translationShownMessageIds.contains(message.id)
@@ -1473,7 +1477,7 @@ struct MacMessageRow: View {
         parts.append(displayedText)
     } else {
         if message.isOutgoing {
-            parts.append("You")
+            parts.append(String(localized: .messageSenderYou))
         } else if let senderName = model.cachedSenderName(for: message) {
             parts.append(senderName)
         }
@@ -1484,7 +1488,7 @@ struct MacMessageRow: View {
         parts.append(editStatus)
     }
     if translatedText?.isEmpty == false {
-        parts.append("Translated")
+        parts.append(String(localized: .messageTranslated))
     }
     parts.append(telegramMessageDateDescription(message.date))
     if let status = telegramMessageDeliveryStatus(
@@ -1498,7 +1502,7 @@ struct MacMessageRow: View {
     }
     if case .messageVoiceNote(let content) = message.content {
         if message.selfDestructType == .messageSelfDestructTypeImmediately {
-            parts.append("view once")
+            parts.append(String(localized: .videoMessageViewOnce))
         }
         let elapsed = voicePlayer.currentFileId == content.voiceNote.voice.id
             ? voicePlayer.currentTime
@@ -1519,12 +1523,12 @@ struct MacMessageRow: View {
             ? audioPlayer.currentTime
             : 0
         // The duration is already in the content description ("duration 2:56").
-        parts.append("played \(telegramSpokenDuration(elapsed))")
+        parts.append(String(localized: .messagePlayed(telegramSpokenDuration(elapsed))))
         if audioPlayer.currentFileId == content.audio.audio.id {
             if audioPlayer.isDownloadingFile {
-                parts.append("Downloading")
+                parts.append(String(localized: .messageStateDownloading))
             } else if audioPlayer.isBuffering {
-                parts.append("Buffering")
+                parts.append(String(localized: .messageStateBuffering))
             }
             if let playbackError = audioPlayer.playbackError {
                 parts.append(playbackError)
@@ -1532,7 +1536,7 @@ struct MacMessageRow: View {
         }
     }
     if let replyContext = model.messageReplyContexts[message.id] {
-        parts.append("Quoted message: \(replyContext.quotedText)")
+        parts.append(String(localized: .messageQuotedMessage(replyContext.quotedText)))
     }
     return parts.joined(separator: ", ")
 }

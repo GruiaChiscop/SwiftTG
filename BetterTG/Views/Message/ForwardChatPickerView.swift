@@ -22,18 +22,18 @@ struct ForwardChatPickerView: View {
                 }
             }
             .listStyle(.plain)
-            .searchable(text: $query, prompt: "Search chats")
-            .navigationTitle("Forward to…")
+            .searchable(text: $query, prompt: Text(.forwardSearchPrompt))
+            .navigationTitle(Text(.forwardTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isForwarding {
                         ProgressView()
                     } else {
-                        Button("Forward") { forward() }
+                        Button(.forwardButton) { forward() }
                             .disabled(selectedChatIds.isEmpty)
                     }
                 }

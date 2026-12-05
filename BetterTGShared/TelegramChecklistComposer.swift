@@ -103,15 +103,15 @@ enum TelegramChecklistDraftValidationError: Swift.Error, Equatable, LocalizedErr
     var errorDescription: String? {
         switch self {
         case .titleRequired:
-            "Enter a title."
+            String(localized: .checklistComposerTitleRequired)
         case .titleTooLong:
-            "The title can have at most \(TelegramChecklistDraft.maximumTitleLength) characters."
+            String(localized: .checklistComposerTitleTooLong(TelegramChecklistDraft.maximumTitleLength))
         case .oneTaskRequired:
-            "Enter at least one task."
+            String(localized: .checklistComposerTaskRequired)
         case .tooManyTasks:
-            "A checklist can have at most \(TelegramChecklistDraft.maximumTaskCount) tasks."
+            String(localized: .checklistComposerTooManyTasks(TelegramChecklistDraft.maximumTaskCount))
         case .taskTooLong(let index):
-            "Task \(index) can have at most \(TelegramChecklistDraft.maximumTaskLength) characters."
+            String(localized: .checklistComposerTaskTooLong(index, TelegramChecklistDraft.maximumTaskLength))
         }
     }
 }
@@ -160,7 +160,7 @@ private enum TelegramChecklistSendingError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noMessageReturned:
-            "Telegram accepted the checklist but didn't return the sent message."
+            String(localized: .checklistComposerNoMessageReturned)
         }
     }
 }
@@ -181,18 +181,18 @@ struct TelegramChecklistComposerView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Title") {
-                    TextField("Title", text: $draft.title, axis: .vertical)
+                Section(.checklistComposerTitleSection) {
+                    TextField(String(localized: .checklistComposerTitleField), text: $draft.title, axis: .vertical)
                 }
 
-                Section("Tasks") {
+                Section(.checklistComposerTasksSection) {
                     ForEach(Array(draft.tasks.enumerated()), id: \.element.id) { index, task in
                         HStack {
-                            TextField("Task \(index + 1)", text: taskTextBinding(id: task.id), axis: .vertical)
+                            TextField(String(localized: .checklistComposerTaskField(index + 1)), text: taskTextBinding(id: task.id), axis: .vertical)
 
                             if draft.tasks.count > 1 {
                                 Button(
-                                    "Remove task \(index + 1)",
+                                    String(localized: .checklistComposerRemoveTask(index + 1)),
                                     systemImage: "minus.circle",
                                     role: .destructive,
                                 ) {
@@ -203,14 +203,14 @@ struct TelegramChecklistComposerView: View {
                     }
 
                     if draft.tasks.count < TelegramChecklistDraft.maximumTaskCount {
-                        Button("Add Task", systemImage: "plus") {
+                        Button(.checklistComposerAddTask, systemImage: "plus") {
                             draft.addTask()
                         }
                     }
                 }
 
                 if isSending {
-                    ProgressView("Sending checklist")
+                    ProgressView(.checklistComposerSending)
                 }
 
                 if let feedbackMessage {
@@ -221,17 +221,17 @@ struct TelegramChecklistComposerView: View {
                     }
                 }
             }
-            .navigationTitle("New Checklist")
+            .navigationTitle(Text(.checklistComposerTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                             .disabled(isSending)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send") { send() }
+                        Button(.commonSend) { send() }
                             .disabled(isSending || !draft.isValid)
                     }
                 }

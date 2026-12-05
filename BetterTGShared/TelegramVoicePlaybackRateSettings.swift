@@ -27,6 +27,6 @@ enum TelegramVoicePlaybackRateSettings {
     }
 
     static func title(for rate: Float) -> String {
-        rate == rate.rounded() ? "\(Int(rate))x" : String(format: "%.1fx", rate)
+        String(localized: .playbackSpeedValue(Double(rate).formatted(.number.precision(.fractionLength(0...1)))))
     }
 }

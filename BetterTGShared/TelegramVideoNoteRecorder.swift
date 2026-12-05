@@ -61,8 +61,8 @@ enum TelegramVideoNoteCameraPosition: Sendable {
 
     var description: String {
         switch self {
-        case .back: "Back camera"
-        case .front: "Front camera"
+        case .back: String(localized: .videoNoteCameraBack)
+        case .front: String(localized: .videoNoteCameraFront)
         }
     }
 }
@@ -114,7 +114,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
     }
 
     var zoomDescription: String {
-        "Zoom \(Int((zoomFactor * 100).rounded())) percent"
+        String(localized: .videoNoteZoom(Int((zoomFactor * 100).rounded())))
     }
 
     var usesScreenFlash: Bool {
@@ -150,12 +150,12 @@ enum TelegramVideoNoteCameraPosition: Sendable {
         completion = onFinished
 
         guard await AVCaptureDevice.requestAccess(for: .video) else {
-            fail("Camera access is required to record a video message.")
+            fail(String(localized: .videoNoteCameraAccessRequired))
             return
         }
         guard isPreparing else { return }
         guard await AVCaptureDevice.requestAccess(for: .audio) else {
-            fail("Microphone access is required to record a video message.")
+            fail(String(localized: .videoNoteMicrophoneAccessRequired))
             return
         }
         guard isPreparing else { return }
@@ -178,7 +178,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
             isPreparing = false
             try await startSegment()
         } catch {
-            fail("Video recording could not start: \(error.localizedDescription)")
+            fail(String(localized: .videoNoteStartFailed(error.localizedDescription)))
         }
     }
 
@@ -198,7 +198,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
         do {
             try await startSegment()
         } catch {
-            fail("Video recording could not resume: \(error.localizedDescription)")
+            fail(String(localized: .videoNoteResumeFailed(error.localizedDescription)))
             cleanupSession()
         }
     }
@@ -340,7 +340,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 input.device.position == expectedPosition
                     && input.ports.contains(where: { $0.mediaType == .video })
             })
-        else { return .failure("The active camera is unavailable.") }
+        else { return .failure(String(localized: .videoNoteActiveCameraUnavailable)) }
 
         var input = currentInput
         var flashEnabledOverride: Bool?
@@ -349,13 +349,13 @@ enum TelegramVideoNoteCameraPosition: Sendable {
             #if os(iOS)
             let position: AVCaptureDevice.Position = target == .front ? .front : .back
             guard let device = cameraDevice(position: position) else {
-                return .failure("The requested camera is unavailable.")
+                return .failure(String(localized: .videoNoteRequestedCameraUnavailable))
             }
             if usesConcurrentCameras {
                 guard let targetInput = session.inputs
                     .compactMap({ $0 as? AVCaptureDeviceInput })
                     .first(where: { $0.device.position == position })
-                else { return .failure("The requested camera is unavailable.") }
+                else { return .failure(String(localized: .videoNoteRequestedCameraUnavailable)) }
                 if currentInput.device.hasTorch, currentInput.device.torchMode == .on {
                     try? currentInput.device.lockForConfiguration()
                     currentInput.device.torchMode = .off
@@ -380,16 +380,16 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 } else {
                     session.addInput(currentInput)
                     session.commitConfiguration()
-                    return .failure("The camera could not be changed.")
+                    return .failure(String(localized: .videoNoteCameraChangeFailed))
                 }
                 session.commitConfiguration()
                 configureVideoConnection(videoOutput, position: position)
                 flashEnabledOverride = false
             } catch {
-                return .failure("The camera could not be changed: \(error.localizedDescription)")
+                return .failure(String(localized: .videoNoteCameraChangeFailedReason(error.localizedDescription)))
             }
             #else
-            return .failure("Camera switching isn't available on this platform.")
+            return .failure(String(localized: .videoNoteCameraSwitchUnavailable))
             #endif
         case .flash(let enabled):
             let device = input.device
@@ -398,7 +398,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 break
             }
             guard device.hasTorch else {
-                return .failure("Flash isn't available for this camera.")
+                return .failure(String(localized: .videoNoteFlashUnavailable))
             }
             do {
                 try device.lockForConfiguration()
@@ -409,7 +409,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                     device.torchMode = .off
                 }
             } catch {
-                return .failure("Flash could not be changed: \(error.localizedDescription)")
+                return .failure(String(localized: .videoNoteFlashChangeFailed(error.localizedDescription)))
             }
         case .zoom(let proposedZoom):
             #if os(iOS)
@@ -423,10 +423,10 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 device.videoZoomFactor = zoom
                 device.unlockForConfiguration()
             } catch {
-                return .failure("Zoom could not be changed: \(error.localizedDescription)")
+                return .failure(String(localized: .videoNoteZoomChangeFailed(error.localizedDescription)))
             }
             #else
-            return .failure("Camera zoom isn't available on this platform.")
+            return .failure(String(localized: .videoNoteZoomUnavailable))
             #endif
         }
 
@@ -872,7 +872,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 preparePreview()
                 return
             }
-            fail("Video recording failed: \(error.localizedDescription)")
+            fail(String(localized: .videoNoteRecordingFailed(error.localizedDescription)))
             cleanupSession()
         case .success(let segment):
             accumulatedDuration = TelegramVideoNoteRecordingLimits.totalDuration(
@@ -904,12 +904,12 @@ enum TelegramVideoNoteCameraPosition: Sendable {
 
     private func finalizeRecording() async {
         guard !rawRecordingURLs.isEmpty else {
-            fail("Video message could not be prepared because no recording was captured.")
+            fail(String(localized: .videoNoteNothingCaptured))
             cleanupSession()
             return
         }
         guard TelegramVideoNoteEditing.isSendableDuration(accumulatedDuration) else {
-            fail("Video messages must be at least one second long.")
+            fail(String(localized: .videoNoteTooShort))
             cleanupSession()
             return
         }
@@ -995,7 +995,7 @@ enum TelegramVideoNoteCameraPosition: Sendable {
                 cleanupSession()
                 return
             }
-            fail("Video message could not be prepared: \(error.localizedDescription)")
+            fail(String(localized: .videoNotePrepareFailed(error.localizedDescription)))
             cleanupSession()
         }
     }

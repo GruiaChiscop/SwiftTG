@@ -13,7 +13,7 @@ struct TelegramMessageAlbumGroup: Equatable {
 }
 
 func telegramMediaAlbumAccessibilityDescription(itemCount: Int) -> String {
-    "Album with \(itemCount) \(itemCount == 1 ? "item" : "items")"
+    TelegramTypedContent(kind: .album(itemCount: itemCount)).description(owner: .none)
 }
 
 /// Collapses photo and video messages that share a Telegram media album identifier while keeping

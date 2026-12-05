@@ -16,11 +16,11 @@ struct FullMessageTextView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding()
             }
-            .navigationTitle("Message")
+            .navigationTitle(Text(.messageFullTextTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: dismiss.callAsFunction)
+                    Button(.commonDone, action: dismiss.callAsFunction)
                 }
             }
         }

@@ -19,7 +19,7 @@ struct MacAudioMessageContent: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 Button(
-                    isPlaying ? "Pause Audio" : "Play Audio",
+                    isPlaying ? .audioMessagePause : .audioMessagePlay,
                     systemImage: isPlaying ? "pause.fill" : "play.fill",
                 ) {
                     MacVoicePlayer.shared.stop()
@@ -81,10 +81,8 @@ struct MacAudioMessageContent: View {
         if isCurrent, let error = player.playbackError {
             return error
         }
-        if isCurrent, player.isBuffering {
-            let total = max(1, player.totalBytes)
-            let percent = Int(Double(player.downloadedBytes) / Double(total) * 100)
-            return "Buffering \(min(100, max(0, percent)))%"
+        if isCurrent, let loadingStatus = player.loadingStatus {
+            return loadingStatus
         }
         return "\(telegramClockDuration(elapsed)) / \(telegramClockDuration(audio.duration))"
     }

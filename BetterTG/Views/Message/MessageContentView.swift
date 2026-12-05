@@ -14,7 +14,7 @@ struct MessageContentView: View {
     var onLocationTap: () -> Void = {}
     var onVoiceNoteToggle: () -> Void = {}
     var onVoiceNoteLocalPathResolved: (String) -> Void = { _ in }
-    var onDocumentTransferStatusChange: (String?) -> Void = { _ in }
+    var onDocumentTransferStatusChange: (MessageDocumentTransferStatus?) -> Void = { _ in }
     var documentPreviewRequest = 0
 
     /// Fixed from TDLib metadata, so the bubble is its final size before the thumbnail or full
@@ -118,7 +118,7 @@ struct MessageContentView: View {
         )
         .modifier(MediaBoxFrame(size: boxSize))
         .onTapGesture { onMediaTap(albumMessage) }
-        .accessibilityLabel(messagePhoto.caption.text.isEmpty ? "Photo" : "Photo: \(messagePhoto.caption.text)")
+        .accessibilityLabel(TelegramTypedContent(kind: .photo, detail: messagePhoto.caption.text).description(owner: .none))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onMediaTap(albumMessage) }
     }
@@ -155,7 +155,7 @@ struct MessageContentView: View {
         .contentShape(.rect)
         .onTapGesture { onMediaTap(albumMessage) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Video, duration \(telegramClockDuration(messageVideo.video.duration))")
+        .accessibilityLabel(Text(.contentVideoWithDuration(telegramClockDuration(messageVideo.video.duration))))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onMediaTap(albumMessage) }
     }
@@ -177,7 +177,7 @@ struct MessageContentView: View {
             }
             .modifier(MediaBoxFrame(size: boxSize))
 
-            Text("GIF")
+            Text(.contentTypeGif)
                 .font(.caption.bold())
                 .foregroundStyle(.white)
                 .padding(.horizontal, 7)
@@ -192,7 +192,7 @@ struct MessageContentView: View {
         .onTapGesture { onMediaTap(nil) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            messageAnimation.caption.text.isEmpty ? "GIF" : "GIF: \(messageAnimation.caption.text)",
+            TelegramTypedContent(kind: .gif, detail: messageAnimation.caption.text).description(owner: .none),
         )
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onMediaTap(nil) }

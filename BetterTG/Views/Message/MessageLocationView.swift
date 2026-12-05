@@ -54,7 +54,7 @@ struct MessageLocationView<Actions: View>: View {
                 HStack {
                     Group {
                         if activeShare.isIndefinite {
-                            Text("Sharing until you stop")
+                            Text(.locationSharingUntilStopped)
                         } else {
                             Text(activeShare.expiresAt, style: .timer)
                                 .monospacedDigit()
@@ -65,12 +65,12 @@ struct MessageLocationView<Actions: View>: View {
 
                     Spacer()
 
-                    Button("Stop Sharing") {
+                    Button(.locationStopSharing) {
                         Task { await liveManager.stop(messageId: messageId) }
                     }
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.red)
-                    .accessibilityLabel("Stop sharing live location")
+                    .accessibilityLabel(Text(.locationStopSharingLabel))
                 }
                 .padding(.horizontal, 4)
             }

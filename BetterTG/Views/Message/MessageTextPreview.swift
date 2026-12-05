@@ -19,7 +19,7 @@ struct MessageTextPreview: View {
                     .lineLimit(lineLimit)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
-                    Button("Show more", action: showFullText)
+                    Button(.messageShowMore, action: showFullText)
                         .font(.footnote.weight(.semibold))
                     if let trailingText {
                         Spacer(minLength: 4)

@@ -32,8 +32,8 @@ struct TelegramCommentsChatView: View {
                 // group's own name - the group identity is an implementation detail of where
                 // comments are stored, not something the comments UI is meant to surface.
                 titleOverride: resolvedThread.replyCount > 0
-                    ? "\(resolvedThread.replyCount) Comment\(resolvedThread.replyCount == 1 ? "" : "s")"
-                    : "Comments",
+                    ? String(localized: .commentsCount(resolvedThread.replyCount))
+                    : String(localized: .commentsTitle),
             )
         }
     }

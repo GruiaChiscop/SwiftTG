@@ -50,7 +50,7 @@ struct TelegramVenueSelection: Equatable, Identifiable {
 
     init(mapItem: MKMapItem) {
         self.id = UUID().uuidString
-        self.title = mapItem.name ?? "Unnamed Place"
+        self.title = mapItem.name ?? String(localized: .locationComposerUnnamedPlace)
         self.type = mapItem.pointOfInterestCategory?.rawValue.replacingOccurrences(of: "MKPOICategory", with: "") ?? ""
         // `.placemark` is deprecated as of iOS/macOS 26 in favor of `.location`/`.address` - see
         // the matching split in `reverseGeocodedAddress` below.
@@ -86,7 +86,7 @@ enum TelegramLocationDraftValidationError: Swift.Error, Equatable, LocalizedErro
     var errorDescription: String? {
         switch self {
         case .locationRequired:
-            "Couldn't determine your location yet."
+            String(localized: .locationComposerLocationRequired)
         }
     }
 }
@@ -129,7 +129,7 @@ private enum TelegramLocationSendingError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noMessageReturned:
-            "Telegram accepted the location but didn't return the sent message."
+            String(localized: .locationComposerNoMessageReturned)
         }
     }
 }
@@ -173,7 +173,7 @@ struct TelegramLocationComposerView: View {
                     placesSection
 
                     if isSending {
-                        Section { ProgressView("Sending location") }
+                        Section { ProgressView(.locationComposerSending) }
                     }
                     if let feedbackMessage {
                         Section {
@@ -183,19 +183,19 @@ struct TelegramLocationComposerView: View {
                         }
                     }
                 }
-                .searchable(text: $searchQuery, prompt: "Search for a place")
+                .searchable(text: $searchQuery, prompt: Text(.locationComposerSearchPrompt))
             }
-            .navigationTitle("Send Location")
+            .navigationTitle(Text(.locationComposerTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                             .disabled(isSending)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send") { send() }
+                        Button(.commonSend) { send() }
                             .disabled(isSending || !draft.isValid)
                     }
                 }
@@ -279,7 +279,7 @@ struct TelegramLocationComposerView: View {
                     }
                     selectCenter(context.region.center)
                 }
-                .accessibilityLabel("Map. Pan to choose a location to send.")
+                .accessibilityLabel(Text(.locationComposerMap))
 
             Image(systemName: "mappin")
                 .font(.system(size: 34, weight: .semibold))
@@ -302,7 +302,7 @@ struct TelegramLocationComposerView: View {
                     .buttonStyle(.borderedProminent)
                     .buttonBorderShape(.circle)
                     .disabled(isFetchingLocation)
-                    .accessibilityLabel("Use My Current Location")
+                    .accessibilityLabel(Text(.locationComposerUseCurrent))
                     .padding(12)
                 }
             }
@@ -315,9 +315,9 @@ struct TelegramLocationComposerView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(fetchErrorMessage)
                     if fetchErrorIsPermissionDenied, let onOpenSettings {
-                        Button("Open Settings", action: onOpenSettings)
+                        Button(.commonOpenSettings, action: onOpenSettings)
                     } else {
-                        Button("Try Again") { Task { await fetchCurrentLocation(recenterMap: true) } }
+                        Button(.commonTryAgain) { Task { await fetchCurrentLocation(recenterMap: true) } }
                     }
                 }
             }
@@ -329,9 +329,9 @@ struct TelegramLocationComposerView: View {
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(draft.venue?.title ?? "Selected Location")
+                    Text(draft.venue?.title ?? String(localized: .locationComposerSelected))
                     if isPanning {
-                        Text("Selecting…")
+                        Text(.locationComposerSelecting)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else if draft.latitude != nil {
@@ -339,7 +339,7 @@ struct TelegramLocationComposerView: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("Pan the map above to choose a location")
+                        Text(.locationComposerPanHint)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -354,10 +354,10 @@ struct TelegramLocationComposerView: View {
         if let onShareLiveLocation {
             Section {
                 Menu {
-                    Button("For 15 Minutes") { shareLiveLocation(seconds: 900, using: onShareLiveLocation) }
-                    Button("For 1 Hour") { shareLiveLocation(seconds: 3600, using: onShareLiveLocation) }
-                    Button("For 8 Hours") { shareLiveLocation(seconds: 28800, using: onShareLiveLocation) }
-                    Button("Until I Turn It Off") {
+                    Button(.locationComposerLive15Minutes) { shareLiveLocation(seconds: 900, using: onShareLiveLocation) }
+                    Button(.locationComposerLive1Hour) { shareLiveLocation(seconds: 3600, using: onShareLiveLocation) }
+                    Button(.locationComposerLive8Hours) { shareLiveLocation(seconds: 28800, using: onShareLiveLocation) }
+                    Button(.locationComposerLiveUntilOff) {
                         shareLiveLocation(seconds: TelegramLiveShare.indefiniteLivePeriod, using: onShareLiveLocation)
                     }
                 } label: {
@@ -374,23 +374,23 @@ struct TelegramLocationComposerView: View {
     @ViewBuilder private var placesSection: some View {
         if !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if isSearchingQuery {
-                Section { ProgressView("Searching…") }
+                Section { ProgressView(.locationComposerSearching) }
             } else if searchResults.isEmpty {
                 Section {
-                    Text("No places found")
+                    Text(.locationComposerNoPlaces)
                         .foregroundStyle(.secondary)
                 }
             } else {
-                Section("Search Results") {
+                Section(.locationComposerSearchResults) {
                     ForEach(searchResults) { venue in
                         venueRow(venue) { selectPlace(venue) }
                     }
                 }
             }
         } else if isSearchingVenues {
-            Section { ProgressView("Finding nearby places…") }
+            Section { ProgressView(.locationComposerFindingNearby) }
         } else if !nearbyVenues.isEmpty {
-            Section("Nearby Places") {
+            Section(.locationComposerNearbyPlaces) {
                 ForEach(nearbyVenues) { venue in
                     venueRow(venue) { selectPlace(venue) }
                 }

@@ -35,7 +35,7 @@ struct ForwardedFromView: View {
     /// and `MessageLayoutMeasurer` couldn't predict it.
     private var label: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Forwarded from")
+            Text(.forwardedFromHeader)
                 .foregroundStyle(.white.opacity(0.6))
                 .lineLimit(1)
             Text(name)

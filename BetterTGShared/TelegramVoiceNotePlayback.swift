@@ -23,9 +23,9 @@ struct TelegramVoiceNotePresentation: Equatable {
     var accessibilityDetails: String {
         var parts = [String]()
         if isViewOnce {
-            parts.append("view once")
+            parts.append(String(localized: .videoMessageViewOnce))
         }
-        parts.append("duration \(telegramSpokenDuration(duration))")
+        parts.append(String(localized: .videoMessageDuration(telegramSpokenDuration(duration))))
         return parts.joined(separator: ", ")
     }
 }

@@ -14,13 +14,13 @@ struct TelegramMessageEffectPicker: View {
         NavigationStack {
             Group {
                 if isLoading {
-                    ProgressView("Loading Effects")
+                    ProgressView(.effectsLoading)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if effects.isEmpty {
                     ContentUnavailableView(
-                        "No Message Effects",
+                        String(localized: .effectsNone),
                         systemImage: "sparkles",
-                        description: Text("Telegram did not provide any effects for this account."),
+                        description: Text(.effectsNoneMessage),
                     )
                 } else {
                     List(effects) { effect in
@@ -31,16 +31,16 @@ struct TelegramMessageEffectPicker: View {
                             HStack {
                                 Text(effect.emoji)
                                     .font(.title2)
-                                Text(effect.isPremium ? "\(effect.emoji) Effect, Premium" : "\(effect.emoji) Effect")
+                                Text(effect.isPremium ? .effectNamePremium(effect.emoji) : .effectName(effect.emoji))
                             }
                         }
                     }
                 }
             }
-            .navigationTitle("Message Effect")
+            .navigationTitle(Text(.effectsTitle))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(.commonCancel, role: .cancel) { dismiss() }
                 }
             }
         }

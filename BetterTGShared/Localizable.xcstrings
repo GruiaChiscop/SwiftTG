@@ -1,0 +1,4888 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "audioMessageBack5Seconds" : {
+      "comment" : "Button on an audio message: jump back 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back 5 Seconds"
+          }
+        }
+      }
+    },
+    "audioMessageDetails" : {
+      "comment" : "Details after \"Audio message\". %1$@ is the track title, %2$@ its length like 2:56.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, duration %2$@"
+          }
+        }
+      }
+    },
+    "audioMessageDetailsWithPerformer" : {
+      "comment" : "Details after \"Audio message\". %1$@ is the track title, %2$@ the artist, %3$@ the length like 2:56.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, by %2$@, duration %3$@"
+          }
+        }
+      }
+    },
+    "audioMessageForward5Seconds" : {
+      "comment" : "Button on an audio message: jump forward 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward 5 Seconds"
+          }
+        }
+      }
+    },
+    "audioMessagePause" : {
+      "comment" : "Mac: button on an audio message that pauses playback.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause Audio"
+          }
+        }
+      }
+    },
+    "audioMessagePlay" : {
+      "comment" : "Mac: button on an audio message that starts playback.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Audio"
+          }
+        }
+      }
+    },
+    "audioPlayerClose" : {
+      "comment" : "Audio player button: stop playback and hide the player.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close Player"
+          }
+        }
+      }
+    },
+    "audioPlayerErrorDownloadFailed" : {
+      "comment" : "Audio status when the file couldn't be downloaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio download failed"
+          }
+        }
+      }
+    },
+    "audioPlayerLabel" : {
+      "comment" : "VoiceOver only: name of the audio player bar at the bottom of the screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio player"
+          }
+        }
+      }
+    },
+    "audioPlayerNext" : {
+      "comment" : "Audio player button: next track.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "audioPlayerOrder" : {
+      "comment" : "Audio player button cycling the play order. Its value is one of the audioPlayerOrder… strings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Order"
+          }
+        }
+      }
+    },
+    "audioPlayerOrderNormal" : {
+      "comment" : "Audio player play order: Next goes to the older audio message, as in Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        }
+      }
+    },
+    "audioPlayerOrderReversed" : {
+      "comment" : "Audio player play order: Next goes to the newer audio message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reversed"
+          }
+        }
+      }
+    },
+    "audioPlayerOrderShuffle" : {
+      "comment" : "Audio player play order: random.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle"
+          }
+        }
+      }
+    },
+    "audioPlayerPause" : {
+      "comment" : "Audio player button: pause playback.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "audioPlayerPlay" : {
+      "comment" : "Audio player button: start playback.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play"
+          }
+        }
+      }
+    },
+    "audioPlayerPlaybackSpeed" : {
+      "comment" : "Audio player button cycling the speed (1x, 1.5x, 2x).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback Speed"
+          }
+        }
+      }
+    },
+    "audioPlayerPrevious" : {
+      "comment" : "Audio player button: previous track (or restart the current one).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous"
+          }
+        }
+      }
+    },
+    "audioPlayerProgress" : {
+      "comment" : "VoiceOver only: the audio player's progress bar.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback progress"
+          }
+        }
+      }
+    },
+    "audioPlayerProgressValue" : {
+      "comment" : "VoiceOver only: progress bar value. %1$@ is the elapsed time, %2$@ the track length, both like 1:12.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "audioPlayerProgressValueWithStatus" : {
+      "comment" : "VoiceOver only: progress bar value while loading or after an error. %1$@ is the status (e.g. \"Buffering 40%\"), %2$@ the elapsed time, %3$@ the track length.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ of %3$@"
+          }
+        }
+      }
+    },
+    "audioPlayerRepeat" : {
+      "comment" : "Audio player button cycling the repeat mode. Its value is one of the audioPlayerRepeat… strings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repeat"
+          }
+        }
+      }
+    },
+    "audioPlayerRepeatOff" : {
+      "comment" : "Audio player repeat mode: no repeat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      }
+    },
+    "audioPlayerRepeatPlaylist" : {
+      "comment" : "Audio player repeat mode: repeat the whole list of audio messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist"
+          }
+        }
+      }
+    },
+    "audioPlayerRepeatTrack" : {
+      "comment" : "Audio player repeat mode: repeat the current track.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Track"
+          }
+        }
+      }
+    },
+    "audioPlayerSkipBackward" : {
+      "comment" : "Audio player button: jump back 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Backward"
+          }
+        }
+      }
+    },
+    "audioPlayerSkipForward" : {
+      "comment" : "Audio player button: jump forward 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Forward"
+          }
+        }
+      }
+    },
+    "audioPlayerStatusBuffering" : {
+      "comment" : "Audio status while a streamed track waits for data. %lld is the percentage downloaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffering %lld%%"
+          }
+        }
+      }
+    },
+    "audioPlayerStatusDownloading" : {
+      "comment" : "Audio status while the whole file downloads before playing. %lld is the percentage downloaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading %lld%%"
+          }
+        }
+      }
+    },
+    "audioPlayerTitleAndPerformer" : {
+      "comment" : "VoiceOver only: the track in the audio player, as music apps show it. %1$@ is the track title, %2$@ the artist.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ — %2$@"
+          }
+        }
+      }
+    },
+    "audioUnknownTrack" : {
+      "comment" : "Name for an audio file with neither a title nor a file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown track"
+          }
+        }
+      }
+    },
+    "callCameraRequiredMessage" : {
+      "comment" : "Alert message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow camera access in Settings to start video calls."
+          }
+        }
+      }
+    },
+    "callCameraRequiredTitle" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera Access Required"
+          }
+        }
+      }
+    },
+    "callMicrophoneRequiredMessage" : {
+      "comment" : "Alert message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow microphone access in Settings to make calls."
+          }
+        }
+      }
+    },
+    "callMicrophoneRequiredTitle" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone Access Required"
+          }
+        }
+      }
+    },
+    "checklistComposerAddTask" : {
+      "comment" : "Checklist composer button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Task"
+          }
+        }
+      }
+    },
+    "checklistComposerNoMessageReturned" : {
+      "comment" : "Checklist composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram accepted the checklist but didn't return the sent message."
+          }
+        }
+      }
+    },
+    "checklistComposerRemoveTask" : {
+      "comment" : "Checklist composer button. %lld is the task's number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove task %lld"
+          }
+        }
+      }
+    },
+    "checklistComposerSending" : {
+      "comment" : "Checklist composer: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending checklist"
+          }
+        }
+      }
+    },
+    "checklistComposerTaskField" : {
+      "comment" : "Checklist composer: placeholder of a task field. %lld is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task %lld"
+          }
+        }
+      }
+    },
+    "checklistComposerTaskRequired" : {
+      "comment" : "Checklist composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter at least one task."
+          }
+        }
+      }
+    },
+    "checklistComposerTasksSection" : {
+      "comment" : "Checklist composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks"
+          }
+        }
+      }
+    },
+    "checklistComposerTaskTooLong" : {
+      "comment" : "Checklist composer error. %1$lld is the task's number, %2$lld the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task %1$lld can have at most %2$lld characters."
+          }
+        }
+      }
+    },
+    "checklistComposerTitle" : {
+      "comment" : "Checklist composer title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Checklist"
+          }
+        }
+      }
+    },
+    "checklistComposerTitleField" : {
+      "comment" : "Checklist composer: placeholder of the title field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
+    "checklistComposerTitleRequired" : {
+      "comment" : "Checklist composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a title."
+          }
+        }
+      }
+    },
+    "checklistComposerTitleSection" : {
+      "comment" : "Checklist composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Title"
+          }
+        }
+      }
+    },
+    "checklistComposerTitleTooLong" : {
+      "comment" : "Checklist composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The title can have at most %lld characters."
+          }
+        }
+      }
+    },
+    "checklistComposerTooManyTasks" : {
+      "comment" : "Checklist composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A checklist can have at most %lld tasks."
+          }
+        }
+      }
+    },
+    "checklistProgress" : {
+      "comment" : "Checklist: how many tasks are done, e.g. \"2 of 5 done\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld done"
+          }
+        }
+      }
+    },
+    "checklistTaskChecked" : {
+      "comment" : "VoiceOver: value of a checklist task that's done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked"
+          }
+        }
+      }
+    },
+    "checklistTaskDone" : {
+      "comment" : "VoiceOver: a checklist task is done. Lower case: read after the task.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "done"
+          }
+        }
+      }
+    },
+    "checklistTaskNotChecked" : {
+      "comment" : "VoiceOver: value of a checklist task that isn't done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked"
+          }
+        }
+      }
+    },
+    "checklistTaskNotDone" : {
+      "comment" : "VoiceOver: a checklist task isn't done yet. Lower case: read after the task.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not done"
+          }
+        }
+      }
+    },
+    "checklistTasksList" : {
+      "comment" : "Checklist description: %@ is the list of tasks, separated by semicolons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasks: %@"
+          }
+        }
+      }
+    },
+    "checklistTaskWithState" : {
+      "comment" : "Checklist description: %1$@ is the task, %2$@ is \"done\" or \"not done\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "checklistUpdateFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task couldn't be updated: %@"
+          }
+        }
+      }
+    },
+    "commentsCount" : {
+      "comment" : "Title of a channel post's comments screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Comment"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Comments"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "commentsTitle" : {
+      "comment" : "Title of a channel post's comments screen when there are none yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comments"
+          }
+        }
+      }
+    },
+    "commonCancel" : {
+      "comment" : "Button that cancels an action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        }
+      }
+    },
+    "commonChecked" : {
+      "comment" : "VoiceOver value: the option is selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checked"
+          }
+        }
+      }
+    },
+    "commonDismiss" : {
+      "comment" : "Button that closes a menu or alert without doing anything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "commonDone" : {
+      "comment" : "Button that closes a sheet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "commonNotChecked" : {
+      "comment" : "VoiceOver value: the option isn't selected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not checked"
+          }
+        }
+      }
+    },
+    "commonOK" : {
+      "comment" : "Button that dismisses an alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "commonOpenSettings" : {
+      "comment" : "Button that opens the app's page in the system Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "commonSend" : {
+      "comment" : "Button that sends what was composed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "commonTryAgain" : {
+      "comment" : "Button that retries a failed action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        }
+      }
+    },
+    "commonUnknown" : {
+      "comment" : "Name shown when a sender's name couldn't be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "contactActionAddToContacts" : {
+      "comment" : "Action on a shared contact.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Contacts"
+          }
+        }
+      }
+    },
+    "contactActionMessage" : {
+      "comment" : "Action on a shared contact who uses Telegram: open a chat with them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
+    "contactAdded" : {
+      "comment" : "VoiceOver announcement after adding a contact.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added to Contacts"
+          }
+        }
+      }
+    },
+    "contactAddFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact couldn't be added: %@"
+          }
+        }
+      }
+    },
+    "contactDetails" : {
+      "comment" : "Contact message details: %1$@ is the name, %2$@ the phone number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "contactNoTelegramAccount" : {
+      "comment" : "Error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Telegram account was found for this phone number."
+          }
+        }
+      }
+    },
+    "contentTypeAlbum" : {
+      "comment" : "A group of photos/videos sent together. %lld is how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Album with %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Album with %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentTypeAlbumFrom" : {
+      "comment" : "VoiceOver: an album of photos/videos someone sent in a group. %1$@ is their name, then the item count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album from %1$@ with %#@items@"
+          },
+          "substitutions" : {
+            "items" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg item"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg items"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentTypeAlbumNoCount" : {
+      "comment" : "Chat list: last message is an album of photos/videos (item count unknown).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Album"
+          }
+        }
+      }
+    },
+    "contentTypeAlbumOwn" : {
+      "comment" : "VoiceOver: an album of photos/videos you sent. %lld is how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your album with %lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your album with %lld items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "contentTypeAudioMessage" : {
+      "comment" : "Type of a message (audio message), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio message"
+          }
+        }
+      }
+    },
+    "contentTypeAudioMessageFrom" : {
+      "comment" : "VoiceOver: type of a message (audio message) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio message from %@"
+          }
+        }
+      }
+    },
+    "contentTypeAudioMessageOwn" : {
+      "comment" : "VoiceOver: type of a message (audio message) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your audio message"
+          }
+        }
+      }
+    },
+    "contentTypeChecklist" : {
+      "comment" : "Type of a message (checklist), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist"
+          }
+        }
+      }
+    },
+    "contentTypeChecklistFrom" : {
+      "comment" : "VoiceOver: type of a message (checklist) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checklist from %@"
+          }
+        }
+      }
+    },
+    "contentTypeChecklistOwn" : {
+      "comment" : "VoiceOver: type of a message (checklist) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your checklist"
+          }
+        }
+      }
+    },
+    "contentTypeContact" : {
+      "comment" : "Type of a message (contact), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact"
+          }
+        }
+      }
+    },
+    "contentTypeContactFrom" : {
+      "comment" : "VoiceOver: type of a message (contact) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contact from %@"
+          }
+        }
+      }
+    },
+    "contentTypeContactOwn" : {
+      "comment" : "VoiceOver: type of a message (contact) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your contact"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVideoMessage" : {
+      "comment" : "A view-once round video message that has been played and is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message expired"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVideoMessageFrom" : {
+      "comment" : "VoiceOver: someone's view-once round video message (in a group) that has been played and is gone. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message from %@ expired"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVideoMessageOwn" : {
+      "comment" : "VoiceOver: your view-once round video message that has been played and is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your video message expired"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVoiceMessage" : {
+      "comment" : "A view-once voice message that has been played and is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice message expired"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVoiceMessageFrom" : {
+      "comment" : "VoiceOver: someone's view-once voice message (in a group) that has been played and is gone. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice message from %@ expired"
+          }
+        }
+      }
+    },
+    "contentTypeExpiredVoiceMessageOwn" : {
+      "comment" : "VoiceOver: your view-once voice message that has been played and is gone.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your voice message expired"
+          }
+        }
+      }
+    },
+    "contentTypeFile" : {
+      "comment" : "Type of a message (file), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File"
+          }
+        }
+      }
+    },
+    "contentTypeFileFrom" : {
+      "comment" : "VoiceOver: type of a message (file) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File from %@"
+          }
+        }
+      }
+    },
+    "contentTypeFileOwn" : {
+      "comment" : "VoiceOver: type of a message (file) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your file"
+          }
+        }
+      }
+    },
+    "contentTypeGif" : {
+      "comment" : "Type of a message (GIF), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GIF"
+          }
+        }
+      }
+    },
+    "contentTypeGifFrom" : {
+      "comment" : "VoiceOver: type of a message (GIF) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GIF from %@"
+          }
+        }
+      }
+    },
+    "contentTypeGifOwn" : {
+      "comment" : "VoiceOver: type of a message (GIF) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your GIF"
+          }
+        }
+      }
+    },
+    "contentTypeLiveLocation" : {
+      "comment" : "Type of a message (live location), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Location"
+          }
+        }
+      }
+    },
+    "contentTypeLiveLocationFrom" : {
+      "comment" : "VoiceOver: type of a message (live location) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live Location from %@"
+          }
+        }
+      }
+    },
+    "contentTypeLiveLocationOwn" : {
+      "comment" : "VoiceOver: type of a message (live location) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your live location"
+          }
+        }
+      }
+    },
+    "contentTypeLocation" : {
+      "comment" : "Type of a message (location), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
+    "contentTypeLocationFrom" : {
+      "comment" : "VoiceOver: type of a message (location) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location from %@"
+          }
+        }
+      }
+    },
+    "contentTypeLocationOwn" : {
+      "comment" : "VoiceOver: type of a message (location) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your location"
+          }
+        }
+      }
+    },
+    "contentTypePhoto" : {
+      "comment" : "Type of a message (photo), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        }
+      }
+    },
+    "contentTypePhotoFrom" : {
+      "comment" : "VoiceOver: type of a message (photo) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo from %@"
+          }
+        }
+      }
+    },
+    "contentTypePhotoOwn" : {
+      "comment" : "VoiceOver: type of a message (photo) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your photo"
+          }
+        }
+      }
+    },
+    "contentTypePoll" : {
+      "comment" : "Type of a message (poll), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll"
+          }
+        }
+      }
+    },
+    "contentTypePollFrom" : {
+      "comment" : "VoiceOver: type of a message (poll) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll from %@"
+          }
+        }
+      }
+    },
+    "contentTypePollOwn" : {
+      "comment" : "VoiceOver: type of a message (poll) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your poll"
+          }
+        }
+      }
+    },
+    "contentTypeQuiz" : {
+      "comment" : "Type of a message (quiz), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiz"
+          }
+        }
+      }
+    },
+    "contentTypeQuizFrom" : {
+      "comment" : "VoiceOver: type of a message (quiz) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiz from %@"
+          }
+        }
+      }
+    },
+    "contentTypeQuizOwn" : {
+      "comment" : "VoiceOver: type of a message (quiz) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your quiz"
+          }
+        }
+      }
+    },
+    "contentTypeSticker" : {
+      "comment" : "Type of a message (sticker), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker"
+          }
+        }
+      }
+    },
+    "contentTypeStickerFrom" : {
+      "comment" : "VoiceOver: type of a message (sticker) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker from %@"
+          }
+        }
+      }
+    },
+    "contentTypeStickerOwn" : {
+      "comment" : "VoiceOver: type of a message (sticker) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sticker"
+          }
+        }
+      }
+    },
+    "contentTypeVideo" : {
+      "comment" : "Type of a message (video), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        }
+      }
+    },
+    "contentTypeVideoFrom" : {
+      "comment" : "VoiceOver: type of a message (video) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video from %@"
+          }
+        }
+      }
+    },
+    "contentTypeVideoMessage" : {
+      "comment" : "Type of a message (video message), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message"
+          }
+        }
+      }
+    },
+    "contentTypeVideoMessageFrom" : {
+      "comment" : "VoiceOver: type of a message (video message) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message from %@"
+          }
+        }
+      }
+    },
+    "contentTypeVideoMessageOwn" : {
+      "comment" : "VoiceOver: type of a message (video message) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your video message"
+          }
+        }
+      }
+    },
+    "contentTypeVideoOwn" : {
+      "comment" : "VoiceOver: type of a message (video) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your video"
+          }
+        }
+      }
+    },
+    "contentTypeVoiceMessage" : {
+      "comment" : "Type of a message (voice message), used at the start of message descriptions in the chat list, replies and VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice message"
+          }
+        }
+      }
+    },
+    "contentTypeVoiceMessageFrom" : {
+      "comment" : "VoiceOver: type of a message (voice message) someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice message from %@"
+          }
+        }
+      }
+    },
+    "contentTypeVoiceMessageOwn" : {
+      "comment" : "VoiceOver: type of a message (voice message) you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your voice message"
+          }
+        }
+      }
+    },
+    "contentVideoWithDuration" : {
+      "comment" : "VoiceOver: a video in a message. %@ is its length like 1:05.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video, duration %@"
+          }
+        }
+      }
+    },
+    "contentWithDetail" : {
+      "comment" : "A message type followed by its details or caption, e.g. \"Photo: Sunset at the beach\". %1$@ is the type, %2$@ the details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "dateDayAtTime" : {
+      "comment" : "Recent Calls: an older call. %1$@ is the date (5 Dec), %2$@ the time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "dateToday" : {
+      "comment" : "Day heading in a chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        }
+      }
+    },
+    "dateWeekdayAtTime" : {
+      "comment" : "Recent Calls: a call this week. %1$@ is the short weekday (Mon), %2$@ the time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@"
+          }
+        }
+      }
+    },
+    "dateYesterday" : {
+      "comment" : "Day heading in a chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        }
+      }
+    },
+    "dateYesterdayAtTime" : {
+      "comment" : "Recent Calls: a call yesterday. %@ is the time, like 14:05.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday %@"
+          }
+        }
+      }
+    },
+    "documentLabel" : {
+      "comment" : "VoiceOver: a file in a message. %@ is the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document %@"
+          }
+        }
+      }
+    },
+    "documentLabelWithSize" : {
+      "comment" : "VoiceOver: a file in a message. %1$@ is the file name, %2$@ its size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "documentPreparingPreview" : {
+      "comment" : "Shown under a file while it's being prepared for Quick Look.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing preview…"
+          }
+        }
+      }
+    },
+    "documentPreviewFailed" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document couldn't be previewed"
+          }
+        }
+      }
+    },
+    "effectName" : {
+      "comment" : "A message effect. %@ is its emoji.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Effect"
+          }
+        }
+      }
+    },
+    "effectNamePremium" : {
+      "comment" : "A message effect that needs Telegram Premium. %@ is its emoji.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Effect, Premium"
+          }
+        }
+      }
+    },
+    "effectsLoading" : {
+      "comment" : "Message effect picker: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading Effects"
+          }
+        }
+      }
+    },
+    "effectsNone" : {
+      "comment" : "Message effect picker: nothing available.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Message Effects"
+          }
+        }
+      }
+    },
+    "effectsNoneMessage" : {
+      "comment" : "Message effect picker: explanation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram did not provide any effects for this account."
+          }
+        }
+      }
+    },
+    "effectsTitle" : {
+      "comment" : "Message effect picker title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message Effect"
+          }
+        }
+      }
+    },
+    "fileDownloadFailed" : {
+      "comment" : "Error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File couldn't be downloaded."
+          }
+        }
+      }
+    },
+    "fileDownloading" : {
+      "comment" : "A file is downloading (size not known yet).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading"
+          }
+        }
+      }
+    },
+    "fileDownloadingProgress" : {
+      "comment" : "A file is downloading. %1$@ is how much has been downloaded, %2$@ the total size (e.g. 2 MB), %3$lld the percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading %1$@ of %2$@, %3$lld percent"
+          }
+        }
+      }
+    },
+    "fileDownloadPaused" : {
+      "comment" : "Mac: a file's download is paused.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download paused"
+          }
+        }
+      }
+    },
+    "fileNameWithSize" : {
+      "comment" : "VoiceOver: a file and its size. %1$@ is the file name, %2$@ the size.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "filePreviewFailed" : {
+      "comment" : "Error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File couldn't be previewed: %@"
+          }
+        }
+      }
+    },
+    "fileSaveFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File couldn't be saved: %@"
+          }
+        }
+      }
+    },
+    "fileStatusWithName" : {
+      "comment" : "VoiceOver: a file's download status and name. %1$@ is the status, %2$@ the file name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "forwardButton" : {
+      "comment" : "Button that forwards the message to the chosen chats.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward"
+          }
+        }
+      }
+    },
+    "forwardedFromHeader" : {
+      "comment" : "Small header above a forwarded message's original sender.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarded from"
+          }
+        }
+      }
+    },
+    "forwardSearchPrompt" : {
+      "comment" : "Search field placeholder when choosing where to forward.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search chats"
+          }
+        }
+      }
+    },
+    "forwardTitle" : {
+      "comment" : "Title of the screen for choosing where to forward a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward to…"
+          }
+        }
+      }
+    },
+    "gifFavouritesFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favourites couldn't be updated: %@"
+          }
+        }
+      }
+    },
+    "gifSaveFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GIF couldn't be saved: %@"
+          }
+        }
+      }
+    },
+    "groupCallOpenFailedMessage" : {
+      "comment" : "Alert message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This group call is no longer available, or another call is already active."
+          }
+        }
+      }
+    },
+    "groupCallOpenFailedTitle" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Open Group Call"
+          }
+        }
+      }
+    },
+    "linkFallbackSiteName" : {
+      "comment" : "Name for a link preview with no site name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        }
+      }
+    },
+    "linkPreview" : {
+      "comment" : "VoiceOver: start of a link preview's description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link preview"
+          }
+        }
+      }
+    },
+    "linkPreviewAction" : {
+      "comment" : "VoiceOver action that opens a link preview. %@ is its title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link preview: %@"
+          }
+        }
+      }
+    },
+    "locationComposerFindingNearby" : {
+      "comment" : "Location picker: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding nearby places…"
+          }
+        }
+      }
+    },
+    "locationComposerLive15Minutes" : {
+      "comment" : "Live location duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For 15 Minutes"
+          }
+        }
+      }
+    },
+    "locationComposerLive1Hour" : {
+      "comment" : "Live location duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For 1 Hour"
+          }
+        }
+      }
+    },
+    "locationComposerLive8Hours" : {
+      "comment" : "Live location duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For 8 Hours"
+          }
+        }
+      }
+    },
+    "locationComposerLiveUntilOff" : {
+      "comment" : "Live location duration option: no time limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until I Turn It Off"
+          }
+        }
+      }
+    },
+    "locationComposerLocationRequired" : {
+      "comment" : "Location picker error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't determine your location yet."
+          }
+        }
+      }
+    },
+    "locationComposerMap" : {
+      "comment" : "VoiceOver: the map in the location picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map. Pan to choose a location to send."
+          }
+        }
+      }
+    },
+    "locationComposerNearbyPlaces" : {
+      "comment" : "Location picker section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nearby Places"
+          }
+        }
+      }
+    },
+    "locationComposerNoMessageReturned" : {
+      "comment" : "Location picker error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram accepted the location but didn't return the sent message."
+          }
+        }
+      }
+    },
+    "locationComposerNoPlaces" : {
+      "comment" : "Location picker: no search results.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No places found"
+          }
+        }
+      }
+    },
+    "locationComposerPanHint" : {
+      "comment" : "Location picker instructions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pan the map above to choose a location"
+          }
+        }
+      }
+    },
+    "locationComposerSearching" : {
+      "comment" : "Location picker: progress message while searching.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        }
+      }
+    },
+    "locationComposerSearchPrompt" : {
+      "comment" : "Location picker: search field placeholder.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a place"
+          }
+        }
+      }
+    },
+    "locationComposerSearchResults" : {
+      "comment" : "Location picker section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Results"
+          }
+        }
+      }
+    },
+    "locationComposerSelected" : {
+      "comment" : "Location picker: the point chosen on the map (no place name).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selected Location"
+          }
+        }
+      }
+    },
+    "locationComposerSelecting" : {
+      "comment" : "Location picker: looking up the chosen point.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selecting…"
+          }
+        }
+      }
+    },
+    "locationComposerSending" : {
+      "comment" : "Location picker: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending location"
+          }
+        }
+      }
+    },
+    "locationComposerTitle" : {
+      "comment" : "Location picker title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Location"
+          }
+        }
+      }
+    },
+    "locationComposerUnnamedPlace" : {
+      "comment" : "Location picker: a place with no name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unnamed Place"
+          }
+        }
+      }
+    },
+    "locationComposerUseCurrent" : {
+      "comment" : "Location picker button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use My Current Location"
+          }
+        }
+      }
+    },
+    "locationSharingUntilStopped" : {
+      "comment" : "Live location message: it's shared with no time limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sharing until you stop"
+          }
+        }
+      }
+    },
+    "locationStopSharing" : {
+      "comment" : "Button on your live location message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop Sharing"
+          }
+        }
+      }
+    },
+    "locationStopSharingLabel" : {
+      "comment" : "VoiceOver: the Stop Sharing button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sharing live location"
+          }
+        }
+      }
+    },
+    "locationVenueDetails" : {
+      "comment" : "Location message details: %1$@ is the place's name, %2$@ its address.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "messageActionAddComment" : {
+      "comment" : "Message action on a channel post without comments yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Comment"
+          }
+        }
+      }
+    },
+    "messageActionCopy" : {
+      "comment" : "Message action: copy the text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "messageActionDelete" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "messageActionEdit" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "messageActionEditSticker" : {
+      "comment" : "Message action on a sticker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Sticker"
+          }
+        }
+      }
+    },
+    "messageActionForward" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forward"
+          }
+        }
+      }
+    },
+    "messageActionOpenInMaps" : {
+      "comment" : "Mac message action on a location.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open in Maps"
+          }
+        }
+      }
+    },
+    "messageActionOpenLink" : {
+      "comment" : "Mac action that opens a link in a message. %@ is the link text or preview title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@"
+          }
+        }
+      }
+    },
+    "messageActionOpenPhoto" : {
+      "comment" : "Mac message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Photo"
+          }
+        }
+      }
+    },
+    "messageActionPin" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin"
+          }
+        }
+      }
+    },
+    "messageActionPlayGif" : {
+      "comment" : "Mac message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play GIF"
+          }
+        }
+      }
+    },
+    "messageActionPlayVideo" : {
+      "comment" : "Mac message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Video"
+          }
+        }
+      }
+    },
+    "messageActionPlayVideoMessage" : {
+      "comment" : "Mac message action on a round video message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play Video Message"
+          }
+        }
+      }
+    },
+    "messageActionReact" : {
+      "comment" : "Message action: add a reaction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "React"
+          }
+        }
+      }
+    },
+    "messageActionReply" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reply"
+          }
+        }
+      }
+    },
+    "messageActionReport" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report"
+          }
+        }
+      }
+    },
+    "messageActionSaveAs" : {
+      "comment" : "Mac message action on a file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save As…"
+          }
+        }
+      }
+    },
+    "messageActionSaveToFiles" : {
+      "comment" : "Message action on a file or audio file.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to Files"
+          }
+        }
+      }
+    },
+    "messageActionSaveToGifs" : {
+      "comment" : "Message action on a GIF.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save to GIFs"
+          }
+        }
+      }
+    },
+    "messageActionShowOriginal" : {
+      "comment" : "Message action: undo the translation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Original"
+          }
+        }
+      }
+    },
+    "messageActionTranslate" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translate"
+          }
+        }
+      }
+    },
+    "messageActionUnpin" : {
+      "comment" : "Message action.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unpin"
+          }
+        }
+      }
+    },
+    "messageActionViewComments" : {
+      "comment" : "Message action on a channel post with comments.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Comments"
+          }
+        }
+      }
+    },
+    "messageActionViewStickerPack" : {
+      "comment" : "Message action on a sticker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Sticker Pack"
+          }
+        }
+      }
+    },
+    "messageAlbumItem" : {
+      "comment" : "Mac VoiceOver: one photo or video in an album. %1$lld is its position, %2$lld the album size, %3$@ the item's description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item %1$lld of %2$lld, %3$@"
+          }
+        }
+      }
+    },
+    "messageCall" : {
+      "comment" : "A call shown as a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Call"
+          }
+        }
+      }
+    },
+    "messageCommentsErrorTitle" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Open Comments"
+          }
+        }
+      }
+    },
+    "messageCommentsLoadFailed" : {
+      "comment" : "Alert message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't load this discussion."
+          }
+        }
+      }
+    },
+    "messageDeleteForEveryone" : {
+      "comment" : "Alert button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete for everyone"
+          }
+        }
+      }
+    },
+    "messageDeleteForMe" : {
+      "comment" : "Alert button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete only for me"
+          }
+        }
+      }
+    },
+    "messageDeleteTitle" : {
+      "comment" : "Alert title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete message?"
+          }
+        }
+      }
+    },
+    "messageEdited" : {
+      "comment" : "VoiceOver: the message was edited.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edited"
+          }
+        }
+      }
+    },
+    "messageForwardedFrom" : {
+      "comment" : "VoiceOver: a forwarded message. %1$@ is where it came from, %2$@ the rest of the message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarded from %1$@. %2$@"
+          }
+        }
+      }
+    },
+    "messageForwardedFromName" : {
+      "comment" : "Mac: header and VoiceOver for a forwarded message. %@ is where it came from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarded from %@"
+          }
+        }
+      }
+    },
+    "messageFrom" : {
+      "comment" : "VoiceOver: start of a message someone sent in a group. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message from %@"
+          }
+        }
+      }
+    },
+    "messageFromSomeone" : {
+      "comment" : "VoiceOver: start of a message in a private chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
+    "messageFullTextTitle" : {
+      "comment" : "Title of the screen showing a long message in full.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
+    "messageGeneric" : {
+      "comment" : "Fallback name for a message of unknown type.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Message"
+          }
+        }
+      }
+    },
+    "messageGoTo" : {
+      "comment" : "VoiceOver action on a forwarded message: open the original. %@ is where it was forwarded from.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to %@"
+          }
+        }
+      }
+    },
+    "messageGoToQuotedMessage" : {
+      "comment" : "VoiceOver action: scroll to the message being replied to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Quoted Message"
+          }
+        }
+      }
+    },
+    "messageGoToRepliedMessage" : {
+      "comment" : "Mac: action that scrolls to the message being replied to.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go to Replied Message"
+          }
+        }
+      }
+    },
+    "messageGroupCall" : {
+      "comment" : "A group call shown as a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Call"
+          }
+        }
+      }
+    },
+    "messageGroupCallDeclined" : {
+      "comment" : "A declined group call shown as a message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Declined Group Call"
+          }
+        }
+      }
+    },
+    "messageLinkWithDestination" : {
+      "comment" : "VoiceOver action for a link whose text differs from where it goes. %1$@ is the link text, %2$@ the real website.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "messageLinkWithPreview" : {
+      "comment" : "VoiceOver action for a link that has a preview card. %1$@ is the link, %2$@ the preview's title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "messageMetadataEdited" : {
+      "comment" : "Small label in the message bubble next to the time. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "edited"
+          }
+        }
+      }
+    },
+    "messagePlaybackSpeed" : {
+      "comment" : "Button on a voice message cycling the speed (1x, 1.5x, 2x).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playback Speed"
+          }
+        }
+      }
+    },
+    "messagePlayed" : {
+      "comment" : "VoiceOver: how much of a voice or audio message has been played. %@ is a duration like \"12 seconds\". Lower case: read after other details.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "played %@"
+          }
+        }
+      }
+    },
+    "messageQuotedMessage" : {
+      "comment" : "VoiceOver: the text of the message being replied to. %@ is an excerpt.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quoted message: %@"
+          }
+        }
+      }
+    },
+    "messageReactions" : {
+      "comment" : "VoiceOver: the message's reactions (fallback when they can't be described).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions"
+          }
+        }
+      }
+    },
+    "messageReplyingTo" : {
+      "comment" : "VoiceOver: the message replies to someone. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replying to %@"
+          }
+        }
+      }
+    },
+    "messageReplyingToMessage" : {
+      "comment" : "VoiceOver: the message replies to a message whose sender is unknown.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replying to message"
+          }
+        }
+      }
+    },
+    "messageReportTitle" : {
+      "comment" : "Report screen title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report Message"
+          }
+        }
+      }
+    },
+    "messageSenderAndContent" : {
+      "comment" : "VoiceOver: a message in a group read with its sender. %1$@ is the sender's name, %2$@ the message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        }
+      }
+    },
+    "messageSenderYou" : {
+      "comment" : "Mac VoiceOver: a message you sent, read before its content.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        }
+      }
+    },
+    "messageShowMore" : {
+      "comment" : "Button under a long message that opens its full text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show more"
+          }
+        }
+      }
+    },
+    "messageSkipBackward" : {
+      "comment" : "VoiceOver action on a voice or audio message: jump back 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Backward"
+          }
+        }
+      }
+    },
+    "messageSkipForward" : {
+      "comment" : "VoiceOver action on a voice or audio message: jump forward 5 seconds.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip Forward"
+          }
+        }
+      }
+    },
+    "messageStateBuffering" : {
+      "comment" : "VoiceOver: the message's audio is waiting for data.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffering"
+          }
+        }
+      }
+    },
+    "messageStateDownloading" : {
+      "comment" : "VoiceOver: the message's file is downloading.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloading"
+          }
+        }
+      }
+    },
+    "messageStatePlaying" : {
+      "comment" : "VoiceOver: the message's audio or video is playing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playing"
+          }
+        }
+      }
+    },
+    "messageStatePrefix" : {
+      "comment" : "VoiceOver: a message read with its current state first. %1$@ is the state (Playing, Downloading…), %2$@ the rest of the message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@"
+          }
+        }
+      }
+    },
+    "messageStatePreparingPreview" : {
+      "comment" : "VoiceOver: the message's file is being prepared for Quick Look.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing preview"
+          }
+        }
+      }
+    },
+    "messageStatusFailed" : {
+      "comment" : "VoiceOver: delivery status of your message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failed to send"
+          }
+        }
+      }
+    },
+    "messageStatusSeen" : {
+      "comment" : "VoiceOver: delivery status of your message (read by the recipient).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seen"
+          }
+        }
+      }
+    },
+    "messageStatusSending" : {
+      "comment" : "VoiceOver: delivery status of your message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending"
+          }
+        }
+      }
+    },
+    "messageStatusSent" : {
+      "comment" : "VoiceOver: delivery status of your message (not read yet).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sent"
+          }
+        }
+      }
+    },
+    "messageStickerSend" : {
+      "comment" : "Sticker editor button that sends the edited sticker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send"
+          }
+        }
+      }
+    },
+    "messageTranslated" : {
+      "comment" : "The message is shown translated.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Translated"
+          }
+        }
+      }
+    },
+    "messageUnknownSender" : {
+      "comment" : "Mac VoiceOver: a message whose sender couldn't be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown sender"
+          }
+        }
+      }
+    },
+    "messageUnsupported" : {
+      "comment" : "A message type this app can't show yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsupported message"
+          }
+        }
+      }
+    },
+    "messageViewCount" : {
+      "comment" : "How many times a channel post was viewed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld view"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld views"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "messageYours" : {
+      "comment" : "VoiceOver: start of a message you sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your message"
+          }
+        }
+      }
+    },
+    "playbackSpeedValue" : {
+      "comment" : "Playback speed, like 1x or 1.5x. %@ is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@x"
+          }
+        }
+      }
+    },
+    "pollClosed" : {
+      "comment" : "Poll description: the poll no longer accepts votes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        }
+      }
+    },
+    "pollComposerAddOption" : {
+      "comment" : "Poll composer button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Option"
+          }
+        }
+      }
+    },
+    "pollComposerAnonymous" : {
+      "comment" : "Poll composer toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anonymous Voting"
+          }
+        }
+      }
+    },
+    "pollComposerCorrectAnswerRequired" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select the correct answer for the quiz."
+          }
+        }
+      }
+    },
+    "pollComposerDescriptionField" : {
+      "comment" : "Poll composer: placeholder of the description field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        }
+      }
+    },
+    "pollComposerDescriptionSection" : {
+      "comment" : "Poll composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional Description"
+          }
+        }
+      }
+    },
+    "pollComposerDescriptionTooLong" : {
+      "comment" : "Poll composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The description can have at most %lld characters."
+          }
+        }
+      }
+    },
+    "pollComposerExplanationField" : {
+      "comment" : "Quiz composer: placeholder of the explanation field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation shown after answering"
+          }
+        }
+      }
+    },
+    "pollComposerExplanationSection" : {
+      "comment" : "Quiz composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional Quiz Explanation"
+          }
+        }
+      }
+    },
+    "pollComposerExplanationTooLong" : {
+      "comment" : "Poll composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The quiz explanation can have at most %lld characters."
+          }
+        }
+      }
+    },
+    "pollComposerExplanationTooManyLines" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The quiz explanation can contain at most two line breaks."
+          }
+        }
+      }
+    },
+    "pollComposerMarkOptionCorrect" : {
+      "comment" : "Quiz composer: button that marks this answer as the correct one. %lld is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark option %lld as correct"
+          }
+        }
+      }
+    },
+    "pollComposerMultipleAnswers" : {
+      "comment" : "Poll composer toggle.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Multiple Answers"
+          }
+        }
+      }
+    },
+    "pollComposerNoMessageReturned" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram accepted the poll but didn't return the sent message."
+          }
+        }
+      }
+    },
+    "pollComposerNotAllowed" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have permission to send polls in this chat."
+          }
+        }
+      }
+    },
+    "pollComposerOptionField" : {
+      "comment" : "Poll composer: placeholder of an answer field. %lld is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option %lld"
+          }
+        }
+      }
+    },
+    "pollComposerOptionIsCorrect" : {
+      "comment" : "Quiz composer: button showing this answer is marked as the correct one. %lld is its number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option %lld is correct"
+          }
+        }
+      }
+    },
+    "pollComposerOptionsSection" : {
+      "comment" : "Poll composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer Options"
+          }
+        }
+      }
+    },
+    "pollComposerOptionTooLong" : {
+      "comment" : "Poll composer error. %1$lld is the option's number, %2$lld the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Option %1$lld can have at most %2$lld characters."
+          }
+        }
+      }
+    },
+    "pollComposerQuestionField" : {
+      "comment" : "Poll composer: placeholder of the question field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question"
+          }
+        }
+      }
+    },
+    "pollComposerQuestionRequired" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a question."
+          }
+        }
+      }
+    },
+    "pollComposerQuestionSection" : {
+      "comment" : "Poll composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Question"
+          }
+        }
+      }
+    },
+    "pollComposerQuestionTooLong" : {
+      "comment" : "Poll composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The question can have at most %lld characters."
+          }
+        }
+      }
+    },
+    "pollComposerRemoveOption" : {
+      "comment" : "Poll composer button. %lld is the answer's number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove option %lld"
+          }
+        }
+      }
+    },
+    "pollComposerRevoting" : {
+      "comment" : "Poll composer toggle: voters can change their answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Revoting"
+          }
+        }
+      }
+    },
+    "pollComposerSending" : {
+      "comment" : "Poll composer: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending poll"
+          }
+        }
+      }
+    },
+    "pollComposerSettingsSection" : {
+      "comment" : "Poll composer section title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "pollComposerShuffle" : {
+      "comment" : "Poll composer toggle: answers appear in random order.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shuffle Options"
+          }
+        }
+      }
+    },
+    "pollComposerTitlePoll" : {
+      "comment" : "Poll composer title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Poll"
+          }
+        }
+      }
+    },
+    "pollComposerTitleQuiz" : {
+      "comment" : "Quiz composer title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Quiz"
+          }
+        }
+      }
+    },
+    "pollComposerTooManyOptions" : {
+      "comment" : "Poll composer error. %lld is the limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A poll can have at most %lld answer options."
+          }
+        }
+      }
+    },
+    "pollComposerTwoOptionsRequired" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter at least two answer options."
+          }
+        }
+      }
+    },
+    "pollComposerType" : {
+      "comment" : "Poll composer: picker between Poll and Quiz.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type"
+          }
+        }
+      }
+    },
+    "pollComposerTypePoll" : {
+      "comment" : "Poll composer: type picker value.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll"
+          }
+        }
+      }
+    },
+    "pollComposerTypeQuiz" : {
+      "comment" : "Poll composer: type picker value (one correct answer).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiz"
+          }
+        }
+      }
+    },
+    "pollComposerUnsupportedChat" : {
+      "comment" : "Poll composer error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polls can be sent only to groups, channels, bots, or Saved Messages."
+          }
+        }
+      }
+    },
+    "pollCorrectAnswer" : {
+      "comment" : "Quiz: marks the right answer.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct answer"
+          }
+        }
+      }
+    },
+    "pollExplanation" : {
+      "comment" : "Quiz: the explanation shown after answering. %@ is the explanation text.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Explanation: %@"
+          }
+        }
+      }
+    },
+    "pollIncorrectAnswer" : {
+      "comment" : "Quiz: marks a wrong answer you picked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incorrect answer"
+          }
+        }
+      }
+    },
+    "pollLoadingVotes" : {
+      "comment" : "Poll Votes screen: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading votes"
+          }
+        }
+      }
+    },
+    "pollLoadMoreVotes" : {
+      "comment" : "Poll Votes screen button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load More Votes"
+          }
+        }
+      }
+    },
+    "pollNoVotesYet" : {
+      "comment" : "Poll Votes screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No votes yet"
+          }
+        }
+      }
+    },
+    "pollOptionNotTicked" : {
+      "comment" : "VoiceOver: a poll answer you didn't pick.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not ticked"
+          }
+        }
+      }
+    },
+    "pollOptionPercent" : {
+      "comment" : "VoiceOver: share of votes for a poll answer, e.g. \"40 percent\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld percent"
+          }
+        }
+      }
+    },
+    "pollOptionsList" : {
+      "comment" : "Poll description: %@ is the list of answers, separated by semicolons.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options: %@"
+          }
+        }
+      }
+    },
+    "pollOptionTicked" : {
+      "comment" : "VoiceOver: a poll answer you picked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticked"
+          }
+        }
+      }
+    },
+    "pollQualifierClosed" : {
+      "comment" : "VoiceOver: the poll no longer accepts votes. Lower case: read after \"Poll\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "closed"
+          }
+        }
+      }
+    },
+    "pollQualifierMultipleAnswers" : {
+      "comment" : "VoiceOver: the poll lets you pick several answers. Lower case: read after \"Poll\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "multiple answers allowed"
+          }
+        }
+      }
+    },
+    "pollRestrictionClosed" : {
+      "comment" : "Why you can't vote in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voting is closed"
+          }
+        }
+      }
+    },
+    "pollRestrictionCountry" : {
+      "comment" : "Why you can't vote in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voting isn't available in your country"
+          }
+        }
+      }
+    },
+    "pollRestrictionMembership" : {
+      "comment" : "Why you can't vote in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You must be a member of the chat for at least one day to vote"
+          }
+        }
+      }
+    },
+    "pollRestrictionOther" : {
+      "comment" : "Why you can't vote in a poll (other reason).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voting isn't available"
+          }
+        }
+      }
+    },
+    "pollRestrictionScheduled" : {
+      "comment" : "Why you can't vote in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voting will be available after the scheduled poll is sent"
+          }
+        }
+      }
+    },
+    "pollRestrictionUnsent" : {
+      "comment" : "Why you can't vote in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voting will be available after the poll is sent"
+          }
+        }
+      }
+    },
+    "pollSubmittingVote" : {
+      "comment" : "Progress message while your vote is sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submitting vote"
+          }
+        }
+      }
+    },
+    "pollTypeAnonymousPoll" : {
+      "comment" : "Poll type line for an anonymous poll. %@ is \"Poll\" or \"Quiz\" (plus qualifiers).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anonymous, %@"
+          }
+        }
+      }
+    },
+    "pollUnknownVoter" : {
+      "comment" : "Poll Votes screen: a voter whose name couldn't be loaded.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown voter"
+          }
+        }
+      }
+    },
+    "pollViewVotes" : {
+      "comment" : "Button on a non-anonymous poll: show who voted for what.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Votes"
+          }
+        }
+      }
+    },
+    "pollVoteCount" : {
+      "comment" : "Number of votes in a poll.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld vote"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld votes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pollVotedFor" : {
+      "comment" : "Poll Votes screen: what one person voted for. %@ is the answer(s).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voted for: %@"
+          }
+        }
+      }
+    },
+    "pollVoteFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vote failed: %@"
+          }
+        }
+      }
+    },
+    "pollVotesSectionPoll" : {
+      "comment" : "Poll Votes screen: section with the poll's question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll"
+          }
+        }
+      }
+    },
+    "pollVotesSectionVoters" : {
+      "comment" : "Poll Votes screen: section listing who voted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voters"
+          }
+        }
+      }
+    },
+    "pollVotesTitle" : {
+      "comment" : "Poll Votes screen title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poll Votes"
+          }
+        }
+      }
+    },
+    "reactionCustomEmoji" : {
+      "comment" : "Name of a reaction that is a custom emoji. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "custom emoji"
+          }
+        }
+      }
+    },
+    "reactionPaid" : {
+      "comment" : "Name of a paid (Telegram Stars) reaction. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "paid reaction"
+          }
+        }
+      }
+    },
+    "reactionRemove" : {
+      "comment" : "Action that removes your reaction. %@ is the reaction (an emoji or its name).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@"
+          }
+        }
+      }
+    },
+    "reactionsEntry" : {
+      "comment" : "VoiceOver: one reaction in the list. %1$@ is who reacted, %2$@ the emoji.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "reactionsHiddenMessage" : {
+      "comment" : "Reactions list: explanation under \"Reactions Are Hidden\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The people who reacted to this message aren't shown here."
+          }
+        }
+      }
+    },
+    "reactionsHiddenTitle" : {
+      "comment" : "Reactions list: who reacted isn't visible (e.g. in channels).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions Are Hidden"
+          }
+        }
+      }
+    },
+    "reactionSingle" : {
+      "comment" : "VoiceOver: a message with one reaction. %@ is the emoji.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaction: %@"
+          }
+        }
+      }
+    },
+    "reactionSingleYouReacted" : {
+      "comment" : "VoiceOver: a message with one reaction, which is yours. %@ is the emoji.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reaction: %@. You also reacted"
+          }
+        }
+      }
+    },
+    "reactionsLoadFailed" : {
+      "comment" : "Reactions list: error title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Load Reactions"
+          }
+        }
+      }
+    },
+    "reactionsLoading" : {
+      "comment" : "Reactions list: progress message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading reactions…"
+          }
+        }
+      }
+    },
+    "reactionsSummary" : {
+      "comment" : "VoiceOver: a message's reactions. %1$@ is up to three emoji (\", ...\" if there are more), %2$lld the total number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions: %1$@, %2$lld in total"
+          }
+        }
+      }
+    },
+    "reactionsSummaryYouReacted" : {
+      "comment" : "VoiceOver: a message's reactions, including yours. %1$@ is up to three emoji, %2$lld the total number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions: %1$@, %2$lld in total. You also reacted"
+          }
+        }
+      }
+    },
+    "reactionsTitle" : {
+      "comment" : "Title of the reactions list and of a message's reactions row.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reactions"
+          }
+        }
+      }
+    },
+    "reactionsYou" : {
+      "comment" : "Reactions list: your own reaction.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You"
+          }
+        }
+      }
+    },
+    "saveFilePanelPrompt" : {
+      "comment" : "Mac: button of the save dialog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "saveFilePanelTitle" : {
+      "comment" : "Mac: title of the save dialog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save File"
+          }
+        }
+      }
+    },
+    "serviceAutoDeleteChanged" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-delete settings changed"
+          }
+        }
+      }
+    },
+    "serviceChannelCreated" : {
+      "comment" : "Service message: the channel was created.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel created"
+          }
+        }
+      }
+    },
+    "serviceGroupCreated" : {
+      "comment" : "Service message: the group was created.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group created"
+          }
+        }
+      }
+    },
+    "serviceGroupNameChanged" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group name changed"
+          }
+        }
+      }
+    },
+    "serviceGroupOwnerChanged" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group owner changed"
+          }
+        }
+      }
+    },
+    "serviceGroupPhotoChanged" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group photo changed"
+          }
+        }
+      }
+    },
+    "serviceGroupPhotoRemoved" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group photo removed"
+          }
+        }
+      }
+    },
+    "serviceGroupUpgraded" : {
+      "comment" : "Service message: a group became a supergroup.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group upgraded"
+          }
+        }
+      }
+    },
+    "serviceMemberJoinedByLink" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A member joined via an invite link"
+          }
+        }
+      }
+    },
+    "serviceMemberJoinedByRequest" : {
+      "comment" : "Service message: a join request was approved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A member joined the group"
+          }
+        }
+      }
+    },
+    "serviceMemberLeftOrRemoved" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A member left or was removed"
+          }
+        }
+      }
+    },
+    "serviceMembersAdded" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New members were added"
+          }
+        }
+      }
+    },
+    "serviceMessagePinned" : {
+      "comment" : "Service message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A message was pinned"
+          }
+        }
+      }
+    },
+    "serviceScreenshotTaken" : {
+      "comment" : "Service message: someone took a screenshot of the chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot taken"
+          }
+        }
+      }
+    },
+    "stickerSendFailed" : {
+      "comment" : "Error. %@ is the reason from Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sticker couldn't be sent: %@"
+          }
+        }
+      }
+    },
+    "telegramErrorCode" : {
+      "comment" : "Error from Telegram with only a number. %lld is the error code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram error %lld."
+          }
+        }
+      }
+    },
+    "telegramErrorGeneric" : {
+      "comment" : "Error when Telegram refuses an action without a reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telegram couldn't complete this action."
+          }
+        }
+      }
+    },
+    "videoMessageDownloadFailed" : {
+      "comment" : "Error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message couldn't be downloaded."
+          }
+        }
+      }
+    },
+    "videoMessageDuration" : {
+      "comment" : "VoiceOver: length of a voice or video message. %@ is like \"12 seconds\". Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "duration %@"
+          }
+        }
+      }
+    },
+    "videoMessageOpenFailed" : {
+      "comment" : "Error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message couldn't be opened."
+          }
+        }
+      }
+    },
+    "videoMessageViewOnce" : {
+      "comment" : "VoiceOver: the round video or voice message can be played only once. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "view once"
+          }
+        }
+      }
+    },
+    "videoNoteActiveCameraUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The active camera is unavailable."
+          }
+        }
+      }
+    },
+    "videoNoteAlreadyRecording" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A video message is already being recorded."
+          }
+        }
+      }
+    },
+    "videoNoteAudioSettingsUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio recording settings are unavailable."
+          }
+        }
+      }
+    },
+    "videoNoteCameraAccessRequired" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera access is required to record a video message."
+          }
+        }
+      }
+    },
+    "videoNoteCameraBack" : {
+      "comment" : "Video message recorder: the camera in use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back camera"
+          }
+        }
+      }
+    },
+    "videoNoteCameraChangeFailed" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera could not be changed."
+          }
+        }
+      }
+    },
+    "videoNoteCameraChangeFailedReason" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera could not be changed: %@"
+          }
+        }
+      }
+    },
+    "videoNoteCameraFront" : {
+      "comment" : "Video message recorder: the camera in use.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Front camera"
+          }
+        }
+      }
+    },
+    "videoNoteCameraSwitchUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera switching isn't available on this platform."
+          }
+        }
+      }
+    },
+    "videoNoteFlashChangeFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash could not be changed: %@"
+          }
+        }
+      }
+    },
+    "videoNoteFlashUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flash isn't available for this camera."
+          }
+        }
+      }
+    },
+    "videoNoteMicrophoneAccessRequired" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Microphone access is required to record a video message."
+          }
+        }
+      }
+    },
+    "videoNoteNoFrames" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The camera did not produce any video frames."
+          }
+        }
+      }
+    },
+    "videoNoteNothingCaptured" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message could not be prepared because no recording was captured."
+          }
+        }
+      }
+    },
+    "videoNotePrepareFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video message could not be prepared: %@"
+          }
+        }
+      }
+    },
+    "videoNoteRecordingFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video recording failed: %@"
+          }
+        }
+      }
+    },
+    "videoNoteRequestedCameraUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The requested camera is unavailable."
+          }
+        }
+      }
+    },
+    "videoNoteResumeFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video recording could not resume: %@"
+          }
+        }
+      }
+    },
+    "videoNoteStartFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video recording could not start: %@"
+          }
+        }
+      }
+    },
+    "videoNoteTooShort" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video messages must be at least one second long."
+          }
+        }
+      }
+    },
+    "videoNoteWriterAudioBufferFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buffered audio could not be written"
+          }
+        }
+      }
+    },
+    "videoNoteWriterAudioSampleFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An audio sample could not be written"
+          }
+        }
+      }
+    },
+    "videoNoteWriterAudioTrackFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer could not start: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The encoded audio track could not be added."
+          }
+        }
+      }
+    },
+    "videoNoteWriterFailed" : {
+      "comment" : "Video message recorder error. %@ is a technical reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video writer failed: %@"
+          }
+        }
+      }
+    },
+    "videoNoteWriterFinaliseFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The MP4 file could not be finalised"
+          }
+        }
+      }
+    },
+    "videoNoteWriterFrameFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A video frame could not be written"
+          }
+        }
+      }
+    },
+    "videoNoteWriterStartFailed" : {
+      "comment" : "Video message recorder error. %@ is a technical reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The video writer could not start: %@"
+          }
+        }
+      }
+    },
+    "videoNoteWriterStopped" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The writer stopped unexpectedly"
+          }
+        }
+      }
+    },
+    "videoNoteWriterUnknownError" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown writer error"
+          }
+        }
+      }
+    },
+    "videoNoteWriterVideoTrackFailed" : {
+      "comment" : "Technical detail shown inside \"The video writer failed: …\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The encoded video track could not be added"
+          }
+        }
+      }
+    },
+    "videoNoteZoom" : {
+      "comment" : "VoiceOver: the camera's zoom level. %lld is the percentage.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom %lld percent"
+          }
+        }
+      }
+    },
+    "videoNoteZoomChangeFailed" : {
+      "comment" : "Video message recorder error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom could not be changed: %@"
+          }
+        }
+      }
+    },
+    "videoNoteZoomUnavailable" : {
+      "comment" : "Video message recorder error.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Camera zoom isn't available on this platform."
+          }
+        }
+      }
+    },
+    "voiceMessageDurationPlayed" : {
+      "comment" : "VoiceOver (Mac): a voice message's length and how much has been played, e.g. \"Duration 1 minute, 5 seconds, played 12 seconds\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration %1$@, played %2$@"
+          }
+        }
+      }
+    },
+    "voiceMessageOpenFailed" : {
+      "comment" : "Error. %@ is the reason.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice message couldn't be opened: %@"
+          }
+        }
+      }
+    },
+    "voiceMessagePosition" : {
+      "comment" : "VoiceOver: the slider for moving through a voice message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice Message Position"
+          }
+        }
+      }
+    },
+    "voiceMessagePositionValue" : {
+      "comment" : "VoiceOver: value of the voice message slider. %1$@ is the position, %2$@ the length, like \"12 seconds of 1 minute\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ of %2$@"
+          }
+        }
+      }
+    },
+    "voiceMessageViewOnce" : {
+      "comment" : "VoiceOver: details of a view-once voice message. %@ is its length, e.g. \"12 seconds\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, view once"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

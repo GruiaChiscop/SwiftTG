@@ -14,13 +14,13 @@ struct TelegramLocationPresentation: Equatable {
         switch content {
         case .messageLocation(let content):
             self.location = content.location
-            self.title = "Location"
+            self.title = String(localized: .contentTypeLocation)
             self.subtitle = nil
             self.isLive = false
             self.isVenue = false
         case .messageLiveLocation(let content):
             self.location = content.location.location
-            self.title = "Live Location"
+            self.title = String(localized: .contentTypeLiveLocation)
             self.subtitle = nil
             self.isLive = true
             self.isVenue = false
@@ -52,16 +52,19 @@ struct TelegramLocationPresentation: Equatable {
     /// name/address alone would otherwise read just like an ordinary message. Raw coordinates
     /// aren't useful spoken aloud, so a plain location has nothing to add after the word.
     var contentDescription: String {
+        typedContent.description(owner: .none)
+    }
+
+    var typedContent: TelegramTypedContent {
         if isLive {
-            "Live Location"
+            TelegramTypedContent(kind: .liveLocation)
         } else if isVenue {
-            if let subtitle {
-                "Location: \(title), \(subtitle)"
-            } else {
-                "Location: \(title)"
-            }
+            TelegramTypedContent(
+                kind: .location,
+                detail: subtitle.map { String(localized: .locationVenueDetails(title, $0)) } ?? title,
+            )
         } else {
-            "Location"
+            TelegramTypedContent(kind: .location)
         }
     }
 }

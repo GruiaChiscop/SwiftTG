@@ -30,7 +30,7 @@ struct MessageView: View {
     @State var isSavingDocument = false
     @State var isSavingGif = false
     @State var isAddingContact = false
-    @State var documentTransferStatus: String?
+    @State var documentTransferStatus: MessageDocumentTransferStatus?
     @State var documentPreviewRequest = 0
     @State var selectedStickerPack: TelegramStickerPackReference?
     @State var pendingStickerFromPack: Sticker?
@@ -49,14 +49,12 @@ struct MessageView: View {
         let playbackState = customMessage.messageVoiceNote != nil
             ? liveAccessibilityStatePrefix
             : accessibilityStatePrefix
-        var prefix = playbackState.map { "\($0). " } ?? ""
-
-        if let forwardedFrom = customMessage.forwardedFrom {
-            prefix += "Forwarded from \(forwardedFrom). "
-        }
         var parts = [String]()
         if case .messageReplyToMessage = customMessage.message.replyTo {
-            parts.append("Replying to \(customMessage.replySpokenSenderName ?? "message")")
+            parts.append(
+                customMessage.replySpokenSenderName.map { String(localized: .messageReplyingTo($0)) }
+                    ?? String(localized: .messageReplyingToMessage),
+            )
         }
         let translatedText = customMessage.showsTranslation ? customMessage.translatedText?.text : nil
         if let serviceMessageText = customMessage.serviceMessageText {
@@ -64,36 +62,40 @@ struct MessageView: View {
         } else {
             let sender = accessibilitySenderPrefix
             if customMessage.album.isEmpty {
-                let content: String
+                let typed: TelegramTypedContent?
                 if let voiceNote = customMessage.messageVoiceNote {
                     let presentation = TelegramVoiceNotePresentation(
                         message: customMessage.message,
                         content: voiceNote,
                     )
                     let caption = translatedText?.isEmpty == false ? translatedText! : voiceNote.caption.text
-                    content = "Voice message, \(telegramSpokenDuration(presentation.duration))"
-                        + (presentation.isViewOnce ? ", view once" : "")
-                        + (caption.isEmpty ? "" : ": \(caption)")
+                    var details = telegramSpokenDuration(presentation.duration)
+                    if presentation.isViewOnce {
+                        details = String(localized: .voiceMessageViewOnce(details))
+                    }
+                    if !caption.isEmpty {
+                        details = String(localized: .contentWithDetail(details, caption))
+                    }
+                    typed = TelegramTypedContent(kind: .voiceMessage, detail: details, detailStyle: .comma)
+                } else if translatedText?.isEmpty == false {
+                    // A translated caption replaces the whole description, read as plain text.
+                    typed = nil
                 } else {
-                    content = translatedText?.isEmpty == false
+                    typed = telegramTypedContent(customMessage.message.content)
+                }
+                if let typed {
+                    parts.append(typed.description(owner: contentOwner))
+                } else {
+                    let content = translatedText?.isEmpty == false
                         ? translatedText!
                         : telegramMessageContentDescription(customMessage.message)
-                }
-                // Not for text: a text message starting with "Photo: " is still just text.
-                if !isTextMessage, let typed = telegramTypedContentDescription(content, owner: contentOwner) {
-                    parts.append(typed)
-                } else {
-                    parts.append(sender.map { "\($0): \(content)" } ?? content)
+                    parts.append(sender.map { String(localized: .messageSenderAndContent($0, content)) } ?? content)
                 }
             } else {
-                let albumDescription = telegramMediaAlbumAccessibilityDescription(
-                    itemCount: customMessage.album.count,
+                parts.append(
+                    TelegramTypedContent(kind: .album(itemCount: customMessage.album.count))
+                        .description(owner: contentOwner),
                 )
-                if let typed = telegramTypedContentDescription(albumDescription, owner: contentOwner) {
-                    parts.append(typed)
-                } else {
-                    parts.append(sender.map { "\($0): \(albumDescription)" } ?? albumDescription)
-                }
                 let caption = translatedText?.isEmpty == false ? translatedText : customMessage.formattedText?.text
                 if let caption, !caption.isEmpty {
                     parts.append(caption)
@@ -104,11 +106,11 @@ struct MessageView: View {
             parts.append(editStatus)
         }
         if translatedText?.isEmpty == false {
-            parts.append("Translated")
+            parts.append(String(localized: .messageTranslated))
         }
         parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         if customMessage.messageVoiceNote != nil {
-            parts.append("played \(telegramSpokenDuration(accessibilityPlaybackElapsed))")
+            parts.append(String(localized: .messagePlayed(telegramSpokenDuration(accessibilityPlaybackElapsed))))
         }
         if let videoNote = customMessage.messageVideoNote {
             parts.append(TelegramVideoNotePresentation(
@@ -119,7 +121,7 @@ struct MessageView: View {
         if let messageAudio = customMessage.messageAudio {
             // The duration is already read near the start ("duration 2:56"); only the progress
             // is added here, as voice notes do. Buffering replaces "Playing" in the prefix.
-            parts.append("played \(telegramSpokenDuration(accessibilityPlaybackElapsed))")
+            parts.append(String(localized: .messagePlayed(telegramSpokenDuration(accessibilityPlaybackElapsed))))
             if audioPlayer.currentFileId == messageAudio.audio.audio.id {
                 if let playbackError = audioPlayer.playbackError {
                     parts.append(playbackError)
@@ -127,9 +129,16 @@ struct MessageView: View {
             }
         }
         if let quotedMessageExcerpt {
-            parts.append("Quoted message: \(quotedMessageExcerpt)")
+            parts.append(String(localized: .messageQuotedMessage(quotedMessageExcerpt)))
         }
-        return prefix + parts.joined(separator: ", ")
+        var description = parts.joined(separator: ", ")
+        if let forwardedFrom = customMessage.forwardedFrom {
+            description = String(localized: .messageForwardedFrom(forwardedFrom, description))
+        }
+        if let playbackState {
+            description = String(localized: .messageStatePrefix(playbackState, description))
+        }
+        return description
     }
 
     /// Type-erased because `body`'s real underlying type - the deeply nested chain of
@@ -202,42 +211,42 @@ struct MessageView: View {
     private var liveAccessibilityStatePrefix: String? {
         if customMessage.messageVoiceNote != nil {
             if media.savedMediaPath == voiceNoteLocalPath, media.isPlaying {
-                return "Playing"
+                return String(localized: .messageStatePlaying)
             }
             if voiceNoteLocalPath == nil {
-                return "Downloading"
+                return String(localized: .messageStateDownloading)
             }
         }
         if let messageAudio = customMessage.messageAudio,
            audioPlayer.currentFileId == messageAudio.audio.audio.id
         {
             if audioPlayer.isDownloadingFile {
-                return "Downloading"
+                return String(localized: .messageStateDownloading)
             }
             if audioPlayer.isBuffering {
-                return "Buffering"
+                return String(localized: .messageStateBuffering)
             }
             if audioPlayer.isPlaying {
-                return "Playing"
+                return String(localized: .messageStatePlaying)
             }
         }
         if let messageVideoNote = customMessage.messageVideoNote,
            videoNotePlayer.currentFileId == messageVideoNote.videoNote.video.id
         {
             if videoNotePlayer.isPlaying {
-                return "Playing"
+                return String(localized: .messageStatePlaying)
             }
             if videoNotePlayer.isLoading {
-                return "Downloading"
+                return String(localized: .messageStateDownloading)
             }
         }
-        if let documentTransferStatus {
-            if documentTransferStatus.hasPrefix("Downloading") {
-                return "Downloading"
-            }
-            if documentTransferStatus.hasPrefix("Preparing preview") {
-                return "Preparing preview"
-            }
+        switch documentTransferStatus {
+        case .downloading:
+            return String(localized: .messageStateDownloading)
+        case .preparingPreview:
+            return String(localized: .messageStatePreparingPreview)
+        case .idle, nil:
+            break
         }
         return nil
     }
@@ -246,7 +255,7 @@ struct MessageView: View {
     /// falling back straight to "Unknown" there was wrong for every such message - fall back to the
     /// sender chat's own title instead, matching how macOS resolves the same case.
     private var channelOrGroupAwareSenderName: String {
-        visualSenderName ?? "Unknown"
+        visualSenderName ?? String(localized: .commonUnknown)
     }
 
     private var visualSenderName: String? {
@@ -292,11 +301,6 @@ struct MessageView: View {
             bottomTrailingRadius: isOutgoing ? outerBottom : bubbleCornerRadius,
             topTrailingRadius: isOutgoing ? outerTop : bubbleCornerRadius,
         )
-    }
-
-    private var isTextMessage: Bool {
-        if case .messageText = customMessage.message.content { return true }
-        return false
     }
 
     private var isPollMessage: Bool {
@@ -422,12 +426,12 @@ struct MessageView: View {
     private func accessibilityLinkActionTitle(for link: TelegramTextLink) -> String {
         var title = link.displayedText
         if let destination = TelegramTextFormatting.accessibilityDestination(for: link) {
-            title += " (\(destination))"
+            title = String(localized: .messageLinkWithDestination(title, destination))
         }
         if link.id == previewTextLinkID, let previewTitle = linkPreviewPresentation?.spokenTitle,
            !previewTitle.isEmpty
         {
-            title += ", \(previewTitle)"
+            title = String(localized: .messageLinkWithPreview(title, previewTitle))
         }
         return title
     }
@@ -463,19 +467,19 @@ struct MessageView: View {
     /// posts other than your own get no prefix: they're all posted as the channel.
     private var accessibilitySenderPrefix: String? {
         if customMessage.message.isOutgoing {
-            return "Your message"
+            return String(localized: .messageYours)
         }
         switch chatVM.customChat.kind {
         case .privateChat, .bot:
-            return "Message"
+            return String(localized: .messageFromSomeone)
         case .group:
-            return "Message from \(channelOrGroupAwareSenderName)"
+            return String(localized: .messageFrom(channelOrGroupAwareSenderName))
         case .channel:
             return nil
         }
     }
 
-    /// Whose typed content this is, for `telegramTypedContentDescription`: mirrors
+    /// Whose typed content this is, for `TelegramTypedContent`: mirrors
     /// `accessibilitySenderPrefix` (channel posts other than yours have no owner either).
     private var contentOwner: TelegramContentOwner {
         if customMessage.message.isOutgoing {
@@ -509,8 +513,7 @@ struct MessageView: View {
         var parts = [String]()
         if let messagePoll = customMessage.messagePoll {
             let poll = messagePoll.poll
-            let type = poll.type.isQuiz ? "Quiz" : "Poll"
-            parts.append(telegramTypedContentDescription(type, owner: contentOwner) ?? type)
+            parts.append(TelegramTypedContent(kind: poll.type.isQuiz ? .quiz : .poll).description(owner: contentOwner))
             parts += TelegramPollPresentation(messagePoll).typeQualifiers
             parts.append(poll.question.text)
         }
@@ -521,8 +524,7 @@ struct MessageView: View {
     private var checklistAccessibilityContextDescription: String {
         var parts = [String]()
         if let messageChecklist = customMessage.messageChecklist {
-            let description = TelegramChecklistPresentation(messageChecklist).contentDescription
-            parts.append(telegramTypedContentDescription(description, owner: contentOwner) ?? description)
+            parts.append(TelegramChecklistPresentation(messageChecklist).typedContent.description(owner: contentOwner))
         }
         parts.append(contentsOf: accessibilityMessageMetadataSuffix)
         return parts.joined(separator: ", ")
@@ -537,7 +539,7 @@ struct MessageView: View {
     private var visualMessageMetadataNSText: NSAttributedString {
         var value = " "
         if telegramMessageEditStatus(customMessage.message) != nil {
-            value += "edited "
+            value += String(localized: .messageMetadataEdited) + " "
         }
         if let viewCount = telegramMessageViewCountDescription(customMessage.message) {
             value += "\(viewCount) "
@@ -640,7 +642,7 @@ struct MessageView: View {
                         showFullText: { showsFullMessageText = true },
                     )
                     if customMessage.showsTranslation {
-                        Text("Translated")
+                        Text(.messageTranslated)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
@@ -905,7 +907,7 @@ struct MessageView: View {
                     sticker: sticker,
                     service: chatVM.service,
                     chatId: customMessage.message.chatId,
-                    actionTitle: "Send",
+                    actionTitle: String(localized: .messageStickerSend),
                     onSave: { output, emojis in
                         try await TelegramStickerEditing.sendEditedSticker(
                             output: output,
@@ -918,40 +920,40 @@ struct MessageView: View {
                 )
             }
             .task(id: pendingStickerFromPack?.sticker.id) { await sendPendingStickerFromPack() }
-            .alert("Couldn't Open Comments", isPresented: commentsErrorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.messageCommentsErrorTitle), isPresented: commentsErrorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(commentsErrorMessage ?? "")
             }
-            .alert("Microphone Access Required", isPresented: $showsMicrophonePermissionAlert) {
-                Button("Open Settings", action: openSettings)
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.callMicrophoneRequiredTitle), isPresented: $showsMicrophonePermissionAlert) {
+                Button(.commonOpenSettings, action: openSettings)
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Allow microphone access in Settings to make calls.")
+                Text(.callMicrophoneRequiredMessage)
             }
-            .alert("Camera Access Required", isPresented: $showsCameraPermissionAlert) {
-                Button("Open Settings", action: openSettings)
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.callCameraRequiredTitle), isPresented: $showsCameraPermissionAlert) {
+                Button(.commonOpenSettings, action: openSettings)
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Allow camera access in Settings to start video calls.")
+                Text(.callCameraRequiredMessage)
             }
-            .alert("Couldn't Open Group Call", isPresented: $showsConferenceJoinError) {
-                Button("OK") {}
+            .alert(Text(.groupCallOpenFailedTitle), isPresented: $showsConferenceJoinError) {
+                Button(.commonOK) {}
             } message: {
-                Text("This group call is no longer available, or another call is already active.")
+                Text(.groupCallOpenFailedMessage)
             }
-            .alert("Delete message?", isPresented: $showDeleteOptions) {
+            .alert(Text(.messageDeleteTitle), isPresented: $showDeleteOptions) {
                 if customMessage.properties.canBeDeletedOnlyForSelf {
-                    Button("Delete only for me", role: .destructive) {
+                    Button(.messageDeleteForMe, role: .destructive) {
                         chatVM.deleteMessage(id: customMessage.id, deleteForBoth: false)
                     }
                 }
                 if customMessage.properties.canBeDeletedForAllUsers {
-                    Button("Delete for everyone", role: .destructive) {
+                    Button(.messageDeleteForEveryone, role: .destructive) {
                         chatVM.deleteMessage(id: customMessage.id, deleteForBoth: true)
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             }
             .popover(
                 isPresented: $showReactionOptions,
@@ -1087,7 +1089,7 @@ struct MessageView: View {
         if let voiceNote = customMessage.messageVoiceNote {
             // Keep the controls' identity across playback changes. Only their
             // accessibility visibility changes when the note is loaded or released.
-            Button("Playback Speed") {
+            Button(.messagePlaybackSpeed) {
                 guard isCurrentVoiceNoteActive else { return }
                 media.cyclePlaybackRate()
             }
@@ -1130,7 +1132,7 @@ struct MessageView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityIdentifier("message-\(customMessage.id)")
             .accessibilityLabel(accessibilityDescription)
-            .accessibilityValue(documentTransferStatus ?? "")
+            .accessibilityValue(documentTransferStatus?.accessibilityValue ?? "")
             .modify {
                 if let messageVideoNote = customMessage.messageVideoNote {
                     $0
@@ -1171,13 +1173,13 @@ struct MessageView: View {
                 // Message, Backward, Reply and the other message actions, then Forward. Keep
                 // navigation actions in this same list so neither skip action ends up between them.
                 if customMessage.messageVoiceNote != nil {
-                    Button("Skip Forward") {
+                    Button(.messageSkipForward) {
                         guard isCurrentVoiceNoteActive else { return }
                         media.seekForward()
                     }
                 }
                 if let forwardedFrom = customMessage.forwardedFrom, canNavigateToForwardOrigin {
-                    Button("Go to \(forwardedFrom)") {
+                    Button(.messageGoTo(forwardedFrom)) {
                         chatVM.navigateToForwardOrigin(from: customMessage.message)
                     }
                 }
@@ -1188,13 +1190,13 @@ struct MessageView: View {
                 }
                 messageAccessibilityActions
                 if customMessage.messageVoiceNote != nil {
-                    Button("Skip Backward") {
+                    Button(.messageSkipBackward) {
                         guard isCurrentVoiceNoteActive else { return }
                         media.seekBackward()
                     }
                 }
                 if hasNavigableReply {
-                    Button("Go to Quoted Message") {
+                    Button(.messageGoToQuotedMessage) {
                         chatVM.navigateToRepliedMessage(from: customMessage.message)
                     }
                 }
@@ -1222,18 +1224,18 @@ struct MessageView: View {
             actions.append(.init(name: preview.accessibilityLinkLabel) { openURL(destination) })
         }
         if hasNavigableReply {
-            actions.append(.init(name: "Go to Quoted Message") {
+            actions.append(.init(name: String(localized: .messageGoToQuotedMessage)) {
                 chatVM.navigateToRepliedMessage(from: customMessage.message)
             })
         }
         if customMessage.messageVoiceNote != nil {
-            actions.append(.init(name: "Skip Backward") {
+            actions.append(.init(name: String(localized: .messageSkipBackward)) {
                 guard isCurrentVoiceNoteActive else { return }
                 media.seekBackward()
             })
         } else if let messageAudio = customMessage.messageAudio {
             // Same 5-second skips the audio row draws as buttons (hidden from VoiceOver).
-            actions.append(.init(name: "Skip Backward") {
+            actions.append(.init(name: String(localized: .messageSkipBackward)) {
                 guard audioPlayer.currentFileId == messageAudio.audio.audio.id else { return }
                 audioPlayer.seekBackward()
             })
@@ -1243,17 +1245,17 @@ struct MessageView: View {
             actions.append(.init(name: contactActionTitle, handler: activateContact))
         }
         if let forwardedFrom = customMessage.forwardedFrom, canNavigateToForwardOrigin {
-            actions.append(.init(name: "Go to \(forwardedFrom)") {
+            actions.append(.init(name: String(localized: .messageGoTo(forwardedFrom))) {
                 chatVM.navigateToForwardOrigin(from: customMessage.message)
             })
         }
         if customMessage.messageVoiceNote != nil {
-            actions.append(.init(name: "Skip Forward") {
+            actions.append(.init(name: String(localized: .messageSkipForward)) {
                 guard isCurrentVoiceNoteActive else { return }
                 media.seekForward()
             })
         } else if let messageAudio = customMessage.messageAudio {
-            actions.append(.init(name: "Skip Forward") {
+            actions.append(.init(name: String(localized: .messageSkipForward)) {
                 guard audioPlayer.currentFileId == messageAudio.audio.audio.id else { return }
                 audioPlayer.seekForward()
             })
@@ -1289,7 +1291,7 @@ struct MessageView: View {
         return MessageAccessibilityModel(
             identifier: "message-\(customMessage.id)",
             label: accessibilityDescription,
-            value: documentTransferStatus ?? "",
+            value: documentTransferStatus?.accessibilityValue ?? "",
             traits: traits,
             activate: activate,
             actions: actions,
@@ -1329,7 +1331,7 @@ struct MessageView: View {
 
     private var cellReactions: MessageAccessibilityModel.Reactions? {
         messageReactions.isEmpty ? nil : .init(
-            label: telegramReactionDescription(messageReactions) ?? "Reactions",
+            label: telegramReactionDescription(messageReactions) ?? String(localized: .messageReactions),
             activate: { showReactionDetails = true },
         )
     }

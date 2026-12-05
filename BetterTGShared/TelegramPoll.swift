@@ -102,38 +102,40 @@ struct TelegramPollPresentation: Equatable, Sendable {
     }
 
     var typeDescription: String {
-        var parts = [isQuiz ? "Quiz" : "Poll"]
-        if isAnonymous {
-            parts.insert("Anonymous", at: 0)
-        }
-        parts += typeQualifiers
-        return parts.joined(separator: ", ")
+        let type = ([TelegramTypedContent(kind: isQuiz ? .quiz : .poll).description(owner: .none)] + typeQualifiers)
+            .joined(separator: ", ")
+        return isAnonymous ? String(localized: .pollTypeAnonymousPoll(type)) : type
     }
 
     /// What the message element reads after "Poll"/"Quiz": closed, or multiple answers allowed.
     /// The visual type line underneath is hidden from VoiceOver; "Anonymous" isn't read at all.
     var typeQualifiers: [String] {
         if isClosed {
-            return ["closed"]
+            return [String(localized: .pollQualifierClosed)]
         }
         if allowsMultipleAnswers {
-            return ["multiple answers allowed"]
+            return [String(localized: .pollQualifierMultipleAnswers)]
         }
         return []
     }
 
     var contentDescription: String {
-        var parts = ["\(isQuiz ? "Quiz" : "Poll"): \(question)"]
+        typedContent.description(owner: .none)
+    }
+
+    /// "Poll: question. Options: …; …. 3 votes. Closed" - with the type owner-aware.
+    var typedContent: TelegramTypedContent {
+        var parts = [question]
         if !options.isEmpty {
-            parts.append("Options: " + options.map(\.text).joined(separator: "; "))
+            parts.append(String(localized: .pollOptionsList(options.map(\.text).joined(separator: "; "))))
         }
         if resultsVisible {
             parts.append(telegramPollVoteCountDescription(totalVoterCount))
         }
         if isClosed {
-            parts.append("Closed")
+            parts.append(String(localized: .pollClosed))
         }
-        return parts.joined(separator: ". ")
+        return TelegramTypedContent(kind: isQuiz ? .quiz : .poll, detail: parts.joined(separator: ". "))
     }
 }
 
@@ -155,7 +157,7 @@ func telegramPollSelection(
 }
 
 func telegramPollVoteCountDescription(_ count: Int) -> String {
-    "\(count) \(count == 1 ? "vote" : "votes")"
+    String(localized: .pollVoteCount(count))
 }
 
 func telegramPollVoteRestrictionDescription(_ reason: PollVoteRestrictionReason?) -> String? {
@@ -163,17 +165,17 @@ func telegramPollVoteRestrictionDescription(_ reason: PollVoteRestrictionReason?
     case nil:
         nil
     case .pollVoteRestrictionReasonClosed:
-        "Voting is closed"
+        String(localized: .pollRestrictionClosed)
     case .pollVoteRestrictionReasonYetUnsent:
-        "Voting will be available after the poll is sent"
+        String(localized: .pollRestrictionUnsent)
     case .pollVoteRestrictionReasonScheduled:
-        "Voting will be available after the scheduled poll is sent"
+        String(localized: .pollRestrictionScheduled)
     case .pollVoteRestrictionReasonCountryRestricted:
-        "Voting isn't available in your country"
+        String(localized: .pollRestrictionCountry)
     case .pollVoteRestrictionReasonMembershipRequired:
-        "You must be a member of the chat for at least one day to vote"
+        String(localized: .pollRestrictionMembership)
     case .pollVoteRestrictionReasonOther:
-        "Voting isn't available"
+        String(localized: .pollRestrictionOther)
     }
 }
 
@@ -243,17 +245,17 @@ struct TelegramPollView<MessageHeader: View>: View {
             }
 
             if let explanation = presentation.explanation, presentation.resultsVisible {
-                Text("Explanation: \(explanation)")
+                Text(.pollExplanation(explanation))
                     .font(.callout)
             }
 
             if !presentation.isAnonymous {
-                Button("View Votes") { showsVoters = true }
+                Button(.pollViewVotes) { showsVoters = true }
                     .disabled(!presentation.canGetVoters)
             }
 
             if isSubmitting {
-                ProgressView("Submitting vote")
+                ProgressView(.pollSubmittingVote)
             }
 
             if let errorMessage {
@@ -346,9 +348,9 @@ struct TelegramPollView<MessageHeader: View>: View {
                     Text(telegramPollVoteCountDescription(option.voterCount))
                 }
                 if option.isCorrect == true, presentation.resultsVisible {
-                    Text("Correct answer")
+                    Text(.pollCorrectAnswer)
                 } else if presentation.isQuiz, option.isChosen, presentation.resultsVisible {
-                    Text("Incorrect answer")
+                    Text(.pollIncorrectAnswer)
                 }
             }
             .font(.caption)
@@ -389,15 +391,15 @@ struct TelegramPollView<MessageHeader: View>: View {
         isSelected: Bool,
         presentation: TelegramPollPresentation,
     ) -> String {
-        var parts = [isSelected ? "Ticked" : "Not ticked"]
+        var parts = [isSelected ? String(localized: .pollOptionTicked) : String(localized: .pollOptionNotTicked)]
         if presentation.resultsVisible {
-            parts.append("\(option.votePercentage) percent")
+            parts.append(String(localized: .pollOptionPercent(option.votePercentage)))
             parts.append(telegramPollVoteCountDescription(option.voterCount))
         }
         if presentation.resultsVisible, option.isCorrect == true {
-            parts.append("Correct answer")
+            parts.append(String(localized: .pollCorrectAnswer))
         } else if presentation.resultsVisible, presentation.isQuiz, option.isChosen {
-            parts.append("Incorrect answer")
+            parts.append(String(localized: .pollIncorrectAnswer))
         }
         return parts.joined(separator: ", ")
     }
@@ -416,7 +418,7 @@ struct TelegramPollView<MessageHeader: View>: View {
                 )
                 selection = Set(optionPositions)
             } catch {
-                errorMessage = "Vote failed: \(telegramErrorDescription(error))"
+                errorMessage = String(localized: .pollVoteFailed(telegramErrorDescription(error)))
                 await Task.yield()
                 errorIsFocused = true
             }
@@ -454,16 +456,16 @@ private struct TelegramPollVotersView: View {
         let presentation = TelegramPollPresentation(content)
         NavigationStack {
             List {
-                Section("Poll") {
+                Section(.pollVotesSectionPoll) {
                     Text(presentation.question)
                 }
 
-                Section("Voters") {
+                Section(.pollVotesSectionVoters) {
                     ForEach(sortedVoters) { voter in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(voter.name)
                                 .font(.headline)
-                            Text("Voted for: \(answerDescription(for: voter, presentation: presentation))")
+                            Text(.pollVotedFor(answerDescription(for: voter, presentation: presentation)))
                             Text(telegramMessageDateDescription(voter.voteDate))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
@@ -472,16 +474,16 @@ private struct TelegramPollVotersView: View {
                     }
 
                     if voters.isEmpty, !isLoading, errorMessage == nil {
-                        Text("No votes yet")
+                        Text(.pollNoVotesYet)
                             .foregroundStyle(.secondary)
                     }
 
                     if isLoading {
-                        ProgressView("Loading votes")
+                        ProgressView(.pollLoadingVotes)
                     }
 
                     if !remainingOptionPositions.isEmpty, !isLoading {
-                        Button("Load More Votes") { loadMore() }
+                        Button(.pollLoadMoreVotes) { loadMore() }
                     }
                 }
 
@@ -493,13 +495,13 @@ private struct TelegramPollVotersView: View {
                     }
                 }
             }
-            .navigationTitle("Poll Votes")
+            .navigationTitle(Text(.pollVotesTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
@@ -572,7 +574,7 @@ private struct TelegramPollVotersView: View {
                         name = existingName
                     } else {
                         name = await TelegramSenderName.displayName(service: service, senderId: voter.voterId)
-                            ?? "Unknown voter"
+                            ?? String(localized: .pollUnknownVoter)
                         voterNames[voter.voterId] = name
                     }
 

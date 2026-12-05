@@ -33,7 +33,7 @@ extension MessageView {
 
             Divider()
 
-            Button("Dismiss", role: .cancel) {
+            Button(.commonDismiss, role: .cancel) {
                 showReactionOptions = false
             }
             .frame(maxWidth: .infinity, minHeight: 44)
@@ -45,56 +45,56 @@ extension MessageView {
     var messageAccessibilityActionItems: [MessageAccessibilityAction] {
         var items = [MessageAccessibilityAction]()
         if customMessage.properties.canBeReplied {
-            items.append(.init(name: "Reply", handler: reply))
+            items.append(.init(name: String(localized: .messageActionReply), handler: reply))
         }
         if customMessage.properties.canBeForwarded {
-            items.append(.init(name: "Forward", handler: forward))
+            items.append(.init(name: String(localized: .messageActionForward), handler: forward))
         }
         if !reactionChoices.isEmpty {
-            items.append(.init(name: "React") { showReactionOptions = true })
+            items.append(.init(name: String(localized: .messageActionReact)) { showReactionOptions = true })
         }
         if editableSticker != nil {
-            items.append(.init(name: "Edit Sticker", handler: openStickerEditor))
+            items.append(.init(name: String(localized: .messageActionEditSticker), handler: openStickerEditor))
         }
         if let favoriteStickerAction, !isMutatingStickerFavorite {
             items.append(.init(name: favoriteStickerAction.title, handler: toggleStickerFavorite))
         }
         if stickerPackReference != nil {
-            items.append(.init(name: "View Sticker Pack", handler: openStickerPack))
+            items.append(.init(name: String(localized: .messageActionViewStickerPack), handler: openStickerPack))
         }
         if savableGifFileID != nil, !isSavingGif {
-            items.append(.init(name: "Save to GIFs", handler: saveGif))
+            items.append(.init(name: String(localized: .messageActionSaveToGifs), handler: saveGif))
         }
         if savableFile != nil {
-            items.append(.init(name: "Save to Files", handler: saveDocument))
+            items.append(.init(name: String(localized: .messageActionSaveToFiles), handler: saveDocument))
         }
         if canTranslate {
             items.append(.init(
-                name: customMessage.showsTranslation ? "Show Original" : "Translate",
+                name: String(localized: customMessage.showsTranslation ? .messageActionShowOriginal : .messageActionTranslate),
                 handler: toggleTranslation,
             ))
         }
         if customMessage.properties.canBeCopied,
            telegramMessageFormattedText(customMessage.message) != nil
         {
-            items.append(.init(name: "Copy", handler: copyMessageText))
+            items.append(.init(name: String(localized: .messageActionCopy), handler: copyMessageText))
         }
         if customMessage.properties.canBeEdited {
-            items.append(.init(name: "Edit", handler: edit))
+            items.append(.init(name: String(localized: .messageActionEdit), handler: edit))
         }
         if customMessage.properties.canBePinned {
-            items.append(.init(name: customMessage.message.isPinned ? "Unpin" : "Pin", handler: togglePinnedMessage))
+            items.append(.init(name: String(localized: customMessage.message.isPinned ? .messageActionUnpin : .messageActionPin), handler: togglePinnedMessage))
         }
         if !customMessage.message.isOutgoing {
-            items.append(.init(name: "Report", handler: beginReportMessage))
+            items.append(.init(name: String(localized: .messageActionReport), handler: beginReportMessage))
         }
         if customMessage.properties.canBeDeletedOnlyForSelf
             || customMessage.properties.canBeDeletedForAllUsers
         {
-            items.append(.init(name: "Delete") { showDeleteOptions = true })
+            items.append(.init(name: String(localized: .messageActionDelete)) { showDeleteOptions = true })
         }
         if chatVM.customChat.kind == .channel, let replyInfo = customMessage.message.interactionInfo?.replyInfo {
-            items.append(.init(name: replyInfo.replyCount > 0 ? "View Comments" : "Add Comment", handler: openComments))
+            items.append(.init(name: String(localized: replyInfo.replyCount > 0 ? .messageActionViewComments : .messageActionAddComment), handler: openComments))
         }
         return items
     }
@@ -111,17 +111,17 @@ extension MessageView {
             Button {
                 openComments()
             } label: {
-                Label(replyInfo.replyCount > 0 ? "View Comments" : "Add Comment", systemImage: "bubble.left")
+                Label(replyInfo.replyCount > 0 ? .messageActionViewComments : .messageActionAddComment, systemImage: "bubble.left")
             }
         }
         if customMessage.properties.canBeReplied {
             Button(action: reply) {
-                Label("Reply", systemImage: "arrowshape.turn.up.left")
+                Label(.messageActionReply, systemImage: "arrowshape.turn.up.left")
             }
         }
         if customMessage.properties.canBeForwarded {
             Button(action: forward) {
-                Label("Forward", systemImage: "arrowshape.turn.up.right")
+                Label(.messageActionForward, systemImage: "arrowshape.turn.up.right")
             }
         }
         if !reactionChoices.isEmpty {
@@ -137,12 +137,12 @@ extension MessageView {
                     }
                 }
             } label: {
-                Label("React", systemImage: "face.smiling")
+                Label(.messageActionReact, systemImage: "face.smiling")
             }
         }
         if stickerPackReference != nil {
             Button(action: openStickerPack) {
-                Label("View Sticker Pack", systemImage: "square.stack.3d.up")
+                Label(.messageActionViewStickerPack, systemImage: "square.stack.3d.up")
             }
         }
         if let favoriteStickerAction {
@@ -153,20 +153,20 @@ extension MessageView {
         }
         if editableSticker != nil {
             Button(action: openStickerEditor) {
-                Label("Edit Sticker", systemImage: "pencil.and.outline")
+                Label(.messageActionEditSticker, systemImage: "pencil.and.outline")
             }
         }
         if customMessage.properties.canBeCopied,
            telegramMessageFormattedText(customMessage.message) != nil
         {
             Button(action: copyMessageText) {
-                Label("Copy", systemImage: "rectangle.portrait.on.rectangle.portrait")
+                Label(.messageActionCopy, systemImage: "rectangle.portrait.on.rectangle.portrait")
             }
         }
         if canTranslate {
             Button(action: toggleTranslation) {
                 Label(
-                    customMessage.showsTranslation ? "Show Original" : "Translate",
+                    customMessage.showsTranslation ? .messageActionShowOriginal : .messageActionTranslate,
                     systemImage: "character.bubble",
                 )
             }
@@ -174,13 +174,13 @@ extension MessageView {
         }
         if savableFile != nil {
             Button(action: saveDocument) {
-                Label("Save to Files", systemImage: "folder")
+                Label(.messageActionSaveToFiles, systemImage: "folder")
             }
             .disabled(isSavingDocument)
         }
         if savableGifFileID != nil {
             Button(action: saveGif) {
-                Label("Save to GIFs", systemImage: "photo.on.rectangle.angled")
+                Label(.messageActionSaveToGifs, systemImage: "photo.on.rectangle.angled")
             }
             .disabled(isSavingGif)
         }
@@ -192,13 +192,13 @@ extension MessageView {
         }
         if customMessage.properties.canBeEdited {
             Button(action: edit) {
-                Label("Edit", systemImage: "square.and.pencil")
+                Label(.messageActionEdit, systemImage: "square.and.pencil")
             }
         }
         if customMessage.properties.canBePinned {
             Button(action: togglePinnedMessage) {
                 Label(
-                    customMessage.message.isPinned ? "Unpin" : "Pin",
+                    customMessage.message.isPinned ? .messageActionUnpin : .messageActionPin,
                     systemImage: customMessage.message.isPinned ? "pin.slash" : "pin",
                 )
             }
@@ -207,7 +207,7 @@ extension MessageView {
             Button(role: .destructive) {
                 beginReportMessage()
             } label: {
-                Label("Report", systemImage: "flag")
+                Label(.messageActionReport, systemImage: "flag")
             }
         }
         if customMessage.properties.canBeDeletedOnlyForSelf
@@ -217,7 +217,7 @@ extension MessageView {
             Button(role: .destructive) {
                 showDeleteOptions = true
             } label: {
-                Label("Delete", systemImage: "trash")
+                Label(.messageActionDelete, systemImage: "trash")
             }
         }
     }
@@ -226,7 +226,7 @@ extension MessageView {
         reportRequest = TelegramReportRequest(
             chatId: customMessage.message.chatId,
             messageIds: [customMessage.id],
-            title: "Report Message",
+            title: String(localized: .messageReportTitle),
         )
     }
 
@@ -277,7 +277,9 @@ extension MessageView {
 
     var contactActionTitle: String {
         guard let messageContact = customMessage.messageContact else { return "" }
-        return TelegramContactPresentation(messageContact).hasTelegramAccount ? "Message" : "Add to Contacts"
+        return TelegramContactPresentation(messageContact).hasTelegramAccount
+            ? String(localized: .contactActionMessage)
+            : String(localized: .contactActionAddToContacts)
     }
 
     var contactActionSystemImage: String {
@@ -306,7 +308,7 @@ extension MessageView {
             } catch is CancellationError {
                 return
             } catch {
-                chatVM.messageActionError = "Favourites couldn't be updated: \(telegramErrorDescription(error))"
+                chatVM.messageActionError = String(localized: .gifFavouritesFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -322,7 +324,7 @@ extension MessageView {
             } catch is CancellationError {
                 return
             } catch {
-                chatVM.messageActionError = "GIF couldn't be saved: \(telegramErrorDescription(error))"
+                chatVM.messageActionError = String(localized: .gifSaveFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -342,7 +344,7 @@ extension MessageView {
         } catch is CancellationError {
             return
         } catch {
-            chatVM.messageActionError = "Sticker couldn't be sent: \(telegramErrorDescription(error))"
+            chatVM.messageActionError = String(localized: .stickerSendFailed(telegramErrorDescription(error)))
         }
     }
 
@@ -409,13 +411,13 @@ extension MessageView {
                 )
                 let result = try await chatVM.service.importContacts(contacts: [imported])
                 guard result.userIds.first.map({ $0 != 0 }) == true else {
-                    chatVM.messageActionError = "No Telegram account was found for this phone number."
+                    chatVM.messageActionError = String(localized: .contactNoTelegramAccount)
                     return
                 }
-                UIAccessibility.post(notification: .announcement, argument: "Added to Contacts")
+                UIAccessibility.post(notification: .announcement, argument: String(localized: .contactAdded))
             } catch {
                 guard !Task.isCancelled else { return }
-                chatVM.messageActionError = "Contact couldn't be added: \(telegramErrorDescription(error))"
+                chatVM.messageActionError = String(localized: .contactAddFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -458,7 +460,7 @@ extension MessageView {
                 showDocumentExporter(exportURL)
             } catch {
                 guard !Task.isCancelled else { return }
-                chatVM.messageActionError = "File couldn't be saved: \(telegramErrorDescription(error))"
+                chatVM.messageActionError = String(localized: .fileSaveFailed(telegramErrorDescription(error)))
             }
         }
     }
@@ -491,7 +493,7 @@ extension MessageView {
                     messageId: customMessage.id,
                 )
                 guard let discussionChat = await RootVM.shared.getCustomChat(from: thread.chatId) else {
-                    commentsErrorMessage = "Couldn't load this discussion."
+                    commentsErrorMessage = String(localized: .messageCommentsLoadFailed)
                     return
                 }
                 resolvedComments = TelegramResolvedCommentsThread(

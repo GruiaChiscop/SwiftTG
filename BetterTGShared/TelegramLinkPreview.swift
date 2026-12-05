@@ -29,7 +29,7 @@ struct TelegramLinkPreviewPresentation: Equatable {
             preview.siteName,
             url?.host(percentEncoded: false) ?? "",
             displayURL,
-            "Link",
+            String(localized: .linkFallbackSiteName),
         )
         self.title = preview.title.trimmingCharacters(in: .whitespacesAndNewlines)
         self.author = preview.author.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -56,7 +56,7 @@ struct TelegramLinkPreviewPresentation: Equatable {
     let showMediaAboveDescription: Bool
 
     var accessibilityDescription: String {
-        var parts = ["Link preview"]
+        var parts = [String(localized: .linkPreview)]
         for value in [siteName, title, author, summary] where !value.isEmpty && !parts.contains(value) {
             parts.append(value)
         }
@@ -64,7 +64,7 @@ struct TelegramLinkPreviewPresentation: Equatable {
     }
 
     var accessibilityLinkLabel: String {
-        "Link preview: \(spokenTitle)"
+        String(localized: .linkPreviewAction(spokenTitle))
     }
 
     var spokenTitle: String {

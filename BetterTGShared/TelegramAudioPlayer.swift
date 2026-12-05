@@ -30,9 +30,9 @@ enum TelegramAudioRepeatMode: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .off: "Off"
-        case .playlist: "Playlist"
-        case .track: "Track"
+        case .off: String(localized: .audioPlayerRepeatOff)
+        case .playlist: String(localized: .audioPlayerRepeatPlaylist)
+        case .track: String(localized: .audioPlayerRepeatTrack)
         }
     }
 
@@ -55,9 +55,9 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
 
     var title: String {
         switch self {
-        case .normal: "Normal"
-        case .reversed: "Reversed"
-        case .shuffle: "Shuffle"
+        case .normal: String(localized: .audioPlayerOrderNormal)
+        case .reversed: String(localized: .audioPlayerOrderReversed)
+        case .shuffle: String(localized: .audioPlayerOrderShuffle)
         }
     }
 
@@ -172,7 +172,10 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
     var loadingStatus: String? {
         guard isBuffering else { return nil }
         let percent = Int(Double(downloadedBytes) / Double(max(1, totalBytes)) * 100)
-        return "\(isDownloadingFile ? "Downloading" : "Buffering") \(min(100, max(0, percent)))%"
+        let clamped = min(100, max(0, percent))
+        return isDownloadingFile
+            ? String(localized: .audioPlayerStatusDownloading(clamped))
+            : String(localized: .audioPlayerStatusBuffering(clamped))
     }
 
     func cyclePlaybackRate() {
@@ -609,7 +612,7 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
                     isDownloadingFile = false
                     updateDownloadState(file)
                     guard file.local.isDownloadingCompleted, !file.local.path.isEmpty else {
-                        playbackError = "Audio download failed"
+                        playbackError = String(localized: .audioPlayerErrorDownloadFailed)
                         isBuffering = false
                         isPlaying = false
                         return
@@ -723,7 +726,7 @@ struct TelegramAudioPlayerBar: View {
                     value: Double(player.currentTime),
                     total: Double(max(1, audio.duration)),
                 )
-                .accessibilityLabel("Playback progress")
+                .accessibilityLabel(Text(.audioPlayerProgress))
                 .accessibilityValue(progressValue(for: audio))
 
                 HStack(spacing: 12) {
@@ -745,40 +748,40 @@ struct TelegramAudioPlayerBar: View {
                     .accessibilityLabel(
                         audio.performer.isEmpty
                             ? telegramAudioTitle(audio)
-                            : "\(telegramAudioTitle(audio)) — \(audio.performer)",
+                            : String(localized: .audioPlayerTitleAndPerformer(telegramAudioTitle(audio), audio.performer)),
                     )
 
-                    Button("Previous", systemImage: "backward.fill") {
+                    Button(.audioPlayerPrevious, systemImage: "backward.fill") {
                         player.playPrevious()
                     }
                     .labelStyle(.iconOnly)
                     .disabled(!player.canPlayPrevious)
 
-                    Button("Skip Backward", systemImage: "gobackward.5") {
+                    Button(.audioPlayerSkipBackward, systemImage: "gobackward.5") {
                         player.seekBackward()
                     }
                     .labelStyle(.iconOnly)
 
                     Button(
-                        player.isPlaying ? "Pause" : "Play",
+                        player.isPlaying ? .audioPlayerPause : .audioPlayerPlay,
                         systemImage: player.isPlaying ? "pause.fill" : "play.fill",
                     ) {
                         player.togglePlayback()
                     }
                     .labelStyle(.iconOnly)
 
-                    Button("Skip Forward", systemImage: "goforward.5") {
+                    Button(.audioPlayerSkipForward, systemImage: "goforward.5") {
                         player.seekForward()
                     }
                     .labelStyle(.iconOnly)
 
-                    Button("Next", systemImage: "forward.fill") {
+                    Button(.audioPlayerNext, systemImage: "forward.fill") {
                         player.playNext()
                     }
                     .labelStyle(.iconOnly)
                     .disabled(!player.canPlayNext)
 
-                    Button("Close Player", systemImage: "xmark") {
+                    Button(.audioPlayerClose, systemImage: "xmark") {
                         player.stop()
                     }
                     .labelStyle(.iconOnly)
@@ -790,16 +793,16 @@ struct TelegramAudioPlayerBar: View {
                     Button(TelegramVoicePlaybackRateSettings.title(for: player.playbackRate)) {
                         player.cyclePlaybackRate()
                     }
-                    .accessibilityLabel("Playback Speed")
+                    .accessibilityLabel(Text(.audioPlayerPlaybackSpeed))
                     .accessibilityValue(TelegramVoicePlaybackRateSettings.title(for: player.playbackRate))
 
-                    Button("Order", systemImage: orderSymbol) {
+                    Button(.audioPlayerOrder, systemImage: orderSymbol) {
                         player.order = player.order.next
                     }
                     .labelStyle(.iconOnly)
                     .accessibilityValue(player.order.title)
 
-                    Button("Repeat", systemImage: repeatSymbol) {
+                    Button(.audioPlayerRepeat, systemImage: repeatSymbol) {
                         player.repeatMode = player.repeatMode.next
                     }
                     .labelStyle(.iconOnly)
@@ -815,7 +818,7 @@ struct TelegramAudioPlayerBar: View {
             }
             .background(.bar)
             .accessibilityElement(children: .contain)
-            .accessibilityLabel("Audio player")
+            .accessibilityLabel(Text(.audioPlayerLabel))
         }
     }
 
@@ -824,9 +827,12 @@ struct TelegramAudioPlayerBar: View {
     @State private var player = TelegramAudioPlayer.shared
 
     private func progressValue(for audio: Audio) -> String {
-        let time = "\(telegramClockDuration(player.currentTime)) of \(telegramClockDuration(audio.duration))"
-        let status = player.playbackError ?? player.loadingStatus
-        return [status, time].compactMap(\.self).joined(separator: ", ")
+        let elapsed = telegramClockDuration(player.currentTime)
+        let total = telegramClockDuration(audio.duration)
+        if let status = player.playbackError ?? player.loadingStatus {
+            return String(localized: .audioPlayerProgressValueWithStatus(status, elapsed, total))
+        }
+        return String(localized: .audioPlayerProgressValue(elapsed, total))
     }
 
     private var orderSymbol: String {

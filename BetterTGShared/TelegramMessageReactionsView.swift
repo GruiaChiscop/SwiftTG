@@ -11,14 +11,14 @@ struct TelegramMessageReactionsView: View {
 
     var body: some View {
         Button(action: action) {
-            Text("Reactions")
+            Text(.reactionsTitle)
                 .font(.callout)
                 .padding(.horizontal, 7)
                 .padding(.vertical, 3)
         }
         .buttonStyle(.plain)
         .background(Color.secondary.opacity(0.14), in: Capsule())
-        .accessibilityLabel(telegramReactionDescription(reactions) ?? "Reactions")
+        .accessibilityLabel(telegramReactionDescription(reactions) ?? String(localized: .reactionsTitle))
     }
 }
 
@@ -37,15 +37,15 @@ struct TelegramReactionDetailsView: View {
             Group {
                 if !canGetAddedReactions {
                     ContentUnavailableView(
-                        "Reactions Are Hidden",
+                        String(localized: .reactionsHiddenTitle),
                         systemImage: "eye.slash",
-                        description: Text("The people who reacted to this message aren't shown here."),
+                        description: Text(.reactionsHiddenMessage),
                     )
                 } else if entries.isEmpty, isLoading {
-                    ProgressView("Loading reactions…")
+                    ProgressView(.reactionsLoading)
                 } else if entries.isEmpty, let errorMessage {
                     ContentUnavailableView(
-                        "Couldn't Load Reactions",
+                        String(localized: .reactionsLoadFailed),
                         systemImage: "exclamationmark.triangle",
                         description: Text(errorMessage),
                     )
@@ -59,7 +59,7 @@ struct TelegramReactionDetailsView: View {
                                     .font(.title3)
                             }
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(entry.senderName), \(telegramReactionSymbol(entry.reaction.type))")
+                            .accessibilityLabel(Text(.reactionsEntry(entry.senderName, telegramReactionSymbol(entry.reaction.type))))
                             .onAppear {
                                 guard index == entries.count - 1 else { return }
                                 Task { await loadNextPage() }
@@ -72,10 +72,10 @@ struct TelegramReactionDetailsView: View {
                     }
                 }
             }
-            .navigationTitle("Reactions")
+            .navigationTitle(Text(.reactionsTitle))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }
@@ -117,12 +117,12 @@ struct TelegramReactionDetailsView: View {
             for reaction in page.reactions {
                 let senderName: String =
                     if reaction.isOutgoing {
-                        "You"
+                        String(localized: .reactionsYou)
                     } else {
                         await TelegramSenderName.displayName(
                             service: service,
                             senderId: reaction.senderId,
-                        ) ?? "Unknown"
+                        ) ?? String(localized: .commonUnknown)
                     }
                 newEntries.append(ReactionEntry(reaction: reaction, senderName: senderName))
             }

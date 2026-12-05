@@ -93,10 +93,10 @@ struct MessageAudioView: View {
             .frame(minWidth: 150, alignment: .leading)
 
             VStack(spacing: 4) {
-                Button("Back 5 Seconds", systemImage: "gobackward.5") {
+                Button(.audioMessageBack5Seconds, systemImage: "gobackward.5") {
                     player.seekBackward()
                 }
-                Button("Forward 5 Seconds", systemImage: "goforward.5") {
+                Button(.audioMessageForward5Seconds, systemImage: "goforward.5") {
                     player.seekForward()
                 }
             }

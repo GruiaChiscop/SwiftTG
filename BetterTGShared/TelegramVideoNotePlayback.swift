@@ -32,8 +32,8 @@ struct TelegramVideoNotePresentation: Equatable {
     var shouldOpenMessageContent: Bool { !isOutgoing }
 
     var accessibilityDescription: String {
-        [isOutgoing ? "Your video message" : "Video message", accessibilityDetails]
-            .joined(separator: ", ")
+        TelegramTypedContent(kind: .videoMessage, detail: accessibilityDetails, detailStyle: .comma)
+            .description(owner: isOutgoing ? .own : .none)
     }
 
     /// Static details are kept separate from live playback progress so a message row can expose
@@ -41,9 +41,9 @@ struct TelegramVideoNotePresentation: Equatable {
     var accessibilityDetails: String {
         var parts = [String]()
         if isSecret {
-            parts.append("view once")
+            parts.append(String(localized: .videoMessageViewOnce))
         }
-        parts.append("duration \(telegramSpokenDuration(duration))")
+        parts.append(String(localized: .videoMessageDuration(telegramSpokenDuration(duration))))
         return parts.joined(separator: ", ")
     }
 }
@@ -130,7 +130,7 @@ struct TelegramVideoNotePresentation: Equatable {
         } catch {
             guard isPresentingViewOnce, self.player === player else { return }
             isLoading = false
-            playbackError = "Video message couldn't be opened."
+            playbackError = String(localized: .videoMessageOpenFailed)
         }
     }
 
@@ -229,7 +229,7 @@ struct TelegramVideoNotePresentation: Equatable {
                 downloadTask = nil
                 isLoading = false
                 isPlaying = false
-                playbackError = "Video message couldn't be downloaded."
+                playbackError = String(localized: .videoMessageDownloadFailed)
             }
         }
     }

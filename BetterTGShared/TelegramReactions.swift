@@ -48,9 +48,9 @@ func telegramReactionName(_ type: ReactionType) -> String {
     case .reactionTypeEmoji(let reaction):
         reaction.emoji
     case .reactionTypeCustomEmoji:
-        "custom emoji"
+        String(localized: .reactionCustomEmoji)
     case .reactionTypePaid:
-        "paid reaction"
+        String(localized: .reactionPaid)
     }
 }
 
@@ -58,7 +58,7 @@ func telegramReactionActionTitle(_ type: ReactionType, existing: [MessageReactio
     let isRemovableAndChosen = telegramReactionCanBeRemoved(type)
         && existing.contains { $0.type == type && $0.isChosen }
     let name = telegramReactionName(type)
-    return isRemovableAndChosen ? "Remove \(name)" : name
+    return isRemovableAndChosen ? String(localized: .reactionRemove(name)) : name
 }
 
 /// Caps how many distinct reaction emoji get named before falling back to "...", so a message with
@@ -68,14 +68,18 @@ private let maximumNamedReactionEmoji = 3
 func telegramReactionDescription(_ reactions: [MessageReaction]) -> String? {
     guard !reactions.isEmpty else { return nil }
     let totalCount = reactions.reduce(0) { $0 + $1.totalCount }
-    let chosenSuffix = reactions.contains(where: \.isChosen) ? ". You also reacted" : ""
+    let youReacted = reactions.contains(where: \.isChosen)
 
     if totalCount == 1, let only = reactions.first {
-        return "Reaction: \(telegramReactionSymbol(only.type))\(chosenSuffix)"
+        let symbol = telegramReactionSymbol(only.type)
+        return youReacted ? String(localized: .reactionSingleYouReacted(symbol)) : String(localized: .reactionSingle(symbol))
     }
 
     let emoji = reactions.sorted { $0.totalCount > $1.totalCount }.map { telegramReactionSymbol($0.type) }
     let named = emoji.prefix(maximumNamedReactionEmoji).joined(separator: ", ")
     let truncationSuffix = emoji.count > maximumNamedReactionEmoji ? ", ..." : ""
-    return "Reactions: \(named)\(truncationSuffix), \(totalCount) in total\(chosenSuffix)"
+    let list = named + truncationSuffix
+    return youReacted
+        ? String(localized: .reactionsSummaryYouReacted(list, totalCount))
+        : String(localized: .reactionsSummary(list, totalCount))
 }

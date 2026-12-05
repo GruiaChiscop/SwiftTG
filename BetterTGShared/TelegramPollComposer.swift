@@ -16,8 +16,8 @@ enum TelegramPollComposerKind: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .poll: "Poll"
-        case .quiz: "Quiz"
+        case .poll: String(localized: .pollComposerTypePoll)
+        case .quiz: String(localized: .pollComposerTypeQuiz)
         }
     }
 }
@@ -178,23 +178,23 @@ enum TelegramPollDraftValidationError: Swift.Error, Equatable, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .questionRequired:
-            "Enter a question."
+            String(localized: .pollComposerQuestionRequired)
         case .questionTooLong:
-            "The question can have at most \(TelegramPollDraft.maximumQuestionLength) characters."
+            String(localized: .pollComposerQuestionTooLong(TelegramPollDraft.maximumQuestionLength))
         case .descriptionTooLong:
-            "The description can have at most \(TelegramPollDraft.maximumDescriptionLength) characters."
+            String(localized: .pollComposerDescriptionTooLong(TelegramPollDraft.maximumDescriptionLength))
         case .twoOptionsRequired:
-            "Enter at least two answer options."
+            String(localized: .pollComposerTwoOptionsRequired)
         case .tooManyOptions:
-            "A poll can have at most \(TelegramPollDraft.maximumOptionCount) answer options."
+            String(localized: .pollComposerTooManyOptions(TelegramPollDraft.maximumOptionCount))
         case .optionTooLong(let index):
-            "Option \(index) can have at most \(TelegramPollDraft.maximumOptionLength) characters."
+            String(localized: .pollComposerOptionTooLong(index, TelegramPollDraft.maximumOptionLength))
         case .correctAnswerRequired:
-            "Select the correct answer for the quiz."
+            String(localized: .pollComposerCorrectAnswerRequired)
         case .explanationTooLong:
-            "The quiz explanation can have at most \(TelegramPollDraft.maximumExplanationLength) characters."
+            String(localized: .pollComposerExplanationTooLong(TelegramPollDraft.maximumExplanationLength))
         case .explanationHasTooManyLines:
-            "The quiz explanation can contain at most two line breaks."
+            String(localized: .pollComposerExplanationTooManyLines)
         }
     }
 }
@@ -308,11 +308,11 @@ private enum TelegramPollSendingError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noMessageReturned:
-            "Telegram accepted the poll but didn't return the sent message."
+            String(localized: .pollComposerNoMessageReturned)
         case .notAllowed:
-            "You don't have permission to send polls in this chat."
+            String(localized: .pollComposerNotAllowed)
         case .unsupportedChat:
-            "Polls can be sent only to groups, channels, bots, or Saved Messages."
+            String(localized: .pollComposerUnsupportedChat)
         }
     }
 }
@@ -322,10 +322,10 @@ func telegramErrorDescription(_ error: Swift.Error) -> String {
         return error.localizedDescription
     }
     guard error.code != 406 else {
-        return "Telegram couldn't complete this action."
+        return String(localized: .telegramErrorGeneric)
     }
     let message = error.message.trimmingCharacters(in: .whitespacesAndNewlines)
-    return message.isEmpty ? "Telegram error \(error.code)." : message
+    return message.isEmpty ? String(localized: .telegramErrorCode(error.code)) : message
 }
 
 // MARK: - TelegramPollComposerView
@@ -344,21 +344,21 @@ struct TelegramPollComposerView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Question") {
-                    TextField("Question", text: $draft.question, axis: .vertical)
+                Section(.pollComposerQuestionSection) {
+                    TextField(String(localized: .pollComposerQuestionField), text: $draft.question, axis: .vertical)
                 }
 
-                Section("Answer Options") {
+                Section(.pollComposerOptionsSection) {
                     ForEach(Array(draft.options.enumerated()), id: \.element.id) { index, option in
                         VStack(alignment: .leading, spacing: 8) {
-                            TextField("Option \(index + 1)", text: optionTextBinding(id: option.id), axis: .vertical)
+                            TextField(String(localized: .pollComposerOptionField(index + 1)), text: optionTextBinding(id: option.id), axis: .vertical)
 
                             HStack {
                                 if draft.kind == .quiz {
                                     Button(
                                         draft.correctOptionId == option.id
-                                            ? "Option \(index + 1) is correct"
-                                            : "Mark option \(index + 1) as correct",
+                                            ? String(localized: .pollComposerOptionIsCorrect(index + 1))
+                                            : String(localized: .pollComposerMarkOptionCorrect(index + 1)),
                                         systemImage: draft.correctOptionId == option.id
                                             ? "checkmark.circle.fill"
                                             : "circle",
@@ -366,7 +366,7 @@ struct TelegramPollComposerView: View {
                                         draft.correctOptionId = option.id
                                     }
                                     .accessibilityValue(
-                                        draft.correctOptionId == option.id ? "Checked" : "Not checked",
+                                        draft.correctOptionId == option.id ? Text(.commonChecked) : Text(.commonNotChecked),
                                     )
                                 }
 
@@ -374,7 +374,7 @@ struct TelegramPollComposerView: View {
 
                                 if draft.options.count > 2 {
                                     Button(
-                                        "Remove option \(index + 1)",
+                                        String(localized: .pollComposerRemoveOption(index + 1)),
                                         systemImage: "minus.circle",
                                         role: .destructive,
                                     ) {
@@ -386,41 +386,41 @@ struct TelegramPollComposerView: View {
                     }
 
                     if draft.options.count < TelegramPollDraft.maximumOptionCount {
-                        Button("Add Option", systemImage: "plus") {
+                        Button(.pollComposerAddOption, systemImage: "plus") {
                             draft.addOption()
                         }
                     }
                 }
 
-                Section("Settings") {
-                    Picker("Type", selection: $draft.kind) {
+                Section(.pollComposerSettingsSection) {
+                    Picker(String(localized: .pollComposerType), selection: $draft.kind) {
                         ForEach(TelegramPollComposerKind.allCases) { kind in
                             Text(kind.title).tag(kind)
                         }
                     }
 
-                    Toggle("Anonymous Voting", isOn: $draft.isAnonymous)
+                    Toggle(.pollComposerAnonymous, isOn: $draft.isAnonymous)
 
                     if draft.kind == .poll {
-                        Toggle("Allow Multiple Answers", isOn: $draft.allowsMultipleAnswers)
-                        Toggle("Allow Revoting", isOn: $draft.allowsRevoting)
+                        Toggle(.pollComposerMultipleAnswers, isOn: $draft.allowsMultipleAnswers)
+                        Toggle(.pollComposerRevoting, isOn: $draft.allowsRevoting)
                     }
 
-                    Toggle("Shuffle Options", isOn: $draft.shuffleOptions)
+                    Toggle(.pollComposerShuffle, isOn: $draft.shuffleOptions)
                 }
 
-                Section("Optional Description") {
-                    TextField("Description", text: $draft.description, axis: .vertical)
+                Section(.pollComposerDescriptionSection) {
+                    TextField(String(localized: .pollComposerDescriptionField), text: $draft.description, axis: .vertical)
                 }
 
                 if draft.kind == .quiz {
-                    Section("Optional Quiz Explanation") {
-                        TextField("Explanation shown after answering", text: $draft.explanation, axis: .vertical)
+                    Section(.pollComposerExplanationSection) {
+                        TextField(String(localized: .pollComposerExplanationField), text: $draft.explanation, axis: .vertical)
                     }
                 }
 
                 if isSending {
-                    ProgressView("Sending poll")
+                    ProgressView(.pollComposerSending)
                 }
 
                 if let feedbackMessage {
@@ -431,17 +431,17 @@ struct TelegramPollComposerView: View {
                     }
                 }
             }
-            .navigationTitle(draft.kind == .poll ? "New Poll" : "New Quiz")
+            .navigationTitle(draft.kind == .poll ? Text(.pollComposerTitlePoll) : Text(.pollComposerTitleQuiz))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel", role: .cancel) { dismiss() }
+                        Button(.commonCancel, role: .cancel) { dismiss() }
                             .disabled(isSending)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send") { send() }
+                        Button(.commonSend) { send() }
                             .disabled(isSending || !draft.isValid)
                     }
                 }

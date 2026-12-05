@@ -42,15 +42,15 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
         var errorDescription: String? {
             switch self {
             case .alreadyRecording:
-                "A video message is already being recorded."
+                String(localized: .videoNoteAlreadyRecording)
             case .audioSettingsUnavailable:
-                "Audio recording settings are unavailable."
+                String(localized: .videoNoteAudioSettingsUnavailable)
             case .noVideoFrames:
-                "The camera did not produce any video frames."
+                String(localized: .videoNoteNoFrames)
             case .writerFailed(let message):
-                "The video writer failed: \(message)"
+                String(localized: .videoNoteWriterFailed(message))
             case .writerInitializationFailed(let message):
-                "The video writer could not start: \(message)"
+                String(localized: .videoNoteWriterStartFailed(message))
             }
         }
     }
@@ -98,7 +98,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
                     let audioInput = AVAssetWriterInput(mediaType: .audio, outputSettings: audioSettings)
                     audioInput.expectsMediaDataInRealTime = true
                     guard writer.canAdd(audioInput) else {
-                        throw RecordingError.writerInitializationFailed("The encoded audio track could not be added.")
+                        throw RecordingError.writerInitializationFailed(String(localized: .videoNoteWriterAudioTrackFailed))
                     }
                     writer.add(audioInput)
 
@@ -366,7 +366,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
             guard context.writer.canApply(outputSettings: Self.videoSettings(), forMediaType: .video),
                   context.writer.canAdd(input)
             else {
-                fail(context, message: "The encoded video track could not be added")
+                fail(context, message: String(localized: .videoNoteWriterVideoTrackFailed))
                 return
             }
             context.writer.add(input)
@@ -375,7 +375,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
 
         if context.writer.status == .unknown {
             guard context.writer.startWriting() else {
-                fail(context, message: context.writer.error?.localizedDescription ?? "Unknown writer error")
+                fail(context, message: context.writer.error?.localizedDescription ?? String(localized: .videoNoteWriterUnknownError))
                 return
             }
             return
@@ -387,7 +387,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
             context.startedSession = true
         }
         guard context.writer.status == .writing, context.startedSession, let videoInput = context.videoInput else {
-            fail(context, message: context.writer.error?.localizedDescription ?? "The writer stopped unexpectedly")
+            fail(context, message: context.writer.error?.localizedDescription ?? String(localized: .videoNoteWriterStopped))
             return
         }
 
@@ -400,11 +400,11 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
         if videoInput.append(sampleBuffer) {
             context.lastVideoTime = presentationTime
             guard appendPendingAudio(to: context) else {
-                fail(context, message: "Buffered audio could not be written")
+                fail(context, message: String(localized: .videoNoteWriterAudioBufferFailed))
                 return
             }
         } else {
-            fail(context, message: context.writer.error?.localizedDescription ?? "A video frame could not be written")
+            fail(context, message: context.writer.error?.localizedDescription ?? String(localized: .videoNoteWriterFrameFailed))
         }
     }
 
@@ -429,7 +429,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
                 context.pendingAudioBuffers.append(sampleBuffer)
             }
         } else if !appendAudioImmediately(sampleBuffer, to: context) {
-            fail(context, message: context.writer.error?.localizedDescription ?? "An audio sample could not be written")
+            fail(context, message: context.writer.error?.localizedDescription ?? String(localized: .videoNoteWriterAudioSampleFailed))
         }
     }
 
@@ -490,7 +490,7 @@ final class TelegramVideoNoteAssetWriterRecorder: NSObject, @unchecked Sendable 
                     complete(
                         context,
                         with: .failure(.writerFailed(
-                            context.writer.error?.localizedDescription ?? "The MP4 file could not be finalised",
+                            context.writer.error?.localizedDescription ?? String(localized: .videoNoteWriterFinaliseFailed),
                         )),
                     )
                 }

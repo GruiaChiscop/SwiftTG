@@ -37,13 +37,13 @@ enum TelegramFileTransferProgress {
     static func downloadLabel(file: File?) -> String? {
         guard file?.local.isDownloadingActive == true else { return nil }
         guard let percentage = percentage(file), let totalSizeLabel = totalSizeLabel(file) else {
-            return "Downloading"
+            return String(localized: .fileDownloading)
         }
         let downloadedSizeLabel = ByteCountFormatter.string(
             fromByteCount: Int64(file?.local.downloadedSize ?? 0),
             countStyle: .file,
         )
-        return "Downloading \(downloadedSizeLabel) of \(totalSizeLabel), \(percentage) percent"
+        return String(localized: .fileDownloadingProgress(downloadedSizeLabel, totalSizeLabel, percentage))
     }
 
     /// The size shown/announced for a file that isn't currently downloading, if TDLib has
@@ -56,10 +56,10 @@ enum TelegramFileTransferProgress {
 
     static func downloadStatus(fileName: String, file: File?, fallbackSizeLabel: String? = nil) -> String {
         if let label = downloadLabel(file: file) {
-            return "\(label), \(fileName)"
+            return String(localized: .fileStatusWithName(label, fileName))
         }
         if let size = idleSizeLabel(file: file) ?? fallbackSizeLabel {
-            return "\(fileName), \(size)"
+            return String(localized: .fileNameWithSize(fileName, size))
         }
         return fileName
     }
