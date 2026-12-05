@@ -64,7 +64,11 @@ struct TelegramLinkPreviewPresentation: Equatable {
     }
 
     var accessibilityLinkLabel: String {
-        "Link preview: \(Self.firstNonempty(title, siteName, displayURL))"
+        "Link preview: \(spokenTitle)"
+    }
+
+    var spokenTitle: String {
+        Self.firstNonempty(title, siteName, displayURL)
     }
 
     // MARK: Private

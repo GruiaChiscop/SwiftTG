@@ -76,12 +76,12 @@ struct MessageView: View {
                         ? translatedText!
                         : telegramMessageContentDescription(customMessage.message)
                 }
-                parts.append("\(sender): \(content)")
+                parts.append(sender.map { "\($0): \(content)" } ?? content)
             } else {
                 let albumDescription = telegramMediaAlbumAccessibilityDescription(
                     itemCount: customMessage.album.count,
                 )
-                parts.append("\(sender): \(albumDescription)")
+                parts.append(sender.map { "\($0): \(albumDescription)" } ?? albumDescription)
                 let caption = translatedText?.isEmpty == false ? translatedText : customMessage.formattedText?.text
                 if let caption, !caption.isEmpty {
                     parts.append(caption)
@@ -329,13 +329,44 @@ struct MessageView: View {
         telegramMessageLinkPreview(customMessage.message)
     }
 
+    private var linkPreviewPresentation: TelegramLinkPreviewPresentation? {
+        linkPreview.map(TelegramLinkPreviewPresentation.init)
+    }
+
+    /// The text link the link preview card belongs to, so the two share one accessibility action.
+    /// Telegram's preview URL can differ cosmetically from the URL in the text (http vs https,
+    /// "www.", a trailing slash, a fragment), which used to leave one action for the text link and
+    /// a second one for the card.
+    private var previewTextLinkID: TelegramTextLink.ID? {
+        guard let destination = linkPreviewPresentation?.url else { return nil }
+        return textLinks.first { accessibilityURLsMatch($0.url, destination) }?.id
+    }
+
+    /// The link preview card when no link in the text points to it, so it needs its own action.
     private var separatePreviewAccessibilityLink: TelegramLinkPreviewPresentation? {
-        guard let linkPreview else { return nil }
-        let presentation = TelegramLinkPreviewPresentation(linkPreview)
-        guard let destination = presentation.url,
-              !textLinks.contains(where: { telegramURLsReferToSameResource($0.url, destination) })
+        guard let presentation = linkPreviewPresentation, presentation.url != nil, previewTextLinkID == nil
         else { return nil }
         return presentation
+    }
+
+    /// Looser than `telegramURLsReferToSameResource` (which the composer relies on): only decides
+    /// whether a text link and the preview card are the same link for VoiceOver's actions.
+    private func accessibilityURLsMatch(_ lhs: URL, _ rhs: URL) -> Bool {
+        func normalized(_ url: URL) -> String? {
+            guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
+                  var host = components.host?.lowercased()
+            else { return nil }
+            if host.hasPrefix("www.") {
+                host.removeFirst(4)
+            }
+            var path = components.path
+            while path.hasSuffix("/") {
+                path.removeLast()
+            }
+            return host + path + (components.query.map { "?\($0)" } ?? "")
+        }
+        guard let lhs = normalized(lhs), let rhs = normalized(rhs) else { return false }
+        return lhs == rhs
     }
 
     /// True only for voice notes, which are the one case that genuinely needs sibling accessibility
@@ -359,37 +390,25 @@ struct MessageView: View {
         chatVM.audioPlaylist
     }
 
-    private var mediaAccessibilityActionName: String {
-        let containsPhoto = customMessage.messagePhoto != nil
-            || customMessage.album.contains {
-                if case .messagePhoto = $0.content {
-                    true
-                } else {
-                    false
-                }
-            }
-        let containsVideo = customMessage.messageVideo != nil
-            || customMessage.album.contains {
-                if case .messageVideo = $0.content {
-                    true
-                } else {
-                    false
-                }
-            }
-        if containsPhoto, containsVideo {
-            return "Open Media"
-        }
-        return containsVideo ? "Play Video" : "Open Photo"
+    /// Photos, videos and albums open from the message's default activation.
+    private var hasOpenableMedia: Bool {
+        customMessage.messagePhoto != nil || customMessage.messageVideo != nil || !customMessage.album.isEmpty
     }
 
-    /// Includes the real destination host when it differs from the displayed text (e.g. link text
-    /// that doesn't match where it actually points) - the same anti-phishing cue
-    /// `TelegramTextFormatting.accessibilityDestination` gives sighted users via the surrounding UI.
+    /// Includes the real destination host when it differs from the displayed text - the same
+    /// anti-phishing cue `TelegramTextFormatting.accessibilityDestination` gives sighted users. The
+    /// link preview card's title follows when the card belongs to this link.
     private func accessibilityLinkActionTitle(for link: TelegramTextLink) -> String {
-        guard let destination = TelegramTextFormatting.accessibilityDestination(for: link) else {
-            return "Open Link: \(link.displayedText)"
+        var title = link.displayedText
+        if let destination = TelegramTextFormatting.accessibilityDestination(for: link) {
+            title += " (\(destination))"
         }
-        return "Open Link: \(link.displayedText) (\(destination))"
+        if link.id == previewTextLinkID, let previewTitle = linkPreviewPresentation?.spokenTitle,
+           !previewTitle.isEmpty
+        {
+            title += ", \(previewTitle)"
+        }
+        return title
     }
 
     private var quotedMessageExcerpt: String? {
@@ -419,10 +438,20 @@ struct MessageView: View {
         return reply.messageId != 0
     }
 
-    /// "You" or the sender's name, shared by every accessibility description below so there's one
-    /// place to change instead of three.
-    private var accessibilitySenderPrefix: String {
-        customMessage.message.isOutgoing ? "You" : channelOrGroupAwareSenderName
+    /// Shared by every accessibility description below so there's one place to change. Channel
+    /// posts other than your own get no prefix: they're all posted as the channel.
+    private var accessibilitySenderPrefix: String? {
+        if customMessage.message.isOutgoing {
+            return "Your message"
+        }
+        switch chatVM.customChat.kind {
+        case .privateChat, .bot:
+            return "Message"
+        case .group:
+            return "Message from \(channelOrGroupAwareSenderName)"
+        case .channel:
+            return nil
+        }
     }
 
     /// The date/delivery-status/view-count tail every accessibility description ends with. Pulled
@@ -444,7 +473,7 @@ struct MessageView: View {
     }
 
     private var pollAccessibilityContextDescription: String {
-        var parts = [accessibilitySenderPrefix]
+        var parts = [accessibilitySenderPrefix].compactMap(\.self)
         if let poll = customMessage.messagePoll?.poll {
             parts.append(poll.type.isQuiz ? "Quiz" : "Poll")
             parts.append(poll.question.text)
@@ -454,7 +483,7 @@ struct MessageView: View {
     }
 
     private var checklistAccessibilityContextDescription: String {
-        var parts = [accessibilitySenderPrefix]
+        var parts = [accessibilitySenderPrefix].compactMap(\.self)
         if let messageChecklist = customMessage.messageChecklist {
             parts.append(TelegramChecklistPresentation(messageChecklist).contentDescription)
         }
@@ -1027,23 +1056,22 @@ struct MessageView: View {
             .modify {
                 if customMessage.messageDocument != nil {
                     $0.accessibilityAction { documentPreviewRequest &+= 1 }
+                } else if hasOpenableMedia {
+                    $0.accessibilityAction { openAlbum(albumMessage: nil) }
+                } else if case .messageText = customMessage.message.content {
+                    $0.accessibilityAction { dismissKeyboard() }
                 } else {
                     $0
                 }
             }
             .accessibilityActions {
-                // VoiceOver announces these in reverse declaration order: Backward,
-                // Reply and the other message actions, then Forward. Keep navigation
-                // actions in this same list so neither skip action ends up between them.
+                // VoiceOver announces these in reverse declaration order: links, Go to Quoted
+                // Message, Backward, Reply and the other message actions, then Forward. Keep
+                // navigation actions in this same list so neither skip action ends up between them.
                 if customMessage.messageVoiceNote != nil {
                     Button("Skip Forward") {
                         guard isCurrentVoiceNoteActive else { return }
                         media.seekForward()
-                    }
-                }
-                if hasNavigableReply {
-                    Button("Go to Replied Message") {
-                        chatVM.navigateToRepliedMessage(from: customMessage.message)
                     }
                 }
                 if let forwardedFrom = customMessage.forwardedFrom, canNavigateToForwardOrigin {
@@ -1051,24 +1079,10 @@ struct MessageView: View {
                         chatVM.navigateToForwardOrigin(from: customMessage.message)
                     }
                 }
-                if customMessage.messagePhoto != nil
-                    || customMessage.messageVideo != nil
-                    || !customMessage.album.isEmpty
-                {
-                    Button(mediaAccessibilityActionName) {
-                        openAlbum(albumMessage: nil)
-                    }
-                }
                 if customMessage.messageContact != nil {
                     Button(contactActionTitle) {
                         activateContact()
                     }
-                }
-                if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
-                    Button("Open Link: \(preview.accessibilityLinkLabel)") { openURL(destination) }
-                }
-                ForEach(Array(textLinks.enumerated()), id: \.element.id) { _, link in
-                    Button(accessibilityLinkActionTitle(for: link)) { openURL(link.url) }
                 }
                 messageAccessibilityActions
                 if customMessage.messageVoiceNote != nil {
@@ -1077,7 +1091,23 @@ struct MessageView: View {
                         media.seekBackward()
                     }
                 }
+                if hasNavigableReply {
+                    Button("Go to Quoted Message") {
+                        chatVM.navigateToRepliedMessage(from: customMessage.message)
+                    }
+                }
+                if let preview = separatePreviewAccessibilityLink, let destination = preview.url {
+                    Button(preview.accessibilityLinkLabel) { openURL(destination) }
+                }
+                // Reversed so they're announced in the order they appear in the text.
+                ForEach(textLinks.reversed()) { link in
+                    Button(accessibilityLinkActionTitle(for: link)) { openURL(link.url) }
+                }
             }
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 
     private func synchronizeAccessibilityPlaybackState() {
