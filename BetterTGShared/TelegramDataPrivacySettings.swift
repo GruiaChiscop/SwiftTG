@@ -35,53 +35,48 @@ struct TelegramDataPrivacySettingsView: View {
             // independent `MacSessionModel.service` with no equivalent bridge, so this toggle would
             // have nothing to actually turn on there.
             Section {
-                Toggle("Sync Contacts", isOn: syncContactsBinding)
+                Toggle(.dataPrivacySyncContacts, isOn: syncContactsBinding)
                     .disabled(isSyncingContacts)
             } footer: {
-                Text(
-                    "When enabled, SwiftTG sends names and phone numbers from this device to Telegram to find people you know.",
-                )
+                Text(.dataPrivacySyncContactsFooter)
             }
             #endif
 
             Section {
-                Button("Delete Synced Contacts", role: .destructive) {
+                Button(.dataPrivacyDeleteSyncedContacts, role: .destructive) {
                     confirmsDeleteContacts = true
                 }
                 .disabled(isDeletingContacts)
             }
 
             Section {
-                Toggle("Suggest Frequent Contacts", isOn: suggestFrequentContactsBinding)
+                Toggle(.dataPrivacySuggestFrequentContacts, isOn: suggestFrequentContactsBinding)
                     .disabled(!hasLoadedFrequentContactsSetting || isSavingFrequentContactsSetting)
-                Button("Delete Frequent Contacts Data", role: .destructive) {
+                Button(.dataPrivacyDeleteFrequentContacts, role: .destructive) {
                     confirmsDeleteFrequentContacts = true
                 }
                 .disabled(isDeletingFrequentContacts)
             } footer: {
-                Text("Display people you message frequently at the top of the search section for quick access.")
+                Text(.dataPrivacySuggestFrequentContactsFooter)
             }
 
             Section {
-                Button("Delete All Cloud Drafts", role: .destructive) {
+                Button(.dataPrivacyDeleteCloudDrafts, role: .destructive) {
                     confirmsDeleteDrafts = true
                 }
                 .disabled(isDeletingDrafts)
             }
 
             Section {
-                Button("Clear Payment & Shipping Info", role: .destructive) {
+                Button(.dataPrivacyClearPaymentInfo, role: .destructive) {
                     confirmsClearPaymentInfo = true
                 }
                 .disabled(isClearingPaymentInfo)
             } footer: {
-                Text(
-                    "You can delete your shipping info and instruct all payment providers to remove your saved " +
-                        "credit cards. Telegram never stores your credit card data.",
-                )
+                Text(.dataPrivacyClearPaymentInfoFooter)
             }
         }
-        .navigationTitle("Data Settings")
+        .navigationTitle(Text(.privacyDataSettings))
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -91,57 +86,52 @@ struct TelegramDataPrivacySettingsView: View {
                 await loadFrequentContactsSetting()
             }
             .alert(
-                "Delete synced contacts?",
+                Text(.dataPrivacyDeleteSyncedContactsConfirm),
                 isPresented: $confirmsDeleteContacts,
             ) {
-                Button("Delete", role: .destructive) { Task { await deleteSyncedContacts() } }
-                Button("Cancel", role: .cancel) {}
+                Button(.dataPrivacyDelete, role: .destructive) { Task { await deleteSyncedContacts() } }
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text(
-                    "This will remove your contacts from the Telegram servers. " +
-                        "If \"Sync Contacts\" is enabled, contacts will be re-synced.",
-                )
+                Text(.dataPrivacyDeleteSyncedContactsMessage)
             }
             .alert(
-                "Delete frequent contacts data?",
+                Text(.dataPrivacyDeleteFrequentContactsConfirm),
                 isPresented: $confirmsDeleteFrequentContacts,
             ) {
-                Button("Delete", role: .destructive) { Task { await deleteFrequentContacts() } }
-                Button("Cancel", role: .cancel) {}
+                Button(.dataPrivacyDelete, role: .destructive) { Task { await deleteFrequentContacts() } }
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text(
-                    "This will delete all data about the people you message frequently as well the inline bots you are likely to use.",
-                )
+                Text(.dataPrivacyDeleteFrequentContactsMessage)
             }
             .alert(
-                "Delete all cloud drafts?",
+                Text(.dataPrivacyDeleteCloudDraftsConfirm),
                 isPresented: $confirmsDeleteDrafts,
             ) {
-                Button("Delete", role: .destructive) { Task { await deleteAllCloudDrafts() } }
-                Button("Cancel", role: .cancel) {}
+                Button(.dataPrivacyDelete, role: .destructive) { Task { await deleteAllCloudDrafts() } }
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Drafts will be removed from all your chats.")
+                Text(.dataPrivacyDeleteCloudDraftsMessage)
             }
             .alert(
-                "Clear payment & shipping info?",
+                Text(.dataPrivacyClearPaymentInfoConfirm),
                 isPresented: $confirmsClearPaymentInfo,
             ) {
-                Button("Clear Payment Info", role: .destructive) {
+                Button(.dataPrivacyClearPaymentOnly, role: .destructive) {
                     Task { await clearPaymentInfo(paymentInfo: true, shippingInfo: false) }
                 }
-                Button("Clear Shipping Info", role: .destructive) {
+                Button(.dataPrivacyClearShippingOnly, role: .destructive) {
                     Task { await clearPaymentInfo(paymentInfo: false, shippingInfo: true) }
                 }
-                Button("Clear Both", role: .destructive) {
+                Button(.dataPrivacyClearBoth, role: .destructive) {
                     Task { await clearPaymentInfo(paymentInfo: true, shippingInfo: true) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             }
             .alert(statusMessage ?? "", isPresented: statusMessageIsPresented) {
-                Button("OK") {}
+                Button(.commonOK) {}
             }
-            .alert("Couldn't Complete Request", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.dataPrivacyRequestFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -250,8 +240,8 @@ struct TelegramDataPrivacySettingsView: View {
         syncContactsEnabled = false
         TelegramContactsSyncPreference.isEnabled = false
         errorMessage = PermissionsManager.shared.contactsAuthorizationStatus == .denied
-            ? "Contacts access is off. You can allow it in the Settings app."
-            : "SwiftTG couldn't sync your contacts. Please try again."
+            ? String(localized: .dataPrivacyContactsAccessOff)
+            : String(localized: .dataPrivacySyncFailed)
     }
     #endif
 
@@ -261,7 +251,7 @@ struct TelegramDataPrivacySettingsView: View {
         do {
             let contacts = try await service.getContacts()
             _ = try await service.removeContacts(userIds: contacts.userIds)
-            statusMessage = "All synced contacts deleted."
+            statusMessage = String(localized: .dataPrivacySyncedContactsDeleted)
         } catch {
             errorMessage = telegramErrorDescription(error)
         }
@@ -298,7 +288,7 @@ struct TelegramDataPrivacySettingsView: View {
             for chatId in draftChatIds {
                 _ = try await service.setChatDraftMessage(chatId: chatId, draftMessage: nil, topicId: nil)
             }
-            statusMessage = "All cloud drafts deleted."
+            statusMessage = String(localized: .dataPrivacyCloudDraftsDeleted)
         } catch {
             errorMessage = telegramErrorDescription(error)
         }
@@ -316,9 +306,9 @@ struct TelegramDataPrivacySettingsView: View {
             }
             statusMessage =
                 switch (paymentInfo, shippingInfo) {
-                case (true, true): "Payment and shipping info cleared."
-                case (true, false): "Payment info cleared."
-                case (false, true): "Shipping info cleared."
+                case (true, true): String(localized: .dataPrivacyPaymentAndShippingCleared)
+                case (true, false): String(localized: .dataPrivacyPaymentCleared)
+                case (false, true): String(localized: .dataPrivacyShippingCleared)
                 case (false, false): ""
                 }
         } catch {

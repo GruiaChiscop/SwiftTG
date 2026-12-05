@@ -22,7 +22,7 @@ import UIKit
         layer.borderWidth = 1
         clipsToBounds = false
 
-        accessibilityLabel = "Scroll to bottom"
+        accessibilityLabel = String(localized: .chatScrollToBottom)
 
         badgeLabel.translatesAutoresizingMaskIntoConstraints = false
         badgeLabel.backgroundColor = .tintColor

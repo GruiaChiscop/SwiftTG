@@ -10,7 +10,7 @@ struct ChatInfoMembersPreviewSection: View {
 
     var body: some View {
         if info.memberTotalCount > 0, info.memberTotalCount <= 5, !info.members.isEmpty {
-            Section(chatVM.customChat.kind == .channel ? "Subscribers" : "Members") {
+            Section(chatVM.customChat.kind == .channel ? .chatInfoSubscribers : .chatInfoMembers) {
                 ForEach(info.members) { member in
                     Button {
                         ChatInfoNavigation.open(member: member.id, dismiss: dismiss)

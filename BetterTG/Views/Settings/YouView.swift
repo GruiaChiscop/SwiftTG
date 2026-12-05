@@ -20,7 +20,7 @@ struct YouView: View {
                 } else if isLoading {
                     HStack {
                         Spacer()
-                        ProgressView("Loading profile…")
+                        ProgressView(.youLoadingProfile)
                         Spacer()
                     }
                 }
@@ -30,7 +30,7 @@ struct YouView: View {
                 Button {
                     showsEditProfile = true
                 } label: {
-                    Label("Edit Profile", systemImage: "person.crop.circle")
+                    Label(.youEditProfile, systemImage: "person.crop.circle")
                 }
                 .foregroundStyle(.primary)
             }
@@ -43,7 +43,7 @@ struct YouView: View {
                         LabeledContent {
                             Text(proxyStatus.value)
                         } label: {
-                            Label("Proxy", systemImage: "network")
+                            Label(.youProxy, systemImage: "network")
                         }
                     }
                 }
@@ -53,13 +53,13 @@ struct YouView: View {
                 NavigationLink {
                     ActiveSessionsView(service: service)
                 } label: {
-                    Label("Devices", systemImage: "checkmark.shield")
+                    Label(.youDevices, systemImage: "checkmark.shield")
                 }
 
                 NavigationLink {
                     TelegramChatFoldersView(service: service)
                 } label: {
-                    Label("Chat Folders", systemImage: "folder")
+                    Label(.youChatFolders, systemImage: "folder")
                 }
             }
 
@@ -67,13 +67,13 @@ struct YouView: View {
                 NavigationLink {
                     TelegramNotificationsView(service: service)
                 } label: {
-                    Label("Notifications and Sounds", systemImage: "bell")
+                    Label(.youNotifications, systemImage: "bell")
                 }
 
                 NavigationLink {
                     TelegramPrivacyView(service: service)
                 } label: {
-                    Label("Privacy and Security", systemImage: "hand.raised")
+                    Label(.youPrivacy, systemImage: "hand.raised")
                 }
 
                 NavigationLink {
@@ -88,24 +88,24 @@ struct YouView: View {
                         )
                     }
                 } label: {
-                    Label("Data and Storage", systemImage: "internaldrive")
+                    Label(.youDataAndStorage, systemImage: "internaldrive")
                 }
 
                 NavigationLink {
                     TelegramAppearanceSettingsView()
                 } label: {
-                    Label("Appearance", systemImage: "paintpalette")
+                    Label(.youAppearance, systemImage: "paintpalette")
                 }
 
                 NavigationLink {
                     TelegramPowerSavingSettingsView()
                 } label: {
-                    Label("Power Saving", systemImage: "battery.25")
+                    Label(.youPowerSaving, systemImage: "battery.25")
                 }
             }
 
             Section {
-                Button("Log Out", role: .destructive) {
+                Button(.youLogOut, role: .destructive) {
                     showsLogoutConfirmation = true
                 }
                 .disabled(isLoggingOut)
@@ -126,7 +126,7 @@ struct YouView: View {
             }
             #endif
         }
-        .navigationTitle("You")
+        .navigationTitle(Text(.youTitle))
         .task {
             await loadProfile()
             await proxyStatusStore.refresh(service: service)
@@ -138,18 +138,16 @@ struct YouView: View {
         .sheet(isPresented: $showsEditProfile, onDismiss: { Task { await loadProfile() } }) {
             EditProfileView(service: service, showsCancelButton: true)
         }
-        .alert("Profile couldn't be loaded", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.youProfileLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
-        .alert("Log Out?", isPresented: $showsLogoutConfirmation) {
-            Button("Cancel", role: .cancel) {}
-            Button("Log Out", role: .destructive) { logOut() }
+        .alert(Text(.youLogOutConfirm), isPresented: $showsLogoutConfirmation) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(.youLogOut, role: .destructive) { logOut() }
         } message: {
-            Text(
-                "You'll need to sign in again with your phone number, and this device's local copy of your chats will be cleared.",
-            )
+            Text(.youLogOutMessage)
         }
     }
 

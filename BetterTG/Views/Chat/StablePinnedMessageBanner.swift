@@ -78,7 +78,7 @@ struct StablePinnedMessageBanner: UIViewRepresentable {
             openMessageButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
             showAllButton.setImage(UIImage(systemName: "chevron.right"), for: .normal)
-            showAllButton.accessibilityLabel = "Show All Pinned Messages"
+            showAllButton.accessibilityLabel = String(localized: .pinnedBannerShowAll)
             showAllButton.addTarget(
                 coordinator,
                 action: #selector(Coordinator.performShowAllMessages),
@@ -120,7 +120,7 @@ struct StablePinnedMessageBanner: UIViewRepresentable {
 
         // MARK: Private
 
-        private static let title = "Pinned Message"
+        private static var title: String { String(localized: .pinnedBannerTitle) }
 
         private let openMessageButton = UIButton(type: .custom)
         private let showAllButton = UIButton(type: .system)

@@ -33,7 +33,7 @@ struct TelegramPrivacyExceptionPicker: View {
         NavigationStack {
             List {
                 if !filteredUsers.isEmpty {
-                    Section("Contacts") {
+                    Section(.privacyExceptionsContacts) {
                         ForEach(filteredUsers) { user in
                             Button {
                                 toggleUser(user.id)
@@ -50,7 +50,7 @@ struct TelegramPrivacyExceptionPicker: View {
                 }
 
                 if !filteredChats.isEmpty {
-                    Section("Groups") {
+                    Section(.privacyExceptionsGroups) {
                         ForEach(filteredChats) { chat in
                             Button {
                                 toggleChat(chat.id)
@@ -65,30 +65,30 @@ struct TelegramPrivacyExceptionPicker: View {
             }
             .overlay {
                 if isLoading, users.isEmpty, chats.isEmpty {
-                    ProgressView("Loading People and Groups…")
+                    ProgressView(.privacyExceptionsLoading)
                 } else if !isLoading, filteredUsers.isEmpty, filteredChats.isEmpty {
                     if query.isEmpty {
                         ContentUnavailableView(
-                            "No People or Groups",
+                            String(localized: .privacyExceptionsEmpty),
                             systemImage: "person.crop.circle.badge.xmark",
-                            description: Text("Your Telegram contacts and groups will appear here."),
+                            description: Text(.privacyExceptionsEmptyMessage),
                         )
                     } else {
                         ContentUnavailableView.search(text: query)
                     }
                 }
             }
-            .searchable(text: $query, prompt: "Search People and Groups")
+            .searchable(text: $query, prompt: Text(.privacyExceptionsSearchPrompt))
             .navigationTitle(title)
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        Button(.commonDone) {
                             onDone(selection)
                             dismiss()
                         }
@@ -103,8 +103,8 @@ struct TelegramPrivacyExceptionPicker: View {
             hasLoaded = true
             await loadPeers()
         }
-        .alert("Couldn't Load Privacy Exceptions", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.privacyExceptionsLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -210,7 +210,7 @@ struct TelegramPrivacyExceptionPicker: View {
             .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
 
         if contacts == nil, recentChats == nil, users.isEmpty, chats.isEmpty {
-            errorMessage = "Telegram couldn't load your contacts or groups."
+            errorMessage = String(localized: .privacyExceptionsLoadError)
         }
     }
 }

@@ -29,9 +29,9 @@ enum TelegramIncomingMessagePrivacyMode: CaseIterable, Equatable, Identifiable {
 
     var title: String {
         switch self {
-        case .everybody: "Everybody"
-        case .contactsAndPremium: "Contacts and Premium Users"
-        case .paidMessages: "Paid Messages"
+        case .everybody: String(localized: .privacyOptionEverybody)
+        case .contactsAndPremium: String(localized: .messagePrivacyContactsAndPremium)
+        case .paidMessages: String(localized: .messagePrivacyPaid)
         }
     }
 
@@ -63,7 +63,7 @@ struct TelegramIncomingMessagePrivacyRow: View {
                 Button {
                     presentedConfiguration = TelegramIncomingMessagePrivacyConfiguration(settings: settings)
                 } label: {
-                    LabeledContent("Messages", value: TelegramIncomingMessagePrivacyMode(settings: settings).title)
+                    LabeledContent(String(localized: .messagePrivacyTitle), value: TelegramIncomingMessagePrivacyMode(settings: settings).title)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -148,34 +148,34 @@ private struct TelegramIncomingMessagePrivacyView: View {
                         .disabled(isSaving)
                     }
                 } footer: {
-                    Text("Premium users can contact you regardless of the Contacts and Premium Users setting.")
+                    Text(.messagePrivacyFooter)
                 }
 
                 if mode == .paidMessages {
                     Section {
-                        TextField("Telegram Stars", value: $paidStars, format: .number)
+                        TextField(String(localized: .messagePrivacyStarsPlaceholder), value: $paidStars, format: .number)
                             #if os(iOS)
                             .keyboardType(.numberPad)
                             #endif
 
-                        Button("Update Price") {
+                        Button(.messagePrivacyUpdatePrice) {
                             updatePaidPrice()
                         }
                         .disabled(isSaving || normalizedPaidStars == settings.incomingPaidMessageStarCount)
                     } header: {
-                        Text("Price per Message")
+                        Text(.messagePrivacyPricePerMessage)
                     } footer: {
-                        Text("Non-contacts must pay this many Telegram Stars for each message.")
+                        Text(.messagePrivacyPriceFooter)
                     }
 
                     if unpaidRules != nil {
-                        Section("Exceptions") {
+                        Section(.privacyExceptions) {
                             Button {
                                 presentedSheet = .unpaidExceptions
                             } label: {
                                 LabeledContent(
-                                    "Allow Without Payment",
-                                    value: exceptionCount == 0 ? "Add" : String(exceptionCount),
+                                    String(localized: .messagePrivacyAllowWithoutPayment),
+                                    value: exceptionCount == 0 ? String(localized: .privacyExceptionAdd) : String(exceptionCount),
                                 )
                                 .contentShape(Rectangle())
                             }
@@ -185,13 +185,13 @@ private struct TelegramIncomingMessagePrivacyView: View {
                     }
                 }
             }
-            .navigationTitle("Messages")
+            .navigationTitle(Text(.messagePrivacyTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
@@ -206,14 +206,14 @@ private struct TelegramIncomingMessagePrivacyView: View {
         .sheet(item: $presentedSheet) { _ in
             TelegramPrivacyExceptionPicker(
                 service: service,
-                title: "Allow Without Payment",
+                title: String(localized: .messagePrivacyAllowWithoutPayment),
                 selection: exceptionSelection,
             ) { selection in
                 updateUnpaidExceptions(selection)
             }
         }
-        .alert("Couldn't Update Message Privacy", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.messagePrivacyUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

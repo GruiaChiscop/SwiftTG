@@ -28,7 +28,7 @@ struct ProfileImageView: View {
                                 guard let uiImage = UIImage(contentsOfFile: photo.local.path) else { return }
                                 UIImageWriteToSavedPhotosAlbum(uiImage, nil, nil, nil)
                             } label: {
-                                Label("Save", systemImage: "square.and.arrow.down")
+                                Label(.profilePhotoSave, systemImage: "square.and.arrow.down")
                             }
                         } preview: {
                             image

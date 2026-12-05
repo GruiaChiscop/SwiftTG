@@ -154,8 +154,10 @@ extension ChatVM {
             try await composer.sendMessage(schedulingState: schedulingState)
         } catch {
             guard !Task.isCancelled else { return }
-            let action = isEditing ? "updated" : "sent"
-            messageActionError = "Message couldn't be \(action): \(telegramErrorDescription(error))"
+            let description = telegramErrorDescription(error)
+            messageActionError = String(
+                localized: isEditing ? .chatMessageUpdateFailed(description) : .chatMessageSendFailed(description),
+            )
         }
     }
 
@@ -164,7 +166,7 @@ extension ChatVM {
         do {
             try await composer.stageDocuments(urls)
         } catch {
-            messageActionError = "File couldn't be prepared: \(telegramErrorDescription(error))"
+            messageActionError = String(localized: .chatFilePrepareFailed(telegramErrorDescription(error)))
         }
     }
 
@@ -173,7 +175,7 @@ extension ChatVM {
         do {
             try await composer.appendStagedDocuments(urls)
         } catch {
-            messageActionError = "File couldn't be prepared: \(telegramErrorDescription(error))"
+            messageActionError = String(localized: .chatFilePrepareFailed(telegramErrorDescription(error)))
         }
     }
 
@@ -208,7 +210,7 @@ extension ChatVM {
                     )
                 } catch {
                     guard !Task.isCancelled else { return }
-                    messageActionError = "Video message couldn't be sent: \(telegramErrorDescription(error))"
+                    messageActionError = String(localized: .chatVideoMessageSendFailed(telegramErrorDescription(error)))
                 }
             }
         }
@@ -294,7 +296,7 @@ extension ChatVM {
                 guard !Task.isCancelled else { return }
                 await main {
                     self.messageActionError =
-                        "Voice message couldn't be sent: \(telegramErrorDescription(error))"
+                        String(localized: .chatVoiceMessageSendFailed(telegramErrorDescription(error)))
                 }
             }
         }

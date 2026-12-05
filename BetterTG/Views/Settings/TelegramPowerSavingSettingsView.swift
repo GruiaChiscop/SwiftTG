@@ -7,15 +7,13 @@ struct TelegramPowerSavingSettingsView: View {
         Form {
             Section {
                 Slider(value: thresholdBinding, in: 0...100, step: 5)
-                    .accessibilityLabel("Power Saving Threshold")
+                    .accessibilityLabel(Text(.powerSavingThreshold))
                     .accessibilityValue(statusText)
             } footer: {
-                Text(
-                    "\(statusText). When active, Power Saving stops sticker animations from playing automatically in chats.",
-                )
+                Text(.powerSavingFooter(statusText))
             }
         }
-        .navigationTitle("Power Saving")
+        .navigationTitle(Text(.youPowerSaving))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -35,9 +33,9 @@ struct TelegramPowerSavingSettingsView: View {
 
     private var statusText: String {
         switch threshold {
-        case 0: "Always Off"
-        case 100: "Always On"
-        default: "When Below \(threshold)%"
+        case 0: String(localized: .powerSavingAlwaysOff)
+        case 100: String(localized: .powerSavingAlwaysOn)
+        default: String(localized: .powerSavingWhenBelow(threshold))
         }
     }
 }

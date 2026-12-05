@@ -25,13 +25,13 @@ enum TelegramAutoDownloadSizeOption: Int64, CaseIterable, Identifiable, Hashable
 
     var title: String {
         switch self {
-        case .off: "Off"
-        case .oneMB: "1 MB"
-        case .fiveMB: "5 MB"
-        case .tenMB: "10 MB"
-        case .fiftyMB: "50 MB"
-        case .hundredMB: "100 MB"
-        case .unlimited: "No Limit"
+        case .off: String(localized: .autoDownloadOff)
+        case .oneMB: String(localized: .autoDownloadOneMB)
+        case .fiveMB: String(localized: .autoDownloadFiveMB)
+        case .tenMB: String(localized: .autoDownloadTenMB)
+        case .fiftyMB: String(localized: .autoDownloadFiftyMB)
+        case .hundredMB: String(localized: .autoDownloadHundredMB)
+        case .unlimited: String(localized: .autoDownloadNoLimit)
         }
     }
 
@@ -51,9 +51,9 @@ struct TelegramAutoDownloadNetworkItem: Identifiable {
 }
 
 let telegramAutoDownloadNetworkItems: [TelegramAutoDownloadNetworkItem] = [
-    TelegramAutoDownloadNetworkItem(type: .networkTypeWiFi, title: "Wi-Fi"),
-    TelegramAutoDownloadNetworkItem(type: .networkTypeMobile, title: "Mobile Data"),
-    TelegramAutoDownloadNetworkItem(type: .networkTypeMobileRoaming, title: "Roaming"),
+    TelegramAutoDownloadNetworkItem(type: .networkTypeWiFi, title: String(localized: .autoDownloadWiFi)),
+    TelegramAutoDownloadNetworkItem(type: .networkTypeMobile, title: String(localized: .autoDownloadMobileData)),
+    TelegramAutoDownloadNetworkItem(type: .networkTypeMobileRoaming, title: String(localized: .autoDownloadRoaming)),
 ]
 
 // MARK: - TelegramAutoDownloadStore
@@ -164,13 +164,13 @@ struct TelegramAutoDownloadSettingsView: View {
             }
 
             Section {
-                Button("Reset Automatic Media Download Settings", role: .destructive) {
+                Button(.autoDownloadReset, role: .destructive) {
                     confirmsReset = true
                 }
                 .disabled(isResetting)
             }
         }
-        .navigationTitle("Automatic Download")
+        .navigationTitle(Text(.autoDownloadTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -185,11 +185,11 @@ struct TelegramAutoDownloadSettingsView: View {
                 settings[item.type] = newSettings
             }
         }
-        .alert("Reset Automatic Media Download Settings?", isPresented: $confirmsReset) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset", role: .destructive) { Task { await resetToDefaults() } }
+        .alert(Text(.autoDownloadResetConfirm), isPresented: $confirmsReset) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(.autoDownloadResetButton, role: .destructive) { Task { await resetToDefaults() } }
         } message: {
-            Text("This discards any custom size limits or toggles you've set for Wi-Fi, Mobile Data, and Roaming.")
+            Text(.autoDownloadResetMessage)
         }
     }
 
@@ -204,7 +204,7 @@ struct TelegramAutoDownloadSettingsView: View {
     private let service: any TelegramService
 
     private func statusText(for type: NetworkType) -> String {
-        (settings[type]?.isAutoDownloadEnabled ?? true) ? "On" : "Off"
+        String(localized: (settings[type]?.isAutoDownloadEnabled ?? true) ? .autoDownloadOn : .autoDownloadStatusOff)
     }
 
     @MainActor private func loadSettings() {
@@ -238,27 +238,27 @@ private struct TelegramAutoDownloadDetailView: View {
             Form {
                 if let settings {
                     Section {
-                        Toggle("Auto-Download Media", isOn: enabledBinding(settings))
+                        Toggle(.autoDownloadEnabled, isOn: enabledBinding(settings))
                     }
 
-                    Section("Limit By File Size") {
-                        Picker("Photos", selection: photoSizeBinding(settings)) {
+                    Section(.autoDownloadLimitBySize) {
+                        Picker(String(localized: .autoDownloadPhotos), selection: photoSizeBinding(settings)) {
                             optionRows
                         }
-                        Picker("Videos", selection: videoSizeBinding(settings)) {
+                        Picker(String(localized: .autoDownloadVideos), selection: videoSizeBinding(settings)) {
                             optionRows
                         }
-                        Picker("Files", selection: otherSizeBinding(settings)) {
+                        Picker(String(localized: .autoDownloadFiles), selection: otherSizeBinding(settings)) {
                             optionRows
                         }
                     }
                     .disabled(!settings.isAutoDownloadEnabled)
 
                     Section {
-                        Toggle("Preload Larger Videos", isOn: preloadLargeVideosBinding(settings))
-                        Toggle("Preload Next Voice Track", isOn: preloadNextAudioBinding(settings))
-                        Toggle("Preload Stories", isOn: preloadStoriesBinding(settings))
-                        Toggle("Use Less Data For Calls", isOn: useLessDataForCallsBinding(settings))
+                        Toggle(.autoDownloadPreloadLargeVideos, isOn: preloadLargeVideosBinding(settings))
+                        Toggle(.autoDownloadPreloadNextAudio, isOn: preloadNextAudioBinding(settings))
+                        Toggle(.autoDownloadPreloadStories, isOn: preloadStoriesBinding(settings))
+                        Toggle(.autoDownloadLessDataForCalls, isOn: useLessDataForCallsBinding(settings))
                     }
                     .disabled(!settings.isAutoDownloadEnabled)
                 } else {
@@ -271,15 +271,15 @@ private struct TelegramAutoDownloadDetailView: View {
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 420)
         #endif
-        .alert("Couldn't Update Auto-Download Settings", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.autoDownloadUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

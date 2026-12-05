@@ -13,7 +13,7 @@ struct CallWeakSignalView: View {
         Group {
             if isVisible {
                 CallNoticeLabel(
-                    title: "Weak network signal",
+                    title: String(localized: .callWeakSignal),
                     systemImage: "wifi.exclamationmark",
                 )
             }
@@ -25,6 +25,6 @@ struct CallWeakSignalView: View {
 
     private func announceWeakSignal(previous _: Bool, current: Bool) {
         guard current else { return }
-        AccessibilityNotification.Announcement("Weak network signal").post()
+        AccessibilityNotification.Announcement(String(localized: .callWeakSignal)).post()
     }
 }

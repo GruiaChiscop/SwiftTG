@@ -36,18 +36,22 @@ struct MacChatRow: View {
 
                 HStack(spacing: 7) {
                     if let draft = chat.draftMessage {
+                        // Split around the draft so "Draft: " alone stays red.
+                        let prefix = LocalizedTextSplit(String(localized: .chatListDraft(LocalizedTextSplit.marker)))
+                        let reply = TelegramDrafts.replyMessageId(from: draft) == nil
+                            ? LocalizedTextSplit(LocalizedTextSplit.marker)
+                            : LocalizedTextSplit(String(localized: .chatListDraftReply(LocalizedTextSplit.marker)))
                         HStack(spacing: 0) {
-                            Text("Draft: ")
+                            Text(prefix.before)
                                 .foregroundStyle(.red)
-                            if TelegramDrafts.replyMessageId(from: draft) != nil {
-                                Text("reply ")
-                            }
-                            Text(TelegramDrafts.text(from: draft))
+                            Text(reply.before + TelegramDrafts.text(from: draft) + reply.after)
+                            Text(prefix.after)
+                                .foregroundStyle(.red)
                         }
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                     } else {
-                        Text(chat.lastMessage.map(telegramChatListMessageDescription) ?? "No messages")
+                        Text(chat.lastMessage.map(telegramChatListMessageDescription) ?? String(localized: .chatListNoMessages))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -85,51 +89,51 @@ struct MacChatRow: View {
             await model.loadIdentityBadge(for: chat)
         }
         .contextMenu { chatActions }
-        .alert("Mute \(chat.displayTitle)", isPresented: $showMuteOptions) {
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.chatListMuteTitle(chat.displayTitle)), isPresented: $showMuteOptions) {
+            Button(.commonCancel, role: .cancel) {}
             ForEach(TelegramMutePreset.allCases) { preset in
                 Button(preset.title) { model.setMuteDuration(preset.duration, for: chat) }
             }
         }
-        .alert("Delete \(chat.displayTitle)?", isPresented: $showDeleteOptions) {
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.chatInfoDeleteConfirmTitle(chat.displayTitle)), isPresented: $showDeleteOptions) {
+            Button(.commonCancel, role: .cancel) {}
             if chat.actionPolicy.canDeleteCommunity {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     Task { _ = await model.deleteCommunityFromInfo(chat) }
                 }
             } else if chat.canBeDeletedOnlyForSelf {
-                Button("Delete only for me", role: .destructive) {
+                Button(.chatInfoDeleteOnlyForMe, role: .destructive) {
                     model.deleteChat(chat, forEveryone: false)
                 }
             }
             if chat.actionPolicy.membership != .creator, chat.canBeDeletedForAllUsers {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     model.deleteChat(chat, forEveryone: true)
                 }
             }
         }
-        .alert("Clear history in \(chat.displayTitle)?", isPresented: $showClearHistoryOptions) {
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.chatInfoClearHistoryConfirmTitle(chat.displayTitle)), isPresented: $showClearHistoryOptions) {
+            Button(.commonCancel, role: .cancel) {}
             if chat.canBeDeletedOnlyForSelf {
-                Button("Clear only for me", role: .destructive) {
+                Button(.chatInfoClearOnlyForMe, role: .destructive) {
                     model.clearChatHistory(chat, forEveryone: false)
                 }
             }
             if chat.canBeDeletedForAllUsers {
-                Button("Clear for everyone", role: .destructive) {
+                Button(.chatInfoClearForEveryone, role: .destructive) {
                     model.clearChatHistory(chat, forEveryone: true)
                 }
             }
         } message: {
-            Text("All messages will be removed, but the chat will remain in your chat list.")
+            Text(.chatInfoClearHistoryMessage)
         }
-        .alert("Leave \(chat.title)?", isPresented: $showLeaveConfirmation) {
-            Button("Cancel", role: .cancel) {}
-            Button(chat.kind == .channel ? "Leave Channel" : "Leave Group", role: .destructive) {
+        .alert(Text(.chatInfoLeaveConfirmTitle(chat.title)), isPresented: $showLeaveConfirmation) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(chat.kind == .channel ? .chatInfoLeaveChannel : .chatInfoLeaveGroup, role: .destructive) {
                 model.leaveChat(chat)
             }
         } message: {
-            Text("You will leave this chat and it will be removed from your chat list.")
+            Text(.chatInfoLeaveMessage)
         }
     }
 
@@ -158,36 +162,37 @@ struct MacChatRow: View {
             parts.append(identityBadge.accessibilityLabel)
         }
         if chat.unreadCount > 0 {
-            parts.append("\(chat.unreadCount) unread")
+            parts.append(String(localized: .chatListUnreadCount(String(chat.unreadCount), unread: chat.unreadCount)))
         }
         if chat.isMarkedAsUnread {
-            parts.append("Marked as unread")
+            parts.append(String(localized: .chatListMarkedAsUnread))
         }
         if let draft = chat.draftMessage {
-            var description = "Draft"
-            if TelegramDrafts.replyMessageId(from: draft) != nil {
-                description += ", reply"
-            }
+            let isReply = TelegramDrafts.replyMessageId(from: draft) != nil
             let text = TelegramDrafts.text(from: draft)
-            if !text.isEmpty {
-                description += ": \(text)"
-            }
-            parts.append(description)
+            let description: LocalizedStringResource =
+                switch (isReply, text.isEmpty) {
+                case (false, true): .chatListDraftOnly
+                case (true, true): .chatListDraftReplyOnly
+                case (false, false): .chatListDraft(text)
+                case (true, false): .chatListDraftReplyText(text)
+                }
+            parts.append(String(localized: description))
             parts.append(telegramMessageDateDescription(draft.date))
         } else if let lastMessage = chat.lastMessage {
             parts.append(telegramChatListMessageDescription(lastMessage))
             parts.append(telegramMessageDateDescription(lastMessage.date))
         } else {
-            parts.append("No messages")
+            parts.append(String(localized: .chatListNoMessages))
         }
         if isMuted {
-            parts.append("Muted")
+            parts.append(String(localized: .chatListMuted))
         }
         if isPinned {
-            parts.append("Pinned")
+            parts.append(String(localized: .chatListPinned))
         }
         if isArchived {
-            parts.append("Archived")
+            parts.append(String(localized: .chatListArchivedStatus))
         }
         return parts.joined(separator: ", ")
     }
@@ -212,19 +217,19 @@ struct MacChatRow: View {
         let policy = chat.actionPolicy
         var items: [MacChatRowAction] = [
             .button(
-                title: chat.hasUnreadMessages ? "Mark as Read" : "Mark as Unread",
+                title: String(localized: chat.hasUnreadMessages ? .chatListMarkAsRead : .chatListMarkAsUnread),
                 systemImage: chat.hasUnreadMessages ? "envelope.open" : "envelope.badge",
             ) { model.toggleRead(for: chat) },
             .button(
-                title: isArchived ? "Unarchive" : "Archive",
+                title: String(localized: isArchived ? .chatListUnarchive : .chatListArchive),
                 systemImage: isArchived ? "tray.and.arrow.up" : "archivebox",
             ) { model.toggleArchived(chat) },
             .button(
-                title: isPinned ? "Unpin" : "Pin",
+                title: String(localized: isPinned ? .chatListUnpin : .chatListPin),
                 systemImage: isPinned ? "pin.slash.fill" : "pin.fill",
             ) { model.togglePinned(for: chat, in: chatList) },
             .button(
-                title: isMuted ? "Unmute" : "Mute",
+                title: String(localized: isMuted ? .chatListUnmute : .chatListMute),
                 systemImage: isMuted ? "speaker.wave.2" : "speaker.slash",
             ) {
                 if isMuted {
@@ -238,7 +243,7 @@ struct MacChatRow: View {
             items.append(.divider)
         }
         if policy.canClearHistory {
-            items.append(.button(title: "Clear History", systemImage: "eraser", role: .destructive) {
+            items.append(.button(title: String(localized: .chatListClearHistory), systemImage: "eraser", role: .destructive) {
                 showClearHistoryOptions = true
             })
         }

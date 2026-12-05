@@ -31,15 +31,15 @@ struct TelegramChatActionPolicy: Sendable, Equatable {
 
     var deleteActionTitle: String {
         switch kind {
-        case .group: "Delete Group"
-        case .channel: "Delete Channel"
-        case .privateChat, .secretChat: "Delete Chat"
+        case .group: String(localized: .actionPolicyDeleteGroup)
+        case .channel: String(localized: .actionPolicyDeleteChannel)
+        case .privateChat, .secretChat: String(localized: .actionPolicyDeleteChat)
         }
     }
 
     var leaveActionTitle: String? {
         guard canLeave else { return nil }
-        return kind == .channel ? "Leave Channel" : "Leave Group"
+        return String(localized: kind == .channel ? .actionPolicyLeaveChannel : .actionPolicyLeaveGroup)
     }
 }
 
@@ -66,10 +66,10 @@ enum TelegramMutePreset: CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .oneHour: "Mute for 1 hour"
-        case .eightHours: "Mute for 8 hours"
-        case .twoDays: "Mute for 2 days"
-        case .forever: "Mute forever"
+        case .oneHour: String(localized: .mutePresetOneHour)
+        case .eightHours: String(localized: .mutePresetEightHours)
+        case .twoDays: String(localized: .mutePresetTwoDays)
+        case .forever: String(localized: .mutePresetForever)
         }
     }
 }

@@ -10,12 +10,12 @@ struct ScheduledMessagesView: View {
         NavigationStack {
             Group {
                 if chatVM.isLoadingScheduledMessages, chatVM.scheduledMessages.isEmpty {
-                    ProgressView("Loading scheduled messages…")
+                    ProgressView(.scheduledMessagesLoading)
                 } else if chatVM.scheduledMessages.isEmpty {
                     ContentUnavailableView(
-                        "No Scheduled Messages",
+                        String(localized: .scheduledMessagesEmpty),
                         systemImage: "clock",
-                        description: Text("Messages you schedule will appear here."),
+                        description: Text(.scheduledMessagesEmptyMessage),
                     )
                 } else {
                     List(chatVM.scheduledMessages, id: \.id) { message in
@@ -30,28 +30,28 @@ struct ScheduledMessagesView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
                         .swipeActions(edge: .trailing) {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
+                            Button(.scheduledMessagesDelete, systemImage: "trash", role: .destructive) {
                                 chatVM.deleteScheduledMessage(message)
                             }
                         }
                         .swipeActions(edge: .leading) {
-                            Button("Send Now", systemImage: "paperplane") {
+                            Button(.scheduledMessagesSendNow, systemImage: "paperplane") {
                                 chatVM.sendScheduledMessageNow(message)
                             }
                             .tint(.blue)
-                            Button("Reschedule", systemImage: "clock") {
+                            Button(.scheduledMessagesReschedule, systemImage: "clock") {
                                 rescheduledMessage = message
                             }
                             .tint(.orange)
                         }
                         .contextMenu {
-                            Button("Send Now", systemImage: "paperplane") {
+                            Button(.scheduledMessagesSendNow, systemImage: "paperplane") {
                                 chatVM.sendScheduledMessageNow(message)
                             }
-                            Button("Reschedule", systemImage: "clock") {
+                            Button(.scheduledMessagesReschedule, systemImage: "clock") {
                                 rescheduledMessage = message
                             }
-                            Button("Delete", systemImage: "trash", role: .destructive) {
+                            Button(.scheduledMessagesDelete, systemImage: "trash", role: .destructive) {
                                 chatVM.deleteScheduledMessage(message)
                             }
                         }
@@ -60,15 +60,15 @@ struct ScheduledMessagesView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Scheduled Messages")
+            .navigationTitle(Text(.scheduledMessagesTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: dismiss.callAsFunction)
+                    Button(.commonDone, action: dismiss.callAsFunction)
                 }
             }
             .alert(
-                "Scheduled Messages Error",
+                Text(.scheduledMessagesErrorTitle),
                 isPresented: Binding(
                     get: { chatVM.scheduledMessagesError != nil },
                     set: { isPresented in
@@ -78,12 +78,12 @@ struct ScheduledMessagesView: View {
                     },
                 ),
             ) {
-                Button("OK") {}
+                Button(.commonOK) {}
             } message: {
                 Text(chatVM.scheduledMessagesError ?? "")
             }
             .sheet(item: $rescheduledMessage) { message in
-                ScheduleSendView(title: "Reschedule Message", allowsSendWhenOnline: chatVM.customChat.user != nil) {
+                ScheduleSendView(title: .scheduleSendRescheduleTitle, allowsSendWhenOnline: chatVM.customChat.user != nil) {
                     schedulingState in
                     chatVM.rescheduleMessage(message, to: schedulingState)
                 }

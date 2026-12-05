@@ -28,7 +28,7 @@ struct ConferenceLocalVideoTileView: View {
                     Image(systemName: "rectangle.on.rectangle")
                         .font(.title)
                         .accessibilityHidden(true)
-                    Text("You are sharing your screen")
+                    Text(.callSharingScreen)
                         .font(.caption.bold())
                         .multilineTextAlignment(.center)
                 }
@@ -41,7 +41,7 @@ struct ConferenceLocalVideoTileView: View {
                 .clipShape(.rect(cornerRadius: 16))
                 .overlay(alignment: .bottomLeading) {
                     if showsOverlay {
-                        Text("You")
+                        Text(.conferenceYou)
                             .font(.caption.bold())
                             .padding(.horizontal, 8)
                             .padding(.vertical, 5)
@@ -50,7 +50,7 @@ struct ConferenceLocalVideoTileView: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("You, camera")
+                .accessibilityLabel(Text(.conferenceYouCamera))
         }
     }
 }

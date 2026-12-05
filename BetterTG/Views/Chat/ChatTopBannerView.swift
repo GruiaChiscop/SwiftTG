@@ -49,20 +49,20 @@ struct ChatTopBannerView: View {
     private var translationBanner: some View {
         HStack(spacing: 8) {
             StableTranslationBannerLabel(text: chatVM.isChatTranslationEnabled
-                ? "Translated from \(detectedChatLanguageName)"
-                : "Translate from \(detectedChatLanguageName)?")
+                ? String(localized: .chatTranslatedFrom(detectedChatLanguageName))
+                : String(localized: .chatTranslateFrom(detectedChatLanguageName)))
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             if !chatVM.isChatTranslationEnabled {
                 StableIconButton(
                     systemImageName: "xmark",
-                    accessibilityLabel: "Dismiss",
+                    accessibilityLabel: String(localized: .commonDismiss),
                     action: { chatVM.dismissChatTranslationSuggestion() },
                 )
                 .frame(width: 30, height: 30)
             }
 
-            Button(chatVM.isChatTranslationEnabled ? "Show Original" : "Translate") {
+            Button(chatVM.isChatTranslationEnabled ? .chatShowOriginal : .chatTranslate) {
                 if chatVM.isChatTranslationEnabled {
                     chatVM.disableChatTranslation()
                 } else {

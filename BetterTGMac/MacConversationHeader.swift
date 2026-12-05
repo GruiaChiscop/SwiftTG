@@ -163,14 +163,20 @@ extension MacSessionModel {
                 memberCount: value.supergroup.memberCount,
             )
             if !value.supergroup.isChannel {
-                composerPlaceholder = telegramIsAnonymousAdmin(value.supergroup.status) ? "Send Anonymously" : nil
+                composerPlaceholder = telegramIsAnonymousAdmin(value.supergroup.status)
+                    ? String(localized: .composerPlaceholderSendAnonymously)
+                    : nil
             }
         case .updateChatDefaultDisableNotification(let value):
             guard case .chatTypeSupergroup(let chatType) = openedChatType,
                   chatType.isChannel,
                   value.chatId == openedChatId
             else { return }
-            composerPlaceholder = value.defaultDisableNotification ? "Silent Broadcast" : "Broadcast"
+            composerPlaceholder = String(
+                localized: value.defaultDisableNotification
+                    ? .composerPlaceholderSilentBroadcast
+                    : .composerPlaceholderBroadcast,
+            )
         case .updateBasicGroupFullInfo(let value):
             guard case .chatTypeBasicGroup(let chatType) = openedChatType,
                   chatType.basicGroupId == value.basicGroupId

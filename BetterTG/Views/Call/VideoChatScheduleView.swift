@@ -15,32 +15,32 @@ struct VideoChatScheduleView: View {
     var body: some View {
         Form {
             Section {
-                TextField("Title (optional)", text: $title)
+                TextField(String(localized: .videoChatScheduleTitlePlaceholder), text: $title)
                 DatePicker(
-                    "Starts",
+                    String(localized: .videoChatScheduleStarts),
                     selection: $startDate,
                     in: minimumDate...maximumDate,
                     displayedComponents: [.date, .hourAndMinute],
                 )
             } footer: {
-                Text("Telegram allows scheduling between 10 seconds and 8 days from now.")
+                Text(.videoChatScheduleFooter)
             }
         }
-        .navigationTitle("Schedule Voice Chat")
+        .navigationTitle(Text(.videoChatScheduleTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button(.commonCancel) { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button("Schedule") {
+                Button(.videoChatScheduleButton) {
                     Task { await create() }
                 }
                 .disabled(isCreating)
             }
         }
-        .alert("Couldn't Schedule Voice Chat", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.videoChatScheduleFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

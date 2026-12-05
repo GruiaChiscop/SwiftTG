@@ -20,7 +20,7 @@ struct TelegramRelatedPrivacySettingsSection: View {
                     } label: {
                         LabeledContent(
                             relatedItem.title,
-                            value: relatedRules.map { TelegramPrivacyOption(rules: $0).title } ?? "Loading…",
+                            value: relatedRules.map { TelegramPrivacyOption(rules: $0).title } ?? String(localized: .privacyRelatedLoading),
                         )
                         .contentShape(Rectangle())
                     }
@@ -47,8 +47,8 @@ struct TelegramRelatedPrivacySettingsSection: View {
                 }
             }
         }
-        .alert("Couldn't Load Related Privacy Setting", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.privacyRelatedLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -66,14 +66,14 @@ struct TelegramRelatedPrivacySettingsSection: View {
         case .userPrivacySettingAllowCalls:
             TelegramPrivacyItem(
                 setting: .userPrivacySettingAllowPeerToPeerCalls,
-                title: "Peer-to-Peer",
-                footer: "Disabling peer-to-peer calls relays calls through Telegram servers to avoid revealing your IP address.",
+                title: String(localized: .privacyItemPeerToPeer),
+                footer: String(localized: .privacyItemPeerToPeerFooter),
             )
         case .userPrivacySettingShowPhoneNumber:
             TelegramPrivacyItem(
                 setting: .userPrivacySettingAllowFindingByPhoneNumber,
-                title: "Who Can Find Me By My Number",
-                footer: "People who add your number to their contacts can find you on Telegram only if allowed here.",
+                title: String(localized: .privacyItemFindByNumber),
+                footer: String(localized: .privacyItemFindByNumberFooter),
                 availableOptions: [.everybody, .myContacts],
             )
         default:

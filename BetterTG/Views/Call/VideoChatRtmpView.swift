@@ -19,40 +19,40 @@ struct VideoChatRtmpView: View {
                 Section {
                     HStack {
                         Spacer()
-                        ProgressView("Preparing stream…")
+                        ProgressView(.rtmpPreparing)
                         Spacer()
                     }
                 }
             } else if let credentials {
-                Section("Streaming Software") {
-                    LabeledContent("Server URL", value: credentials.url)
+                Section(.rtmpStreamingSoftware) {
+                    LabeledContent(.rtmpServerURL, value: credentials.url)
                         .textSelection(.enabled)
-                    LabeledContent("Stream Key", value: credentials.streamKey)
+                    LabeledContent(.rtmpStreamKey, value: credentials.streamKey)
                         .textSelection(.enabled)
                 }
                 Section {
                     ShareLink(item: credentials.url) {
-                        Label("Share Server URL", systemImage: "square.and.arrow.up")
+                        Label(.rtmpShareServerURL, systemImage: "square.and.arrow.up")
                     }
                     ShareLink(item: credentials.streamKey) {
-                        Label("Share Stream Key", systemImage: "key")
+                        Label(.rtmpShareStreamKey, systemImage: "key")
                     }
-                    Button("Reset Stream Key", systemImage: "arrow.triangle.2.circlepath", role: .destructive) {
+                    Button(.rtmpResetStreamKey, systemImage: "arrow.triangle.2.circlepath", role: .destructive) {
                         Task { await replaceCredentials() }
                     }
                 }
             }
         }
-        .navigationTitle("Stream with…")
+        .navigationTitle(Text(.rtmpTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                Button(.commonDone) { dismiss() }
             }
         }
         .task { await load() }
-        .alert("Stream Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.rtmpError), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

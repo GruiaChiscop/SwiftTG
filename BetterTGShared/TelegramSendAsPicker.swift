@@ -64,30 +64,28 @@ struct TelegramSendAsPicker: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(
-                    isLocked(row) ? "\(row.title), Telegram Premium required" : row.title,
+                    isLocked(row) ? String(localized: .sendAsPremiumRequired(row.title)) : row.title,
                 )
                 .accessibilityAddTraits(row.isCurrent ? [.isSelected] : [])
             }
             .overlay {
                 if rows.isEmpty {
-                    ProgressView("Loading…")
+                    ProgressView(.sendAsLoading)
                 }
             }
-            .navigationTitle("Send As")
+            .navigationTitle(Text(.sendAsTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                 }
-                .alert("Telegram Premium", isPresented: $showsPremiumAlert) {
-                    Button("OK", role: .cancel) {}
+                .alert(Text(.sendAsPremiumTitle), isPresented: $showsPremiumAlert) {
+                    Button(.commonOK, role: .cancel) {}
                 } message: {
-                    Text(
-                        "Subscribe to **Telegram Premium** to be able to comment on behalf of your channels in any group chat.",
-                    )
+                    Text(AttributedString(localized: .sendAsPremiumMessage))
                 }
         }
         #if os(macOS)
@@ -168,8 +166,8 @@ func telegramSendAsAccessibilityLabel(
     for sender: MessageSender?,
     service: any TelegramService,
 ) async -> String {
-    guard let sender else { return "Send As" }
+    guard let sender else { return String(localized: .chatComposerSendAs) }
     let name = await TelegramSenderName.displayName(service: service, senderId: sender)
-    guard let name, !name.isEmpty else { return "Send As" }
-    return "Send As, \(name)"
+    guard let name, !name.isEmpty else { return String(localized: .chatComposerSendAs) }
+    return String(localized: .sendAsCurrent(name))
 }

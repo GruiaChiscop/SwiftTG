@@ -50,10 +50,10 @@ import TDLibKit
 
         var title: String {
             switch self {
-            case .privateChat: "Private chat"
-            case .bot: "Bot"
-            case .group: "Group"
-            case .channel: "Channel"
+            case .privateChat: String(localized: .chatKindPrivateChat)
+            case .bot: String(localized: .chatKindBot)
+            case .group: String(localized: .chatKindGroup)
+            case .channel: String(localized: .chatKindChannel)
             }
         }
 
@@ -244,14 +244,14 @@ extension CustomChat: Equatable {
 }
 
 func conversationGroupStatus(memberCount: Int) -> String {
-    guard memberCount > 0 else { return "Group" }
-    return memberCount == 1 ? "1 member" : "\(memberCount.formatted()) members"
+    guard memberCount > 0 else { return String(localized: .chatStatusGroup) }
+    return String(localized: .chatInfoMemberCount(memberCount))
 }
 
 func conversationSupergroupStatus(isChannel: Bool, memberCount: Int) -> String {
-    guard memberCount > 0 else { return isChannel ? "Channel" : "Group" }
+    guard memberCount > 0 else { return String(localized: isChannel ? .chatStatusChannel : .chatStatusGroup) }
     if isChannel {
-        return memberCount == 1 ? "1 subscriber" : "\(memberCount.formatted()) subscribers"
+        return String(localized: .chatInfoSubscriberCount(memberCount))
     }
     return conversationGroupStatus(memberCount: memberCount)
 }

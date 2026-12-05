@@ -16,11 +16,11 @@ struct ChatInfoView: View {
     // MARK: Private
 
     /// Telegram-iOS's `PeerAutoremoveSetupScreen` preset stops: Off, 1 day, 1 week, 31 days.
-    private static let autoDeletePresets: [(title: String, seconds: Int)] = [
-        ("Off", 0),
-        ("1 Day", 86400),
-        ("1 Week", 604_800),
-        ("1 Month", 2_678_400),
+    private static let autoDeletePresets: [(title: LocalizedStringResource, seconds: Int)] = [
+        (.chatInfoAutoDeleteOff, 0),
+        (.chatInfoAutoDeleteOneDayOption, 86400),
+        (.chatInfoAutoDeleteOneWeekOption, 604_800),
+        (.chatInfoAutoDeleteOneMonthOption, 2_678_400),
     ]
 
     @Environment(ChatVM.self) private var chatVM
@@ -60,8 +60,17 @@ struct ChatInfoView: View {
     private var videoChatDetails: GroupCall? { chatVM.videoChatCall }
     private var hasActiveVideoChat: Bool { chatVM.hasActiveVideoChat }
 
-    private var videoChatTitle: String {
-        chat.kind == .channel ? "Live Stream" : "Voice Chat"
+    private var isLiveStream: Bool { chat.kind == .channel }
+
+    /// Mirrors `TelegramChatActionPolicy.leaveActionTitle` ("Leave Channel"/"Leave Group"), as a
+    /// whole sentence with the chat's name.
+    private var leaveConfirmationTitle: LocalizedStringResource {
+        if chat.actionPolicy.leaveActionTitle == nil {
+            return .chatInfoLeaveConfirmTitle(chat.displayTitle)
+        }
+        return chat.kind == .channel
+            ? .chatInfoLeaveChannelConfirmTitle(chat.displayTitle)
+            : .chatInfoLeaveGroupConfirmTitle(chat.displayTitle)
     }
 
     private var canManageVideoChats: Bool {
@@ -147,21 +156,21 @@ struct ChatInfoView: View {
                 Section {
                     HStack {
                         Spacer()
-                        ProgressView("Loading chat information…")
+                        ProgressView(.chatInfoLoading)
                         Spacer()
                     }
                 }
             } else {
                 Section {
                     ContentUnavailableView(
-                        "Chat Information Unavailable",
+                        String(localized: .chatInfoUnavailableTitle),
                         systemImage: "exclamationmark.triangle",
-                        description: Text("Telegram didn't return information for this chat."),
+                        description: Text(.chatInfoUnavailableMessage),
                     )
                 }
             }
         }
-        .navigationTitle("Chat Info")
+        .navigationTitle(Text(.chatInfoTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbarContent }
         .navigationDestination(item: $membersFilter) { filter in
@@ -192,10 +201,10 @@ struct ChatInfoView: View {
            hasActiveVideoChat || canManageVideoChats
            || (videoChatDetails?.scheduledStartDate ?? 0) > 0
         {
-            Section(chat.kind == .channel ? "Live Stream" : "Voice Chat") {
+            Section(isLiveStream ? .chatInfoLiveStream : .chatInfoVoiceChat) {
                 if let videoChatDetails, videoChatDetails.scheduledStartDate > 0 {
                     LabeledContent(
-                        "Scheduled",
+                        .chatInfoVideoChatScheduled,
                         value: Foundation.Date(
                             timeIntervalSince1970: TimeInterval(videoChatDetails.scheduledStartDate),
                         )
@@ -209,14 +218,14 @@ struct ChatInfoView: View {
                             Button {
                                 startScheduledVideoChat()
                             } label: {
-                                Label("Start Now", systemImage: "play.fill")
+                                Label(.chatInfoVideoChatStartNow, systemImage: "play.fill")
                             }
                         }
                         Button {
                             toggleVideoChatReminder()
                         } label: {
                             Label(
-                                videoChatDetails.enabledStartNotification ? "Turn Off Reminder" : "Set Reminder",
+                                videoChatDetails.enabledStartNotification ? .chatInfoVideoChatTurnOffReminder : .chatInfoVideoChatSetReminder,
                                 systemImage: videoChatDetails.enabledStartNotification ? "bell.slash" : "bell",
                             )
                         }
@@ -225,7 +234,7 @@ struct ChatInfoView: View {
                             joinVideoChat()
                         } label: {
                             Label(
-                                "Join \(videoChatTitle)",
+                                isLiveStream ? .chatInfoJoinLiveStream : .chatInfoJoinVoiceChat,
                                 systemImage: chat.kind == .channel
                                     ? "dot.radiowaves.left.and.right"
                                     : "waveform",
@@ -236,7 +245,10 @@ struct ChatInfoView: View {
                         Button {
                             managedVideoChat = videoChatDetails
                         } label: {
-                            Label("Manage \(videoChatTitle)", systemImage: "slider.horizontal.3")
+                            Label(
+                                isLiveStream ? .chatInfoManageLiveStream : .chatInfoManageVoiceChat,
+                                systemImage: "slider.horizontal.3",
+                            )
                         }
                     }
                 } else if canManageVideoChats {
@@ -244,7 +256,7 @@ struct ChatInfoView: View {
                         showsVideoChatStartOptions = true
                     } label: {
                         Label(
-                            "Start \(videoChatTitle)",
+                            isLiveStream ? .chatInfoStartLiveStream : .chatInfoStartVoiceChat,
                             systemImage: chat.kind == .channel ? "dot.radiowaves.left.and.right" : "waveform",
                         )
                     }
@@ -277,17 +289,17 @@ struct ChatInfoView: View {
                 }
                 .presentationCompactAdaptation(.popover)
             }
-            .alert("Camera Access Required", isPresented: $showsCameraPermissionAlert) {
-                Button("Open Settings", action: openSettings)
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.callCameraRequiredTitle), isPresented: $showsCameraPermissionAlert) {
+                Button(.commonOpenSettings, action: openSettings)
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Allow camera access in Settings to start video calls.")
+                Text(.callCameraRequiredMessage)
             }
-            .alert("Microphone Access Required", isPresented: $showsMicrophonePermissionAlert) {
-                Button("Open Settings", action: openSettings)
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.callMicrophoneRequiredTitle), isPresented: $showsMicrophonePermissionAlert) {
+                Button(.commonOpenSettings, action: openSettings)
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Allow microphone access in Settings to make calls.")
+                Text(.callMicrophoneRequiredMessage)
             }
             .sheet(isPresented: $showsAddContact) {
                 if let info, let userId = info.privateChatUserId {
@@ -336,17 +348,20 @@ struct ChatInfoView: View {
 
     private func withAlerts(_ content: some View) -> some View {
         content
-            .alert("Start \(videoChatTitle)", isPresented: $showsVideoChatStartOptions) {
-                Button("Start Now") {
+            .alert(
+                Text(isLiveStream ? .chatInfoStartLiveStream : .chatInfoStartVoiceChat),
+                isPresented: $showsVideoChatStartOptions,
+            ) {
+                Button(.chatInfoVideoChatStartNow) {
                     startVideoChat()
                 }
-                Button("Schedule") {
+                Button(.chatInfoVideoChatSchedule) {
                     showsVideoChatScheduler = true
                 }
-                Button("Stream with...") {
+                Button(.chatInfoVideoChatStreamWith) {
                     showsRtmpSetup = true
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             }
             .navigationDestination(item: $managedVideoChat) { call in
                 VideoChatManagementView(
@@ -362,59 +377,62 @@ struct ChatInfoView: View {
                 }
             }
             .alert(
-                "Delete \(chat.displayTitle)?",
+                Text(.chatInfoDeleteConfirmTitle(chat.displayTitle)),
                 isPresented: $showDeleteConfirmation,
             ) {
                 if chat.actionPolicy.canDeleteCommunity {
-                    Button("Delete for everyone", role: .destructive) {
+                    Button(.chatInfoDeleteForEveryone, role: .destructive) {
                         deleteChat(forAll: true)
                     }
                 } else {
                     if chat.chat.canBeDeletedOnlyForSelf {
-                        Button("Delete only for me", role: .destructive) {
+                        Button(.chatInfoDeleteOnlyForMe, role: .destructive) {
                             deleteChat(forAll: false)
                         }
                     }
                     if chat.chat.canBeDeletedForAllUsers {
-                        Button("Delete for everyone", role: .destructive) {
+                        Button(.chatInfoDeleteForEveryone, role: .destructive) {
                             deleteChat(forAll: true)
                         }
                     }
                 }
-                Button("Cancel", role: .cancel) {
+                Button(.commonCancel, role: .cancel) {
                     showDeleteConfirmation = false
                 }
             }
-            .alert("Clear history in \(chat.displayTitle)?", isPresented: $showClearHistoryConfirmation) {
+            .alert(
+                Text(.chatInfoClearHistoryConfirmTitle(chat.displayTitle)),
+                isPresented: $showClearHistoryConfirmation,
+            ) {
                 if chat.chat.canBeDeletedOnlyForSelf {
-                    Button("Clear only for me", role: .destructive) { clearHistory(forEveryone: false) }
+                    Button(.chatInfoClearOnlyForMe, role: .destructive) { clearHistory(forEveryone: false) }
                 }
                 if chat.chat.canBeDeletedForAllUsers {
-                    Button("Clear for everyone", role: .destructive) { clearHistory(forEveryone: true) }
+                    Button(.chatInfoClearForEveryone, role: .destructive) { clearHistory(forEveryone: true) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("All messages will be removed, but the chat will remain in your chat list.")
+                Text(.chatInfoClearHistoryMessage)
             }
             .alert(
-                "\(chat.actionPolicy.leaveActionTitle ?? "Leave") \(chat.displayTitle)?",
+                Text(leaveConfirmationTitle),
                 isPresented: $showLeaveConfirmation,
             ) {
-                Button(chat.kind == .channel ? "Leave Channel" : "Leave Group", role: .destructive) {
+                Button(chat.kind == .channel ? .chatInfoLeaveChannel : .chatInfoLeaveGroup, role: .destructive) {
                     leaveChat()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("You will leave this chat and it will be removed from your chat list.")
+                Text(.chatInfoLeaveMessage)
             }
-            .alert("Start Secret Chat", isPresented: $showsStartSecretChatConfirmation) {
-                Button("Start") { startSecretChat() }
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.chatInfoStartSecretChat), isPresented: $showsStartSecretChatConfirmation) {
+                Button(.chatInfoStartSecretChatStart) { startSecretChat() }
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Start a secret chat with \(chat.displayTitle)?")
+                Text(.chatInfoStartSecretChatMessage(chat.displayTitle))
             }
             .alert(
-                "Chat Info Error",
+                Text(.chatInfoErrorTitle),
                 isPresented: Binding(
                     get: { errorMessage != nil },
                     set: {
@@ -424,7 +442,7 @@ struct ChatInfoView: View {
                     },
                 ),
             ) {
-                Button("OK") { errorMessage = nil }
+                Button(.commonOK) { errorMessage = nil }
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -436,30 +454,30 @@ struct ChatInfoView: View {
         } label: {
             Image(systemName: "ellipsis.circle")
         }
-        .accessibilityLabel("More")
+        .accessibilityLabel(Text(.chatInfoMore))
     }
 
     @ViewBuilder private func moreMenuContent(_ info: TelegramChatInfoData) -> some View {
         let policy = chat.actionPolicy
 
         if canStartSecretChat {
-            Button("Start Secret Chat", systemImage: "lock.fill") {
+            Button(.chatInfoStartSecretChat, systemImage: "lock.fill") {
                 showsStartSecretChatConfirmation = true
             }
             .disabled(isStartingSecretChat)
         }
 
         if canEditAutoDelete(info) {
-            Menu("Auto-Delete Messages", systemImage: "timer") {
+            Menu(.chatInfoAutoDeleteMenu, systemImage: "timer") {
                 autoDeletePresetButtons(info)
             }
             .disabled(isSavingAutoDelete)
         } else if autoDeleteSeconds(info) > 0 {
-            Label("Auto-Delete: \(Self.autoDeleteLabel(autoDeleteSeconds(info)))", systemImage: "timer")
+            Label(.chatInfoAutoDeleteStatus(Self.autoDeleteLabel(autoDeleteSeconds(info))), systemImage: "timer")
         }
 
         if policy.canClearHistory {
-            Button("Clear History", systemImage: "trash", role: .destructive) {
+            Button(.chatInfoClearHistory, systemImage: "trash", role: .destructive) {
                 showClearHistoryConfirmation = true
             }
         }
@@ -487,7 +505,7 @@ struct ChatInfoView: View {
         }
 
         if chat.chat.canBeReported {
-            let title = chat.kind == .privateChat ? "Report User" : "Report"
+            let title = String(localized: chat.kind == .privateChat ? .chatInfoReportUser : .chatInfoReport)
             Button(title, systemImage: "exclamationmark.triangle", role: .destructive) {
                 reportRequest = TelegramReportRequest(chatId: chat.id, messageIds: [], title: title)
             }
@@ -510,12 +528,12 @@ struct ChatInfoView: View {
 
     private static func autoDeleteLabel(_ seconds: Int) -> String {
         switch seconds {
-        case 0: "Off"
-        case 86400: "1 day"
-        case 604_800: "1 week"
-        case 2_678_400: "1 month"
-        case let value where value % 86400 == 0: "\(value / 86400) days"
-        default: "\(max(1, seconds / 3600)) hours"
+        case 0: String(localized: .chatInfoAutoDeleteOff)
+        case 86400: String(localized: .chatInfoAutoDeleteOneDay)
+        case 604_800: String(localized: .chatInfoAutoDeleteOneWeek)
+        case 2_678_400: String(localized: .chatInfoAutoDeleteOneMonth)
+        case let value where value % 86400 == 0: String(localized: .chatInfoAutoDeleteDays(value / 86400))
+        default: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
         }
     }
 
@@ -593,7 +611,7 @@ struct ChatInfoView: View {
             do {
                 let chat = try await service.createNewSecretChat(userId: userId)
                 guard let customChat = await RootVM.shared.getCustomChat(from: chat.id) else {
-                    errorMessage = "The secret chat was created but couldn't be opened."
+                    errorMessage = String(localized: .chatInfoSecretChatOpenFailed)
                     return
                 }
                 dismiss()
@@ -637,9 +655,9 @@ struct ChatInfoView: View {
 
     private func blockActionTitle(_ info: TelegramChatInfoData) -> String {
         if info.isBot {
-            return info.isBlocked ? "Restart Bot" : "Stop Bot"
+            return String(localized: info.isBlocked ? .chatInfoRestartBot : .chatInfoStopBot)
         }
-        return info.isBlocked ? "Unblock User" : "Block User"
+        return String(localized: info.isBlocked ? .chatInfoUnblockUser : .chatInfoBlockUser)
     }
 
     private func toggleBlocked() {
@@ -678,7 +696,9 @@ struct ChatInfoView: View {
         Task { @MainActor in
             let started = await TelegramCallSession.shared.createVideoChat(chatId: chat.id)
             if !started {
-                errorMessage = "The \(videoChatTitle.lowercased()) couldn't be started. Check microphone access and make sure no other call is active."
+                errorMessage = String(
+                    localized: isLiveStream ? .chatInfoLiveStreamStartFailed : .chatInfoVoiceChatStartFailed,
+                )
             }
         }
     }
@@ -705,7 +725,7 @@ struct ChatInfoView: View {
             participantId: participantId,
         )
         if !joined {
-            errorMessage = "The \(videoChatTitle.lowercased()) couldn't be opened."
+            errorMessage = String(localized: isLiveStream ? .chatInfoLiveStreamOpenFailed : .chatInfoVoiceChatOpenFailed)
         }
     }
 
@@ -718,7 +738,11 @@ struct ChatInfoView: View {
                 startScheduled: true,
             )
             if !joined {
-                errorMessage = "The \(videoChatTitle.lowercased()) couldn't be started."
+                errorMessage = String(
+                    localized: isLiveStream
+                        ? .chatInfoScheduledLiveStreamStartFailed
+                        : .chatInfoScheduledVoiceChatStartFailed,
+                )
             }
         }
     }

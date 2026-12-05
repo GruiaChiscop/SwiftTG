@@ -53,7 +53,7 @@ private final class MessageUITextView: UITextView {
         onPasteImages(images)
         UIAccessibility.post(
             notification: .announcement,
-            argument: images.count == 1 ? "Photo attached" : "\(images.count) photos attached",
+            argument: String(localized: .chatPhotosAttached(images.count)),
         )
     }
 

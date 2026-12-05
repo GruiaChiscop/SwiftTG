@@ -17,7 +17,7 @@ struct CallAudioRouteControl: View {
             Button(action: toggleSpeaker) {
                 CallAudioRouteLabel(
                     systemImage: Self.systemImage(for: selectedRoute.kind),
-                    title: "Speaker",
+                    title: String(localized: .callAudioSpeaker),
                     isActive: selectedRoute.kind == .speaker,
                     showsLabel: showsLabel,
                 )
@@ -41,7 +41,7 @@ struct CallAudioRouteControl: View {
             } label: {
                 CallAudioRouteLabel(
                     systemImage: Self.systemImage(for: selectedRoute.kind),
-                    title: "Audio",
+                    title: String(localized: .callAudioRoute),
                     isActive: selectedRoute.kind != .builtIn,
                     showsLabel: showsLabel,
                 )

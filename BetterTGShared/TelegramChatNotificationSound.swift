@@ -61,7 +61,7 @@ struct TelegramChatSoundRow: View {
                     save(newSoundId)
                 }
             } label: {
-                LabeledContent("Sound", value: soundDisplayName)
+                LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
             }
             .task(id: settings.soundId) {
                 await loadSoundTitleIfNeeded()
@@ -70,7 +70,7 @@ struct TelegramChatSoundRow: View {
             Button {
                 showsSoundPicker = true
             } label: {
-                LabeledContent("Sound", value: soundDisplayName)
+                LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
                     .foregroundStyle(.primary)
                     .contentShape(Rectangle())
             }
@@ -102,10 +102,10 @@ struct TelegramChatSoundRow: View {
 
     private var soundDisplayName: String {
         if settings.useDefaultSound {
-            return "Default"
+            return String(localized: .notificationsSoundDefault)
         }
         if settings.soundId.rawValue <= 0 {
-            return "Off"
+            return String(localized: .notificationsSoundOff)
         }
         return soundTitle ?? "…"
     }

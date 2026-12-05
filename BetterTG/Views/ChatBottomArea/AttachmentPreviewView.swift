@@ -32,7 +32,7 @@ struct AttachmentPreviewView: View {
                                 .resizable()
                                 .scaledToFit()
                                 .tag(index)
-                                .accessibilityLabel("Photo \(index + 1) of \(chatVM.displayedImages.count)")
+                                .accessibilityLabel(Text(.attachmentPreviewPhotoPosition(index + 1, chatVM.displayedImages.count)))
                         }
                     }
                 } else {
@@ -51,20 +51,20 @@ struct AttachmentPreviewView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: cancel)
+                    Button(.commonCancel, action: cancel)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     addMenu
                 }
                 if itemCount > 1 {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("Remove", systemImage: "trash", role: .destructive, action: removeSelectedItem)
+                        Button(.attachmentPreviewRemove, systemImage: "trash", role: .destructive, action: removeSelectedItem)
                     }
                 }
             }
-            .navigationTitle(itemCount > 1
-                ? "\(itemCount) Items"
-                : (chatVM.displayedImages.isEmpty ? "Document" : "Photo"))
+            .navigationTitle(Text(itemCount > 1
+                ? .attachmentPreviewItemCount(itemCount)
+                : (chatVM.displayedImages.isEmpty ? .attachmentPreviewDocument : .attachmentPreviewPhoto)))
                 .navigationBarTitleDisplayMode(.inline)
         }
         .onChange(of: chatVM.messageActionError) { _, message in
@@ -73,9 +73,9 @@ struct AttachmentPreviewView: View {
         }
         .alert(item: $presentedError) { error in
             Alert(
-                title: Text("Send Failed"),
+                title: Text(.attachmentPreviewSendFailed),
                 message: Text(error.message),
-                dismissButton: .default(Text("OK")) {
+                dismissButton: .default(Text(.commonOK)) {
                     chatVM.messageActionError = nil
                 },
             )
@@ -100,7 +100,7 @@ struct AttachmentPreviewView: View {
                 CameraView { selectedImage in
                     withAnimation { chatVM.displayedImages.append(selectedImage) }
                 }
-                .navigationTitle("Camera")
+                .navigationTitle(Text(.attachmentPreviewCameraTitle))
                 .navigationBarTitleDisplayMode(.inline)
             }
         }
@@ -130,16 +130,16 @@ struct AttachmentPreviewView: View {
 
     @ViewBuilder private var addMenu: some View {
         if chatVM.displayedImages.isEmpty {
-            Button("Add Files", systemImage: "plus") {
+            Button(.attachmentPreviewAddFiles, systemImage: "plus") {
                 showsDocumentPicker = true
             }
         } else {
-            Menu("Add", systemImage: "plus") {
-                Button("Add Photos", systemImage: "photo") {
+            Menu(.attachmentPreviewAdd, systemImage: "plus") {
+                Button(.attachmentPreviewAddPhotos, systemImage: "photo") {
                     addPhotoBaseCount = chatVM.displayedImages.count
                     showsPhotoPicker = true
                 }
-                Button("Take Photo", systemImage: "camera.fill") {
+                Button(.attachmentPreviewTakePhoto, systemImage: "camera.fill") {
                     showsCamera = true
                 }
             }
@@ -149,7 +149,7 @@ struct AttachmentPreviewView: View {
     private var captionBar: some View {
         @Bindable var chatVM = chatVM
         return HStack(alignment: .bottom, spacing: 10) {
-            MessageTextEditor("Add a caption...", text: $chatVM.text, onSubmit: send) { images in
+            MessageTextEditor(String(localized: .attachmentPreviewCaptionPlaceholder), text: $chatVM.text, onSubmit: send) { images in
                 withAnimation {
                     chatVM.displayedDocuments.removeAll()
                     chatVM.displayedImages.append(contentsOf: images)
@@ -167,9 +167,9 @@ struct AttachmentPreviewView: View {
                     .frame(width: 32, height: 32)
             }
             .contextMenu {
-                Button("Send Later…", systemImage: "clock") { showsScheduleSendPicker = true }
+                Button(.chatComposerSendLaterMenu, systemImage: "clock") { showsScheduleSendPicker = true }
             }
-            .accessibilityAction(named: "Send Later") { showsScheduleSendPicker = true }
+            .accessibilityAction(named: Text(.chatComposerSendLater)) { showsScheduleSendPicker = true }
         }
         .padding(10)
         .background(.bar)

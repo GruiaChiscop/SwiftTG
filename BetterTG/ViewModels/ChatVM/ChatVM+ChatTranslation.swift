@@ -75,7 +75,7 @@ extension ChatVM {
                 guard !Task.isCancelled else { return }
                 await main {
                     customMessage.isTranslating = false
-                    self.messageActionError = "Message couldn't be translated: \(telegramErrorDescription(error))"
+                    self.messageActionError = String(localized: .chatMessageTranslateFailed(telegramErrorDescription(error)))
                 }
             }
         }

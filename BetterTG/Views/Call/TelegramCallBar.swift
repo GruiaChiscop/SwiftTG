@@ -27,7 +27,7 @@ struct TelegramCallBar: View {
 
                             Group {
                                 if session.isConferenceCall {
-                                    Text(session.conferenceConnectionStatus ?? "Group Call")
+                                    Text(session.conferenceConnectionStatus ?? String(localized: .callBarGroupCall))
                                 } else {
                                     CallStatusView(
                                         call: session.activeCall,
@@ -56,7 +56,7 @@ struct TelegramCallBar: View {
                         .background(.secondary.opacity(0.18), in: .circle)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(session.isMuted ? "Unmute" : "Mute")
+                .accessibilityLabel(Text(session.isMuted ? .callBarUnmute : .callBarMute))
 
                 Button(action: session.end) {
                     Image(systemName: "phone.down.fill")
@@ -65,7 +65,7 @@ struct TelegramCallBar: View {
                         .background(.red, in: .circle)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("End Call")
+                .accessibilityLabel(Text(.callBarEndCall))
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

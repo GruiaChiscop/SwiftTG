@@ -21,17 +21,17 @@ struct ChatInfoProfileInformationSection: View {
         {
             Section {
                 if let phoneNumber = info.phoneNumber {
-                    LabeledContent("Phone", value: phoneNumber)
+                    LabeledContent(.chatInfoPhone, value: phoneNumber)
                         .textSelection(.enabled)
                         .contextMenu {
-                            Button("Copy Phone Number", systemImage: "doc.on.doc") {
+                            Button(.chatInfoCopyPhoneNumber, systemImage: "doc.on.doc") {
                                 UIPasteboard.general.string = phoneNumber
                             }
                             if let phoneURL = URL(string: "tel:\(phoneNumber.filter { $0.isNumber || $0 == "+" })") {
-                                Link("Call with Phone", destination: phoneURL)
+                                Link(.chatInfoCallWithPhone, destination: phoneURL)
                             }
                         }
-                        .accessibilityAction(named: "Copy Phone Number") {
+                        .accessibilityAction(named: Text(.chatInfoCopyPhoneNumber)) {
                             UIPasteboard.general.string = phoneNumber
                         }
                 }
@@ -43,7 +43,7 @@ struct ChatInfoProfileInformationSection: View {
                 }
 
                 if let birthdate = info.birthdate {
-                    LabeledContent("Birthdate", value: birthdate)
+                    LabeledContent(.chatInfoBirthdate, value: birthdate)
                 }
 
                 if info.personalChatId != 0 {
@@ -51,9 +51,9 @@ struct ChatInfoProfileInformationSection: View {
                         ChatInfoNavigation.open(chatId: info.personalChatId, dismiss: dismiss)
                     } label: {
                         LabeledContent {
-                            Text(info.personalChatTitle ?? "Open")
+                            Text(info.personalChatTitle ?? String(localized: .chatInfoOpen))
                         } label: {
-                            Label("Channel", systemImage: "megaphone")
+                            Label(.chatInfoPersonalChannel, systemImage: "megaphone")
                         }
                         .foregroundStyle(.primary)
                         .contentShape(Rectangle())
@@ -73,20 +73,20 @@ struct ChatInfoProfileInformationSection: View {
 
                 if let policy = info.privacyPolicyURL, let url = URL(string: policy) {
                     Link(destination: url) {
-                        Label("Privacy Policy", systemImage: "hand.raised")
+                        Label(.chatInfoPrivacyPolicy, systemImage: "hand.raised")
                     }
                 } else if info.usesPrivacyCommand {
                     Button {
                         sendPrivacyCommand()
                     } label: {
-                        Label("Privacy Policy", systemImage: "hand.raised")
+                        Label(.chatInfoPrivacyPolicy, systemImage: "hand.raised")
                     }
                     .disabled(isSendingPrivacyCommand)
                 }
 
                 if canAddContact {
                     Button(action: onAddContact) {
-                        Label("Add to Contacts", systemImage: "person.crop.circle.badge.plus")
+                        Label(.chatInfoAddToContacts, systemImage: "person.crop.circle.badge.plus")
                     }
                 }
             }
@@ -101,11 +101,11 @@ struct ChatInfoProfileInformationSection: View {
 
     private var kind: CustomChat.ChatKind { chatVM.customChat.kind }
 
-    private var aboutLabel: String {
+    private var aboutLabel: LocalizedStringResource {
         if info.isBot {
-            return "Bot Info"
+            return .chatInfoBotInfo
         }
-        return kind == .group || kind == .channel ? "Description" : "Bio"
+        return kind == .group || kind == .channel ? .chatInfoDescription : .chatInfoBio
     }
 
     private func profileLinkRow(username: String, usernames: [String], url: URL) -> some View {
@@ -143,22 +143,24 @@ struct ChatInfoProfileInformationSection: View {
         .buttonStyle(.plain)
         .contextMenu {
             if copyValue != url.absoluteString {
-                Button("Copy username", systemImage: "doc.on.doc") { UIPasteboard.general.string = copyValue }
+                Button(.chatInfoCopyUsername, systemImage: "doc.on.doc") { UIPasteboard.general.string = copyValue }
             }
-            Button("Copy Link", systemImage: "link") { UIPasteboard.general.string = url.absoluteString }
+            Button(.chatInfoCopyLink, systemImage: "link") { UIPasteboard.general.string = url.absoluteString }
         }
         .accessibilityActions {
-            Button("Copy Link", systemImage: "link") { UIPasteboard.general.string = url.absoluteString }
+            Button(.chatInfoCopyLink, systemImage: "link") { UIPasteboard.general.string = url.absoluteString }
             if copyValue != url.absoluteString {
-                Button("Copy username", systemImage: "doc.on.doc") { UIPasteboard.general.string = copyValue }
+                Button(.chatInfoCopyUsername, systemImage: "doc.on.doc") { UIPasteboard.general.string = copyValue }
             }
         }
     }
 
     private func linkSubtitle(_ usernames: [String], isPublicChat: Bool) -> String {
-        let label = isPublicChat ? "Link" : "Username"
-        guard usernames.count > 1 else { return label }
-        return "\(label). Also: \(usernames.dropFirst().map { "@\($0)" }.joined(separator: ", "))"
+        guard usernames.count > 1 else {
+            return String(localized: isPublicChat ? .chatInfoLink : .chatInfoUsername)
+        }
+        let others = usernames.dropFirst().map { "@\($0)" }.joined(separator: ", ")
+        return String(localized: isPublicChat ? .chatInfoLinkAlso(others) : .chatInfoUsernameAlso(others))
     }
 
     /// For a bot that exposes a `/privacy` command instead of a policy URL: mirrors Telegram's

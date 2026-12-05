@@ -20,14 +20,14 @@ private enum MacSettingsSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .profile: "Profile"
-        case .proxy: "Proxy"
-        case .activeSessions: "Devices"
-        case .chatFolders: "Chat Folders"
-        case .notifications: "Notifications and Sounds"
-        case .privacy: "Privacy and Security"
-        case .dataAndStorage: "Data and Storage"
-        case .appearance: "Appearance"
+        case .profile: String(localized: .macSettingsProfile)
+        case .proxy: String(localized: .youProxy)
+        case .activeSessions: String(localized: .youDevices)
+        case .chatFolders: String(localized: .youChatFolders)
+        case .notifications: String(localized: .youNotifications)
+        case .privacy: String(localized: .youPrivacy)
+        case .dataAndStorage: String(localized: .youDataAndStorage)
+        case .appearance: String(localized: .youAppearance)
         }
     }
 

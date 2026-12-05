@@ -18,55 +18,47 @@ struct TelegramTwoStepVerificationView: View {
         Form {
             if let passwordState {
                 Section {
-                    LabeledContent("Two-Step Verification", value: passwordState.hasPassword ? "On" : "Off")
+                    LabeledContent(String(localized: .privacyTwoStepVerification), value: String(localized: passwordState.hasPassword ? .twoStepOn : .twoStepOff))
                     if passwordState.hasPassword, !passwordState.passwordHint.isEmpty {
-                        LabeledContent("Hint", value: passwordState.passwordHint)
+                        LabeledContent(String(localized: .twoStepHint), value: passwordState.passwordHint)
                     }
                 } footer: {
-                    Text(
-                        passwordState.hasPassword
-                            ? "You'll need this password in addition to the code from your phone when you sign in on a new device."
-                            :
-                            "Add an extra layer of security to your account: a password required at sign-in, in addition to the code sent by SMS or in-app.",
-                    )
+                    Text(passwordState.hasPassword ? .twoStepFooterOn : .twoStepFooterOff)
                 }
 
                 if passwordState.hasPassword, passwordState.pendingResetDate > 0 {
                     Section {
-                        Text("A password reset was requested and will complete automatically if not cancelled.")
+                        Text(.twoStepResetPending)
                             .foregroundStyle(.secondary)
                     }
                 }
 
                 if let codeInfo = passwordState.recoveryEmailAddressCodeInfo {
                     Section {
-                        Button("Confirm Recovery Email") { showsRecoveryEmailCode = true }
+                        Button(.twoStepConfirmRecoveryEmail) { showsRecoveryEmailCode = true }
                     } footer: {
-                        Text(
-                            "A confirmation code was sent to \(codeInfo.emailAddressPattern). "
-                                + "Your recovery email won't be active until you confirm it.",
-                        )
+                        Text(.twoStepRecoveryCodeSent(codeInfo.emailAddressPattern))
                     }
                 }
 
                 Section {
                     if passwordState.hasPassword {
-                        Button("Change Password") { showsChangePassword = true }
-                        Button(passwordState.hasRecoveryEmailAddress ? "Change Recovery Email" : "Add Recovery Email") {
+                        Button(.twoStepChangePassword) { showsChangePassword = true }
+                        Button(passwordState.hasRecoveryEmailAddress ? .twoStepChangeRecoveryEmail : .twoStepAddRecoveryEmail) {
                             showsChangeRecoveryEmail = true
                         }
-                        Button("Turn Off Password", role: .destructive) { showsTurnOffPassword = true }
+                        Button(.twoStepTurnOffPassword, role: .destructive) { showsTurnOffPassword = true }
                     } else {
-                        Button("Set Password") { showsSetPassword = true }
+                        Button(.twoStepSetPassword) { showsSetPassword = true }
                     }
                 }
             } else {
                 Section {
-                    ProgressView("Loading…")
+                    ProgressView(.twoStepLoading)
                 }
             }
         }
-        .navigationTitle("Two-Step Verification")
+        .navigationTitle(Text(.privacyTwoStepVerification))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -96,8 +88,8 @@ struct TelegramTwoStepVerificationView: View {
                 }
             }
         }
-        .alert("Couldn't Load Password Settings", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.twoStepLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -159,45 +151,45 @@ private struct TelegramSetPasswordView: View {
             Form {
                 if isChangingExistingPassword {
                     Section {
-                        SecureField("Current Password", text: $currentPassword)
+                        SecureField(String(localized: .twoStepCurrentPassword), text: $currentPassword)
                     }
                 }
 
                 Section {
-                    SecureField("New Password", text: $newPassword)
-                    SecureField("Confirm New Password", text: $confirmPassword)
+                    SecureField(String(localized: .twoStepNewPassword), text: $newPassword)
+                    SecureField(String(localized: .twoStepConfirmNewPassword), text: $confirmPassword)
                 } footer: {
                     if !newPassword.isEmpty, newPassword != confirmPassword {
-                        Text("Passwords don't match.")
+                        Text(.twoStepPasswordsDontMatch)
                             .foregroundStyle(.red)
                     }
                 }
 
                 Section {
-                    TextField("Hint (optional)", text: $hint)
+                    TextField(String(localized: .twoStepHintPlaceholder), text: $hint)
                 }
 
                 Section {
-                    TextField("Recovery Email (optional)", text: $recoveryEmail)
+                    TextField(String(localized: .twoStepRecoveryEmailOptional), text: $recoveryEmail)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.emailAddress)
                         #endif
                         .autocorrectionDisabled()
                 } footer: {
-                    Text("If you forget your password, this is the only way to recover your account.")
+                    Text(.twoStepRecoveryEmailFooter)
                 }
             }
-            .navigationTitle(isChangingExistingPassword ? "Change Password" : "Set Password")
+            .navigationTitle(Text(isChangingExistingPassword ? .twoStepChangePassword : .twoStepSetPassword))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
+                        Button(.twoStepSave) {
                             Task { await save() }
                         }
                         .disabled(!isValid || isSaving)
@@ -214,8 +206,8 @@ private struct TelegramSetPasswordView: View {
                 }
             }
         }
-        .alert("Couldn't Save Password", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.twoStepSavePasswordFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -304,29 +296,29 @@ private struct TelegramChangeRecoveryEmailView: View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField("Password", text: $currentPassword)
+                    SecureField(String(localized: .twoStepPassword), text: $currentPassword)
                 }
                 Section {
-                    TextField("Recovery Email", text: $newEmail)
+                    TextField(String(localized: .twoStepRecoveryEmail), text: $newEmail)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.emailAddress)
                         #endif
                         .autocorrectionDisabled()
                 } footer: {
-                    Text("If you forget your password, this is the only way to recover your account.")
+                    Text(.twoStepRecoveryEmailFooter)
                 }
             }
-            .navigationTitle(hasExistingRecoveryEmail ? "Change Recovery Email" : "Add Recovery Email")
+            .navigationTitle(Text(hasExistingRecoveryEmail ? .twoStepChangeRecoveryEmail : .twoStepAddRecoveryEmail))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
+                        Button(.twoStepSave) {
                             Task { await save() }
                         }
                         .disabled(!isValid || isSaving)
@@ -343,8 +335,8 @@ private struct TelegramChangeRecoveryEmailView: View {
                 }
             }
         }
-        .alert("Couldn't Save Recovery Email", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.twoStepSaveRecoveryEmailFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -419,21 +411,21 @@ private struct TelegramTurnOffPasswordView: View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField("Current Password", text: $currentPassword)
+                    SecureField(String(localized: .twoStepCurrentPassword), text: $currentPassword)
                 } footer: {
-                    Text("Turning off Two-Step Verification removes the extra sign-in password from your account.")
+                    Text(.twoStepTurnOffFooter)
                 }
             }
-            .navigationTitle("Turn Off Password")
+            .navigationTitle(Text(.twoStepTurnOffPassword))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Turn Off", role: .destructive) {
+                        Button(.twoStepTurnOff, role: .destructive) {
                             Task { await turnOff() }
                         }
                         .disabled(currentPassword.isEmpty || isSaving)
@@ -443,8 +435,8 @@ private struct TelegramTurnOffPasswordView: View {
         #if os(macOS)
         .frame(minWidth: 360, minHeight: 220)
         #endif
-        .alert("Couldn't Turn Off Password", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.twoStepTurnOffFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -502,32 +494,32 @@ private struct TelegramRecoveryEmailCodeView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("Enter the code sent to \(codeInfo.emailAddressPattern) to confirm your recovery email.")
+                    Text(.twoStepEnterEmailCode(codeInfo.emailAddressPattern))
                         .foregroundStyle(.secondary)
                 }
                 Section {
-                    TextField("Code", text: $code)
+                    TextField(String(localized: .twoStepCode), text: $code)
                         #if os(iOS)
                         .keyboardType(.numberPad)
                         #endif
                         .autocorrectionDisabled()
                 }
                 Section {
-                    Button("Resend Code") { Task { await resend() } }
+                    Button(.twoStepResendCode) { Task { await resend() } }
                         .disabled(isBusy)
                 }
             }
-            .navigationTitle("Confirm Recovery Email")
+            .navigationTitle(Text(.twoStepConfirmRecoveryEmail))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { Task { await cancel() } }
+                        Button(.commonCancel) { Task { await cancel() } }
                             .disabled(isBusy)
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Confirm") { Task { await confirm() } }
+                        Button(.twoStepConfirm) { Task { await confirm() } }
                             .disabled(code.isEmpty || isBusy)
                     }
                 }
@@ -535,8 +527,8 @@ private struct TelegramRecoveryEmailCodeView: View {
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 260)
         #endif
-        .alert("Couldn't Confirm Recovery Email", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.twoStepConfirmRecoveryEmailFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

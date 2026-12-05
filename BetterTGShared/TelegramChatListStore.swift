@@ -32,9 +32,9 @@ enum ChatListItemKind: String, Sendable, Equatable, Codable {
 
     var accessibilityTitle: String? {
         switch self {
-        case .group: "Group"
-        case .channel: "Channel"
-        case .secretChat: "Secret chat"
+        case .group: String(localized: .chatKindGroup)
+        case .channel: String(localized: .chatKindChannel)
+        case .secretChat: String(localized: .chatKindSecretChat)
         case .privateChat: nil
         }
     }

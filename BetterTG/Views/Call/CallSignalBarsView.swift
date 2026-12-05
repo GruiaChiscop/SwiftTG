@@ -17,7 +17,7 @@ struct CallSignalBarsView: View {
         }
         .frame(minWidth: 18, minHeight: 16)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Call signal")
-        .accessibilityValue("\(bars) of 4 bars")
+        .accessibilityLabel(Text(.callSignal))
+        .accessibilityValue(Text(.callSignalBars(bars)))
     }
 }

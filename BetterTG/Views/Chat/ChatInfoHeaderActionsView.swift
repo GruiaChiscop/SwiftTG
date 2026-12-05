@@ -19,7 +19,7 @@ struct ChatInfoHeaderActionsView: View {
                 Button(action: startAudioCall) {
                     VStack(spacing: 4) {
                         Image(systemName: "phone.fill")
-                        Text("Call")
+                        Text(.chatInfoCall)
                             .font(.caption)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -31,7 +31,7 @@ struct ChatInfoHeaderActionsView: View {
                 Button(action: startVideoCall) {
                     VStack(spacing: 4) {
                         Image(systemName: "video.fill")
-                        Text("Video")
+                        Text(.chatInfoVideo)
                             .font(.caption)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -42,7 +42,7 @@ struct ChatInfoHeaderActionsView: View {
             Button(action: onMuteButtonTapped) {
                 VStack(spacing: 4) {
                     Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    Text(isMuted ? "Unmute" : "Mute")
+                    Text(isMuted ? .chatInfoUnmute : .chatInfoMute)
                         .font(.caption)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -52,7 +52,7 @@ struct ChatInfoHeaderActionsView: View {
             Button(action: search) {
                 VStack(spacing: 4) {
                     Image(systemName: "magnifyingglass")
-                    Text("Search")
+                    Text(.chatInfoSearch)
                         .font(.caption)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)

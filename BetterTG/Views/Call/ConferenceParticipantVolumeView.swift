@@ -31,8 +31,8 @@ struct ConferenceParticipantVolumeView: View {
                         step: 100,
                         onEditingChanged: volumeEditingChanged,
                     )
-                    .accessibilityLabel("Volume")
-                    .accessibilityValue("\(volumePercentage) percent")
+                    .accessibilityLabel(Text(.conferenceParticipantVolume))
+                    .accessibilityValue(Text(.conferenceVolumePercent(volumePercentage)))
 
                     Text("\(volumePercentage)%")
                         .monospacedDigit()
@@ -44,7 +44,7 @@ struct ConferenceParticipantVolumeView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: dismiss.callAsFunction)
+                    Button(.commonDone, action: dismiss.callAsFunction)
                 }
             }
             .onChange(of: volumeLevel) { _, newValue in

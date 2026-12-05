@@ -32,7 +32,7 @@ struct TelegramChatNotificationTogglesRow: View {
     // MARK: Internal
 
     var body: some View {
-        Toggle("Message Previews", isOn: $showPreview)
+        Toggle(.chatNotificationsMessagePreviews, isOn: $showPreview)
             .onChange(of: showPreview) { _, newValue in
                 guard ignoredShowPreviewChange != newValue else {
                     ignoredShowPreviewChange = nil
@@ -42,7 +42,7 @@ struct TelegramChatNotificationTogglesRow: View {
             }
             .disabled(isSaving)
 
-        Toggle("Story Notifications", isOn: $storyNotifications)
+        Toggle(.chatNotificationsStories, isOn: $storyNotifications)
             .onChange(of: storyNotifications) { _, newValue in
                 guard ignoredStoryNotificationsChange != newValue else {
                     ignoredStoryNotificationsChange = nil

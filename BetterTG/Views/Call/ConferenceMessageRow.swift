@@ -59,7 +59,7 @@ struct ConferenceMessageRow: View {
         if let chat {
             return chat.title
         }
-        return "Participant"
+        return String(localized: .conferenceParticipantFallbackName)
     }
 
     private var avatarId: Int64 { message.userId ?? message.chatId ?? 0 }

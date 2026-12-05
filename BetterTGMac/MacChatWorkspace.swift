@@ -18,7 +18,7 @@ struct MacChatWorkspace: View {
             TelegramAudioPlayerBar()
         }
         .alert(
-            "Action Failed",
+            Text(.chatActionFailed),
             isPresented: Binding(
                 get: { model.messageActionError != nil },
                 set: {
@@ -28,9 +28,9 @@ struct MacChatWorkspace: View {
                 },
             ),
         ) {
-            Button("OK") { model.messageActionError = nil }
+            Button(.commonOK) { model.messageActionError = nil }
         } message: {
-            Text(model.messageActionError ?? "Unknown error")
+            Text(model.messageActionError ?? String(localized: .chatWorkspaceUnknownError))
         }
     }
 }
@@ -60,7 +60,7 @@ private struct MacChatSidebar: View {
                 get: { model.searchQuery },
                 set: { model.setSearchQuery($0) },
             ),
-            prompt: "Search chats and messages",
+            prompt: Text(.chatWorkspaceSearchPrompt),
         )
         .navigationSplitViewColumnWidth(min: 250, ideal: 310, max: 420)
     }
@@ -72,7 +72,7 @@ private struct MacChatSidebar: View {
             if model.chatItems.isEmpty, model.isLoadingChats {
                 HStack {
                     Spacer()
-                    ProgressView("Loading chats…")
+                    ProgressView(.chatWorkspaceLoadingChats)
                     Spacer()
                 }
                 .padding()
@@ -100,7 +100,7 @@ private struct MacChatSidebar: View {
         }
         .overlay {
             if model.chatItems.isEmpty, !model.isLoadingChats {
-                ContentUnavailableView("No Chats", systemImage: "tray")
+                ContentUnavailableView(String(localized: .chatWorkspaceNoChats), systemImage: "tray")
             }
         }
     }
@@ -120,7 +120,7 @@ private struct MacChatSidebar: View {
                         .onTapGesture { model.activateChat(result.chatId) }
                     }
                 } header: {
-                    Text("Chats (\(model.chatSearchResults.count))")
+                    Text(.chatListSearchChatsHeader(model.chatSearchResults.count))
                         .font(.headline)
                 }
             }
@@ -138,7 +138,7 @@ private struct MacChatSidebar: View {
                         .onTapGesture { model.activateChat(result.chatId) }
                     }
                 } header: {
-                    Text("Global Search")
+                    Text(.chatListSearchGlobalHeader)
                         .font(.headline)
                 }
             }
@@ -170,13 +170,13 @@ private struct MacChatSidebar: View {
                         .accessibilityElement(children: .combine)
                     }
                 } header: {
-                    Text("Messages (\(model.messageSearchResults.count))")
+                    Text(.chatListSearchMessagesHeader(model.messageSearchResults.count))
                         .font(.headline)
                 }
             }
 
             if model.isSearching {
-                ProgressView("Searching…")
+                ProgressView(.chatListSearching)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -219,9 +219,9 @@ private struct MacChatDetail: View {
             }
         } else {
             ContentUnavailableView(
-                "Select a Chat",
+                String(localized: .chatWorkspaceSelectChat),
                 systemImage: "bubble.left.and.bubble.right",
-                description: Text("Select a chat to view its messages"),
+                description: Text(.chatWorkspaceSelectChatMessage),
             )
         }
     }

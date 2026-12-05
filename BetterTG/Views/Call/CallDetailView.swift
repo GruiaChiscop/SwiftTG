@@ -35,7 +35,7 @@ struct CallDetailView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(title)
                                 .font(.title3.weight(.semibold))
-                            Text(entries.count == 1 ? "1 call" : "\(entries.count) calls")
+                            Text(.callsCount(entries.count))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
@@ -44,12 +44,12 @@ struct CallDetailView: View {
                 }
 
                 Section {
-                    Button("Call", systemImage: "phone") { onCallBack(false) }
-                    Button("Video Call", systemImage: "video") { onCallBack(true) }
-                    Button("Message", systemImage: "message") { onMessage() }
+                    Button(.callsCall, systemImage: "phone") { onCallBack(false) }
+                    Button(.callsVideoCall, systemImage: "video") { onCallBack(true) }
+                    Button(.callsMessage, systemImage: "message") { onMessage() }
                 }
 
-                Section("History") {
+                Section(.callsHistory) {
                     ForEach(entries) { entry in
                         HStack(spacing: 12) {
                             Image(systemName: iconName(for: entry))
@@ -57,7 +57,7 @@ struct CallDetailView: View {
                                 .accessibilityHidden(true)
 
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(entry.isVideo ? "\(entry.shortStatus) · Video" : entry.shortStatus)
+                                Text(entry.shortStatusWithVideo)
                                 Text(telegramMessageDateDescription(entry.date))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
@@ -77,11 +77,11 @@ struct CallDetailView: View {
                     }
                 }
             }
-            .navigationTitle("Call Info")
+            .navigationTitle(Text(.callsCallInfo))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }

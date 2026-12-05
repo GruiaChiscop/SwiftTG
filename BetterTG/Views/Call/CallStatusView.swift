@@ -16,9 +16,9 @@ struct CallStatusView: View {
     var body: some View {
         HStack(spacing: 6) {
             if engineState == .reconnecting {
-                Text("Reconnecting…")
+                Text(.callStatusReconnecting)
             } else if engineState == .failed {
-                Text("Call Failed")
+                Text(.callStatusFailed)
             } else if let connectedAt {
                 TimelineView(.periodic(from: connectedAt, by: 1)) { context in
                     Text(telegramClockDuration(Int(context.date.timeIntervalSince(connectedAt))))
@@ -40,19 +40,19 @@ struct CallStatusView: View {
         // `call` goes nil the instant the call ends, but this view can stay on screen after that
         // (e.g. while a terminal tone plays out) - an empty string here would render a `Text` with
         // no label, an accessibility element VoiceOver focuses on and reads nothing for.
-        guard let call else { return "Call Ended" }
+        guard let call else { return String(localized: .callStatusEnded) }
         switch call.state {
         case .callStatePending(let pending):
             if !call.isOutgoing {
-                return "Incoming Call"
+                return String(localized: .callStatusIncoming)
             }
-            return pending.isReceived ? "Ringing…" : "Requesting…"
+            return String(localized: pending.isReceived ? .callStatusRinging : .callStatusRequesting)
         case .callStateExchangingKeys, .callStateReady:
-            return "Connecting…"
+            return String(localized: .callStatusConnecting)
         case .callStateHangingUp:
-            return "Ending…"
+            return String(localized: .callStatusEnding)
         case .callStateDiscarded, .callStateError:
-            return "Call Ended"
+            return String(localized: .callStatusEnded)
         }
     }
 }

@@ -25,7 +25,7 @@ extension RootVM {
         pendingDeepLinkJoin = nil
         Task {
             guard let chatId = await TelegramDeepLink.join(inviteLink: pending.inviteLink, service: service) else {
-                deepLinkErrorMessage = "Couldn't join this chat."
+                deepLinkErrorMessage = String(localized: .chatJoinFailed)
                 return
             }
             await openDeepLinkChat(chatId: chatId, messageId: nil)
@@ -41,7 +41,7 @@ extension RootVM {
                 isMuted: true,
             )
             guard !Task.isCancelled, !joined else { return }
-            deepLinkErrorMessage = "Couldn't join this voice chat."
+            deepLinkErrorMessage = String(localized: .deepLinkVoiceChatJoinFailed)
         }
     }
 
@@ -54,7 +54,7 @@ extension RootVM {
                 inviteHash: pending.inviteHash.isEmpty ? nil : pending.inviteHash,
             )
             guard !Task.isCancelled, !joined else { return }
-            deepLinkErrorMessage = "Couldn't join this voice chat."
+            deepLinkErrorMessage = String(localized: .deepLinkVoiceChatJoinFailed)
         }
     }
 
@@ -68,7 +68,7 @@ extension RootVM {
             guard TelegramCallSession.shared.groupCallCoordinator == nil,
                   TelegramCallSession.shared.activeCall == nil
             else {
-                deepLinkErrorMessage = "Another call is already in progress."
+                deepLinkErrorMessage = String(localized: .deepLinkCallInProgress)
                 return
             }
             pendingGroupCallJoin = pending
@@ -76,7 +76,7 @@ extension RootVM {
             guard TelegramCallSession.shared.groupCallCoordinator == nil,
                   TelegramCallSession.shared.activeCall == nil
             else {
-                deepLinkErrorMessage = "Another call is already in progress."
+                deepLinkErrorMessage = String(localized: .deepLinkCallInProgress)
                 return
             }
             pendingVideoChatJoin = pending
@@ -85,13 +85,13 @@ extension RootVM {
         case .openExternally(let url):
             await UIApplication.shared.open(url)
         case .unsupported:
-            deepLinkErrorMessage = "This link isn't supported yet."
+            deepLinkErrorMessage = String(localized: .deepLinkUnsupported)
         }
     }
 
     @MainActor private func openDeepLinkChat(chatId: Int64, messageId: Int64?) async {
         guard let customChat = await getCustomChat(from: chatId) else {
-            deepLinkErrorMessage = "This chat couldn't be opened."
+            deepLinkErrorMessage = String(localized: .deepLinkChatOpenFailed)
             return
         }
         navigate(to: .customChat(customChat, messageId: messageId))
@@ -101,7 +101,7 @@ extension RootVM {
         do {
             _ = try await service.addProxy(comment: nil, enable: true, proxy: proxy)
         } catch {
-            deepLinkErrorMessage = "Couldn't add this proxy."
+            deepLinkErrorMessage = String(localized: .deepLinkProxyAddFailed)
         }
     }
 }

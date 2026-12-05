@@ -18,13 +18,13 @@ struct TelegramPasskeysView: View {
     var body: some View {
         Group {
             if isLoading, passkeys.isEmpty {
-                ProgressView("Loading Passkeys…")
+                ProgressView(.passkeysLoading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if passkeys.isEmpty {
                 ContentUnavailableView(
-                    "No Passkeys",
+                    String(localized: .passkeysEmpty),
                     systemImage: "person.badge.key",
-                    description: Text("Passkeys added to your Telegram account will appear here."),
+                    description: Text(.passkeysEmptyMessage),
                 )
             } else {
                 List(passkeys) { passkey in
@@ -34,7 +34,7 @@ struct TelegramPasskeysView: View {
                         Text(lastUsedText(for: passkey))
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Button("Remove Passkey", role: .destructive) {
+                        Button(.passkeysRemove, role: .destructive) {
                             passkeyPendingRemoval = passkey
                         }
                         .disabled(removingPasskeyIds.contains(passkey.id))
@@ -43,26 +43,26 @@ struct TelegramPasskeysView: View {
                 }
             }
         }
-        .navigationTitle("Passkeys")
+        .navigationTitle(Text(.privacyPasskeys))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
             await loadPasskeys()
         }
         .alert(
-            "Remove this passkey?",
+            Text(.passkeysRemoveConfirm),
             isPresented: confirmsRemoval,
         ) {
-            Button("Cancel", role: .cancel) { passkeyPendingRemoval = nil }
-            Button("Remove Passkey", role: .destructive) {
+            Button(.commonCancel, role: .cancel) { passkeyPendingRemoval = nil }
+            Button(.passkeysRemove, role: .destructive) {
                 guard let passkey = passkeyPendingRemoval else { return }
                 Task { await remove(passkey) }
             }
         } message: {
-            Text("You won't be able to use it to sign in to Telegram anymore.")
+            Text(.passkeysRemoveMessage)
         }
-        .alert("Passkeys Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.passkeysErrorTitle), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -106,11 +106,11 @@ struct TelegramPasskeysView: View {
         if passkey.lastUsageDate == 0 {
             let added = Date(timeIntervalSince1970: TimeInterval(passkey.additionDate))
                 .formatted(date: .abbreviated, time: .omitted)
-            return "Added \(added) · Never used"
+            return String(localized: .passkeysAddedNeverUsed(added))
         }
         let date = Date(timeIntervalSince1970: TimeInterval(passkey.lastUsageDate))
             .formatted(date: .abbreviated, time: .shortened)
-        return "Last used \(date)"
+        return String(localized: .passkeysLastUsed(date))
     }
 
     @MainActor private func loadPasskeys() async {

@@ -11,17 +11,28 @@ struct ReplyMessageView: View {
     var accessibilityDescription: String {
         switch type {
         case .edit:
-            "Editing message: \(telegramMessageContentDescription(customMessage.message))"
+            String(localized: .replyPreviewEditing(telegramMessageContentDescription(customMessage.message)))
         case .reply:
-            "Replying to \(customMessage.senderUser?.firstName ?? "message"): "
-                + telegramMessageContentDescription(customMessage.message)
+            if let firstName = customMessage.senderUser?.firstName {
+                String(localized: .replyPreviewReplyingTo(
+                    firstName,
+                    telegramMessageContentDescription(customMessage.message),
+                ))
+            } else {
+                String(localized: .replyPreviewReplyingToMessage(
+                    telegramMessageContentDescription(customMessage.message),
+                ))
+            }
         case .replied:
             if let replySpokenSenderName = customMessage.replySpokenSenderName,
                let replyToMessage = customMessage.replyToMessage
             {
-                "Reply to \(replySpokenSenderName): \(telegramMessageContentDescription(replyToMessage))"
+                String(localized: .replyPreviewReplyTo(
+                    replySpokenSenderName,
+                    telegramMessageContentDescription(replyToMessage),
+                ))
             } else {
-                "Reply"
+                String(localized: .replyPreviewReply)
             }
         }
     }
@@ -47,7 +58,9 @@ struct ReplyMessageView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     switch type {
                     case .edit, .reply:
-                        Text(type == .edit ? "Edit message" : customMessage.senderUser?.firstName ?? "Name")
+                        Text(type == .edit
+                            ? String(localized: .replyPreviewEditMessage)
+                            : customMessage.senderUser?.firstName ?? String(localized: .replyPreviewUnknownName))
                         inlineMessageContentText(from: customMessage.message)
                     case .replied:
                         if let replySenderName = customMessage.replySenderName,
@@ -115,21 +128,21 @@ struct ReplyMessageView: View {
             Text(getAttributedString(from: messageText.text))
         case .messagePhoto(let messagePhoto):
             if messagePhoto.caption.text.isEmpty {
-                Text("Photo")
+                Text(.replyPreviewPhoto)
             } else {
                 Text(getAttributedString(from: messagePhoto.caption))
             }
         case .messageVideo(let messageVideo):
             if messageVideo.caption.text.isEmpty {
-                Text("Video")
+                Text(.replyPreviewVideo)
             } else {
                 Text(getAttributedString(from: messageVideo.caption))
             }
         case .messageVideoNote:
-            Text("Video message")
+            Text(.replyPreviewVideoMessage)
         case .messageVoiceNote(let messageVoiceNote):
             HStack(alignment: .bottom, spacing: 0) {
-                Text("Voice")
+                Text(.replyPreviewVoice)
                     .foregroundStyle(.white)
                     
                 if !messageVoiceNote.caption.text.isEmpty {
@@ -143,12 +156,14 @@ struct ReplyMessageView: View {
             Text(telegramAudioDescription(messageAudio))
         case .messageDocument(let messageDocument):
             if messageDocument.caption.text.isEmpty {
-                Text("File: \(messageDocument.document.fileName)")
+                Text(.replyPreviewFile(messageDocument.document.fileName))
             } else {
                 Text(getAttributedString(from: messageDocument.caption))
             }
         case .messagePoll(let messagePoll):
-            Text("\(messagePoll.poll.type.isQuiz ? "Quiz" : "Poll"): \(messagePoll.poll.question.text)")
+            Text(messagePoll.poll.type.isQuiz
+                ? .replyPreviewQuiz(messagePoll.poll.question.text)
+                : .replyPreviewPoll(messagePoll.poll.question.text))
         default:
             Text(telegramMessageContentDescription(message))
         }

@@ -43,12 +43,16 @@ struct ChatInfoCommonGroupsView: View {
         }
         .overlay {
             if groups.isEmpty, isLoading {
-                ProgressView("Loading groups in common…")
+                ProgressView(.chatInfoLoadingCommonGroups)
             } else if groups.isEmpty {
-                ContentUnavailableView("No Groups in Common", systemImage: "person.2.slash")
+                ContentUnavailableView(String(localized: .chatInfoNoCommonGroups), systemImage: "person.2.slash")
             }
         }
-        .navigationTitle(expectedCount > 0 ? "Groups in Common, \(expectedCount)" : "Groups in Common")
+        .navigationTitle(Text(
+            expectedCount > 0
+                ? .chatInfoCommonGroupsTitleWithCount(String(expectedCount))
+                : .chatInfoCommonGroupsTitle,
+        ))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadGroups() }
         // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
@@ -56,8 +60,8 @@ struct ChatInfoCommonGroupsView: View {
         .navigationDestination(item: $pushedChat) { customChat in
             ChatView(customChat: customChat)
         }
-        .alert("Can't Open Chat", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -86,7 +90,7 @@ struct ChatInfoCommonGroupsView: View {
     private func openGroup(_ resolvedChat: Chat) {
         Task {
             guard let customChat = await RootVM.shared.getCustomChat(from: resolvedChat.id) else {
-                errorMessage = "This chat is private or unavailable."
+                errorMessage = String(localized: .chatPrivateOrUnavailable)
                 return
             }
             pushedChat = customChat

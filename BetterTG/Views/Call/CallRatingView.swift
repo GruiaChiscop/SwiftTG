@@ -13,7 +13,7 @@ struct CallRatingView: View {
         NavigationStack {
             Form {
                 if includesDetails {
-                    Section("What went wrong?") {
+                    Section(.callRatingWhatWentWrong) {
                         ForEach(availableProblems) { problem in
                             Button {
                                 toggle(problem)
@@ -30,21 +30,19 @@ struct CallRatingView: View {
                     }
 
                     Section {
-                        TextField("Add an optional comment", text: $comment, axis: .vertical)
+                        TextField(String(localized: .callRatingCommentPlaceholder), text: $comment, axis: .vertical)
                             .lineLimit(3...6)
                     }
 
                     Section {
-                        Toggle("Include technical information", isOn: $includesTechnicalInformation)
+                        Toggle(.callRatingIncludeLogs, isOn: $includesTechnicalInformation)
                     } footer: {
-                        Text(
-                            "This won't reveal the contents of your conversation, but will help us fix the issue sooner.",
-                        )
+                        Text(.callRatingIncludeLogsFooter)
                     }
                 } else {
                     Section {
                         VStack(spacing: 12) {
-                            Text("Please rate the quality\nof your Telegram call")
+                            Text(.callRatingPrompt)
                                 .font(.headline)
                                 .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
@@ -53,7 +51,7 @@ struct CallRatingView: View {
                                 ForEach(1...5, id: \.self) { value in
                                     Spacer(minLength: 0)
                                     Button(
-                                        value == 1 ? "1 star" : "\(value) stars",
+                                        String(localized: .callRatingStars(value)),
                                         systemImage: value <= rating ? "star.fill" : "star",
                                     ) {
                                         selectRating(value)
@@ -72,31 +70,31 @@ struct CallRatingView: View {
                     }
                 }
             }
-            .navigationTitle(includesDetails ? "Call Feedback" : "Rate Call")
+            .navigationTitle(Text(includesDetails ? .callRatingCallFeedback : .callRatingRateCall))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Not Now") {
+                    Button(.callRatingNotNow) {
                         session.dismissCallRating(request: request)
                     }
                     .disabled(isSubmitting)
                 }
                 if includesDetails {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send", action: submit)
+                        Button(.commonSend, action: submit)
                             .disabled(isSubmitting)
                     }
                 }
             }
             .overlay {
                 if isSubmitting {
-                    ProgressView("Sending…")
+                    ProgressView(.callRatingSending)
                         .padding()
                         .background(.regularMaterial, in: .rect(cornerRadius: 12))
                 }
             }
             .interactiveDismissDisabled(isSubmitting)
-            .alert("Couldn't Send Rating", isPresented: $showsSubmissionError) {} message: {
+            .alert(Text(.callRatingSendFailed), isPresented: $showsSubmissionError) {} message: {
                 Text(submissionErrorMessage)
             }
             .onDisappear {

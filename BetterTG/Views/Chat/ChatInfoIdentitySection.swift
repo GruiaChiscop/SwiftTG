@@ -38,8 +38,8 @@ struct ChatInfoIdentitySection: View {
 
                     Text(subtitle)
                         .font(.subheadline)
-                        // Matches `telegramUserPresenceDescription`'s exact "Online" output.
-                        .foregroundStyle(subtitle == "Online" ? .blue : .secondary)
+                        // Blue exactly while the subtitle is the peer's "Online" presence line.
+                        .foregroundStyle(chatVM.actionStatus.isEmpty && chatVM.isPeerOnline ? .blue : .secondary)
                 }
                 .accessibilityElement(children: .combine)
 
@@ -78,8 +78,11 @@ struct ChatInfoIdentitySection: View {
             return status
         }
         if chat.kind == .group || chat.kind == .channel, let memberCount = info?.memberCount {
-            let unit = chat.kind == .channel ? "subscriber" : "member"
-            return "\(memberCount.formatted()) \(unit)\(memberCount == 1 ? "" : "s")"
+            return String(
+                localized: chat.kind == .channel
+                    ? .chatInfoSubscriberCount(memberCount)
+                    : .chatInfoMemberCount(memberCount),
+            )
         }
         return chat.kind.title
     }
@@ -88,27 +91,27 @@ struct ChatInfoIdentitySection: View {
         if info.isScam || info.isFake || info.isVerified || info.isPremium {
             HStack(spacing: 6) {
                 if info.isScam {
-                    badgeCapsule("SCAM")
+                    badgeCapsule(.chatInfoScam)
                 }
                 if info.isFake {
-                    badgeCapsule("FAKE")
+                    badgeCapsule(.chatInfoFake)
                 }
                 if info.isVerified {
                     Image(systemName: "checkmark.seal.fill")
                         .foregroundStyle(.blue)
-                        .accessibilityLabel("Verified")
+                        .accessibilityLabel(Text(.chatInfoVerified))
                 }
                 if info.isPremium {
                     Image(systemName: "star.circle.fill")
                         .foregroundStyle(.orange)
-                        .accessibilityLabel("Premium account")
+                        .accessibilityLabel(Text(.chatInfoPremium))
                 }
             }
             .font(.subheadline)
         }
     }
 
-    private func badgeCapsule(_ text: String) -> some View {
+    private func badgeCapsule(_ text: LocalizedStringResource) -> some View {
         Text(text)
             .font(.caption2.bold())
             .foregroundStyle(.white)

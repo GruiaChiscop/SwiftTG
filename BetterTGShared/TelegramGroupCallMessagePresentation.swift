@@ -26,13 +26,13 @@ struct TelegramGroupCallMessagePresentation: Equatable {
         let hasTimedOut = content.duration == 0
             && messageDate < Int(now.timeIntervalSince1970) - Self.missedTimeout
         if content.wasMissed {
-            self.title = "Declined Group Call"
+            self.title = String(localized: .groupCallMessageDeclined)
             self.isSuccessful = false
         } else if hasTimedOut {
-            self.title = "Missed Group Call"
+            self.title = String(localized: .groupCallMessageMissed)
             self.isSuccessful = false
         } else {
-            self.title = isOutgoing ? "Outgoing Group Call" : "Incoming Group Call"
+            self.title = String(localized: isOutgoing ? .groupCallMessageOutgoing : .groupCallMessageIncoming)
             self.isSuccessful = true
         }
     }
@@ -55,11 +55,11 @@ struct TelegramGroupCallMessagePresentation: Equatable {
 
     var participantDescription: String? {
         guard let participantCount else { return nil }
-        return "\(participantCount) \(participantCount == 1 ? "participant" : "participants")"
+        return String(localized: .groupCallParticipants(String(participantCount), participants: participantCount))
     }
 
     var contentDescription: String {
-        [title, durationDescription.map { "duration \($0)" }, participantDescription]
+        [title, durationDescription.map { String(localized: .groupCallMessageDuration($0)) }, participantDescription]
             .compactMap(\.self)
             .joined(separator: ", ")
     }

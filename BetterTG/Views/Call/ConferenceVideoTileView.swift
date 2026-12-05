@@ -52,10 +52,10 @@ struct ConferenceVideoTileView: View {
                         .font(.subheadline.bold())
                         .lineLimit(1)
                     if video.isScreenSharing {
-                        Label("Screen", systemImage: "rectangle.on.rectangle")
+                        Label(.conferenceVideoScreenBadge, systemImage: "rectangle.on.rectangle")
                             .font(.footnote)
                     } else if video.isPaused {
-                        Label("Paused", systemImage: "video.slash.fill")
+                        Label(.conferenceVideoPausedBadge, systemImage: "video.slash.fill")
                             .font(.footnote)
                     }
                 }
@@ -100,7 +100,7 @@ struct ConferenceVideoTileView: View {
         } else if let chat {
             return chat.title
         }
-        return "Participant"
+        return String(localized: .conferenceParticipantFallbackName)
     }
 
     private var avatarId: Int64 { userId ?? chatId ?? 0 }
@@ -110,8 +110,10 @@ struct ConferenceVideoTileView: View {
     }
 
     private var accessibilityDescription: String {
-        let source = video.isScreenSharing ? "screen sharing" : "camera"
-        return video.isPaused ? "\(displayTitle), \(source), paused" : "\(displayTitle), \(source)"
+        let source = String(localized: video.isScreenSharing ? .conferenceVideoScreenSharing : .conferenceVideoCamera)
+        return video.isPaused
+            ? "\(displayTitle), \(source), \(String(localized: .conferenceVideoPaused))"
+            : "\(displayTitle), \(source)"
     }
 
     private func loadVideoView() {

@@ -25,28 +25,28 @@ struct CallNoticeView: View {
                 VStack(spacing: 8) {
                     if isLocalMuted {
                         CallNoticeLabel(
-                            title: "Your microphone is off",
+                            title: String(localized: .callNoticeYourMicOff),
                             systemImage: "mic.slash.fill",
                         )
                     }
 
                     if remoteAudioState == .muted {
                         CallNoticeLabel(
-                            title: "\(peerName)'s microphone is off",
+                            title: String(localized: .callNoticePeerMicOff(peerName)),
                             systemImage: "mic.slash.fill",
                         )
                     }
 
                     if remoteBatteryLevel == .low {
                         CallNoticeLabel(
-                            title: "\(peerName)'s battery is low",
+                            title: String(localized: .callNoticePeerBatteryLow(peerName)),
                             systemImage: "battery.25",
                         )
                     }
 
                     if remoteVideoState != .inactive, !isLocalVideoEnabled {
                         CallNoticeLabel(
-                            title: "Your camera is off",
+                            title: String(localized: .callNoticeYourCameraOff),
                             systemImage: "video.slash.fill",
                         )
                     }
@@ -78,8 +78,9 @@ struct CallNoticeView: View {
 
         guard !isInitialValue || current != .active else { return }
 
-        let state = current == .muted ? "off" : "on"
-        await postAnnouncement("\(peerName)'s microphone is \(state)")
+        await postAnnouncement(String(
+            localized: current == .muted ? .callNoticePeerMicOff(peerName) : .callNoticePeerMicOn(peerName),
+        ))
     }
 
     private func announceRemoteBatteryChange() async {
@@ -88,7 +89,7 @@ struct CallNoticeView: View {
         observedRemoteBatteryLevel = current
 
         guard current == .low else { return }
-        await postAnnouncement("\(peerName)'s battery is low")
+        await postAnnouncement(String(localized: .callNoticePeerBatteryLow(peerName)))
     }
 
     private func announceRemoteVideoChange() async {
@@ -99,13 +100,13 @@ struct CallNoticeView: View {
 
         guard !isInitialValue || current != .inactive else { return }
 
-        let state =
+        let announcement: LocalizedStringResource =
             switch current {
-            case .inactive: "off"
-            case .active: "on"
-            case .paused: "paused"
+            case .inactive: .callNoticePeerCameraOff(peerName)
+            case .active: .callNoticePeerCameraOn(peerName)
+            case .paused: .callNoticePeerCameraPaused(peerName)
             }
-        await postAnnouncement("\(peerName)'s camera is \(state)")
+        await postAnnouncement(String(localized: announcement))
     }
 
     private func postAnnouncement(_ announcement: String) async {

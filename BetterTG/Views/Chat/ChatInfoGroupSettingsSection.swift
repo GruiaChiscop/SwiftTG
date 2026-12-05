@@ -19,8 +19,8 @@ struct ChatInfoGroupSettingsSection: View {
                         ChatInfoNavigation.open(chatId: info.linkedChatId, dismiss: dismiss)
                     } label: {
                         LabeledContent(
-                            isChannel ? "Discussion Group" : "Linked Channel",
-                            value: info.linkedChatTitle ?? "Open",
+                            isChannel ? .chatInfoDiscussionGroup : .chatInfoLinkedChannel,
+                            value: info.linkedChatTitle ?? String(localized: .chatInfoOpen),
                         )
                         .foregroundStyle(.primary)
                         .contentShape(Rectangle())
@@ -28,19 +28,19 @@ struct ChatInfoGroupSettingsSection: View {
                     .buttonStyle(.plain)
                 }
                 if showsSlowMode {
-                    LabeledContent("Slow Mode", value: telegramSlowModeDescription(info.slowModeDelay))
+                    LabeledContent(.chatInfoSlowMode, value: telegramSlowModeDescription(info.slowModeDelay))
                 }
                 if showsSignMessages {
-                    LabeledContent("Sign Messages", value: info.signMessages ? "On" : "Off")
+                    LabeledContent(.chatInfoSignMessages, value: String(localized: info.signMessages ? .chatInfoOn : .chatInfoOff))
                 }
                 if showsReactions, let reactionsSummary = info.reactionsSummary {
-                    LabeledContent("Reactions", value: reactionsSummary)
+                    LabeledContent(.chatInfoReactions, value: reactionsSummary)
                 }
                 if showsHiddenMembers {
-                    LabeledContent("Members", value: "Hidden")
+                    LabeledContent(.chatInfoMembersVisibility, value: String(localized: .chatInfoMembersHidden))
                 }
                 if showsProtectedContent {
-                    LabeledContent("Saving Content", value: "Restricted")
+                    LabeledContent(.chatInfoSavingContent, value: String(localized: .chatInfoSavingContentRestricted))
                 }
             }
         }

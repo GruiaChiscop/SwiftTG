@@ -59,7 +59,7 @@ struct ConferenceEncryptionKeyView: View {
             Text(leadingEmojis)
                 .font(.title2)
                 .accessibilityHidden(displayedEmojis.isEmpty)
-            Text("End-to-end encrypted")
+            Text(.conferenceEncryptedTitle)
                 .font(.caption.bold())
             Text(trailingEmojis)
                 .font(.title2)
@@ -76,17 +76,14 @@ struct ConferenceEncryptionKeyView: View {
                 .font(.largeTitle)
                 .accessibilityHidden(displayedEmojis.isEmpty)
 
-            Text(
-                "These four emojis represent the call's encryption key. They must match for all "
-                    + "participants and change when someone joins or leaves.",
-            )
+            Text(.conferenceEncryptionExplanation)
             .font(.caption)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
 
             Divider()
 
-            Text("Close")
+            Text(.conferenceEncryptionClose)
                 .font(.body)
                 .frame(maxWidth: .infinity)
         }

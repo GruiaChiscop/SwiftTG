@@ -9,7 +9,7 @@ struct ChatInfoUnofficialAppWarningSection: View {
         if info.usesUnofficialApp {
             Section {
                 Label(
-                    "Telegram reports that this user uses an unofficial app that may pose a security risk.",
+                    .chatInfoUnofficialAppWarning,
                     systemImage: "exclamationmark.triangle",
                 )
                 .foregroundStyle(.orange)

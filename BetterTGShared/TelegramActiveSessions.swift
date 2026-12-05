@@ -34,7 +34,7 @@ extension SessionDeviceType {
 /// "official" wording.
 private func sessionActionErrorDescription(_ error: Swift.Error) -> String {
     if let tdError = error as? TDLibKit.Error, tdError.message == "FRESH_RESET_AUTHORISATION_FORBIDDEN" {
-        return "You can't terminate other sessions within 24 hours of signing in on this device. Try again later."
+        return String(localized: .sessionsTerminateTooSoon)
     }
     return telegramErrorDescription(error)
 }
@@ -42,7 +42,7 @@ private func sessionActionErrorDescription(_ error: Swift.Error) -> String {
 /// Matches Telegram-iOS's session row: "online" for the current session, otherwise a relative
 /// last-active time (`ItemListRecentSessionItem.swift`'s `stringForRelativeActivityTimestamp`).
 func telegramSessionActivityDescription(_ session: Session) -> String {
-    guard !session.isCurrent else { return "Online" }
+    guard !session.isCurrent else { return String(localized: .sessionsOnline) }
     let date = Date(timeIntervalSince1970: TimeInterval(session.lastActiveDate))
     return date.formatted(.relative(presentation: .named))
 }
@@ -65,32 +65,32 @@ struct ActiveSessionsView: View {
                 Button {
                     showsScanner = true
                 } label: {
-                    Label("Link a Device", systemImage: "qrcode.viewfinder")
+                    Label(.sessionsLinkDevice, systemImage: "qrcode.viewfinder")
                 }
             } footer: {
-                Text("Scan the QR code on Telegram Desktop, Telegram Web, or another device to log it in.")
+                Text(.sessionsLinkDeviceFooter)
             }
             #endif
 
             if let currentSession {
-                Section("Current Session") {
+                Section(.sessionsCurrentSession) {
                     sessionRow(currentSession, showsTerminateButton: false)
                 }
 
                 if !otherSessions.isEmpty {
                     Section {
-                        Button("Terminate all other sessions", role: .destructive) {
+                        Button(.sessionsTerminateAllButton, role: .destructive) {
                             confirmsTerminateAll = true
                         }
                         .disabled(isTerminatingAll)
                     } footer: {
-                        Text("Logs out all devices except for this one.")
+                        Text(.sessionsTerminateAllFooter)
                     }
                 }
             }
 
             if !otherSessions.isEmpty {
-                Section("Other Devices") {
+                Section(.sessionsOtherDevices) {
                     ForEach(otherSessions) { session in
                         sessionRow(session, showsTerminateButton: true)
                     }
@@ -98,16 +98,14 @@ struct ActiveSessionsView: View {
             } else if !isLoading, currentSession != nil {
                 Section {
                     ContentUnavailableView(
-                        "No Other Sessions",
+                        String(localized: .sessionsNoOtherSessions),
                         systemImage: "checkmark.shield",
-                        description: Text(
-                            "You can log in to Telegram from other mobile, tablet and desktop devices, using the same phone number. All your data will be instantly synchronised.",
-                        ),
+                        description: Text(.sessionsNoOtherSessionsMessage),
                     )
                 }
             }
         }
-        .navigationTitle("Devices")
+        .navigationTitle(Text(.sessionsTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -120,35 +118,35 @@ struct ActiveSessionsView: View {
                 CodeScannerView(codeTypes: [.qr], showViewfinder: true) { result in
                     handleScan(result)
                 }
-                .navigationTitle("Scan QR Code")
+                .navigationTitle(Text(.sessionsScanQRCode))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { showsScanner = false }
+                        Button(.commonCancel) { showsScanner = false }
                     }
                 }
             }
         }
         #endif
-        .alert("Terminate All Other Sessions", isPresented: $confirmsTerminateAll) {
-                Button("Terminate All Other Sessions", role: .destructive) {
+        .alert(Text(.sessionsTerminateAllConfirm), isPresented: $confirmsTerminateAll) {
+                Button(.sessionsTerminateAllConfirm, role: .destructive) {
                     Task { await terminateAllOtherSessions() }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Are you sure you want to terminate all other sessions?")
+                Text(.sessionsTerminateAllMessage)
             }
-            .alert("Terminate Session", isPresented: terminationConfirmationIsPresented) {
-                Button("Terminate Session", role: .destructive) {
+            .alert(Text(.sessionsTerminateConfirm), isPresented: terminationConfirmationIsPresented) {
+                Button(.sessionsTerminateConfirm, role: .destructive) {
                     guard let sessionPendingTermination else { return }
                     Task { await terminate(sessionPendingTermination) }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Are you sure you want to terminate this session?")
+                Text(.sessionsTerminateMessage)
             }
-            .alert("Error", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.sessionsErrorTitle), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -225,7 +223,7 @@ struct ActiveSessionsView: View {
                 Button(role: .destructive) {
                     sessionPendingTermination = session
                 } label: {
-                    Label("Terminate session", systemImage: "xmark.circle.fill")
+                    Label(.sessionsTerminate, systemImage: "xmark.circle.fill")
                         .labelStyle(.iconOnly)
                 }
                 .disabled(terminatingSessionIds.contains(session.id))
@@ -279,13 +277,13 @@ struct ActiveSessionsView: View {
     private static func scanErrorDescription(_ error: ScanError) -> String {
         switch error {
         case .badInput:
-            "Couldn't access the camera."
+            String(localized: .sessionsScanBadInput)
         case .badOutput:
-            "The camera couldn't scan a code."
+            String(localized: .sessionsScanBadOutput)
         case .initError(let underlying):
             underlying.localizedDescription
         case .permissionDenied:
-            "Camera access is denied. Turn it on in Settings to scan a QR code."
+            String(localized: .sessionsScanPermissionDenied)
         }
     }
 

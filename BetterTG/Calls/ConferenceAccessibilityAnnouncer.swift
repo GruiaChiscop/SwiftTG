@@ -52,11 +52,11 @@ import UIKit
         else { return }
 
         if previous == nil, current != nil {
-            enqueue(participant.participantId, phrase: "joined the group call")
+            enqueue(participant.participantId, event: .joined)
             return
         }
         if previous != nil, current == nil {
-            enqueue(participant.participantId, phrase: "left the group call")
+            enqueue(participant.participantId, event: .left)
             return
         }
         guard let previous, let current else { return }
@@ -64,14 +64,13 @@ import UIKit
         if previous.isMutedForAllUsers != current.isMutedForAllUsers {
             enqueue(
                 participant.participantId,
-                phrase: "microphone is \(current.isMutedForAllUsers ? "off" : "on")",
-                possessive: true,
+                event: current.isMutedForAllUsers ? .microphoneOff : .microphoneOn,
             )
         }
         if previous.isHandRaised != current.isHandRaised {
             enqueue(
                 participant.participantId,
-                phrase: current.isHandRaised ? "raised a hand" : "lowered a hand",
+                event: current.isHandRaised ? .handRaised : .handLowered,
             )
         }
 
@@ -80,16 +79,14 @@ import UIKit
         if (previousCamera == nil) != (currentCamera == nil) {
             enqueue(
                 participant.participantId,
-                phrase: "camera is \(currentCamera == nil ? "off" : "on")",
-                possessive: true,
+                event: currentCamera == nil ? .cameraOff : .cameraOn,
             )
         } else if let previousCamera, let currentCamera,
                   previousCamera.isPaused != currentCamera.isPaused
         {
             enqueue(
                 participant.participantId,
-                phrase: "camera is \(currentCamera.isPaused ? "paused" : "on")",
-                possessive: true,
+                event: currentCamera.isPaused ? .cameraPaused : .cameraOn,
             )
         }
 
@@ -98,27 +95,59 @@ import UIKit
         if wasSharingScreen != isSharingScreen {
             enqueue(
                 participant.participantId,
-                phrase: isSharingScreen ? "started sharing their screen" : "stopped sharing their screen",
+                event: isSharingScreen ? .screenSharingStarted : .screenSharingStopped,
             )
         }
     }
 
     // MARK: Private
 
+    /// One full sentence per event, so translations can place the name anywhere.
+    private enum Event {
+        case joined
+        case left
+        case microphoneOff
+        case microphoneOn
+        case handRaised
+        case handLowered
+        case cameraOff
+        case cameraOn
+        case cameraPaused
+        case screenSharingStarted
+        case screenSharingStopped
+
+        // MARK: Internal
+
+        func announcement(name: String) -> String {
+            switch self {
+            case .joined: String(localized: .conferenceAnnounceJoined(name))
+            case .left: String(localized: .conferenceAnnounceLeft(name))
+            case .microphoneOff: String(localized: .conferenceAnnounceMicOff(name))
+            case .microphoneOn: String(localized: .conferenceAnnounceMicOn(name))
+            case .handRaised: String(localized: .conferenceAnnounceHandRaised(name))
+            case .handLowered: String(localized: .conferenceAnnounceHandLowered(name))
+            case .cameraOff: String(localized: .conferenceAnnounceCameraOff(name))
+            case .cameraOn: String(localized: .conferenceAnnounceCameraOn(name))
+            case .cameraPaused: String(localized: .conferenceAnnounceCameraPaused(name))
+            case .screenSharingStarted: String(localized: .conferenceAnnounceScreenStarted(name))
+            case .screenSharingStopped: String(localized: .conferenceAnnounceScreenStopped(name))
+            }
+        }
+    }
+
     private let service: any TelegramService
     private var generation = UUID()
     private var isEnabled = false
     private var activationTask: Task<Void, Never>?
     private var announcementTask: Task<Void, Never>?
-    private var pendingAnnouncements = [(participantId: MessageSender, phrase: String, possessive: Bool)]()
+    private var pendingAnnouncements = [(participantId: MessageSender, event: Event)]()
     private var cachedNames = [MessageSender: String]()
 
     private func enqueue(
         _ participantId: MessageSender,
-        phrase: String,
-        possessive: Bool = false,
+        event: Event,
     ) {
-        pendingAnnouncements.append((participantId, phrase, possessive))
+        pendingAnnouncements.append((participantId, event))
         guard announcementTask == nil else { return }
         let generation = generation
         announcementTask = Task { [weak self] in
@@ -141,9 +170,7 @@ import UIKit
                   UIAccessibility.isVoiceOverRunning
             else { return }
 
-            let text = announcement.possessive
-                ? "\(name)'s \(announcement.phrase)"
-                : "\(name) \(announcement.phrase)"
+            let text = announcement.event.announcement(name: name)
             UIAccessibility.post(notification: .announcement, argument: text)
         }
         guard self.generation == generation else { return }
@@ -165,12 +192,12 @@ import UIKit
                     try await service.getChat(chatId: sender.chatId).title
                 }
         } catch is CancellationError {
-            return "Participant"
+            return String(localized: .conferenceParticipantFallbackName)
         } catch {
             log("[GroupCall] couldn't resolve participant name for accessibility: \(error)")
-            return "Participant"
+            return String(localized: .conferenceParticipantFallbackName)
         }
-        guard !Task.isCancelled else { return "Participant" }
+        guard !Task.isCancelled else { return String(localized: .conferenceParticipantFallbackName) }
         cachedNames[participantId] = name
         return name
     }

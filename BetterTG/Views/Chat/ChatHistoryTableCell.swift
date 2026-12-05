@@ -47,7 +47,7 @@ import UIKit
         // The table cell owns the header and message elements. Rebuilding SwiftUI's hosted visual
         // content must not replace the element under the VoiceOver cursor.
         isAccessibilityElement = unreadCount != nil
-        accessibilityLabel = unreadCount.map { "\($0) unread \($0 == 1 ? "message" : "messages")" }
+        accessibilityLabel = unreadCount.map { String(localized: .chatUnreadMessages(String($0), messages: $0)) }
         accessibilityTraits = unreadCount == nil ? [] : .header
         updateAccessibilityElements()
         let sink = managedMessageId == nil ? nil : sink

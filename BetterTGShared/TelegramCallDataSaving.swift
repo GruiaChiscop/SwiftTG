@@ -11,9 +11,9 @@ enum TelegramCallDataSaving: String, CaseIterable, Hashable, Identifiable {
 
     var title: String {
         switch self {
-        case .never: "Never"
-        case .cellular: "On Mobile Network"
-        case .always: "Always"
+        case .never: String(localized: .callDataSavingNever)
+        case .cellular: String(localized: .callDataSavingCellular)
+        case .always: String(localized: .callDataSavingAlways)
         }
     }
 }

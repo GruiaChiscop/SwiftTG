@@ -174,12 +174,8 @@ struct ChatBottomArea: View {
             guard newPhase != .active else { return }
             Task.background { [chatVM] in await chatVM.updateDraft() }
         }
-        .alert("Error", isPresented: $chatVM.errorShown) {
-            Text("""
-            Access to Microphone isn't granted.
-            Go to Settings -> SwiftTG -> Microphone
-            if you want to record Voice
-            """)
+        .alert(Text(.chatComposerErrorTitle), isPresented: $chatVM.errorShown) {
+            Text(.chatComposerMicrophoneDenied)
         }
         .fileImporter(
             isPresented: $chatVM.showDocumentPicker,
@@ -325,10 +321,10 @@ struct ChatBottomArea: View {
         }
         .onChange(of: chatVM.recordingLocked) { _, isLocked in
             guard isLocked else { return }
-            UIAccessibility.post(notification: .announcement, argument: "Recording locked")
+            UIAccessibility.post(notification: .announcement, argument: String(localized: .chatComposerRecordingLocked))
         }
         .alert(
-            "Video Message",
+            Text(.chatComposerVideoMessageTitle),
             isPresented: Binding(
                 get: { chatVM.videoRecorder.errorMessage != nil },
                 set: {
@@ -338,9 +334,9 @@ struct ChatBottomArea: View {
                 },
             ),
         ) {
-            Button("OK", role: .cancel) { chatVM.videoRecorder.clearError() }
+            Button(.commonOK, role: .cancel) { chatVM.videoRecorder.clearError() }
         } message: {
-            Text(chatVM.videoRecorder.errorMessage ?? "Video recording failed.")
+            Text(chatVM.videoRecorder.errorMessage ?? String(localized: .chatComposerVideoRecordingFailed))
         }
         .onChange(of: chatVM.displayedImages) { nc.post(name: .localScrollToLastIfNeeded) }
         .task(id: chatVM.customChat.chat.id) {
@@ -362,10 +358,10 @@ struct ChatBottomArea: View {
         .task {
             checklistIsAvailable = await TelegramChecklistSending.isAvailable(service: chatVM.service)
         }
-        .alert("Premium Required", isPresented: $showsChecklistPremiumAlert) {
-            Button("OK", role: .cancel) {}
+        .alert(Text(.chatComposerPremiumRequired), isPresented: $showsChecklistPremiumAlert) {
+            Button(.commonOK, role: .cancel) {}
         } message: {
-            Text("Checklists are a Telegram Premium feature.")
+            Text(.chatComposerChecklistsPremium)
         }
         .onReceive(nc.publisher(for: .localOnSelectedImagesDrop)) { notification in
             guard let selectedImages = notification.object as? [SelectedImage] else { return }
@@ -409,19 +405,19 @@ struct ChatBottomArea: View {
                     }
                     chatVM.showPhotoPickerView = true
                 } label: {
-                    Label("Attach Photos", systemImage: "photo")
+                    Label(.chatComposerAttachPhotos, systemImage: "photo")
                 }
                 Button {
                     chatVM.displayedDocuments.removeAll()
                     chatVM.showCameraView = true
                 } label: {
-                    Label("Take Photo", systemImage: "camera.fill")
+                    Label(.chatComposerTakePhoto, systemImage: "camera.fill")
                 }
                 Button {
                     chatVM.displayedImages.removeAll()
                     chatVM.showDocumentPicker = true
                 } label: {
-                    Label("Attach Files", systemImage: "folder")
+                    Label(.chatComposerAttachFiles, systemImage: "folder")
                 }
                 if pollIsAvailable {
                     Button {
@@ -431,7 +427,7 @@ struct ChatBottomArea: View {
                         }
                         showsPollComposer = true
                     } label: {
-                        Label("Poll", systemImage: "chart.bar")
+                        Label(.chatComposerAttachPoll, systemImage: "chart.bar")
                     }
                 }
                 Button {
@@ -445,7 +441,7 @@ struct ChatBottomArea: View {
                     }
                     showsChecklistComposer = true
                 } label: {
-                    Label("Checklist", systemImage: "checklist")
+                    Label(.chatComposerAttachChecklist, systemImage: "checklist")
                 }
                 Button {
                     withAnimation {
@@ -454,7 +450,7 @@ struct ChatBottomArea: View {
                     }
                     showsContactComposer = true
                 } label: {
-                    Label("Contact", systemImage: "person.crop.circle")
+                    Label(.chatComposerAttachContact, systemImage: "person.crop.circle")
                 }
                 Button {
                     withAnimation {
@@ -463,10 +459,10 @@ struct ChatBottomArea: View {
                     }
                     showsLocationComposer = true
                 } label: {
-                    Label("Location", systemImage: "location")
+                    Label(.chatComposerAttachLocation, systemImage: "location")
                 }
             } label: {
-                Label("Attach", systemImage: "paperclip")
+                Label(.chatComposerAttach, systemImage: "paperclip")
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.white)
                     .font(.system(size: 25))
@@ -497,7 +493,7 @@ struct ChatBottomArea: View {
                     CameraView { selectedImage in
                         withAnimation { chatVM.displayedImages = [selectedImage] }
                     }
-                    .navigationTitle("Camera")
+                    .navigationTitle(Text(.chatComposerCameraTitle))
                     .navigationBarTitleDisplayMode(.inline)
                 }
             }
@@ -573,20 +569,20 @@ struct ChatBottomArea: View {
             if chatVM.recordingLocked, !currentRecordingIsViewOnce {
                 $0.contextMenu {
                     if recordingMode == .video {
-                        Button("Send Silently", systemImage: "bell.slash") {
+                        Button(.chatComposerSendSilently, systemImage: "bell.slash") {
                             sendCurrentRecording(disableNotification: true)
                         }
                         if chatVM.customChat.user != nil {
-                            Button("Send with Effect…", systemImage: "sparkles") {
+                            Button(.chatComposerSendWithEffectMenu, systemImage: "sparkles") {
                                 showsVideoEffectPicker = true
                             }
                         }
                     }
-                    Button("Send Later…", systemImage: "clock") { showsScheduleVoicePicker = true }
+                    Button(.chatComposerSendLaterMenu, systemImage: "clock") { showsScheduleVoicePicker = true }
                 }
             } else if chatVM.showSendButton, chatVM.editCustomMessage == nil {
                 $0.contextMenu {
-                    Button("Send Later…", systemImage: "clock") { showsScheduleSendPicker = true }
+                    Button(.chatComposerSendLaterMenu, systemImage: "clock") { showsScheduleSendPicker = true }
                 }
             } else {
                 $0
@@ -607,11 +603,11 @@ struct ChatBottomArea: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(
+        .accessibilityLabel(Text(
             chatVM.recordingLocked
-                ? "Send \(recordingMode.accessibilityName) Message"
-                : chatVM.showSendButton ? "Send Message" : "Record \(recordingMode.accessibilityName) Message",
-        )
+                ? recordingMode.sendAccessibilityLabel
+                : chatVM.showSendButton ? .chatComposerSendMessage : recordingMode.recordAccessibilityLabel,
+        ))
         .accessibilityAddTraits(.isButton)
         // While recording but not yet locked, this still visually shows the mic glyph as a
         // placeholder, but offering "Record Voice Message" here would be redundant/confusing
@@ -635,12 +631,12 @@ struct ChatBottomArea: View {
                     .modify {
                         if recordingMode == .video {
                             $0
-                                .accessibilityAction(named: "Send Silently") {
+                                .accessibilityAction(named: Text(.chatComposerSendSilently)) {
                                     sendCurrentRecording(disableNotification: true)
                                 }
                                 .modify {
                                     if chatVM.customChat.user != nil {
-                                        $0.accessibilityAction(named: "Send with Effect") {
+                                        $0.accessibilityAction(named: Text(.chatComposerSendWithEffect)) {
                                             showsVideoEffectPicker = true
                                         }
                                     } else {
@@ -651,9 +647,9 @@ struct ChatBottomArea: View {
                             $0
                         }
                     }
-                    .accessibilityAction(named: "Send Later") { showsScheduleVoicePicker = true }
+                    .accessibilityAction(named: Text(.chatComposerSendLater)) { showsScheduleVoicePicker = true }
             } else if chatVM.showSendButton, chatVM.editCustomMessage == nil {
-                $0.accessibilityAction(named: "Send Later") { showsScheduleSendPicker = true }
+                $0.accessibilityAction(named: Text(.chatComposerSendLater)) { showsScheduleSendPicker = true }
             } else {
                 $0
             }
@@ -681,7 +677,9 @@ struct ChatBottomArea: View {
         @Bindable var chatVM = chatVM
         let isEditing = chatVM.editCustomMessage != nil
         return MessageTextEditor(
-            isEditing ? "Edit a message" : (chatVM.composerPlaceholder ?? "Type a message"),
+            isEditing
+                ? String(localized: .chatComposerEditPlaceholder)
+                : (chatVM.composerPlaceholder ?? String(localized: .chatComposerPlaceholder)),
             text: isEditing ? $chatVM.editMessageText : $chatVM.text,
             contextID: chatVM.editCustomMessage.map { AnyHashable($0.id) } ?? AnyHashable("composer"),
             voiceOverFocusRequest: voiceOverFocusRequest,
@@ -707,7 +705,7 @@ struct ChatBottomArea: View {
     var recordingIndicator: some View {
         VStack(spacing: 8) {
             HStack(spacing: 8) {
-                Button("Cancel Recording", systemImage: "trash", action: cancelCurrentRecording)
+                Button(.chatComposerCancelRecording, systemImage: "trash", action: cancelCurrentRecording)
                     .labelStyle(.iconOnly)
                     .font(.system(size: 20))
                     .foregroundStyle(.white)
@@ -738,19 +736,19 @@ struct ChatBottomArea: View {
 
                 if recordingMode == .video, recordingActive {
                     if chatVM.videoRecorder.hasPreview {
-                        Button("Record More", systemImage: "record.circle") {
+                        Button(.chatComposerRecordMore, systemImage: "record.circle") {
                             Task { await toggleVideoRecordingPause() }
                         }
                         .labelStyle(.iconOnly)
                         Button(
-                            chatVM.videoRecorder.isMuted ? "Unmute Preview" : "Mute Preview",
+                            chatVM.videoRecorder.isMuted ? .chatComposerUnmutePreview : .chatComposerMutePreview,
                             systemImage: chatVM.videoRecorder.isMuted ? "speaker.wave.2.fill" : "speaker.slash.fill",
                         ) {
                             chatVM.videoRecorder.isMuted.toggle()
                         }
                         .labelStyle(.iconOnly)
                     } else {
-                        Button("Pause Recording", systemImage: "pause.fill") {
+                        Button(.chatComposerPauseRecording, systemImage: "pause.fill") {
                             Task { await toggleVideoRecordingPause() }
                         }
                         .labelStyle(.iconOnly)
@@ -760,7 +758,7 @@ struct ChatBottomArea: View {
 
                 if viewOnceRecordingIsAvailable {
                     Button(
-                        currentRecordingIsViewOnce ? "Send Normally" : "View Once",
+                        currentRecordingIsViewOnce ? .chatComposerSendNormally : .chatComposerViewOnce,
                         systemImage: currentRecordingIsViewOnce ? "1.circle.fill" : "1.circle",
                     ) {
                         if recordingMode == .voice {
@@ -777,7 +775,7 @@ struct ChatBottomArea: View {
                 if !chatVM.recordingLocked {
                     HStack(spacing: 4) {
                         Image(systemName: "chevron.left")
-                        Text("Slide to Cancel")
+                        Text(.chatComposerSlideToCancel)
                     }
                     .font(.subheadline)
                     .foregroundStyle(.gray)
@@ -799,21 +797,25 @@ struct ChatBottomArea: View {
         let duration = max(0, recorder.duration)
         let minimumDuration = min(TelegramVideoNoteEditing.minimumTrimDuration, duration)
         return VStack(alignment: .leading, spacing: 6) {
-            LabeledContent("Trim Start") {
+            LabeledContent(.chatComposerTrimStart) {
                 Slider(
                     value: $recorder.trimStart,
                     in: 0...max(0, duration - minimumDuration),
                     step: 0.1,
                 )
-                .accessibilityValue("\(recorder.trimStart.formatted(.number.precision(.fractionLength(1)))) seconds")
+                .accessibilityValue(Text(.chatComposerTrimSeconds(
+                    recorder.trimStart.formatted(.number.precision(.fractionLength(1))),
+                )))
             }
-            LabeledContent("Trim End") {
+            LabeledContent(.chatComposerTrimEnd) {
                 Slider(
                     value: $recorder.trimEnd,
                     in: minimumDuration...max(minimumDuration, duration),
                     step: 0.1,
                 )
-                .accessibilityValue("\(recorder.trimEnd.formatted(.number.precision(.fractionLength(1)))) seconds")
+                .accessibilityValue(Text(.chatComposerTrimSeconds(
+                    recorder.trimEnd.formatted(.number.precision(.fractionLength(1))),
+                )))
             }
         }
         .onChange(of: recorder.trimStart) { recorder.normalizeTrimValues() }
@@ -822,27 +824,27 @@ struct ChatBottomArea: View {
 
     var videoCameraControls: some View {
         let recorder = chatVM.videoRecorder
-        return Menu("Camera Controls", systemImage: "camera.badge.ellipsis") {
+        return Menu(.chatComposerCameraControls, systemImage: "camera.badge.ellipsis") {
             if recorder.canSwitchCamera {
                 Button(
-                    recorder.cameraPosition == .front ? "Switch to Back Camera" : "Switch to Front Camera",
+                    recorder.cameraPosition == .front ? .chatComposerSwitchToBackCamera : .chatComposerSwitchToFrontCamera,
                     systemImage: "camera.rotate",
                     action: recorder.switchCamera,
                 )
             }
             if recorder.canUseFlash {
                 Button(
-                    recorder.isFlashEnabled ? "Turn Off Flash" : "Turn On Flash",
+                    recorder.isFlashEnabled ? .chatComposerTurnOffFlash : .chatComposerTurnOnFlash,
                     systemImage: recorder.isFlashEnabled ? "bolt.slash.fill" : "bolt.fill",
                     action: recorder.toggleFlash,
                 )
             }
             Divider()
-            Button("Zoom Out", systemImage: "minus.magnifyingglass", action: recorder.zoomOut)
+            Button(.chatComposerZoomOut, systemImage: "minus.magnifyingglass", action: recorder.zoomOut)
                 .disabled(!recorder.canZoomOut)
-            Button("Zoom In", systemImage: "plus.magnifyingglass", action: recorder.zoomIn)
+            Button(.chatComposerZoomIn, systemImage: "plus.magnifyingglass", action: recorder.zoomIn)
                 .disabled(!recorder.canZoomIn)
-            Button("Reset Zoom", systemImage: "1.magnifyingglass", action: recorder.resetZoom)
+            Button(.chatComposerResetZoom, systemImage: "1.magnifyingglass", action: recorder.resetZoom)
                 .disabled(!recorder.canZoomOut)
         }
         .labelStyle(.iconOnly)
@@ -855,19 +857,23 @@ struct ChatBottomArea: View {
             TelegramLinkPreviewView(preview: preview, service: chatVM.service)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-            Menu("Link Preview Options", systemImage: "ellipsis.circle") {
-                Button(chatVM.activeLinkPreviewComposer.showsAboveText ? "Move Below Text" : "Move Above Text") {
+            Menu(.chatComposerLinkPreviewOptions, systemImage: "ellipsis.circle") {
+                Button(chatVM.activeLinkPreviewComposer.showsAboveText ? .chatComposerLinkPreviewMoveBelow : .chatComposerLinkPreviewMoveAbove) {
                     chatVM.activeLinkPreviewComposer.togglePosition()
                 }
                 if preview.hasLargeMedia {
-                    Button(chatVM.activeLinkPreviewComposer.showsLargeMedia ? "Use Small Media" : "Use Large Media") {
+                    Button(
+                        chatVM.activeLinkPreviewComposer.showsLargeMedia
+                            ? .chatComposerLinkPreviewSmallMedia
+                            : .chatComposerLinkPreviewLargeMedia,
+                    ) {
                         chatVM.activeLinkPreviewComposer.toggleMediaSize()
                     }
                 }
             }
             .labelStyle(.iconOnly)
 
-            Button("Remove Link Preview", systemImage: "xmark") {
+            Button(.chatComposerRemoveLinkPreview, systemImage: "xmark") {
                 chatVM.activeLinkPreviewComposer.dismiss()
             }
             .labelStyle(.iconOnly)
@@ -897,7 +903,7 @@ struct ChatBottomArea: View {
             } label: {
                 Image(systemName: "xmark")
             }
-            .accessibilityLabel(type == .edit ? "Cancel Edit" : "Cancel Reply")
+            .accessibilityLabel(Text(type == .edit ? .chatComposerCancelEdit : .chatComposerCancelReply))
         }
     }
 
@@ -928,7 +934,7 @@ struct ChatBottomArea: View {
     @State private var pollIsAvailable = false
     @State private var sendAsCandidates = [ChatMessageSender]()
     @State private var showsSendAsPicker = false
-    @State private var sendAsAccessibilityLabel = "Send As"
+    @State private var sendAsAccessibilityLabel = String(localized: .chatComposerSendAs)
 
     @State private var hasBegunRecording = false
     @State private var recordingMode = RecordingMode.voice
@@ -1014,7 +1020,7 @@ struct ChatBottomArea: View {
 
     private func discardRecordingFromGesture() {
         cancelCurrentRecording()
-        UIAccessibility.post(notification: .announcement, argument: "Recording discarded")
+        UIAccessibility.post(notification: .announcement, argument: String(localized: .chatComposerRecordingDiscarded))
     }
 
     private func submitMessage() {
@@ -1073,10 +1079,17 @@ private enum RecordingMode {
 
     // MARK: Internal
 
-    var accessibilityName: String {
+    var sendAccessibilityLabel: LocalizedStringResource {
         switch self {
-        case .voice: "Voice"
-        case .video: "Video"
+        case .voice: .chatComposerSendVoiceMessage
+        case .video: .chatComposerSendVideoMessage
+        }
+    }
+
+    var recordAccessibilityLabel: LocalizedStringResource {
+        switch self {
+        case .voice: .chatComposerRecordVoiceMessage
+        case .video: .chatComposerRecordVideoMessage
         }
     }
 
@@ -1096,9 +1109,9 @@ private enum TelegramLiveLocationSharingError: Swift.Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .alwaysAccessDenied:
-            "Live location needs \"Always\" location access to keep updating in the background. Turn it on in Settings."
+            String(localized: .chatComposerLiveLocationAlwaysAccess)
         case .noMessageReturned:
-            "Telegram accepted the live location but didn't return the sent message."
+            String(localized: .chatComposerLiveLocationNoMessage)
         }
     }
 }

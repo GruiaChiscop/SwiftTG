@@ -22,7 +22,7 @@ struct ConferenceMessagesView: View {
 
             HStack(alignment: .bottom, spacing: 8) {
                 TextField(
-                    canSend ? "Message" : "Messaging isn't available",
+                    String(localized: canSend ? .conferenceMessagePlaceholder : .conferenceMessagingUnavailable),
                     text: $draft,
                     axis: .vertical,
                 )
@@ -35,9 +35,9 @@ struct ConferenceMessagesView: View {
                 if sendTask != nil {
                     ProgressView()
                         .frame(width: 44, height: 44)
-                        .accessibilityLabel("Sending message")
+                        .accessibilityLabel(Text(.conferenceMessageSending))
                 } else {
-                    Button("Send", systemImage: "arrow.up.circle.fill", action: sendDraft)
+                    Button(.commonSend, systemImage: "arrow.up.circle.fill", action: sendDraft)
                         .labelStyle(.iconOnly)
                         .font(.title)
                         .frame(width: 44, height: 44)
@@ -58,10 +58,10 @@ struct ConferenceMessagesView: View {
             sendTask?.cancel()
         }
         .accessibilityAction(.escape, dismiss)
-        .alert("Message Not Sent", isPresented: $showsSendError) {
-            Button("OK") {}
+        .alert(Text(.conferenceMessageNotSent), isPresented: $showsSendError) {
+            Button(.commonOK) {}
         } message: {
-            Text("SwiftTG couldn't send this message. Please try again.")
+            Text(.conferenceMessageSendFailed)
         }
     }
 

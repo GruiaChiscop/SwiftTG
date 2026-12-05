@@ -88,7 +88,7 @@ extension ChatVM {
     func navigateToContact(userId: Int64) {
         Task { @MainActor [weak self] in
             guard let chat = await RootVM.shared.getPrivateCustomChat(userId: userId) else {
-                self?.navigationError = "This contact can't be opened."
+                self?.navigationError = String(localized: .chatContactOpenFailed)
                 return
             }
             RootVM.shared.navigate(to: .customChat(chat, messageId: nil))
@@ -101,7 +101,7 @@ extension ChatVM {
         case .messageOriginUser(let user):
             Task { @MainActor [weak self] in
                 guard let chat = await RootVM.shared.getPrivateCustomChat(userId: user.senderUserId) else {
-                    self?.navigationError = "This user can't be opened."
+                    self?.navigationError = String(localized: .chatUserOpenFailed)
                     return
                 }
                 RootVM.shared.navigate(to: .customChat(chat, messageId: nil))
@@ -120,7 +120,7 @@ extension ChatVM {
     private func openChat(chatId: Int64, messageId: Int64?, movesAccessibilityFocus: Bool = false) {
         Task { @MainActor [weak self] in
             guard let chat = await RootVM.shared.getCustomChat(from: chatId) else {
-                self?.navigationError = "This chat is private or unavailable."
+                self?.navigationError = String(localized: .chatPrivateOrUnavailable)
                 return
             }
             RootVM.shared.navigate(to: .customChat(

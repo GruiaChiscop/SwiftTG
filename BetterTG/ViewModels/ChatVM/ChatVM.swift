@@ -60,6 +60,7 @@ import TDLibKit
             topicId: messageTopic,
             isEnabled: !customChat.isSavedMessages && customChat.supergroup?.isChannel != true,
         )
+        self.isPeerOnline = customChat.user.map { telegramUserIsOnline($0.status) } ?? false
         self.onlineStatus =
             if let user = customChat.user {
                 getOnlineStatus(from: user.status)
@@ -130,6 +131,9 @@ import TDLibKit
     var actionStatus = ""
     var isJoiningChat = false
     var onlineStatus = ""
+    /// Whether the 1:1 peer is inside their online window - what `onlineStatus` shows as "Online".
+    /// Kept as a flag so views don't have to compare against the (localised) status text.
+    var isPeerOnline = false
     /// From `updateChatOnlineMemberCount` while the chat is open - TDLib only reports it for
     /// groups (and only up to a size cap), 0 otherwise.
     var onlineMemberCount = 0
@@ -242,7 +246,7 @@ import TDLibKit
         let online = onlineMemberCount
         let isGroup = isGroupChat
         guard isGroup, online > 0, !base.isEmpty else { return base }
-        return "\(base), \(online.formatted()) online"
+        return String(localized: .chatStatusOnlineCount(base, online.formatted()))
     }
 
     var isGroupChat: Bool {
@@ -317,7 +321,7 @@ import TDLibKit
                         } else if let fullInfo = try? await service.getBasicGroupFullInfo(basicGroupId: group.id) {
                             conversationGroupStatus(memberCount: fullInfo.members.count)
                         } else {
-                            "Group"
+                            String(localized: .chatStatusGroup)
                         }
                     } else {
                         nil
@@ -332,7 +336,7 @@ import TDLibKit
                                 memberCount: fullInfo.memberCount,
                             )
                         } else {
-                            group.isChannel ? "Channel" : "Group"
+                            String(localized: group.isChannel ? .chatStatusChannel : .chatStatusGroup)
                         }
                     } else {
                         nil
@@ -363,7 +367,10 @@ import TDLibKit
         presenceExpiryTask?.cancel()
         presenceExpiryTask = nil
 
-        withAnimation { onlineStatus = getOnlineStatus(from: status) }
+        withAnimation {
+            onlineStatus = getOnlineStatus(from: status)
+            isPeerOnline = telegramUserIsOnline(status)
+        }
 
         guard let delay = telegramPresencePhraseChangeDelay(for: status) else { return }
         presenceExpiryTask = Task { [weak self] in
@@ -400,7 +407,7 @@ import TDLibKit
         defer { isJoiningChat = false }
 
         guard await (try? service.joinChat(chatId: chatId)) != nil else {
-            navigationError = "Couldn't join this chat."
+            navigationError = String(localized: .chatJoinFailed)
             return
         }
 

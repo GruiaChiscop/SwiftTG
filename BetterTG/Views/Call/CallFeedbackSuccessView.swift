@@ -11,7 +11,7 @@ struct CallFeedbackSuccessView: View {
                 .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(.yellow)
 
-            Text("Thanks for\nyour feedback")
+            Text(.callFeedbackThanks)
                 .font(.headline)
                 .multilineTextAlignment(.center)
         }

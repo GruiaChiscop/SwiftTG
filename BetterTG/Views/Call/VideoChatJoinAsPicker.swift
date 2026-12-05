@@ -55,14 +55,14 @@ struct VideoChatJoinAsPicker: View {
             }
             .overlay {
                 if rows.isEmpty {
-                    ProgressView("Loading…")
+                    ProgressView(.videoChatJoinAsLoading)
                 }
             }
-            .navigationTitle("Join As")
+            .navigationTitle(Text(.videoChatJoinAsTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
             }
         }

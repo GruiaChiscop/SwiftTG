@@ -272,12 +272,12 @@ extension RootVM {
             guard !value.message.isOutgoing else { return nil }
             return value.showPreview && showsPreview
                 ? telegramMessageContentDescription(value.message)
-                : "You have a new message."
+                : String(localized: .notificationNewMessage)
         case .notificationTypeNewPushMessage(let value):
             guard !value.isOutgoing else { return nil }
             return showsPreview && !value.senderName.isEmpty
-                ? "New message from \(value.senderName)."
-                : "You have a new message."
+                ? String(localized: .notificationNewMessageFrom(value.senderName))
+                : String(localized: .notificationNewMessage)
         case .notificationTypeNewCall, .notificationTypeNewSecretChat:
             return nil
         }

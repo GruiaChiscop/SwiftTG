@@ -36,7 +36,7 @@ struct ConferenceParticipantsView: View {
         VStack(spacing: 16) {
             if !isVideoUIHidden {
                 VStack(spacing: 4) {
-                    Text("Group Call")
+                    Text(.callBarGroupCall)
                         .font(.title.bold())
                         .accessibilityAddTraits(.isHeader)
                     Text(connectionStatus ?? participantCountDescription)
@@ -118,7 +118,7 @@ struct ConferenceParticipantsView: View {
     }
 
     private var participantCountDescription: String {
-        participantCount == 1 ? "1 participant" : "\(participantCount) participants"
+        String(localized: .conferenceParticipantCount(String(participantCount), participants: participantCount))
     }
 
     private func updateVideoExpansion(_ isExpanded: Bool) {

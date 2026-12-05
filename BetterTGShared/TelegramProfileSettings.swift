@@ -19,13 +19,13 @@ enum EditProfileMode: String, Hashable, Identifiable {
     var navigationTitle: String {
         switch self {
         case .all:
-            "Edit Profile"
+            String(localized: .profileEditTitle)
         case .photo:
-            "Profile Photo"
+            String(localized: .profilePhotoTitle)
         case .name:
-            "Change Name"
+            String(localized: .profileChangeNameTitle)
         case .bio:
-            "Edit Bio"
+            String(localized: .profileEditBioTitle)
         }
     }
 }
@@ -57,11 +57,11 @@ struct EditProfileView: View {
                     .toolbar {
                         if showsCancelButton {
                             ToolbarItem(placement: .cancellationAction) {
-                                Button("Cancel", role: .cancel) { dismiss() }
+                                Button(.commonCancel, role: .cancel) { dismiss() }
                             }
                         }
                         ToolbarItem(placement: .confirmationAction) {
-                            Button("Save") { Task { await save() } }
+                            Button(.profileSave) { Task { await save() } }
                                 .disabled(!canSave)
                         }
                     }
@@ -74,13 +74,13 @@ struct EditProfileView: View {
         .onChange(of: pickedPhotoItem) { _, newValue in
             Task { await loadPickedPhoto(newValue) }
         }
-        .alert("Couldn't Update Profile", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.profileUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
         .alert(
-            "Username Already Taken",
+            Text(.profileUsernameTakenTitle),
             isPresented: Binding(
                 get: { fragmentUsernameOffer != nil },
                 set: { isPresented in
@@ -91,14 +91,14 @@ struct EditProfileView: View {
             ),
             presenting: fragmentUsernameOffer,
         ) { offeredUsername in
-            Button("View on Fragment") {
+            Button(.profileViewOnFragment) {
                 if let url = URL(string: "https://fragment.com/username/\(offeredUsername)") {
                     openURL(url)
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: { _ in
-            Text("This username is already taken, but it's currently available for purchase on Fragment.")
+            Text(.profileUsernameTakenMessage)
         }
     }
 
@@ -155,57 +155,55 @@ struct EditProfileView: View {
             if mode == .all {
                 Section {
                     photoSection
-                    TextField("First name", text: $firstName)
-                    TextField("Last name", text: $lastName)
+                    TextField(String(localized: .profileFirstName), text: $firstName)
+                    TextField(String(localized: .profileLastName), text: $lastName)
                 } footer: {
-                    Text("Enter your name and add an optional profile photo.")
+                    Text(.profileNameAndPhotoFooter)
                 }
             } else if mode == .photo {
                 Section {
                     photoSection
                 } footer: {
-                    Text("Choose a photo that represents you in calls and conversations.")
+                    Text(.profilePhotoFooter)
                 }
             } else if mode == .name {
                 Section {
-                    TextField("First name", text: $firstName)
-                    TextField("Last name", text: $lastName)
+                    TextField(String(localized: .profileFirstName), text: $firstName)
+                    TextField(String(localized: .profileLastName), text: $lastName)
                 } footer: {
-                    Text("Enter your first name and an optional last name.")
+                    Text(.profileNameFooter)
                 }
             }
 
             if mode == .all || mode == .bio {
                 Section {
-                    TextField("Bio", text: $bio, axis: .vertical)
+                    TextField(String(localized: .profileBio), text: $bio, axis: .vertical)
                 } header: {
-                    Text("Bio")
+                    Text(.profileBio)
                 } footer: {
-                    Text("Any details such as age, occupation or city.\nExample: 23 y.o. designer from London.")
+                    Text(.profileBioFooter)
                 }
             }
 
             if mode == .all {
                 Section {
                     Text("@")
-                    TextField("Username", text: $username)
+                    TextField(String(localized: .profileUsername), text: $username)
                         .autocorrectionDisabled(true)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
                         #endif
                 } header: {
-                    Text("Username")
+                    Text(.profileUsername)
                 } footer: {
                     // Matches Telegram-iOS's Username.Help string verbatim (en.lproj/Localizable.strings).
-                    Text(
-                        "You can choose a username on **Telegram**. If you do, other people will be able to find you by this username and contact you without knowing your phone number.\n\nYou can use **a-z**, **0-9** and underscores. Minimum length is **5** characters.",
-                    )
+                    Text(AttributedString(localized: .profileUsernameFooter))
                 }
             }
 
             if isSaving {
                 Section {
-                    ProgressView("Saving…")
+                    ProgressView(.profileSaving)
                 }
             }
         }
@@ -238,7 +236,7 @@ struct EditProfileView: View {
                 .accessibilityHidden(true)
 
                 PhotosPicker(selection: $pickedPhotoItem, matching: .images) {
-                    Text(hasPhoto ? "Change Photo" : "Add Photo")
+                    Text(hasPhoto ? .profileChangePhoto : .profileAddPhoto)
                 }
             }
             Spacer()
@@ -279,29 +277,29 @@ struct EditProfileView: View {
         }
         let message = error.message.trimmingCharacters(in: .whitespacesAndNewlines)
         if error.code == 429 || message.hasPrefix("FLOOD_WAIT") || message.hasPrefix("Too Many Requests") {
-            return "You're doing that too often. Please wait a moment and try again."
+            return String(localized: .profileErrorFlood)
         }
         switch message {
         case "USERNAME_INVALID":
-            return "This username isn't valid. Use 5–32 letters, numbers or underscores, and don't start with a number."
+            return String(localized: .profileErrorUsernameInvalid)
         case "USERNAME_OCCUPIED":
-            return "This username is already taken. Please choose another."
+            return String(localized: .profileErrorUsernameOccupied)
         case "USERNAMES_ACTIVE_TOO_MUCH":
-            return "You already have the maximum number of active usernames. Remove one before adding another."
+            return String(localized: .profileErrorTooManyUsernames)
         case "ABOUT_NOT_MODIFIED", "NAME_NOT_MODIFIED", "USERNAME_NOT_MODIFIED":
-            return "That's already your current profile - nothing to update."
+            return String(localized: .profileErrorNotModified)
         case "FIRSTNAME_INVALID":
-            return "That first name isn't valid. Please try a different one."
+            return String(localized: .profileErrorFirstNameInvalid)
         case "LASTNAME_INVALID":
-            return "That last name isn't valid. Please try a different one."
+            return String(localized: .profileErrorLastNameInvalid)
         case "ABOUT_TOO_LONG":
-            return "Your bio is too long. Please shorten it and try again."
+            return String(localized: .profileErrorBioTooLong)
         case "PHOTO_CONTENT_TYPE_INVALID", "PHOTO_EXT_INVALID", "PHOTO_FILE_MISSING":
-            return "That file isn't a supported image. Please pick a different photo."
+            return String(localized: .profileErrorPhotoUnsupported)
         case "PHOTO_CROP_SIZE_SMALL", "PHOTO_INVALID_DIMENSIONS":
-            return "That image is too small to use as a profile photo. Please pick a larger one."
+            return String(localized: .profileErrorPhotoTooSmall)
         case "IMAGE_PROCESS_FAILED":
-            return "Telegram couldn't process that image. Please try a different photo."
+            return String(localized: .profileErrorPhotoProcessing)
         default:
             return telegramErrorDescription(error)
         }
@@ -428,15 +426,15 @@ private enum UsernameFormatIssue {
     var message: String {
         switch self {
         case .tooShort:
-            "Usernames need to be at least 5 characters long."
+            String(localized: .profileUsernameTooShort)
         case .startsWithNumber:
-            "Usernames can't start with a number."
+            String(localized: .profileUsernameStartsWithNumber)
         case .startsWithUnderscore:
-            "Usernames can't start with an underscore."
+            String(localized: .profileUsernameStartsWithUnderscore)
         case .endsWithUnderscore:
-            "Usernames can't end with an underscore."
+            String(localized: .profileUsernameEndsWithUnderscore)
         case .invalidCharacters:
-            "Usernames can only use letters, numbers and underscores."
+            String(localized: .profileUsernameInvalidCharacters)
         }
     }
 }

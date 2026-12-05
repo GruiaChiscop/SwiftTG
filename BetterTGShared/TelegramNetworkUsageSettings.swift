@@ -65,18 +65,18 @@ enum TelegramNetworkUsageCategory: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .photos: "Photos"
-        case .videos: "Videos"
-        case .voiceMessages: "Voice Messages"
-        case .videoMessages: "Video Messages"
-        case .files: "Files"
-        case .music: "Music"
-        case .stickers: "Stickers"
-        case .animations: "Animations"
-        case .avatars: "Profile Photos"
-        case .wallpaper: "Wallpaper"
-        case .calls: "Calls"
-        case .other: "Other"
+        case .photos: String(localized: .networkUsagePhotos)
+        case .videos: String(localized: .networkUsageVideos)
+        case .voiceMessages: String(localized: .networkUsageVoiceMessages)
+        case .videoMessages: String(localized: .networkUsageVideoMessages)
+        case .files: String(localized: .networkUsageFiles)
+        case .music: String(localized: .networkUsageMusic)
+        case .stickers: String(localized: .networkUsageStickers)
+        case .animations: String(localized: .networkUsageAnimations)
+        case .avatars: String(localized: .networkUsageProfilePhotos)
+        case .wallpaper: String(localized: .networkUsageWallpaper)
+        case .calls: String(localized: .networkUsageCalls)
+        case .other: String(localized: .networkUsageOther)
         }
     }
 
@@ -122,9 +122,9 @@ enum TelegramNetworkUsageScope: CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .all: "All"
-        case .wifi: "Wi-Fi"
-        case .mobile: "Mobile"
+        case .all: String(localized: .networkUsageScopeAll)
+        case .wifi: String(localized: .networkUsageScopeWiFi)
+        case .mobile: String(localized: .networkUsageScopeMobile)
         }
     }
 
@@ -205,8 +205,8 @@ struct TelegramNetworkUsageView: View {
 
     var body: some View {
         Form {
-            Section("Network") {
-                Picker("Network", selection: $scope) {
+            Section(.networkUsageNetwork) {
+                Picker(String(localized: .networkUsageNetwork), selection: $scope) {
                     ForEach(TelegramNetworkUsageScope.allCases) { scope in
                         Text(scope.title).tag(scope)
                     }
@@ -219,7 +219,7 @@ struct TelegramNetworkUsageView: View {
                 let rows = TelegramNetworkUsageStore.rows(from: statistics, scope: scope)
                 Section {
                     if rows.isEmpty {
-                        Text("No data usage recorded yet.")
+                        Text(.networkUsageEmpty)
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(rows) { row in
@@ -227,11 +227,11 @@ struct TelegramNetworkUsageView: View {
                         }
                     }
                 } footer: {
-                    Text("Data usage since \(formattedSinceDate(statistics.sinceDate))")
+                    Text(.networkUsageSince(formattedSinceDate(statistics.sinceDate)))
                 }
 
                 Section {
-                    Button("Reset Statistics", role: .destructive) {
+                    Button(.networkUsageReset, role: .destructive) {
                         confirmsReset = true
                     }
                     .disabled(isWorking)
@@ -246,20 +246,20 @@ struct TelegramNetworkUsageView: View {
                 }
             }
         }
-        .navigationTitle("Network Usage")
+        .navigationTitle(Text(.networkUsageTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
             await load()
         }
-        .alert("Reset Network Usage Statistics?", isPresented: $confirmsReset) {
-            Button("Cancel", role: .cancel) {}
-            Button("Reset", role: .destructive) { Task { await reset() } }
+        .alert(Text(.networkUsageResetConfirm), isPresented: $confirmsReset) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(.networkUsageResetButton, role: .destructive) { Task { await reset() } }
         } message: {
-            Text("This clears the sent and received byte counters shown here. It doesn't remove any cached files.")
+            Text(.networkUsageResetMessage)
         }
-        .alert("Couldn't Load Network Usage", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.networkUsageLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

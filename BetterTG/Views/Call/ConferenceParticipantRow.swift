@@ -32,7 +32,7 @@ struct ConferenceParticipantRow: View {
         if hasActions {
             Menu {
                 if participant.canAdjustVolume {
-                    Button("Volume", systemImage: "speaker.wave.2") {
+                    Button(.conferenceParticipantVolume, systemImage: "speaker.wave.2") {
                         showsVolumeControl = true
                     }
                 }
@@ -44,7 +44,7 @@ struct ConferenceParticipantRow: View {
                 }
 
                 if participant.canCancelSpeakRequest {
-                    Button("Cancel Request to Speak", systemImage: "hand.raised.slash") {
+                    Button(.conferenceParticipantCancelRequest, systemImage: "hand.raised.slash") {
                         cancelSpeakRequest()
                     }
                 }
@@ -56,7 +56,7 @@ struct ConferenceParticipantRow: View {
                     Button(profileBioActionTitle, systemImage: "info.circle") {
                         profileEditor = .bio
                     }
-                    Button("Change Name", systemImage: "pencil") {
+                    Button(.conferenceParticipantChangeName, systemImage: "pencil") {
                         profileEditor = .name
                     }
                 }
@@ -68,7 +68,7 @@ struct ConferenceParticipantRow: View {
                 }
 
                 if participant.canRemove {
-                    Button("Remove", systemImage: "person.crop.circle.badge.xmark", role: .destructive) {
+                    Button(.conferenceParticipantRemove, systemImage: "person.crop.circle.badge.xmark", role: .destructive) {
                         showsRemoveConfirmation = true
                     }
                 }
@@ -77,11 +77,11 @@ struct ConferenceParticipantRow: View {
             }
             .buttonStyle(.plain)
             .disabled(isPerformingAction)
-            .alert("Remove Participant", isPresented: $showsRemoveConfirmation) {
-                Button("Remove", role: .destructive, action: remove)
-                Button("Cancel", role: .cancel) {}
+            .alert(Text(.conferenceParticipantRemoveConfirm), isPresented: $showsRemoveConfirmation) {
+                Button(.conferenceParticipantRemove, role: .destructive, action: remove)
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("Are you sure you want to remove \(displayTitle) from this call?")
+                Text(.conferenceParticipantRemoveMessage(displayTitle))
             }
             .sheet(isPresented: $showsVolumeControl) {
                 ConferenceParticipantVolumeView(
@@ -146,7 +146,7 @@ struct ConferenceParticipantRow: View {
         if let chat {
             return chat.title
         }
-        return "Participant"
+        return String(localized: .conferenceParticipantFallbackName)
     }
 
     private var avatarId: Int64 { userId ?? chatId ?? 0 }
@@ -159,9 +159,9 @@ struct ConferenceParticipantRow: View {
 
     private var openConversationTitle: String {
         if participant.userId != nil {
-            return "Send Message"
+            return String(localized: .conferenceParticipantSendMessage)
         }
-        return isChannelIdentity ? "Open Channel" : "Open Group"
+        return String(localized: isChannelIdentity ? .conferenceParticipantOpenChannel : .conferenceParticipantOpenGroup)
     }
 
     private var openConversationSystemImage: String {
@@ -172,11 +172,11 @@ struct ConferenceParticipantRow: View {
     }
 
     private var profilePhotoActionTitle: String {
-        user?.profilePhoto == nil ? "Add Photo" : "Change Photo"
+        String(localized: user?.profilePhoto == nil ? .conferenceParticipantAddPhoto : .conferenceParticipantChangePhoto)
     }
 
     private var profileBioActionTitle: String {
-        (hasLoadedProfileBio ?? participant.hasBio) ? "Edit Bio" : "Add Bio"
+        String(localized: (hasLoadedProfileBio ?? participant.hasBio) ? .conferenceParticipantEditBio : .conferenceParticipantAddBio)
     }
 
     private var statusSystemImage: String {

@@ -19,11 +19,51 @@ enum TelegramSharedMediaCategory: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .media: "Media"
-        case .files: "Files"
-        case .links: "Links"
-        case .music: "Music"
-        case .voice: "Voice"
+        case .media: String(localized: .sharedMediaCategoryMedia)
+        case .files: String(localized: .sharedMediaCategoryFiles)
+        case .links: String(localized: .sharedMediaCategoryLinks)
+        case .music: String(localized: .sharedMediaCategoryMusic)
+        case .voice: String(localized: .sharedMediaCategoryVoice)
+        }
+    }
+
+    var loadingTitle: LocalizedStringResource {
+        switch self {
+        case .media: .sharedMediaLoadingMedia
+        case .files: .sharedMediaLoadingFiles
+        case .links: .sharedMediaLoadingLinks
+        case .music: .sharedMediaLoadingMusic
+        case .voice: .sharedMediaLoadingVoice
+        }
+    }
+
+    var loadFailedTitle: LocalizedStringResource {
+        switch self {
+        case .media: .sharedMediaLoadFailedMedia
+        case .files: .sharedMediaLoadFailedFiles
+        case .links: .sharedMediaLoadFailedLinks
+        case .music: .sharedMediaLoadFailedMusic
+        case .voice: .sharedMediaLoadFailedVoice
+        }
+    }
+
+    var emptyTitle: LocalizedStringResource {
+        switch self {
+        case .media: .sharedMediaEmptyMedia
+        case .files: .sharedMediaEmptyFiles
+        case .links: .sharedMediaEmptyLinks
+        case .music: .sharedMediaEmptyMusic
+        case .voice: .sharedMediaEmptyVoice
+        }
+    }
+
+    func emptyMessage(chatTitle: String) -> LocalizedStringResource {
+        switch self {
+        case .media: .sharedMediaEmptyMessageMedia(chatTitle)
+        case .files: .sharedMediaEmptyMessageFiles(chatTitle)
+        case .links: .sharedMediaEmptyMessageLinks(chatTitle)
+        case .music: .sharedMediaEmptyMessageMusic(chatTitle)
+        case .voice: .sharedMediaEmptyMessageVoice(chatTitle)
         }
     }
 

@@ -37,9 +37,9 @@ enum TelegramPrivacyOption: CaseIterable, Equatable, Identifiable {
 
     var title: String {
         switch self {
-        case .everybody: "Everybody"
-        case .myContacts: "My Contacts"
-        case .nobody: "Nobody"
+        case .everybody: String(localized: .privacyOptionEverybody)
+        case .myContacts: String(localized: .privacyOptionMyContacts)
+        case .nobody: String(localized: .privacyOptionNobody)
         }
     }
 
@@ -172,25 +172,25 @@ struct TelegramPrivacyItem: Identifiable {
 }
 
 let telegramPrivacyItems: [TelegramPrivacyItem] = [
-    TelegramPrivacyItem(setting: .userPrivacySettingShowPhoneNumber, title: "Phone Number", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingShowStatus, title: "Last Seen & Online", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingShowProfilePhoto, title: "Profile Photo", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingShowBio, title: "Bio", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingAutosaveGifts, title: "Gifts", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingShowBirthdate, title: "Birthday", footer: nil),
-    TelegramPrivacyItem(setting: .userPrivacySettingShowProfileAudio, title: "Saved Music", footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowPhoneNumber, title: String(localized: .privacyItemPhoneNumber), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowStatus, title: String(localized: .privacyItemLastSeen), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowProfilePhoto, title: String(localized: .privacyItemProfilePhoto), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowBio, title: String(localized: .privacyItemBio), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingAutosaveGifts, title: String(localized: .privacyItemGifts), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowBirthdate, title: String(localized: .privacyItemBirthday), footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingShowProfileAudio, title: String(localized: .privacyItemSavedMusic), footer: nil),
     TelegramPrivacyItem(
         setting: .userPrivacySettingShowLinkInForwardedMessages,
-        title: "Forwarded Messages",
-        footer: "When forwarded to other chats, messages you send will not link back to your account.",
+        title: String(localized: .privacyItemForwardedMessages),
+        footer: String(localized: .privacyItemForwardedMessagesFooter),
     ),
-    TelegramPrivacyItem(setting: .userPrivacySettingAllowCalls, title: "Calls", footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingAllowCalls, title: String(localized: .privacyItemCalls), footer: nil),
     TelegramPrivacyItem(
         setting: .userPrivacySettingAllowPrivateVoiceAndVideoNoteMessages,
-        title: "Voice & Video Messages",
+        title: String(localized: .privacyItemVoiceVideoMessages),
         footer: nil,
     ),
-    TelegramPrivacyItem(setting: .userPrivacySettingAllowChatInvites, title: "Groups & Channels", footer: nil),
+    TelegramPrivacyItem(setting: .userPrivacySettingAllowChatInvites, title: String(localized: .privacyItemGroupsChannels), footer: nil),
 ]
 
 // MARK: - TelegramAutoDeleteDuration
@@ -215,10 +215,10 @@ enum TelegramAutoDeleteDuration: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .off: "Off"
-        case .oneDay: "1 Day"
-        case .oneWeek: "1 Week"
-        case .oneMonth: "1 Month"
+        case .off: String(localized: .privacyAutoDeleteOff)
+        case .oneDay: String(localized: .privacyAutoDeleteOneDay)
+        case .oneWeek: String(localized: .privacyAutoDeleteOneWeek)
+        case .oneMonth: String(localized: .privacyAutoDeleteOneMonth)
         }
     }
 }
@@ -245,12 +245,12 @@ enum TelegramAccountDeletionPeriod: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .oneMonth: "1 Month"
-        case .threeMonths: "3 Months"
-        case .sixMonths: "6 Months"
-        case .oneYear: "1 Year"
-        case .eighteenMonths: "18 Months"
-        case .twoYears: "2 Years"
+        case .oneMonth: String(localized: .privacyAccountDeletionOneMonth)
+        case .threeMonths: String(localized: .privacyAccountDeletionThreeMonths)
+        case .sixMonths: String(localized: .privacyAccountDeletionSixMonths)
+        case .oneYear: String(localized: .privacyAccountDeletionOneYear)
+        case .eighteenMonths: String(localized: .privacyAccountDeletionEighteenMonths)
+        case .twoYears: String(localized: .privacyAccountDeletionTwoYears)
         }
     }
 }
@@ -280,45 +280,45 @@ struct TelegramPrivacyView: View {
                     NavigationLink {
                         BlockedUsersView(service: service)
                     } label: {
-                        Label("Blocked Users", systemImage: "hand.raised.slash")
+                        Label(.privacyBlockedUsers, systemImage: "hand.raised.slash")
                     }
 
                     if connectedWebsiteCount > 0 {
                         NavigationLink {
                             TelegramWebSessionsView(service: service) { connectedWebsiteCount = $0 }
                         } label: {
-                            LabeledContent("Web Sessions", value: String(connectedWebsiteCount))
+                            LabeledContent(String(localized: .privacyWebSessions), value: String(connectedWebsiteCount))
                         }
                     }
 
                     NavigationLink {
                         TelegramAppLockSettingsView()
                     } label: {
-                        Label("App Lock", systemImage: "lock")
+                        Label(.privacyAppLock, systemImage: "lock")
                     }
 
                     NavigationLink {
                         TelegramTwoStepVerificationView(service: service)
                     } label: {
-                        Label("Two-Step Verification", systemImage: "lock.shield")
+                        Label(.privacyTwoStepVerification, systemImage: "lock.shield")
                     }
 
                     NavigationLink {
                         TelegramPasskeysView(service: service) { passkeyCount = $0 }
                     } label: {
-                        LabeledContent("Passkeys", value: passkeyCount == 0 ? "Off" : "On")
+                        LabeledContent(String(localized: .privacyPasskeys), value: String(localized: passkeyCount == 0 ? .privacyOff : .privacyOn))
                     }
 
                     NavigationLink {
                         TelegramOpenLinksSettingsView { openLinksPreference = $0 }
                     } label: {
-                        LabeledContent("Open Links In", value: openLinksPreference.title)
+                        LabeledContent(String(localized: .privacyOpenLinksIn), value: openLinksPreference.title)
                     }
                 #else
                     Button {
                         presentedSecurityItem = .blockedUsers
                     } label: {
-                        Label("Blocked Users", systemImage: "hand.raised.slash")
+                        Label(.privacyBlockedUsers, systemImage: "hand.raised.slash")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -327,7 +327,7 @@ struct TelegramPrivacyView: View {
                         Button {
                             presentedSecurityItem = .webSessions
                         } label: {
-                            LabeledContent("Web Sessions", value: String(connectedWebsiteCount))
+                            LabeledContent(String(localized: .privacyWebSessions), value: String(connectedWebsiteCount))
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
@@ -337,7 +337,7 @@ struct TelegramPrivacyView: View {
                     Button {
                         presentedSecurityItem = .appLock
                     } label: {
-                        Label("App Lock", systemImage: "lock")
+                        Label(.privacyAppLock, systemImage: "lock")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -345,7 +345,7 @@ struct TelegramPrivacyView: View {
                     Button {
                         presentedSecurityItem = .twoStepVerification
                     } label: {
-                        Label("Two-Step Verification", systemImage: "lock.shield")
+                        Label(.privacyTwoStepVerification, systemImage: "lock.shield")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -353,7 +353,7 @@ struct TelegramPrivacyView: View {
                     Button {
                         presentedSecurityItem = .passkeys
                     } label: {
-                        LabeledContent("Passkeys", value: passkeyCount == 0 ? "Off" : "On")
+                        LabeledContent(String(localized: .privacyPasskeys), value: String(localized: passkeyCount == 0 ? .privacyOff : .privacyOn))
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -361,7 +361,7 @@ struct TelegramPrivacyView: View {
                 #endif
             }
 
-            Section("Privacy") {
+            Section(.privacySectionTitle) {
                 ForEach(telegramPrivacyItems.filter { $0.setting != .userPrivacySettingAllowChatInvites }) { item in
                     Button {
                         selectedItem = item
@@ -396,34 +396,34 @@ struct TelegramPrivacyView: View {
             }
 
             Section {
-                Picker("Auto-Delete Messages", selection: autoDeleteBinding) {
+                Picker(String(localized: .privacyAutoDeleteMessages), selection: autoDeleteBinding) {
                     ForEach(TelegramAutoDeleteDuration.allCases) { duration in
                         Text(duration.title).tag(duration)
                     }
                 }
                 .disabled(isSavingAutoDelete)
             } footer: {
-                Text("Automatically delete messages in newly started chats after the selected period.")
+                Text(.privacyAutoDeleteFooter)
             }
 
             if canAutoArchiveUnknownChats {
                 Section {
-                    Toggle("Archive and Mute New Chats", isOn: autoArchiveBinding)
+                    Toggle(.privacyArchiveAndMuteNewChats, isOn: autoArchiveBinding)
                         .disabled(isSavingAutoArchive)
                 } footer: {
-                    Text("Automatically archive and mute new chats from people who aren't in your contacts.")
+                    Text(.privacyArchiveAndMuteNewChatsFooter)
                 }
             }
 
-            Section("Delete My Account") {
-                Picker("If Away For", selection: accountDeletionBinding) {
+            Section(.privacyDeleteMyAccount) {
+                Picker(String(localized: .privacyIfAwayFor), selection: accountDeletionBinding) {
                     ForEach(TelegramAccountDeletionPeriod.allCases) { period in
                         Text(period.title).tag(period)
                     }
                 }
                 .disabled(isSavingAccountDeletion)
 
-                Button("Delete My Account Now", role: .destructive) {
+                Button(.privacyDeleteMyAccountNow, role: .destructive) {
                     showsDeleteAccountConfirmation = true
                 }
                 .disabled(isDeletingAccount)
@@ -434,20 +434,20 @@ struct TelegramPrivacyView: View {
                     NavigationLink {
                         TelegramDataPrivacySettingsView(service: service)
                     } label: {
-                        Text("Data Settings")
+                        Text(.privacyDataSettings)
                     }
                 #else
                     Button {
                         presentedSecurityItem = .dataSettings
                     } label: {
-                        Text("Data Settings")
+                        Text(.privacyDataSettings)
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
                 #endif
             }
         }
-        .navigationTitle("Privacy and Security")
+        .navigationTitle(Text(.privacyTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -473,39 +473,36 @@ struct TelegramPrivacyView: View {
                 securityDestination(item)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Done") { presentedSecurityItem = nil }
+                            Button(.commonDone) { presentedSecurityItem = nil }
                         }
                     }
             }
             .frame(minWidth: 440, minHeight: 420)
         }
         #endif
-        .alert("Couldn't Load Privacy Settings", isPresented: errorIsPresented) {
-                Button("OK") {}
+        .alert(Text(.privacyLoadFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
-            .alert("Delete Account?", isPresented: $showsDeleteAccountConfirmation) {
-                Button("Cancel", role: .cancel) {}
-                Button("Delete Account", role: .destructive) { beginDeleteAccount() }
+            .alert(Text(.privacyDeleteAccountConfirmTitle), isPresented: $showsDeleteAccountConfirmation) {
+                Button(.commonCancel, role: .cancel) {}
+                Button(.privacyDeleteAccount, role: .destructive) { beginDeleteAccount() }
             } message: {
-                Text(
-                    "This permanently deletes your Telegram account, all your messages, and removes "
-                        + "you from every group and channel. It cannot be undone.",
-                )
+                Text(.privacyDeleteAccountMessage)
             }
-            .alert("Enter Your Password", isPresented: $showsDeletePasswordPrompt) {
-                SecureField("Two-Step Verification Password", text: $deleteAccountPassword)
-                Button("Cancel", role: .cancel) { deleteAccountPassword = "" }
-                Button("Delete Account", role: .destructive) {
+            .alert(Text(.privacyEnterPassword), isPresented: $showsDeletePasswordPrompt) {
+                SecureField(String(localized: .privacyTwoStepPasswordPlaceholder), text: $deleteAccountPassword)
+                Button(.commonCancel, role: .cancel) { deleteAccountPassword = "" }
+                Button(.privacyDeleteAccount, role: .destructive) {
                     performDeleteAccount(password: deleteAccountPassword)
                     deleteAccountPassword = ""
                 }
             } message: {
-                Text("Your account has two-step verification. Enter your password to delete it.")
+                Text(.privacyEnterPasswordMessage)
             }
             .alert(
-                "Couldn't Delete Account",
+                Text(.privacyDeleteAccountFailed),
                 isPresented: Binding(
                     get: { deleteAccountFailure != nil },
                     set: {
@@ -515,12 +512,12 @@ struct TelegramPrivacyView: View {
                     },
                 ),
             ) {
-                Button("Open Deactivation Page") {
+                Button(.privacyOpenDeactivationPage) {
                     if let url = URL(string: "https://my.telegram.org/auth?to=deactivate") {
                         openURL(url)
                     }
                 }
-                Button("OK", role: .cancel) {}
+                Button(.commonOK, role: .cancel) {}
             } message: {
                 Text(deleteAccountFailure ?? "")
             }
@@ -695,8 +692,7 @@ struct TelegramPrivacyView: View {
                 // On success TDLib logs out and the app returns to the login screen on its own.
                 _ = try await service.deleteAccount(reason: nil, password: password)
             } catch {
-                deleteAccountFailure = telegramErrorDescription(error)
-                    + "\n\nIf you can't delete your account here, you can finish on Telegram's website."
+                deleteAccountFailure = String(localized: .privacyDeleteAccountFailedMessage(telegramErrorDescription(error)))
             }
         }
     }
@@ -826,9 +822,9 @@ struct TelegramPrivacyDetailView: View {
                         )
                     }
                 } header: {
-                    Text("Exceptions")
+                    Text(.privacyExceptions)
                 } footer: {
-                    Text("Exceptions take priority over the general setting above.")
+                    Text(.privacyExceptionsFooter)
                 }
 
                 TelegramRelatedPrivacySettingsSection(service: service, setting: item.setting)
@@ -839,7 +835,7 @@ struct TelegramPrivacyDetailView: View {
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
@@ -858,8 +854,8 @@ struct TelegramPrivacyDetailView: View {
                 update(exception, selection: selection)
             }
         }
-        .alert("Couldn't Update Privacy Setting", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.privacyUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -877,8 +873,8 @@ struct TelegramPrivacyDetailView: View {
 
         var title: String {
             switch self {
-            case .alwaysAllow: "Always Allow"
-            case .neverAllow: "Never Allow"
+            case .alwaysAllow: String(localized: .privacyAlwaysAllow)
+            case .neverAllow: String(localized: .privacyNeverAllow)
             }
         }
     }
@@ -924,7 +920,7 @@ struct TelegramPrivacyDetailView: View {
         Button {
             exceptionBeingEdited = exception
         } label: {
-            LabeledContent(exception.title, value: count == 0 ? "Add" : String(count))
+            LabeledContent(exception.title, value: count == 0 ? String(localized: .privacyExceptionAdd) : String(count))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

@@ -55,7 +55,7 @@ struct TelegramCallMessagePresentation: Equatable {
 
     var contentDescription: String {
         guard let durationDescription else { return title }
-        return "\(title), duration \(durationDescription)"
+        return String(localized: .callMessageWithDuration(title, durationDescription))
     }
 
     var directionSystemImage: String {
@@ -70,23 +70,23 @@ struct TelegramCallMessagePresentation: Equatable {
 
     private static func completedTitle(isOutgoing: Bool, isVideo: Bool) -> String {
         switch (isOutgoing, isVideo) {
-        case (true, true): "Outgoing Video Call"
-        case (true, false): "Outgoing Call"
-        case (false, true): "Incoming Video Call"
-        case (false, false): "Incoming Call"
+        case (true, true): String(localized: .callMessageOutgoingVideo)
+        case (true, false): String(localized: .callMessageOutgoing)
+        case (false, true): String(localized: .callMessageIncomingVideo)
+        case (false, false): String(localized: .callMessageIncoming)
         }
     }
 
     private static func cancelledTitle(isVideo: Bool) -> String {
-        isVideo ? "Cancelled Video Call" : "Cancelled Call"
+        String(localized: isVideo ? .callMessageCancelledVideo : .callMessageCancelled)
     }
 
     private static func unsuccessfulTitle(isOutgoing: Bool, isVideo: Bool) -> String {
         switch (isOutgoing, isVideo) {
-        case (true, true): "Cancelled Video Call"
-        case (true, false): "Cancelled Call"
-        case (false, true): "Missed Video Call"
-        case (false, false): "Missed Call"
+        case (true, true): String(localized: .callMessageCancelledVideo)
+        case (true, false): String(localized: .callMessageCancelled)
+        case (false, true): String(localized: .callMessageMissedVideo)
+        case (false, false): String(localized: .callMessageMissed)
         }
     }
 }
@@ -94,16 +94,16 @@ struct TelegramCallMessagePresentation: Equatable {
 func telegramCallDurationDescription(_ seconds: Int) -> String {
     let value = max(1, seconds)
     if value < 60 {
-        return "\(value) \(value == 1 ? "second" : "seconds")"
+        return String(localized: .callDurationSeconds(value))
     }
     if value < 3600 {
         let minutes = max(1, value / 60)
-        return "\(minutes) \(minutes == 1 ? "minute" : "minutes")"
+        return String(localized: .callDurationMinutes(minutes))
     }
     if value < 86400 {
         let hours = max(1, value / 3600)
-        return "\(hours) \(hours == 1 ? "hour" : "hours")"
+        return String(localized: .callDurationHours(hours))
     }
     let days = max(1, value / 86400)
-    return "\(days) \(days == 1 ? "day" : "days")"
+    return String(localized: .callDurationDays(days))
 }

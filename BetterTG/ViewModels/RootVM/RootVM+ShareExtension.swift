@@ -90,10 +90,10 @@ extension RootVM {
 
         ShareRequestStore.delete(id: id)
         guard !destinations.isEmpty else {
-            UIAccessibility.post(notification: .announcement, argument: "Couldn't send.")
+            UIAccessibility.post(notification: .announcement, argument: String(localized: .shareSendFailed))
             return false
         }
-        UIAccessibility.post(notification: .announcement, argument: anyFailed ? "Sent to some chats." : "Sent.")
+        UIAccessibility.post(notification: .announcement, argument: String(localized: anyFailed ? .shareSentToSome : .shareSent))
         return true
     }
 

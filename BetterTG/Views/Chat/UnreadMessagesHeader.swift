@@ -29,6 +29,6 @@ struct UnreadMessagesHeader: View {
     // MARK: Private
 
     private var title: String {
-        "\(count) unread \(count == 1 ? "message" : "messages")"
+        String(localized: .chatUnreadMessages(String(count), messages: count))
     }
 }

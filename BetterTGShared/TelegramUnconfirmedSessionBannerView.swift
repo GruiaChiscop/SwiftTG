@@ -22,20 +22,20 @@ struct TelegramUnconfirmedSessionBannerView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("New Login", systemImage: "exclamationmark.shield.fill")
+            Label(.unconfirmedSessionNewLogin, systemImage: "exclamationmark.shield.fill")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.orange)
 
-            Text("\(session.deviceModel), \(session.location). Was this you?")
+            Text(.unconfirmedSessionDetails(session.deviceModel, session.location))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: 12) {
-                Button("No", role: .destructive, action: onDeny)
+                Button(.unconfirmedSessionNo, role: .destructive, action: onDeny)
                     .buttonStyle(.bordered)
                 Spacer()
-                Button("Yes, It Was Me", action: onConfirm)
+                Button(.unconfirmedSessionYes, action: onConfirm)
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -51,7 +51,7 @@ struct TelegramUnconfirmedSessionBannerView: View {
             // banner, this one doesn't auto-dismiss - it stays on screen until answered, so the
             // user will reach it on their own even if the announcement is missed.
             AccessibilityNotification.Announcement(
-                "New login attempt. \(session.deviceModel), \(session.location). Was this you?",
+                String(localized: .unconfirmedSessionAnnouncement(session.deviceModel, session.location)),
             )
             .post()
         }

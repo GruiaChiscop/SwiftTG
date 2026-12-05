@@ -40,22 +40,22 @@ private struct CallHistoryGroup: Identifiable {
     /// Compact status text: "Missed", "Incoming (2:05)", "Outgoing, Incoming", …
     var statusText: String {
         if hasMissed {
-            return "Missed"
+            return String(localized: .callHistoryStatusMissed)
         }
         if hasIncoming, hasOutgoing {
-            return "Outgoing, Incoming"
+            return String(localized: .callsStatusMixed)
         }
-        let direction = hasIncoming ? "Incoming" : "Outgoing"
         if duration > 1 {
-            return "\(direction) (\(telegramCallDurationClock(duration)))"
+            let clock = telegramCallDurationClock(duration)
+            return String(localized: hasIncoming ? .callsStatusIncomingDuration(clock) : .callsStatusOutgoingDuration(clock))
         }
-        return direction
+        return String(localized: hasIncoming ? .callHistoryStatusIncoming : .callHistoryStatusOutgoing)
     }
 
     var accessibilityLabel: String {
         var parts = [title]
         if count > 1 {
-            parts.append("\(count) calls")
+            parts.append(String(localized: .callsCount(count)))
         }
         parts.append(spokenStatus)
         parts.append(telegramCallListTimestamp(top.date))
@@ -65,16 +65,32 @@ private struct CallHistoryGroup: Identifiable {
     // MARK: Private
 
     private var spokenStatus: String {
-        let kind = isConference ? "group call" : "call"
         if hasMissed {
-            return isVideo ? "Missed video \(kind)" : "Missed \(kind)"
+            return String(localized: spokenKind(missed: true, incoming: false))
         }
         if hasIncoming, hasOutgoing {
-            return "Outgoing and incoming \(kind)s"
+            return String(localized: isConference ? .callsSpokenMixedGroupCall : .callsSpokenMixedCall)
         }
-        let direction = hasIncoming ? "Incoming" : "Outgoing"
-        let base = isVideo ? "\(direction) video \(kind)" : "\(direction) \(kind)"
+        let base = String(localized: spokenKind(missed: false, incoming: hasIncoming))
         return duration > 1 ? "\(base), \(telegramSpokenDuration(duration))" : base
+    }
+
+    /// "Missed video call", "Incoming group call", … - one key per combination.
+    private func spokenKind(missed: Bool, incoming: Bool) -> LocalizedStringResource {
+        switch (missed, incoming, isVideo, isConference) {
+        case (true, _, false, false): .callHistorySpokenMissedCall
+        case (true, _, true, false): .callHistorySpokenMissedVideoCall
+        case (true, _, false, true): .callHistorySpokenMissedGroupCall
+        case (true, _, true, true): .callHistorySpokenMissedVideoGroupCall
+        case (false, true, false, false): .callHistorySpokenIncomingCall
+        case (false, true, true, false): .callHistorySpokenIncomingVideoCall
+        case (false, true, false, true): .callHistorySpokenIncomingGroupCall
+        case (false, true, true, true): .callHistorySpokenIncomingVideoGroupCall
+        case (false, false, false, false): .callHistorySpokenOutgoingCall
+        case (false, false, true, false): .callHistorySpokenOutgoingVideoCall
+        case (false, false, false, true): .callHistorySpokenOutgoingGroupCall
+        case (false, false, true, true): .callHistorySpokenOutgoingVideoGroupCall
+        }
     }
 }
 
@@ -96,18 +112,18 @@ struct CallsView: View {
                     Button {
                         TelegramCallSession.shared.restoreCallView()
                     } label: {
-                        Label("Return to \(activeConferenceTitle)", systemImage: "phone.connection.fill")
+                        Label(.callsReturnTo(activeConferenceTitle), systemImage: "phone.connection.fill")
                             .foregroundStyle(.green)
                     }
                     .buttonStyle(.plain)
                 }
             }
 
-            Section("Recent Calls") {
+            Section(.callsRecent) {
                 ForEach(groups) { group in
                     callRow(group)
                         .swipeActions {
-                            Button("Delete", systemImage: "trash", role: .destructive) {
+                            Button(.callsDelete, systemImage: "trash", role: .destructive) {
                                 delete(group)
                             }
                         }
@@ -120,25 +136,21 @@ struct CallsView: View {
         }
         .overlay {
             if isLoading, groups.isEmpty {
-                ProgressView("Loading calls…")
+                ProgressView(.callsLoading)
             } else if groups.isEmpty {
                 ContentUnavailableView(
-                    filter == .missed ? "No Missed Calls" : "No Calls",
+                    String(localized: filter == .missed ? .callsEmptyMissed : .callsEmpty),
                     systemImage: "phone",
-                    description: Text(
-                        filter == .missed
-                            ? "Missed and declined calls will appear here."
-                            : "Your recent calls will appear here.",
-                    ),
+                    description: Text(filter == .missed ? .callsEmptyMissedMessage : .callsEmptyMessage),
                 )
             }
         }
-        .navigationTitle("Calls")
+        .navigationTitle(Text(.callsTitle))
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            Picker("Call Filter", selection: $filter) {
-                Text("All").tag(Filter.all)
-                Text("Missed").tag(Filter.missed)
+            Picker(String(localized: .callsFilter), selection: $filter) {
+                Text(.callsFilterAll).tag(Filter.all)
+                Text(.callsFilterMissed).tag(Filter.missed)
             }
             .pickerStyle(.segmented)
             .padding(.horizontal)
@@ -148,17 +160,17 @@ struct CallsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 if !groups.isEmpty {
-                    Button("Clear", role: .destructive) {
+                    Button(.callsClear, role: .destructive) {
                         showsClearConfirmation = true
                     }
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Menu("New Call", systemImage: "phone.badge.plus") {
-                    Button("New Call", systemImage: "person.badge.plus") {
+                Menu(.callsNewCall, systemImage: "phone.badge.plus") {
+                    Button(.callsNewCall, systemImage: "person.badge.plus") {
                         showsContactPicker = true
                     }
-                    Button("New Call Link", systemImage: "link") {
+                    Button(.callsNewCallLink, systemImage: "link") {
                         showsNewCallLink = true
                     }
                 }
@@ -174,13 +186,13 @@ struct CallsView: View {
                 break
             }
         }
-        .alert("Clear Call History?", isPresented: $showsClearConfirmation) {
-            Button("Clear for Me", role: .destructive) {
+        .alert(Text(.callsClearConfirm), isPresented: $showsClearConfirmation) {
+            Button(.callsClearForMe, role: .destructive) {
                 Task { await clearHistory() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("All call entries will be removed from this device and your Telegram account.")
+            Text(.callsClearMessage)
         }
         .sheet(isPresented: $showsContactPicker) {
             NavigationStack {
@@ -212,8 +224,8 @@ struct CallsView: View {
         .navigationDestination(item: $pushedChat) { customChat in
             ChatView(customChat: customChat)
         }
-        .alert("Calls Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.callsErrorTitle), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -308,15 +320,15 @@ struct CallsView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(group.accessibilityLabel)
             .accessibilityActions {
-                Button("Message") {
+                Button(.callsMessage) {
                     Task { await openChat(group) }
                 }
-                Button("Details") {
+                Button(.callsDetails) {
                     detailGroup = group
                 }
             }
             .contextMenu {
-                Button("Message", systemImage: "message") {
+                Button(.callsMessage, systemImage: "message") {
                     Task { await openChat(group) }
                 }
             }
@@ -473,7 +485,7 @@ struct CallsView: View {
                         isMuted: false,
                     )
                     if !joined {
-                        errorMessage = "This group call is no longer available, or another call is already active."
+                        errorMessage = String(localized: .groupCallOpenFailedMessage)
                     }
                 }
             }
@@ -484,10 +496,10 @@ struct CallsView: View {
             displayName: group.title,
             isVideo: videoOverride ?? group.isVideo,
             onMicrophonePermissionDenied: {
-                errorMessage = "Microphone access is required to make calls."
+                errorMessage = String(localized: .callsMicrophoneRequired)
             },
             onCameraPermissionDenied: {
-                errorMessage = "Camera access is required to start video calls."
+                errorMessage = String(localized: .callsCameraRequired)
             },
         )
     }
@@ -495,7 +507,7 @@ struct CallsView: View {
     @MainActor private func openChat(_ group: CallHistoryGroup) async {
         pushedChat = await rootVM.getCustomChat(from: group.chat.id)
         if pushedChat == nil {
-            errorMessage = "The conversation couldn't be opened."
+            errorMessage = String(localized: .callsChatOpenFailed)
         }
     }
 
@@ -562,30 +574,30 @@ private struct CallContactPicker: View {
 
                 Text(telegramUserDisplayName(user))
                 Spacer()
-                Button("Call", systemImage: "phone.fill") { start(user, isVideo: false) }
+                Button(.callsCall, systemImage: "phone.fill") { start(user, isVideo: false) }
                     .labelStyle(.iconOnly)
-                Button("Video Call", systemImage: "video.fill") { start(user, isVideo: true) }
+                Button(.callsVideoCall, systemImage: "video.fill") { start(user, isVideo: true) }
                     .labelStyle(.iconOnly)
             }
         }
         .overlay {
             if isLoading {
-                ProgressView("Loading contacts…")
+                ProgressView(.callsLoadingContacts)
             } else if filteredUsers.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
         }
-        .navigationTitle("New Call")
+        .navigationTitle(Text(.callsNewCall))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Search contacts")
+        .searchable(text: $query, prompt: Text(.callsSearchContacts))
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel") { dismiss() }
+                Button(.commonCancel) { dismiss() }
             }
         }
         .task { await load() }
-        .alert("Call Failed", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.callsCallFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -643,16 +655,16 @@ private struct CallContactPicker: View {
             displayName: telegramUserDisplayName(user),
             isVideo: isVideo,
             onMicrophonePermissionDenied: {
-                errorMessage = "Microphone access is required to make calls."
+                errorMessage = String(localized: .callsMicrophoneRequired)
             },
             onCameraPermissionDenied: {
-                errorMessage = "Camera access is required to start video calls."
+                errorMessage = String(localized: .callsCameraRequired)
             },
             completion: { started in
                 if started {
                     dismiss()
                 } else if errorMessage == nil {
-                    errorMessage = "Another call is already active, or the call couldn't be started."
+                    errorMessage = String(localized: .callsStartFailed)
                 }
             },
         )

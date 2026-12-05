@@ -135,25 +135,25 @@ extension CustomChat {
         }
 
         if unreadCount != 0 {
-            parts.append("\(unreadCount) unread")
+            parts.append(String(localized: .chatListUnreadCount(String(unreadCount), unread: unreadCount)))
         }
         if isMuted {
-            parts.append("Muted")
+            parts.append(String(localized: .chatListMuted))
         }
         if position.isPinned {
-            parts.append("Pinned")
+            parts.append(String(localized: .chatListPinned))
         }
         if let draftMessage,
            case .draftMessageContentText(let content) = draftMessage.content
         {
-            parts.append("Draft: \(content.text.text)")
+            parts.append(String(localized: .chatListDraft(content.text.text)))
         } else if let lastMessage {
             if lastMessage.forwardInfo != nil {
-                parts.append("Forwarded")
+                parts.append(String(localized: .chatListForwarded))
             }
             let messageText = telegramChatListMessageDescription(lastMessage)
             if showsLastMessageSender, let lastMessageSenderName {
-                parts.append("\(lastMessageSenderName): \(messageText)")
+                parts.append(String(localized: .chatListSenderMessage(lastMessageSenderName, messageText)))
             } else {
                 parts.append(messageText)
             }

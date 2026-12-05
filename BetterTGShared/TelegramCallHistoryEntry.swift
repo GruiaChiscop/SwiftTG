@@ -48,19 +48,26 @@ struct TelegramCallHistoryEntry: Identifiable, Equatable {
         self.isOutgoing = message.isOutgoing
 
         let isCancelled = !isSuccessful && !isMissed
-        self.shortStatus =
+        self.status =
             if isMissed {
-                "Missed"
+                .missed
             } else if isCancelled {
-                "Cancelled"
+                .cancelled
             } else if message.isOutgoing {
-                "Outgoing"
+                .outgoing
             } else {
-                "Incoming"
+                .incoming
             }
     }
 
     // MARK: Internal
+
+    enum Status: Equatable {
+        case missed
+        case cancelled
+        case outgoing
+        case incoming
+    }
 
     let message: Message
     let isOutgoing: Bool
@@ -70,8 +77,28 @@ struct TelegramCallHistoryEntry: Identifiable, Equatable {
     let isSuccessful: Bool
     let duration: Int
     let otherParticipantIds: [MessageSender]
+    let status: Status
+
     /// One word: "Missed", "Cancelled", "Incoming", "Outgoing".
-    let shortStatus: String
+    var shortStatus: String {
+        switch status {
+        case .missed: String(localized: .callHistoryStatusMissed)
+        case .cancelled: String(localized: .callHistoryStatusCancelled)
+        case .outgoing: String(localized: .callHistoryStatusOutgoing)
+        case .incoming: String(localized: .callHistoryStatusIncoming)
+        }
+    }
+
+    /// The short status with " · Video" for video calls, e.g. "Missed · Video".
+    var shortStatusWithVideo: String {
+        guard isVideo else { return shortStatus }
+        return switch status {
+        case .missed: String(localized: .callHistoryStatusMissedVideo)
+        case .cancelled: String(localized: .callHistoryStatusCancelledVideo)
+        case .outgoing: String(localized: .callHistoryStatusOutgoingVideo)
+        case .incoming: String(localized: .callHistoryStatusIncomingVideo)
+        }
+    }
 
     var id: Int64 { message.id }
     var chatId: Int64 { message.chatId }
@@ -79,12 +106,25 @@ struct TelegramCallHistoryEntry: Identifiable, Equatable {
 
     /// VoiceOver phrasing, e.g. "Missed video call", "Incoming group call".
     var spokenType: String {
-        let kind = isConference ? "group call" : "call"
-        let prefix = shortStatus.lowercased() == "incoming"
-            ? "Incoming"
-            : shortStatus.lowercased() == "outgoing"
-                ? "Outgoing"
-                : shortStatus
-        return isVideo ? "\(prefix) video \(kind)" : "\(prefix) \(kind)"
+        let resource: LocalizedStringResource =
+            switch (status, isVideo, isConference) {
+            case (.missed, false, false): .callHistorySpokenMissedCall
+            case (.missed, true, false): .callHistorySpokenMissedVideoCall
+            case (.missed, false, true): .callHistorySpokenMissedGroupCall
+            case (.missed, true, true): .callHistorySpokenMissedVideoGroupCall
+            case (.cancelled, false, false): .callHistorySpokenCancelledCall
+            case (.cancelled, true, false): .callHistorySpokenCancelledVideoCall
+            case (.cancelled, false, true): .callHistorySpokenCancelledGroupCall
+            case (.cancelled, true, true): .callHistorySpokenCancelledVideoGroupCall
+            case (.outgoing, false, false): .callHistorySpokenOutgoingCall
+            case (.outgoing, true, false): .callHistorySpokenOutgoingVideoCall
+            case (.outgoing, false, true): .callHistorySpokenOutgoingGroupCall
+            case (.outgoing, true, true): .callHistorySpokenOutgoingVideoGroupCall
+            case (.incoming, false, false): .callHistorySpokenIncomingCall
+            case (.incoming, true, false): .callHistorySpokenIncomingVideoCall
+            case (.incoming, false, true): .callHistorySpokenIncomingGroupCall
+            case (.incoming, true, true): .callHistorySpokenIncomingVideoGroupCall
+            }
+        return String(localized: resource)
     }
 }

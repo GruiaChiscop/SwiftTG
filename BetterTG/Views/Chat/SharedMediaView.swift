@@ -29,11 +29,11 @@ struct SharedMediaView: View {
                 Divider()
                 content
             }
-            .navigationTitle("Shared Media")
+            .navigationTitle(Text(.sharedMediaTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(.commonDone) { dismiss() }
                 }
             }
         }
@@ -72,25 +72,25 @@ struct SharedMediaView: View {
             .padding(.horizontal, 12)
         }
         .scrollIndicators(.hidden)
-        .accessibilityLabel("Shared media categories")
+        .accessibilityLabel(Text(.sharedMediaCategories))
     }
 
     @ViewBuilder private var content: some View {
         if !page.hasLoaded, page.isLoading {
-            ProgressView("Loading \(selection.title.lowercased())…")
+            ProgressView(selection.loadingTitle)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = page.error, page.messages.isEmpty {
             ContentUnavailableView(
-                "Couldn't Load \(selection.title)",
+                String(localized: selection.loadFailedTitle),
                 systemImage: "exclamationmark.triangle",
                 description: Text(error),
             )
-            Button("Try Again") { Task { await store.load(selection, reset: true) } }
+            Button(.commonTryAgain) { Task { await store.load(selection, reset: true) } }
         } else if page.messages.isEmpty {
             ContentUnavailableView(
-                "No \(selection.title)",
+                String(localized: selection.emptyTitle),
                 systemImage: selection.systemImage,
-                description: Text("No \(selection.title.lowercased()) were found in \(chatTitle)."),
+                description: Text(selection.emptyMessage(chatTitle: chatTitle)),
             )
         } else if selection == .media {
             mediaGrid

@@ -18,13 +18,13 @@ struct TelegramWebSessionsView: View {
     var body: some View {
         Group {
             if isLoading, websites.isEmpty {
-                ProgressView("Loading Web Sessions…")
+                ProgressView(.webSessionsLoading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if websites.isEmpty {
                 ContentUnavailableView(
-                    "No Web Sessions",
+                    String(localized: .webSessionsEmpty),
                     systemImage: "globe",
-                    description: Text("Websites where you sign in with Telegram will appear here."),
+                    description: Text(.webSessionsEmptyMessage),
                 )
             } else {
                 List {
@@ -37,7 +37,7 @@ struct TelegramWebSessionsView: View {
                                     .filter { !$0.isEmpty }
                                     .joined(separator: " · "))
                                     .foregroundStyle(.secondary)
-                                Text("Last active \(lastActiveText(for: website))")
+                                Text(.webSessionsLastActive(lastActiveText(for: website)))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 if !website.location.isEmpty || !website.ipAddress.isEmpty {
@@ -47,7 +47,7 @@ struct TelegramWebSessionsView: View {
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
-                                Button("Disconnect", role: .destructive) {
+                                Button(.webSessionsDisconnect, role: .destructive) {
                                     Task { await disconnect(website) }
                                 }
                                 .disabled(disconnectingWebsiteIds.contains(website.id))
@@ -57,7 +57,7 @@ struct TelegramWebSessionsView: View {
                     }
 
                     Section {
-                        Button("Disconnect All Web Sessions", role: .destructive) {
+                        Button(.webSessionsDisconnectAllButton, role: .destructive) {
                             confirmsDisconnectAll = true
                         }
                         .disabled(isDisconnectingAll)
@@ -65,25 +65,25 @@ struct TelegramWebSessionsView: View {
                 }
             }
         }
-        .navigationTitle("Web Sessions")
+        .navigationTitle(Text(.webSessionsTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
             await loadWebsites()
         }
         .alert(
-            "Disconnect all websites?",
+            Text(.webSessionsDisconnectAllConfirm),
             isPresented: $confirmsDisconnectAll,
         ) {
-            Button("Cancel", role: .cancel) {}
-            Button("Disconnect All", role: .destructive) {
+            Button(.commonCancel, role: .cancel) {}
+            Button(.webSessionsDisconnectAll, role: .destructive) {
                 Task { await disconnectAll() }
             }
         } message: {
-            Text("You will need to sign in again on every connected website.")
+            Text(.webSessionsDisconnectAllMessage)
         }
-        .alert("Web Sessions Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.webSessionsErrorTitle), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

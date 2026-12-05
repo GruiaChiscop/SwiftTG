@@ -34,13 +34,13 @@ struct ConferenceLocalVideoStageView: View {
             .simultaneousGesture(magnifyGesture)
 
             HStack {
-                Button("Back to Video Grid", systemImage: "chevron.down", action: collapse)
+                Button(.conferenceBackToGrid, systemImage: "chevron.down", action: collapse)
                     .labelStyle(.iconOnly)
 
                 Spacer()
 
                 Button(
-                    isPinned ? "Unpin" : "Pin",
+                    isPinned ? .conferenceUnpin : .conferencePin,
                     systemImage: isPinned ? "pin.slash.fill" : "pin.fill",
                     action: togglePin,
                 )

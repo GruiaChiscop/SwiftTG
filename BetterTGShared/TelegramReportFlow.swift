@@ -34,7 +34,7 @@ struct TelegramReportView: View {
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button(stage.isTerminal ? "Done" : "Cancel") { dismiss() }
+                        Button(stage.isTerminal ? .commonDone : .commonCancel) { dismiss() }
                     }
                 }
         }
@@ -71,7 +71,7 @@ struct TelegramReportView: View {
             ProgressView().controlSize(.large)
         case .options(let title, let options):
             List {
-                Section(title.isEmpty ? "What's wrong with it?" : title) {
+                Section(title.isEmpty ? String(localized: .reportWhatsWrong) : title) {
                     ForEach(options) { option in
                         Button(option.text) { submit(optionId: option.id, text: nil) }
                             .foregroundStyle(.primary)
@@ -80,35 +80,33 @@ struct TelegramReportView: View {
             }
         case .text(let optionId, let isOptional):
             Form {
-                Section("Add Details") {
-                    TextField("Describe the problem", text: $detailsText, axis: .vertical)
+                Section(.reportAddDetails) {
+                    TextField(String(localized: .reportDescribePlaceholder), text: $detailsText, axis: .vertical)
                         .lineLimit(3...8)
                 }
                 Section {
-                    Button("Submit Report") { submit(optionId: optionId, text: detailsText) }
+                    Button(.reportSubmit) { submit(optionId: optionId, text: detailsText) }
                     if isOptional {
-                        Button("Skip") { submit(optionId: optionId, text: "") }
+                        Button(.reportSkip) { submit(optionId: optionId, text: "") }
                             .foregroundStyle(.secondary)
                     }
                 }
             }
         case .messagesRequired:
             ContentUnavailableView(
-                "Report a Message",
+                String(localized: .reportMessageRequiredTitle),
                 systemImage: "flag",
-                description: Text(
-                    "Open the message you want to report in the chat and choose Report from its menu.",
-                ),
+                description: Text(.reportMessageRequiredMessage),
             )
         case .done:
             ContentUnavailableView(
-                "Report Sent",
+                String(localized: .reportSent),
                 systemImage: "checkmark.circle",
-                description: Text("Thanks. Telegram's moderators will review it."),
+                description: Text(.reportSentMessage),
             )
         case .failed(let message):
             ContentUnavailableView(
-                "Report Failed",
+                String(localized: .reportFailed),
                 systemImage: "exclamationmark.triangle",
                 description: Text(message),
             )

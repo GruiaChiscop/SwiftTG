@@ -29,7 +29,7 @@ extension ChatVM {
     }
 
     func sendScheduledMessageNow(_ message: Message) {
-        performScheduledMessageAction(failureMessage: "Message couldn't be sent") {
+        performScheduledMessageAction(failureMessage: { .chatMessageSendFailed($0) }) {
             _ = try await self.service.editMessageSchedulingState(
                 chatId: self.customChat.chat.id,
                 messageId: message.id,
@@ -39,7 +39,7 @@ extension ChatVM {
     }
 
     func rescheduleMessage(_ message: Message, to schedulingState: MessageSchedulingState) {
-        performScheduledMessageAction(failureMessage: "Message couldn't be rescheduled") {
+        performScheduledMessageAction(failureMessage: { .chatMessageRescheduleFailed($0) }) {
             _ = try await self.service.editMessageSchedulingState(
                 chatId: self.customChat.chat.id,
                 messageId: message.id,
@@ -49,7 +49,7 @@ extension ChatVM {
     }
 
     func deleteScheduledMessage(_ message: Message) {
-        performScheduledMessageAction(failureMessage: "Message couldn't be deleted") {
+        performScheduledMessageAction(failureMessage: { .chatMessageDeleteFailed($0) }) {
             _ = try await self.service.deleteMessages(
                 chatId: self.customChat.chat.id,
                 messageIds: [message.id],
@@ -61,7 +61,7 @@ extension ChatVM {
     // MARK: Private
 
     private func performScheduledMessageAction(
-        failureMessage: String,
+        failureMessage: @escaping (String) -> LocalizedStringResource,
         _ action: @escaping @Sendable () async throws -> Void,
     ) {
         scheduledMessagesError = nil
@@ -73,7 +73,7 @@ extension ChatVM {
                 refreshScheduledMessages()
             } catch {
                 guard !Task.isCancelled else { return }
-                scheduledMessagesError = "\(failureMessage): \(telegramErrorDescription(error))"
+                scheduledMessagesError = String(localized: failureMessage(telegramErrorDescription(error)))
             }
         }
     }

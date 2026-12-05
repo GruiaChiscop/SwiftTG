@@ -12,7 +12,7 @@ struct ChatInfoNotificationsSection: View {
     let onError: (String) -> Void
 
     var body: some View {
-        Section("Notifications") {
+        Section(.chatInfoNotifications) {
             TelegramChatSoundRow(service: chatVM.service, chatId: chat.id, settings: chat.notificationSettings)
 
             TelegramChatNotificationTogglesRow(

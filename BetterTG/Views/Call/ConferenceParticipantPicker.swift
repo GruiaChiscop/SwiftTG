@@ -53,9 +53,9 @@ struct ConferenceParticipantPicker: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Add \(telegramUserDisplayName(user)) with audio")
+                .accessibilityLabel(Text(.conferenceAddWithAudio(telegramUserDisplayName(user))))
 
-                Button("Add \(telegramUserDisplayName(user)) with video", systemImage: "video.fill") {
+                Button(.conferenceAddWithVideo(telegramUserDisplayName(user)), systemImage: "video.fill") {
                     select(user, isVideo: true)
                 }
                 .labelStyle(.iconOnly)
@@ -65,27 +65,27 @@ struct ConferenceParticipantPicker: View {
         }
         .overlay {
             if isLoading, contacts.isEmpty {
-                ProgressView("Loading contacts…")
+                ProgressView(.callsLoadingContacts)
             } else if filteredContacts.isEmpty {
                 ContentUnavailableView(
-                    query.isEmpty ? "No Contacts" : "No Results",
+                    String(localized: query.isEmpty ? .conferenceNoContacts : .conferenceNoResults),
                     systemImage: query.isEmpty ? "person.crop.circle.badge.xmark" : "magnifyingglass",
                 )
             }
         }
-        .navigationTitle("Add Member")
+        .navigationTitle(Text(.conferenceAddMember))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Search contacts")
+        .searchable(text: $query, prompt: Text(.callsSearchContacts))
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel", action: dismiss.callAsFunction)
+                Button(.commonCancel, action: dismiss.callAsFunction)
             }
         }
         .task {
             await loadContacts()
         }
-        .alert("Contacts Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.conferenceContactsError), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

@@ -21,17 +21,23 @@ func telegramReactionsSummary(_ reactions: ChatAvailableReactions) -> String? {
     case .chatAvailableReactionsAll:
         nil
     case .chatAvailableReactionsSome(let some):
-        some.reactions.isEmpty ? "Off" : "\(some.reactions.count) enabled"
+        some.reactions.isEmpty
+            ? String(localized: .reactionsSummaryOff)
+            : String(localized: .reactionsSummaryEnabled(some.reactions.count))
     }
 }
 
 func telegramSlowModeDescription(_ seconds: Int) -> String {
     switch seconds {
-    case ..<60: "\(seconds)s"
+    case ..<60: String(localized: .slowModeSeconds(seconds))
     case ..<3600:
-        seconds % 60 == 0 ? "\(seconds / 60) min" : "\(seconds / 60) min \(seconds % 60)s"
+        seconds % 60 == 0
+            ? String(localized: .slowModeMinutes(seconds / 60))
+            : String(localized: .slowModeMinutesSeconds(seconds / 60, seconds % 60))
     default:
-        seconds % 3600 == 0 ? "\(seconds / 3600) h" : "\(seconds / 3600) h \((seconds % 3600) / 60) min"
+        seconds % 3600 == 0
+            ? String(localized: .slowModeHours(seconds / 3600))
+            : String(localized: .slowModeHoursMinutes(seconds / 3600, (seconds % 3600) / 60))
     }
 }
 
@@ -54,12 +60,12 @@ func telegramBirthdateDescription(_ birthdate: Birthdate) -> String {
     if birthdate.year > 0 {
         let age = calendar.dateComponents([.year], from: date, to: now).year ?? 0
         if age >= 0 {
-            description += ", \(age) years old"
+            description = String(localized: .birthdateWithAge(description, age: age))
         }
     }
     let today = calendar.dateComponents([.day, .month], from: now)
     if today.day == birthdate.day, today.month == birthdate.month {
-        description += ", birthday today"
+        description = String(localized: .birthdateToday(description))
     }
     return description
 }

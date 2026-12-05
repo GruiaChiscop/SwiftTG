@@ -31,7 +31,7 @@ struct ConferenceVideoParticipantTile: View {
         .disabled(isPerformingAction)
         .contextMenu {
             if participant.canAdjustVolume {
-                Button("Volume", systemImage: "speaker.wave.2") {
+                Button(.conferenceParticipantVolume, systemImage: "speaker.wave.2") {
                     showsVolumeControl = true
                 }
             }
@@ -49,16 +49,16 @@ struct ConferenceVideoParticipantTile: View {
             }
 
             if participant.canRemove {
-                Button("Remove", systemImage: "person.crop.circle.badge.xmark", role: .destructive) {
+                Button(.conferenceParticipantRemove, systemImage: "person.crop.circle.badge.xmark", role: .destructive) {
                     showsRemoveConfirmation = true
                 }
             }
         }
-        .alert("Remove Participant", isPresented: $showsRemoveConfirmation) {
-            Button("Remove", role: .destructive, action: remove)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.conferenceParticipantRemoveConfirm), isPresented: $showsRemoveConfirmation) {
+            Button(.conferenceParticipantRemove, role: .destructive, action: remove)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Are you sure you want to remove \(displayTitle) from this call?")
+            Text(.conferenceParticipantRemoveMessage(displayTitle))
         }
         .sheet(isPresented: $showsVolumeControl) {
             ConferenceParticipantVolumeView(
@@ -88,14 +88,14 @@ struct ConferenceVideoParticipantTile: View {
         } else if let chat {
             return chat.title
         }
-        return "Participant"
+        return String(localized: .conferenceParticipantFallbackName)
     }
 
     private var openConversationTitle: String {
         if participant.userId != nil {
-            return "Send Message"
+            return String(localized: .conferenceParticipantSendMessage)
         }
-        return isChannelIdentity ? "Open Channel" : "Open Group"
+        return String(localized: isChannelIdentity ? .conferenceParticipantOpenChannel : .conferenceParticipantOpenGroup)
     }
 
     private var openConversationSystemImage: String {

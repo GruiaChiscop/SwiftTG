@@ -123,7 +123,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         }
 
         static let builtIn = AudioRoute(id: "builtin", name: "iPhone", kind: .builtIn)
-        static let speaker = AudioRoute(id: "speaker", name: "Speaker", kind: .speaker)
+        static let speaker = AudioRoute(id: "speaker", name: String(localized: .callAudioSpeaker), kind: .speaker)
 
         let id: String
         let name: String
@@ -171,7 +171,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     var showsCameraPermissionAlert = false
     var showsMicrophonePermissionAlert = false
     var showsConferenceInvitationError = false
-    private(set) var conferenceInvitationErrorMessage = "SwiftTG couldn't invite this participant."
+    private(set) var conferenceInvitationErrorMessage = String(localized: .conferenceInviteFailed)
     private(set) var conferenceInvitationFallbackURL: URL?
     var pendingCallRating: CallRatingRequest?
     private(set) var callRatingSuccessToken: UUID?
@@ -313,15 +313,15 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
                 && (canManageConference || !participant.isCurrentUser)
             let subtitle: String =
                 if participant.isCurrentUser {
-                    "You"
+                    String(localized: .conferenceStatusYou)
                 } else if participantIsSpeaking {
-                    "Speaking"
+                    String(localized: .conferenceStatusSpeaking)
                 } else if participant.isHandRaised {
-                    "Hand raised"
+                    String(localized: .conferenceStatusHandRaised)
                 } else if participantIsMuted {
-                    "Muted"
+                    String(localized: .conferenceStatusMuted)
                 } else {
-                    participant.bio.isEmpty ? "Listening" : participant.bio
+                    participant.bio.isEmpty ? String(localized: .conferenceStatusListening) : participant.bio
                 }
 
             return ConferenceParticipantPresentation(
@@ -354,7 +354,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
                 userId: userId,
                 chatId: nil,
                 title: nil,
-                subtitle: "Invited",
+                subtitle: String(localized: .conferenceStatusInvited),
                 isSpeaking: false,
                 isMuted: false,
                 isHandRaised: false,
@@ -420,21 +420,21 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         guard let groupCallCoordinator else { return nil }
         if case .connected = groupCallCoordinator.state {
             let count = conferenceParticipantCount
-            guard count > 0 else { return "Connected" }
-            return "\(count) \(count == 1 ? "participant" : "participants")"
+            guard count > 0 else { return String(localized: .conferenceStatusConnected) }
+            return String(localized: .conferenceParticipantCount(String(count), participants: count))
         }
-        return "Connecting"
+        return String(localized: .conferenceStatusConnecting)
     }
 
     var conferenceDisplayTitle: String {
-        guard let call = groupCallCoordinator?.groupCall else { return "Group Call" }
+        guard let call = groupCallCoordinator?.groupCall else { return String(localized: .conferenceTitleGroupCall) }
         if !call.title.isEmpty {
             return call.title
         }
         if call.isRtmpStream {
-            return "Live Stream"
+            return String(localized: .conferenceTitleLiveStream)
         }
-        return call.isVideoChat ? "Voice Chat" : "Group Call"
+        return String(localized: call.isVideoChat ? .conferenceTitleVoiceChat : .conferenceTitleGroupCall)
     }
 
     var conferenceVerificationEmojis: [String] {
@@ -811,7 +811,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
                 conferenceInvitedUserIds.remove(userId)
                 conferenceInvitationMessages.removeValue(forKey: userId)
                 log("[GroupCall] couldn't invite additional userId=\(userId): \(error)")
-                presentConferenceInvitationError("SwiftTG couldn't invite this participant. Please try again.")
+                presentConferenceInvitationError(String(localized: .conferenceInviteFailedRetry))
             }
             guard groupCallCoordinator === coordinator else { return }
             isInvitingConferenceParticipant = false
@@ -1748,14 +1748,14 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
             conferenceInvitationMessages.removeValue(forKey: userId)
             log("[GroupCall] userId=\(userId) couldn't be invited because of privacy settings")
             presentConferenceInvitationError(
-                "This user can't be invited because of their privacy settings. Share the call link instead.",
+                String(localized: .conferenceInvitePrivacyRestricted),
                 fallbackURL: conferenceInviteURL,
             )
         case .inviteGroupCallParticipantResultUserWasBanned:
             conferenceInvitedUserIds.remove(userId)
             conferenceInvitationMessages.removeValue(forKey: userId)
             log("[GroupCall] userId=\(userId) couldn't be invited because they are banned")
-            presentConferenceInvitationError("This user can't be invited because they were removed from the call.")
+            presentConferenceInvitationError(String(localized: .conferenceInviteBanned))
         }
     }
 
@@ -2126,7 +2126,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
                previous.isHandRaised,
                UIAccessibility.isVoiceOverRunning
             {
-                UIAccessibility.post(notification: .announcement, argument: "You can now speak")
+                UIAccessibility.post(notification: .announcement, argument: String(localized: .conferenceYouCanSpeak))
             }
             updateVideoAudioRouting()
         }
@@ -2194,7 +2194,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
                     conferenceInvitedUserIds.remove(invitedUserId)
                     conferenceInvitationMessages.removeValue(forKey: invitedUserId)
                     log("[GroupCall] couldn't invite userId=\(invitedUserId): \(error)")
-                    presentConferenceInvitationError("SwiftTG couldn't invite this participant. Please try again.")
+                    presentConferenceInvitationError(String(localized: .conferenceInviteFailedRetry))
                 }
             } catch {
                 guard conferenceTransitionGeneration == generation,

@@ -16,50 +16,50 @@ struct NewCallLinkView: View {
                 Section {
                     HStack {
                         Spacer()
-                        ProgressView("Creating call link…")
+                        ProgressView(.newCallLinkCreating)
                         Spacer()
                     }
                 }
             } else if let call, let inviteURL {
-                Section("Call Link") {
+                Section(.newCallLinkTitle) {
                     Text(inviteURL.absoluteString)
                         .textSelection(.enabled)
                     ShareLink(item: inviteURL) {
-                        Label("Share Link", systemImage: "square.and.arrow.up")
+                        Label(.newCallLinkShare, systemImage: "square.and.arrow.up")
                     }
                 }
 
                 Section {
-                    Button("Start Call", systemImage: "phone.fill") {
+                    Button(.newCallLinkStart, systemImage: "phone.fill") {
                         Task { await startCall(inviteURL) }
                     }
-                    Button("Reset Link", systemImage: "arrow.triangle.2.circlepath", role: .destructive) {
+                    Button(.newCallLinkReset, systemImage: "arrow.triangle.2.circlepath", role: .destructive) {
                         Task { await resetLink(call.id) }
                     }
-                    Button("Delete Call Link", systemImage: "trash", role: .destructive) {
+                    Button(.newCallLinkDelete, systemImage: "trash", role: .destructive) {
                         showsDeleteConfirmation = true
                     }
                 }
             }
         }
-        .navigationTitle("Call Link")
+        .navigationTitle(Text(.newCallLinkTitle))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
+                Button(.commonDone) { dismiss() }
             }
         }
         .task { await create() }
-        .alert("Delete Call Link?", isPresented: $showsDeleteConfirmation) {
-            Button("Delete", role: .destructive) {
+        .alert(Text(.newCallLinkDeleteConfirm), isPresented: $showsDeleteConfirmation) {
+            Button(.newCallLinkDeleteButton, role: .destructive) {
                 Task { await deleteLink() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("The link stops working and the unused call is discarded.")
+            Text(.newCallLinkDeleteMessage)
         }
-        .alert("Call Link Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.newCallLinkError), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -108,7 +108,7 @@ struct NewCallLinkView: View {
         if joined {
             dismiss()
         } else {
-            errorMessage = "The call couldn't be started. Check microphone access and make sure no other call is active."
+            errorMessage = String(localized: .newCallLinkStartFailed)
         }
     }
 

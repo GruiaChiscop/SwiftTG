@@ -20,10 +20,10 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .immediately: "Immediately"
-        case .oneMinute: "After 1 Minute"
-        case .fiveMinutes: "After 5 Minutes"
-        case .oneHour: "After 1 Hour"
+        case .immediately: String(localized: .appLockImmediately)
+        case .oneMinute: String(localized: .appLockAfterOneMinute)
+        case .fiveMinutes: String(localized: .appLockAfterFiveMinutes)
+        case .oneHour: String(localized: .appLockAfterOneHour)
         }
     }
 
@@ -97,7 +97,7 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
         let success = await (try? context.evaluatePolicy(
             .deviceOwnerAuthentication,
-            localizedReason: "Unlock SwiftTG",
+            localizedReason: String(localized: .appLockReason),
         )) ?? false
         if success {
             isLocked = false
@@ -163,18 +163,18 @@ struct TelegramAppLockView: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.secondary)
 
-            Text("SwiftTG Locked")
+            Text(.appLockLocked)
                 .font(.title2.bold())
 
             if let biometryName = controller.biometryType.displayName {
-                Text("Use \(biometryName) or your device passcode to continue.")
+                Text(.appLockUseBiometry(biometryName))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
             }
 
-            Button("Unlock") {
+            Button(.appLockUnlock) {
                 Task { await controller.authenticate() }
             }
             .buttonStyle(.borderedProminent)
@@ -208,24 +208,22 @@ struct TelegramAppLockSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Require \(unlockMethodName)", isOn: Binding(
+                Toggle(String(localized: .appLockRequire(unlockMethodName)), isOn: Binding(
                     get: { controller.isEnabled },
                     set: { controller.isEnabled = $0 },
                 ))
                 .disabled(!controller.canUseDeviceAuthentication)
             } footer: {
                 if !controller.canUseDeviceAuthentication {
-                    Text("Set a passcode for this device to use this feature.")
+                    Text(.appLockNoPasscode)
                 } else {
-                    Text(
-                        "SwiftTG will ask for \(unlockMethodName) after being in the background for a while. No separate passcode is stored by the app - your device's own lock is used.",
-                    )
+                    Text(.appLockFooter(unlockMethodName))
                 }
             }
 
             if controller.isEnabled {
                 Section {
-                    Picker("Auto-Lock", selection: $autoLockDelay) {
+                    Picker(String(localized: .appLockAutoLock), selection: $autoLockDelay) {
                         ForEach(TelegramAppLockDelay.allCases) { delay in
                             Text(delay.title).tag(delay.rawValue)
                         }
@@ -233,7 +231,7 @@ struct TelegramAppLockSettingsView: View {
                 }
             }
         }
-        .navigationTitle("App Lock")
+        .navigationTitle(Text(.privacyAppLock))
         .onChange(of: autoLockDelay) { _, newValue in
             UserDefaults.standard.set(newValue, forKey: TelegramAppLockDelay.defaultsKey)
         }
@@ -245,6 +243,6 @@ struct TelegramAppLockSettingsView: View {
     @State private var controller = TelegramAppLockController.shared
 
     private var unlockMethodName: String {
-        controller.biometryType.displayName ?? "Device Passcode"
+        controller.biometryType.displayName ?? String(localized: .appLockDevicePasscode)
     }
 }

@@ -25,12 +25,12 @@ enum TelegramAutoSaveMaxVideoSize: Int64, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .halfMB: "512 KB"
-        case .oneMB: "1 MB"
-        case .twoAndHalfMB: "2.5 MB"
-        case .fiveMB: "5 MB"
-        case .tenMB: "10 MB"
-        case .noLimit: "No Limit"
+        case .halfMB: String(localized: .autoSaveHalfMB)
+        case .oneMB: String(localized: .autoSaveOneMB)
+        case .twoAndHalfMB: String(localized: .autoSaveTwoAndHalfMB)
+        case .fiveMB: String(localized: .autoSaveFiveMB)
+        case .tenMB: String(localized: .autoSaveTenMB)
+        case .noLimit: String(localized: .autoSaveNoLimit)
         }
     }
 }
@@ -45,9 +45,9 @@ struct TelegramAutoSaveScopeItem: Identifiable {
 }
 
 let telegramAutoSaveScopeItems: [TelegramAutoSaveScopeItem] = [
-    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopePrivateChats, title: "Private Chats"),
-    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopeGroupChats, title: "Groups"),
-    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopeChannelChats, title: "Channels"),
+    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopePrivateChats, title: String(localized: .autoSavePrivateChats)),
+    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopeGroupChats, title: String(localized: .autoSaveGroups)),
+    TelegramAutoSaveScopeItem(scope: .autosaveSettingsScopeChannelChats, title: String(localized: .autoSaveChannels)),
 ]
 
 // MARK: - TelegramAutoSaveSettingsView
@@ -90,10 +90,10 @@ struct TelegramAutoSaveSettingsView: View {
                     #endif
                 }
             } footer: {
-                Text("Automatically save incoming photos and videos to your device.")
+                Text(.autoSaveFooter)
             }
         }
-        .navigationTitle("Auto-Save Media")
+        .navigationTitle(Text(.storageAutoSave))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -110,8 +110,8 @@ struct TelegramAutoSaveSettingsView: View {
             }
         }
         #endif
-        .alert("Couldn't Load Auto-Save Settings", isPresented: errorIsPresented) {
-                Button("OK") {}
+        .alert(Text(.autoSaveLoadFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -167,7 +167,7 @@ struct TelegramAutoSaveSettingsView: View {
 
     private func statusText(for scope: AutosaveSettingsScope) -> String {
         let resolved = settings(for: scope)
-        return resolved.autosavePhotos || resolved.autosaveVideos ? "On" : "Off"
+        return String(localized: resolved.autosavePhotos || resolved.autosaveVideos ? .autoSaveOn : .autoSaveOff)
     }
 
     @MainActor private func loadSettings() async {
@@ -200,7 +200,7 @@ private struct TelegramAutoSaveScopeDetailView: View {
                 .navigationTitle(item.title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
@@ -227,9 +227,9 @@ private struct TelegramAutoSaveScopeDetailContent: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Photos", isOn: photosBinding)
-                Toggle("Videos", isOn: videosBinding)
-                Picker("Maximum Video Size", selection: maxVideoSizeBinding) {
+                Toggle(.autoSavePhotos, isOn: photosBinding)
+                Toggle(.autoSaveVideos, isOn: videosBinding)
+                Picker(String(localized: .autoSaveMaxVideoSize), selection: maxVideoSizeBinding) {
                     ForEach(TelegramAutoSaveMaxVideoSize.allCases) { size in
                         Text(size.title).tag(size)
                     }
@@ -237,8 +237,8 @@ private struct TelegramAutoSaveScopeDetailContent: View {
                 .disabled(!settings.autosaveVideos)
             }
         }
-        .alert("Couldn't Update Auto-Save Settings", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.autoSaveUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

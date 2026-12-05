@@ -26,15 +26,15 @@ struct TelegramNotificationSoundPickerView: View {
     var body: some View {
         List {
             Section {
-                soundRow(title: "Default", soundId: -1)
-                soundRow(title: "Off", soundId: 0)
+                soundRow(title: String(localized: .notificationsSoundDefault), soundId: -1)
+                soundRow(title: String(localized: .notificationsSoundOff), soundId: 0)
             }
 
             Section {
                 ForEach(savedSounds) { sound in
                     soundRow(title: sound.title, soundId: sound.id)
                         .swipeActions(edge: .trailing) {
-                            Button("Delete", role: .destructive) {
+                            Button(.soundPickerDelete, role: .destructive) {
                                 Task { await delete(sound) }
                             }
                         }
@@ -43,16 +43,16 @@ struct TelegramNotificationSoundPickerView: View {
                 Button {
                     isImportingSound = true
                 } label: {
-                    Label("Upload Sound…", systemImage: "square.and.arrow.up")
+                    Label(.soundPickerUpload, systemImage: "square.and.arrow.up")
                 }
                 .disabled(isUploading)
             } header: {
-                Text("My Sounds")
+                Text(.soundPickerMySounds)
             } footer: {
-                Text("Uploaded sounds sync to your other Telegram devices, just like in the official app.")
+                Text(.soundPickerMySoundsFooter)
             }
         }
-        .navigationTitle("Sound")
+        .navigationTitle(Text(.notificationsSound))
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -67,8 +67,8 @@ struct TelegramNotificationSoundPickerView: View {
                     ProgressView()
                 }
             }
-            .alert("Sound operation failed", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.soundPickerOperationFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -216,7 +216,7 @@ struct TelegramNotificationSoundPickerSheet: View {
             TelegramNotificationSoundPickerView(service: service, selectedSoundId: selectedSoundId, onSelect: onSelect)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }

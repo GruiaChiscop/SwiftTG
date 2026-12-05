@@ -13,7 +13,7 @@ struct CallCameraPreviewView: View {
                 Group {
                     if selectedSource == .screen {
                         ContentUnavailableView(
-                            "Everything on your screen\nwill be shared",
+                            String(localized: .callPreviewScreenShared),
                             systemImage: "rectangle.on.rectangle",
                         )
                     } else if let cameraPreviewView = session.cameraPreviewView {
@@ -21,22 +21,22 @@ struct CallCameraPreviewView: View {
                             .id(ObjectIdentifier(cameraPreviewView))
                             .accessibilityHidden(true)
                     } else {
-                        ProgressView("Preparing camera…")
+                        ProgressView(.callPreviewPreparingCamera)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.black)
                 .clipShape(.rect(cornerRadius: 16))
 
-                Picker("Video Source", selection: $selectedSource) {
-                    Text("Phone Screen").tag(VideoSource.screen)
-                    Text("Front Camera").tag(VideoSource.front)
-                    Text("Back Camera").tag(VideoSource.back)
+                Picker(String(localized: .callPreviewVideoSource), selection: $selectedSource) {
+                    Text(.callPreviewPhoneScreen).tag(VideoSource.screen)
+                    Text(.callPreviewFrontCamera).tag(VideoSource.front)
+                    Text(.callPreviewBackCamera).tag(VideoSource.back)
                 }
                 .pickerStyle(.segmented)
 
                 ZStack {
-                    Button("Continue", action: session.confirmCameraPreview)
+                    Button(.callPreviewContinue, action: session.confirmCameraPreview)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)
                         .frame(maxWidth: .infinity)
@@ -44,18 +44,18 @@ struct CallCameraPreviewView: View {
                         .accessibilityHidden(selectedSource == .screen)
 
                     if selectedSource == .screen {
-                        SystemBroadcastPickerButton(isEnabled: true, label: "Continue")
+                        SystemBroadcastPickerButton(isEnabled: true, label: String(localized: .callPreviewContinue))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
                 .frame(minHeight: 50)
             }
             .padding()
-            .navigationTitle("Video Preview")
+            .navigationTitle(Text(.callPreviewTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", action: session.cancelCameraPreview)
+                    Button(.commonCancel, action: session.cancelCameraPreview)
                 }
             }
         }

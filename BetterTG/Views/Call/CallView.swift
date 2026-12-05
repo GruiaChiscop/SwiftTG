@@ -49,7 +49,7 @@ struct CallView: View {
 
             VStack {
                 HStack {
-                    Button("Minimise Call", systemImage: "chevron.down", action: session.minimizeCallView)
+                    Button(.callMinimise, systemImage: "chevron.down", action: session.minimizeCallView)
                         .labelStyle(.iconOnly)
                         .font(.title3.bold())
                         .frame(width: 44, height: 44)
@@ -58,11 +58,11 @@ struct CallView: View {
                     Spacer()
 
                     if session.showsConferenceCallUI {
-                        Menu("More", systemImage: "ellipsis") {
+                        Menu(.callMore, systemImage: "ellipsis") {
                             if session.conferenceHasIncomingVideo {
-                                Menu("Incoming Video Quality", systemImage: "gearshape") {
+                                Menu(.callIncomingVideoQuality, systemImage: "gearshape") {
                                     Picker(
-                                        "Incoming Video Quality",
+                                        String(localized: .callIncomingVideoQuality),
                                         selection: conferenceIncomingVideoQualityBinding,
                                     ) {
                                         ForEach(ConferenceIncomingVideoQuality.allCases) { quality in
@@ -74,7 +74,7 @@ struct CallView: View {
                             }
 
                             if #available(iOS 15.0, *), session.canToggleMute {
-                                Button("Microphone Modes", systemImage: "waveform") {
+                                Button(.callMicrophoneModes, systemImage: "waveform") {
                                     AVCaptureDevice.showSystemUserInterface(.microphoneModes)
                                 }
                             }
@@ -87,7 +87,7 @@ struct CallView: View {
                         if session.canAddConferenceParticipant {
                             Button(action: showConferenceParticipantPicker) {
                                 Label {
-                                    Text("Add Participant")
+                                    Text(.callAddParticipant)
                                 } icon: {
                                     Image(systemName: "person.crop.circle.badge.plus")
                                         .resizable()
@@ -102,7 +102,7 @@ struct CallView: View {
                             ProgressView()
                                 .frame(width: 40, height: 40)
                                 .background(.ultraThinMaterial, in: .circle)
-                                .accessibilityLabel("Preparing conference")
+                                .accessibilityLabel(Text(.callPreparingConference))
                         }
                     }
                 }
@@ -146,7 +146,7 @@ struct CallView: View {
                                 Image(systemName: "rectangle.on.rectangle")
                                     .font(.system(size: 42, weight: .medium))
                                     .accessibilityHidden(true)
-                                Text("You are sharing your screen")
+                                Text(.callSharingScreen)
                                     .font(.headline)
                             }
                             .padding(24)
@@ -262,7 +262,7 @@ struct CallView: View {
                         .ignoresSafeArea()
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Close messages")
+                .accessibilityLabel(Text(.callCloseMessages))
 
                 ConferenceMessagesView(
                     messages: session.conferenceMessages,
@@ -299,25 +299,25 @@ struct CallView: View {
         }
         .preferredColorScheme(.dark)
         .interactiveDismissDisabled()
-        .alert("Camera Access Required", isPresented: $session.showsCameraPermissionAlert) {
-            Button("Open Settings", action: openSettings)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.callCameraRequiredTitle), isPresented: $session.showsCameraPermissionAlert) {
+            Button(.commonOpenSettings, action: openSettings)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Allow camera access in Settings to use video during calls.")
+            Text(.callCameraRequiredInCallMessage)
         }
-        .alert("Microphone Access Required", isPresented: $session.showsMicrophonePermissionAlert) {
-            Button("Open Settings", action: openSettings)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.callMicrophoneRequiredTitle), isPresented: $session.showsMicrophonePermissionAlert) {
+            Button(.commonOpenSettings, action: openSettings)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Allow microphone access in Settings to answer calls.")
+            Text(.callMicrophoneRequiredAnswerMessage)
         }
-        .alert("Couldn't Invite Participant", isPresented: $session.showsConferenceInvitationError) {
+        .alert(Text(.callInviteFailed), isPresented: $session.showsConferenceInvitationError) {
             if let fallbackURL = session.conferenceInvitationFallbackURL {
-                Button("Copy Invite Link") {
+                Button(.callCopyInviteLink) {
                     UIPasteboard.general.url = fallbackURL
                 }
             }
-            Button("OK") {}
+            Button(.commonOK) {}
         } message: {
             Text(session.conferenceInvitationErrorMessage)
         }
@@ -437,8 +437,8 @@ struct CallView: View {
 
     private var secondaryVideoAccessibilityLabel: String {
         isLocalVideoPrimary
-            ? "Show \(peerShortName)'s video full screen"
-            : "Show your video full screen"
+            ? String(localized: .callShowPeerVideoFullScreen(peerShortName))
+            : String(localized: .callShowYourVideoFullScreen)
     }
 
     private var displayName: String {
@@ -448,7 +448,7 @@ struct CallView: View {
     }
 
     private var peerShortName: String {
-        guard let user else { return "The other person" }
+        guard let user else { return String(localized: .callOtherPerson) }
         return user.firstName.isEmpty ? displayName : user.firstName
     }
 

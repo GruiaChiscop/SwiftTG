@@ -31,7 +31,7 @@ enum TelegramStorageUsageStore {
         await withTaskGroup(of: TelegramStorageUsageChatRow.self) { group in
             for stats in byChat where stats.chatId != 0 {
                 group.addTask {
-                    let title = await (try? service.getChat(chatId: stats.chatId))?.title ?? "Unknown Chat"
+                    let title = await (try? service.getChat(chatId: stats.chatId))?.title ?? String(localized: .storageUnknownChat)
                     return TelegramStorageUsageChatRow(chatId: stats.chatId, title: title, stats: stats)
                 }
             }
@@ -133,7 +133,7 @@ enum TelegramStorageDisplayEntry: Identifiable {
     var title: String {
         switch self {
         case .category(let category, _, _): category.title
-        case .grouped: "Other"
+        case .grouped: String(localized: .storageOther)
         }
     }
 
@@ -209,7 +209,7 @@ struct TelegramStorageCategoryChart: View {
     var body: some View {
         Chart(entries) { entry in
             SectorMark(
-                angle: .value("Size", entry.size),
+                angle: .value(String(localized: .storageChartSize), entry.size),
                 innerRadius: .ratio(0.6),
                 angularInset: 1.5,
             )
@@ -237,7 +237,7 @@ struct TelegramStorageCategoryChart: View {
                 Text(formattedBytes(centerTotal))
                     .font(.headline)
                     .monospacedDigit()
-                Text("Total")
+                Text(.storageTotal)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -369,8 +369,8 @@ struct TelegramStorageUsageView: View {
                             onTapGrouped: { isOtherExpanded.toggle() },
                         )
                     }
-                    LabeledContent("Total", value: formattedBytes(selection.totalSize(in: categoryRows)))
-                    LabeledContent("Files", value: "\(statistics.count)")
+                    LabeledContent(String(localized: .storageTotal), value: formattedBytes(selection.totalSize(in: categoryRows)))
+                    LabeledContent(String(localized: .storageFiles), value: "\(statistics.count)")
                     let displayRows = TelegramStorageUsageStore.splitForDisplay(categoryRows)
                     ForEach(displayRows.shown, id: \.category) { entry in
                         TelegramStorageCategoryRow(
@@ -392,16 +392,14 @@ struct TelegramStorageUsageView: View {
                             }
                         } label: {
                             LabeledContent(
-                                "Other",
+                                String(localized: .storageOther),
                                 value: formattedBytes(displayRows.folded.reduce(0) { $0 + $1.size }),
                             )
                         }
                     }
                 } footer: {
                     if categoryRows.contains(where: { $0.category == .avatars }) {
-                        Text(
-                            "Profile Photos are chat and contact avatars, not attached to any single chat - they don't appear under any chat below.",
-                        )
+                        Text(.storageProfilePhotosFooter)
                     }
                 }
 
@@ -414,9 +412,9 @@ struct TelegramStorageUsageView: View {
                     }
                 }
 
-                Section("Chats") {
+                Section(.storageChats) {
                     if rows.isEmpty {
-                        Text("No cached media yet.")
+                        Text(.storageNoCachedMedia)
                             .foregroundStyle(.secondary)
                     } else {
                         ForEach(rows) { row in
@@ -440,9 +438,9 @@ struct TelegramStorageUsageView: View {
                             HStack {
                                 Spacer()
                                 if isLoading {
-                                    ProgressView("Loading More Chats…")
+                                    ProgressView(.storageLoadingMoreChats)
                                 } else {
-                                    Text("Load More")
+                                    Text(.storageLoadMore)
                                 }
                                 Spacer()
                             }
@@ -460,7 +458,7 @@ struct TelegramStorageUsageView: View {
                 }
             }
         }
-        .navigationTitle("Storage Usage")
+        .navigationTitle(Text(.storageUsage))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -468,13 +466,13 @@ struct TelegramStorageUsageView: View {
         }
         .refreshable { await load() }
         .alert(clearAlertTitle, isPresented: $confirmsClear) {
-            Button("Cancel", role: .cancel) {}
-            Button("Clear", role: .destructive) { Task { await clear() } }
+            Button(.commonCancel, role: .cancel) {}
+            Button(.storageClear, role: .destructive) { Task { await clear() } }
         } message: {
-            Text("Cached media will be removed. Files saved with Save As will remain available.")
+            Text(.storageClearAllMessage)
         }
-        .alert("Couldn't Load Storage Usage", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.storageLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -524,11 +522,11 @@ struct TelegramStorageUsageView: View {
     }
 
     private var clearButtonTitle: String {
-        selection.categories.isEmpty ? "Clear All" : "Clear Selected"
+        String(localized: selection.categories.isEmpty ? .storageClearAll : .storageClearSelected)
     }
 
     private var clearAlertTitle: String {
-        selection.categories.isEmpty ? "Clear All Cached Media?" : "Clear Selected Media?"
+        String(localized: selection.categories.isEmpty ? .storageClearAllConfirm : .storageClearSelectedConfirm)
     }
 
     private func formattedBytes(_ bytes: Int64) -> String {
@@ -626,7 +624,7 @@ struct TelegramStorageUsageChatDetailView: View {
                             )
                         }
                     } label: {
-                        LabeledContent("Other", value: formattedBytes(displayRows.folded.reduce(0) { $0 + $1.size }))
+                        LabeledContent(String(localized: .storageOther), value: formattedBytes(displayRows.folded.reduce(0) { $0 + $1.size }))
                     }
                 }
 
@@ -634,7 +632,7 @@ struct TelegramStorageUsageChatDetailView: View {
                     Button {
                         showsSharedMedia = true
                     } label: {
-                        Label("View Shared Media", systemImage: "photo.on.rectangle")
+                        Label(.storageViewSharedMedia, systemImage: "photo.on.rectangle")
                     }
                 }
             }
@@ -654,13 +652,13 @@ struct TelegramStorageUsageChatDetailView: View {
                 sharedMediaDestination?(row.chatId, row.title)
             }
             .alert(clearAlertTitle, isPresented: $confirmsClear) {
-                Button("Cancel", role: .cancel) {}
-                Button("Clear", role: .destructive) { Task { await clear() } }
+                Button(.commonCancel, role: .cancel) {}
+                Button(.storageClear, role: .destructive) { Task { await clear() } }
             } message: {
-                Text("Cached media for this chat will be removed. Files saved with Save As will remain available.")
+                Text(.storageClearChatMessage)
             }
-            .alert("Couldn't Clear Chat Cache", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.storageClearChatFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -692,11 +690,11 @@ struct TelegramStorageUsageChatDetailView: View {
     }
 
     private var clearButtonTitle: String {
-        selection.categories.isEmpty ? "Clear Media in This Chat" : "Clear Selected"
+        String(localized: selection.categories.isEmpty ? .storageClearChatMedia : .storageClearSelected)
     }
 
     private var clearAlertTitle: String {
-        selection.categories.isEmpty ? "Clear Media in \(row.title)?" : "Clear Selected Media?"
+        String(localized: selection.categories.isEmpty ? .storageClearChatMediaConfirm(row.title) : .storageClearSelectedConfirm)
     }
 
     private func formattedBytes(_ bytes: Int64) -> String {

@@ -17,7 +17,7 @@ enum ConferenceIncomingVideoQuality: Int, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .audioOnly: "Audio Only"
+        case .audioOnly: String(localized: .conferenceVideoQualityAudioOnly)
         case .p180: "180p"
         case .p360: "360p"
         case .p720: "720p"

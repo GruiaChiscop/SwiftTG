@@ -130,9 +130,9 @@ struct TelegramNotificationScopeItem: Identifiable {
 }
 
 let telegramNotificationScopeItems: [TelegramNotificationScopeItem] = [
-    TelegramNotificationScopeItem(scope: .notificationSettingsScopePrivateChats, title: "Private Chats"),
-    TelegramNotificationScopeItem(scope: .notificationSettingsScopeGroupChats, title: "Groups"),
-    TelegramNotificationScopeItem(scope: .notificationSettingsScopeChannelChats, title: "Channels"),
+    TelegramNotificationScopeItem(scope: .notificationSettingsScopePrivateChats, title: String(localized: .notificationsPrivateChats)),
+    TelegramNotificationScopeItem(scope: .notificationSettingsScopeGroupChats, title: String(localized: .notificationsGroups)),
+    TelegramNotificationScopeItem(scope: .notificationSettingsScopeChannelChats, title: String(localized: .notificationsChannels)),
 ]
 
 // MARK: - TelegramNotificationsView
@@ -183,16 +183,16 @@ struct TelegramNotificationsView: View {
                         ) { newSettings in
                             reactionSettings = newSettings
                         }
-                        .navigationTitle("Reactions")
+                        .navigationTitle(Text(.notificationsReactions))
                         .navigationBarTitleDisplayMode(.inline)
                     } label: {
-                        LabeledContent("Reactions", value: reactionStatusText)
+                        LabeledContent(String(localized: .notificationsReactions), value: reactionStatusText)
                     }
                 #else
                     Button {
                         showsReactionDetail = true
                     } label: {
-                        LabeledContent("Reactions", value: reactionStatusText)
+                        LabeledContent(String(localized: .notificationsReactions), value: reactionStatusText)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -200,50 +200,46 @@ struct TelegramNotificationsView: View {
             }
 
             Section {
-                Toggle("Notify When Contacts Join Telegram", isOn: contactJoinedBinding)
+                Toggle(.notificationsContactJoined, isOn: contactJoinedBinding)
                     .disabled(!hasLoadedContactJoinedSetting || isSavingContactJoinedSetting)
             }
 
             #if os(iOS)
             Section {
-                Toggle("Sounds", isOn: inAppSoundBinding)
-                Toggle("Vibrate", isOn: inAppVibrateBinding)
-                Toggle("Show Previews", isOn: inAppPreviewBinding)
+                Toggle(.notificationsInAppSounds, isOn: inAppSoundBinding)
+                Toggle(.notificationsInAppVibrate, isOn: inAppVibrateBinding)
+                Toggle(.notificationsInAppPreviews, isOn: inAppPreviewBinding)
             } header: {
-                Text("In-App Notifications")
+                Text(.notificationsInApp)
             } footer: {
-                Text("Controls the banner shown for new messages while SwiftTG is open, not push notifications.")
+                Text(.notificationsInAppFooter)
             }
 
             Section {
-                Toggle("Display Names on Lockscreen", isOn: showNamesOnLockscreenBinding)
+                Toggle(.notificationsNamesOnLockscreen, isOn: showNamesOnLockscreenBinding)
             } footer: {
-                Text(
-                    "Keep the sender's name visible on the lock screen even when the system hides message previews there.",
-                )
+                Text(.notificationsNamesOnLockscreenFooter)
             }
 
             Section {
-                Picker("Badge Counter", selection: badgeCountStyleBinding) {
+                Picker(String(localized: .notificationsBadgeCounter), selection: badgeCountStyleBinding) {
                     ForEach(TelegramBadgeCountStyle.allCases) { style in
                         Text(style.title).tag(style)
                     }
                 }
             } footer: {
-                Text(
-                    "Show the Home Screen app icon badge as the number of unread chats or the number of unread messages, both excluding muted chats.",
-                )
+                Text(.notificationsBadgeCounterFooter)
             }
             #endif
 
             Section {
-                Button("Reset All Notifications", role: .destructive) {
+                Button(.notificationsResetAll, role: .destructive) {
                     confirmsReset = true
                 }
                 .disabled(isResetting)
             }
         }
-        .navigationTitle("Notifications")
+        .navigationTitle(Text(.notificationsTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
@@ -272,10 +268,10 @@ struct TelegramNotificationsView: View {
                 ) { newSettings in
                     reactionSettings = newSettings
                 }
-                .navigationTitle("Reactions")
+                .navigationTitle(Text(.notificationsReactions))
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { showsReactionDetail = false }
+                        Button(.commonDone) { showsReactionDetail = false }
                     }
                 }
             }
@@ -283,16 +279,16 @@ struct TelegramNotificationsView: View {
         }
         #endif
         .alert(
-                "Reset all notification settings?",
+                Text(.notificationsResetConfirmTitle),
                 isPresented: $confirmsReset,
             ) {
-                Button("Reset", role: .destructive) { Task { await resetAllNotifications() } }
-                Button("Cancel", role: .cancel) {}
+                Button(.notificationsReset, role: .destructive) { Task { await resetAllNotifications() } }
+                Button(.commonCancel, role: .cancel) {}
             } message: {
-                Text("This resets custom notification settings for every chat back to their defaults.")
+                Text(.notificationsResetMessage)
             }
-            .alert("Couldn't Load Notification Settings", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.notificationsLoadFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -335,7 +331,7 @@ struct TelegramNotificationsView: View {
     }
 
     private var reactionStatusText: String {
-        (reactionSettings ?? .defaultSettings).isEnabled ? "On" : "Off"
+        (reactionSettings ?? .defaultSettings).isEnabled ? String(localized: .notificationsOn) : String(localized: .notificationsOff)
     }
 
     private var contactJoinedBinding: Binding<Bool> {
@@ -414,7 +410,7 @@ struct TelegramNotificationsView: View {
     #endif
 
     private func statusText(for scope: NotificationSettingsScope) -> String {
-        (settings[scope] ?? .defaultSettings).isEnabled ? "On" : "Off"
+        (settings[scope] ?? .defaultSettings).isEnabled ? String(localized: .notificationsOn) : String(localized: .notificationsOff)
     }
 
     @MainActor private func loadContactJoinedSetting() async {
@@ -490,7 +486,7 @@ private struct TelegramNotificationScopeDetailView: View {
                 .navigationTitle(item.title)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Done") { dismiss() }
+                        Button(.commonDone) { dismiss() }
                     }
                 }
         }
@@ -517,8 +513,8 @@ private struct TelegramNotificationScopeDetailContent: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Enabled", isOn: enabledBinding)
-                Toggle("Show Preview", isOn: showPreviewBinding)
+                Toggle(.notificationsEnabled, isOn: enabledBinding)
+                Toggle(.notificationsShowPreview, isOn: showPreviewBinding)
                     .disabled(!settings.isEnabled)
                 #if os(iOS)
                     NavigationLink {
@@ -529,14 +525,14 @@ private struct TelegramNotificationScopeDetailContent: View {
                             saveSoundId(newSoundId)
                         }
                     } label: {
-                        LabeledContent("Sound", value: soundDisplayName)
+                        LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
                     }
                     .disabled(!settings.isEnabled)
                 #else
                     Button {
                         showsSoundPicker = true
                     } label: {
-                        LabeledContent("Sound", value: soundDisplayName)
+                        LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
                             .foregroundStyle(.primary)
                             .contentShape(Rectangle())
                     }
@@ -546,12 +542,10 @@ private struct TelegramNotificationScopeDetailContent: View {
             }
 
             Section {
-                Toggle("Mentions as Regular Notifications", isOn: disableMentionBinding)
-                Toggle("Pinned Messages as Regular Notifications", isOn: disablePinnedBinding)
+                Toggle(.notificationsMentionsRegular, isOn: disableMentionBinding)
+                Toggle(.notificationsPinnedRegular, isOn: disablePinnedBinding)
             } footer: {
-                Text(
-                    "When on, mentions and pinned messages in this scope no longer stand out from ordinary unread messages.",
-                )
+                Text(.notificationsRegularFooter)
             }
         }
         .task(id: settings.soundId) {
@@ -561,8 +555,8 @@ private struct TelegramNotificationScopeDetailContent: View {
             }
             soundTitle = try? await service.getSavedNotificationSound(notificationSoundId: settings.soundId).title
         }
-        .alert("Couldn't Update Notification Settings", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.notificationsUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -586,10 +580,10 @@ private struct TelegramNotificationScopeDetailContent: View {
 
     private var soundDisplayName: String {
         if settings.soundId <= -1 {
-            return "Default"
+            return String(localized: .notificationsSoundDefault)
         }
         if settings.soundId == 0 {
-            return "Off"
+            return String(localized: .notificationsSoundOff)
         }
         return soundTitle ?? "…"
     }
@@ -701,8 +695,8 @@ private struct TelegramReactionNotificationDetailContent: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Enabled", isOn: enabledBinding)
-                Toggle("Show Preview", isOn: showPreviewBinding)
+                Toggle(.notificationsEnabled, isOn: enabledBinding)
+                Toggle(.notificationsShowPreview, isOn: showPreviewBinding)
                     .disabled(!settings.isEnabled)
                 #if os(iOS)
                     NavigationLink {
@@ -713,14 +707,14 @@ private struct TelegramReactionNotificationDetailContent: View {
                             save(settings.withSoundId(newSoundId))
                         }
                     } label: {
-                        LabeledContent("Sound", value: soundDisplayName)
+                        LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
                     }
                     .disabled(!settings.isEnabled)
                 #else
                     Button {
                         showsSoundPicker = true
                     } label: {
-                        LabeledContent("Sound", value: soundDisplayName)
+                        LabeledContent(String(localized: .notificationsSound), value: soundDisplayName)
                             .foregroundStyle(.primary)
                             .contentShape(Rectangle())
                     }
@@ -728,7 +722,7 @@ private struct TelegramReactionNotificationDetailContent: View {
                     .disabled(!settings.isEnabled)
                 #endif
             } footer: {
-                Text("Notified when someone reacts to your messages or votes in your polls.")
+                Text(.notificationsReactionsFooter)
             }
         }
         .task(id: settings.soundId) {
@@ -738,8 +732,8 @@ private struct TelegramReactionNotificationDetailContent: View {
             }
             soundTitle = try? await service.getSavedNotificationSound(notificationSoundId: settings.soundId).title
         }
-        .alert("Couldn't Update Notification Settings", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.notificationsUpdateFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -763,10 +757,10 @@ private struct TelegramReactionNotificationDetailContent: View {
 
     private var soundDisplayName: String {
         if settings.soundId <= -1 {
-            return "Default"
+            return String(localized: .notificationsSoundDefault)
         }
         if settings.soundId == 0 {
-            return "Off"
+            return String(localized: .notificationsSoundOff)
         }
         return soundTitle ?? "…"
     }

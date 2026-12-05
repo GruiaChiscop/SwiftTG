@@ -15,21 +15,28 @@ func telegramUserPresenceDescription(
         // "last seen" line built from that timestamp rather than showing a stale "Online" - this is
         // what Unigram's `LastSeenConverter.GetLabel` does too.
         if TimeInterval(value.expires) > now.timeIntervalSince1970 {
-            return "Online"
+            return String(localized: .presenceOnline)
         }
         return lastSeenDescription(unixTime: value.expires, now: now, calendar: calendar)
     case .userStatusOffline(let value):
-        guard value.wasOnline > 0 else { return "Offline" }
+        guard value.wasOnline > 0 else { return String(localized: .presenceOffline) }
         return lastSeenDescription(unixTime: value.wasOnline, now: now, calendar: calendar)
     case .userStatusRecently:
-        return "Last seen recently"
+        return String(localized: .presenceLastSeenRecently)
     case .userStatusLastWeek:
-        return "Last seen within a week"
+        return String(localized: .presenceLastSeenWithinWeek)
     case .userStatusLastMonth:
-        return "Last seen within a month"
+        return String(localized: .presenceLastSeenWithinMonth)
     case .userStatusEmpty:
-        return "Last seen a long time ago"
+        return String(localized: .presenceLastSeenLongAgo)
     }
+}
+
+/// True while `status` is inside its online window - exactly when `telegramUserPresenceDescription`
+/// renders "Online". Lets callers check presence without comparing against localised text.
+func telegramUserIsOnline(_ status: UserStatus, now: Foundation.Date = Foundation.Date()) -> Bool {
+    guard case .userStatusOnline(let value) = status else { return false }
+    return TimeInterval(value.expires) > now.timeIntervalSince1970
 }
 
 /// Upper bound on how far ahead `telegramPresencePhraseChangeDelay` will schedule, so a bogus
@@ -60,12 +67,12 @@ private func lastSeenDescription(
 ) -> String {
     let date = Foundation.Date(timeIntervalSince1970: TimeInterval(unixTime))
     if calendar.isDate(date, inSameDayAs: now) {
-        return "Last seen today at \(date.formatted(date: .omitted, time: .shortened))"
+        return String(localized: .presenceLastSeenTodayAt(date.formatted(date: .omitted, time: .shortened)))
     }
     if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
        calendar.isDate(date, inSameDayAs: yesterday)
     {
-        return "Last seen yesterday at \(date.formatted(date: .omitted, time: .shortened))"
+        return String(localized: .presenceLastSeenYesterdayAt(date.formatted(date: .omitted, time: .shortened)))
     }
-    return "Last seen \(date.formatted(date: .abbreviated, time: .shortened))"
+    return String(localized: .presenceLastSeenOnDate(date.formatted(date: .abbreviated, time: .shortened)))
 }

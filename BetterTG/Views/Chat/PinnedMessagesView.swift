@@ -10,18 +10,18 @@ struct PinnedMessagesView: View {
         NavigationStack {
             Group {
                 if chatVM.isLoadingPinnedMessages, chatVM.pinnedMessages.isEmpty {
-                    ProgressView("Loading pinned messages…")
+                    ProgressView(.pinnedMessagesLoading)
                 } else if let error = chatVM.pinnedMessagesError, chatVM.pinnedMessages.isEmpty {
                     ContentUnavailableView(
-                        "Pinned Messages Unavailable",
+                        String(localized: .pinnedMessagesUnavailable),
                         systemImage: "exclamationmark.triangle",
                         description: Text(error),
                     )
                 } else if chatVM.pinnedMessages.isEmpty {
                     ContentUnavailableView(
-                        "No Pinned Messages",
+                        String(localized: .pinnedMessagesEmpty),
                         systemImage: "pin",
-                        description: Text("Pinned messages will appear here."),
+                        description: Text(.pinnedMessagesEmptyMessage),
                     )
                 } else {
                     List(chatVM.pinnedMessages, id: \.id) { message in
@@ -42,10 +42,10 @@ struct PinnedMessagesView: View {
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Pinned Messages")
+            .navigationTitle(Text(.pinnedMessagesTitle))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: dismiss.callAsFunction)
+                    Button(.commonDone, action: dismiss.callAsFunction)
                 }
             }
         }

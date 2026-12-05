@@ -10,19 +10,19 @@ struct MainView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            Tab("Contacts", systemImage: "person.2.fill", value: MainTab.contacts) {
+            Tab(.mainTabContacts, systemImage: "person.2.fill", value: MainTab.contacts) {
                 NavigationStack {
                     ContactsView(service: rootVM.service)
                 }
             }
 
-            Tab("Calls", systemImage: "phone.fill", value: MainTab.calls) {
+            Tab(.mainTabCalls, systemImage: "phone.fill", value: MainTab.calls) {
                 NavigationStack {
                     CallsView(service: rootVM.service)
                 }
             }
 
-            Tab("Chats", systemImage: "bubble.left.and.bubble.right.fill", value: MainTab.chats) {
+            Tab(.mainTabChats, systemImage: "bubble.left.and.bubble.right.fill", value: MainTab.chats) {
                 NavigationStack(path: $rootVM.path) {
                     MainNavigationRootView()
                         .navigationDestination(for: Route.self) { route in
@@ -53,7 +53,7 @@ struct MainView: View {
                                     .searchable(
                                         text: $rootVM.query,
                                         placement: .navigationBarDrawer(displayMode: .always),
-                                        prompt: "Search archive...",
+                                        prompt: Text(.chatListSearchArchivePrompt),
                                     )
                             }
                         }
@@ -63,10 +63,10 @@ struct MainView: View {
             // `.badge()`'s own VoiceOver integration has been unreliable here (reported as either
             // silent or not appearing at all) - stating both explicitly, as the folder tabs bar
             // below already does, leaves nothing for it to still inject on its own.
-            .accessibilityLabel("Chats")
-            .accessibilityValue(unreadChatCount > 0 ? "\(unreadChatCount) unread" : "")
+            .accessibilityLabel(Text(.mainTabChats))
+            .accessibilityValue(unreadChatCount > 0 ? String(localized: .chatListUnreadChats(unreadChatCount.formatted(), unread: unreadChatCount)) : "")
 
-            Tab("You", systemImage: "person.crop.circle", value: MainTab.you) {
+            Tab(.mainTabYou, systemImage: "person.crop.circle", value: MainTab.you) {
                 NavigationStack {
                     YouView(service: rootVM.service)
                 }
@@ -120,69 +120,72 @@ private struct MainNavigationRootView: View {
         .animation(.default, value: rootVM.currentFolder)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationBarTitleDisplayMode(.inline)
-        .navigationTitle("Chats")
+        .navigationTitle(Text(.chatListTitle))
         .nativeNavigationBackButtonTitle(unreadBackButtonTitle)
         .searchable(
             text: $rootVM.query,
             placement: .navigationBarDrawer(displayMode: .always),
-            prompt: "Search chats...",
+            prompt: Text(.chatListSearchChatsPrompt),
         )
         .alert(
-            "Delete \(rootVM.confirmChatDelete.chat?.title ?? "chat")?",
+            Text(rootVM.confirmChatDelete.chat.map { .chatInfoDeleteConfirmTitle($0.title) } ?? .chatListDeleteChatConfirmTitle),
             isPresented: $rootVM.confirmChatDelete.show,
         ) {
             if rootVM.confirmChatDelete.deletesCommunity {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     rootVM.deleteSelectedChat(forAll: true)
                 }
             } else if rootVM.confirmChatDelete.chat?.canBeDeletedOnlyForSelf == true {
-                Button("Delete only for me", role: .destructive) {
+                Button(.chatInfoDeleteOnlyForMe, role: .destructive) {
                     rootVM.deleteSelectedChat(forAll: false)
                 }
             }
             if !rootVM.confirmChatDelete.deletesCommunity,
                rootVM.confirmChatDelete.chat?.canBeDeletedForAllUsers == true
             {
-                Button("Delete for everyone", role: .destructive) {
+                Button(.chatInfoDeleteForEveryone, role: .destructive) {
                     rootVM.deleteSelectedChat(forAll: true)
                 }
             }
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 rootVM.confirmChatDelete = ConfirmChatDelete(chat: nil, show: false)
             }
         }
         .alert(
-            "Clear history in \(rootVM.confirmChatClearHistory.chat?.title ?? "chat")?",
+            Text(
+                rootVM.confirmChatClearHistory.chat.map { .chatInfoClearHistoryConfirmTitle($0.title) }
+                    ?? .chatListClearHistoryChatConfirmTitle,
+            ),
             isPresented: $rootVM.confirmChatClearHistory.show,
         ) {
             if rootVM.confirmChatClearHistory.chat?.canBeDeletedOnlyForSelf == true {
-                Button("Clear only for me", role: .destructive) {
+                Button(.chatInfoClearOnlyForMe, role: .destructive) {
                     rootVM.clearSelectedChatHistory(forAll: false)
                 }
             }
             if rootVM.confirmChatClearHistory.chat?.canBeDeletedForAllUsers == true {
-                Button("Clear for everyone", role: .destructive) {
+                Button(.chatInfoClearForEveryone, role: .destructive) {
                     rootVM.clearSelectedChatHistory(forAll: true)
                 }
             }
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 rootVM.confirmChatClearHistory = ConfirmChatClearHistory(chat: nil, show: false)
             }
         } message: {
-            Text("All messages will be removed, but the chat will remain in your chat list.")
+            Text(.chatInfoClearHistoryMessage)
         }
         .alert(
-            "Leave \(rootVM.confirmChatLeave.chat?.title ?? "chat")?",
+            Text(rootVM.confirmChatLeave.chat.map { .chatInfoLeaveConfirmTitle($0.title) } ?? .chatListLeaveChatConfirmTitle),
             isPresented: $rootVM.confirmChatLeave.show,
         ) {
-            Button(rootVM.confirmChatLeave.isChannel ? "Leave Channel" : "Leave Group", role: .destructive) {
+            Button(rootVM.confirmChatLeave.isChannel ? .chatInfoLeaveChannel : .chatInfoLeaveGroup, role: .destructive) {
                 rootVM.leaveSelectedChat()
             }
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 rootVM.confirmChatLeave = ConfirmChatLeave(chat: nil, isChannel: false, show: false)
             }
         } message: {
-            Text("You will leave this chat and it will be removed from your chat list.")
+            Text(.chatInfoLeaveMessage)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -240,7 +243,12 @@ private struct MainNavigationRootView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(
-                        unreadChatCount > 0 ? "\(folder.name), \(unreadChatCount) unread" : folder.name,
+                        unreadChatCount > 0
+                            ? [
+                                folder.name,
+                                String(localized: .chatListUnreadChats(String(unreadChatCount), unread: unreadChatCount)),
+                            ].joined(separator: ", ")
+                            : folder.name,
                     )
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
@@ -256,12 +264,12 @@ private struct MainNavigationRootView: View {
 
     private var whatsNewLink: some View {
         Link(destination: TelegramSwiftTGNewsChannel.url) {
-            Label("What's New in SwiftTG", systemImage: "megaphone.fill")
+            Label(.chatListWhatsNew, systemImage: "megaphone.fill")
         }
     }
 
     private var unreadBackButtonTitle: String {
         let count = rootVM.allChats.lazy.filter(\.hasUnreadMessages).count
-        return count > 0 ? "\(count)" : "Chats"
+        return count > 0 ? "\(count)" : String(localized: .chatListTitle)
     }
 }

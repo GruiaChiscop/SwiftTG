@@ -15,9 +15,9 @@ struct CallEncryptionKeyView: View {
             VStack(spacing: 6) {
                 Text(emojis.joined(separator: " "))
                     .font(.title2)
-                Text("Encryption Key")
+                Text(.callEncryptionKey)
                     .font(.footnote.bold())
-                Text("Compare with the other person")
+                Text(.callEncryptionCompare)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -53,15 +53,15 @@ private struct CallEncryptionInfoView: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("This call is end-to-end encrypted")
+            Text(.callEncryptionEncrypted)
                 .font(.headline)
 
-            Text("If the emoji on \(peerName)'s screen are the same, this call is 100% secure.")
+            Text(.callEncryptionExplanation(peerName))
                 .foregroundStyle(.secondary)
 
             Divider()
 
-            Button("OK", action: dismiss)
+            Button(.commonOK, action: dismiss)
                 .font(.headline)
                 .frame(maxWidth: .infinity)
         }

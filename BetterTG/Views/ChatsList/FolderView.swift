@@ -60,7 +60,7 @@ struct FolderView: View {
                     // `NavigationLink`-per-row navigation with a from-scratch multi-select bar
                     // (bulk Read/Mute/Archive/Delete), which `EditButton()`'s own `EditMode`
                     // plumbing doesn't drive on its own; styled to match it instead.
-                    Button(isEditing ? "Done" : "Edit") {
+                    Button(isEditing ? .commonDone : .chatListEdit) {
                         withAnimation {
                             isEditing.toggle()
                             if !isEditing {
@@ -73,7 +73,7 @@ struct FolderView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         // Independent of `selectedChatIds` - reads every unread chat in this
                         // folder, selected or not, matching what "Read All" implies.
-                        Button("Read All") {
+                        Button(.chatListReadAll) {
                             performReadAll()
                         }
                         .disabled(!hasUnreadChats)
@@ -96,7 +96,7 @@ struct FolderView: View {
             if isSearching {
                 searchResults
             } else if chats.isEmpty, !hasArchive {
-                Text("Empty folder")
+                Text(.chatListEmptyFolder)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -154,20 +154,20 @@ struct FolderView: View {
                             }
                         }
                         if policy.canClearHistory {
-                            Button("Clear History") {
+                            Button(.chatListClearHistory) {
                                 requestClearHistory(customChat)
                             }
                         }
-                        Button(customChat.isMuted ? "Unmute" : "Mute") {
+                        Button(customChat.isMuted ? .chatListUnmute : .chatListMute) {
                             toggleMuted(customChat)
                         }
-                        Button(customChat.position.isPinned ? "Unpin" : "Pin") {
+                        Button(customChat.position.isPinned ? .chatListUnpin : .chatListPin) {
                             rootVM.togglePinned(for: customChat, in: folder.chatList)
                         }
-                        Button(folder.type == .archive ? "Unarchive" : "Archive") {
+                        Button(folder.type == .archive ? .chatListUnarchive : .chatListArchive) {
                             toggleArchived(customChat)
                         }
-                        Button(customChat.hasUnreadMessages ? "Mark as Read" : "Mark as Unread") {
+                        Button(customChat.hasUnreadMessages ? .chatListMarkAsRead : .chatListMarkAsUnread) {
                             rootVM.toggleRead(for: customChat)
                         }
                     }
@@ -206,14 +206,14 @@ struct FolderView: View {
             }
         }
         .alert(
-            "Delete \(selectedChatIds.count) chat\(selectedChatIds.count == 1 ? "" : "s")?",
+            Text(.chatListBulkDeleteTitle(selectedChatIds.count)),
             isPresented: $confirmsBulkDelete,
         ) {
-            Button("Cancel", role: .cancel) {}
-            Button("Delete", role: .destructive) { performBulkDelete() }
+            Button(.commonCancel, role: .cancel) {}
+            Button(.chatListDelete, role: .destructive) { performBulkDelete() }
         }
         .alert(
-            "Mute \(chatToMute?.displayTitle ?? "chat")",
+            Text(chatToMute.map { .chatListMuteTitle($0.displayTitle) } ?? .chatListMuteChatTitle),
             isPresented: Binding(
                 get: { chatToMute != nil },
                 set: {
@@ -223,7 +223,7 @@ struct FolderView: View {
                 },
             ),
         ) {
-            Button("Cancel", role: .cancel) { chatToMute = nil }
+            Button(.commonCancel, role: .cancel) { chatToMute = nil }
             ForEach(TelegramMutePreset.allCases) { preset in
                 Button(preset.title) { muteSelectedChat(for: preset.duration) }
             }
@@ -233,24 +233,24 @@ struct FolderView: View {
     var editingActionBar: some View {
         HStack(spacing: 0) {
             editingActionButton(
-                title: allSelectedAreRead ? "Unread" : "Read",
+                title: allSelectedAreRead ? .chatListBulkUnread : .chatListBulkRead,
                 systemImage: allSelectedAreRead ? "envelope.badge" : "envelope.open",
                 action: performBulkRead,
             )
             Spacer()
             editingActionButton(
-                title: allSelectedAreMuted ? "Unmute" : "Mute",
+                title: allSelectedAreMuted ? .chatListUnmute : .chatListMute,
                 systemImage: allSelectedAreMuted ? "speaker.wave.2" : "speaker.slash",
                 action: performBulkMute,
             )
             Spacer()
             editingActionButton(
-                title: folder.type == .archive ? "Unarchive" : "Archive",
+                title: folder.type == .archive ? .chatListUnarchive : .chatListArchive,
                 systemImage: folder.type == .archive ? "tray.and.arrow.up" : "archivebox",
                 action: performBulkArchive,
             )
             Spacer()
-            editingActionButton(title: "Delete", systemImage: "trash", role: .destructive) {
+            editingActionButton(title: .chatListDelete, systemImage: "trash", role: .destructive) {
                 confirmsBulkDelete = true
             }
         }
@@ -275,7 +275,7 @@ struct FolderView: View {
                 }
                 .frame(width: 54, height: 54)
 
-                Text("Archived")
+                Text(.chatListArchived)
                     .font(.headline)
                     .foregroundStyle(.primary)
 
@@ -301,11 +301,11 @@ struct FolderView: View {
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
-        .accessibilityLabel("Archived, \(archive.chats.count) chat\(archive.chats.count == 1 ? "" : "s")")
+        .accessibilityLabel(Text(.chatListArchivedCount(archive.chats.count)))
     }
 
     func editingActionButton(
-        title: String,
+        title: LocalizedStringResource,
         systemImage: String,
         role: ButtonRole? = nil,
         action: @escaping () -> Void,
@@ -325,7 +325,7 @@ struct FolderView: View {
         let isPinned = customChat.position.isPinned
         let hasUnreadMessages = customChat.hasUnreadMessages
         Button(
-            hasUnreadMessages ? "Mark as Read" : "Mark as Unread",
+            hasUnreadMessages ? .chatListMarkAsRead : .chatListMarkAsUnread,
             systemImage: hasUnreadMessages
                 ? "envelope.open"
                 : "envelope.badge",
@@ -334,25 +334,25 @@ struct FolderView: View {
         }
 
         Button(
-            folder.type == .archive ? "Unarchive" : "Archive",
+            folder.type == .archive ? .chatListUnarchive : .chatListArchive,
             systemImage: folder.type == .archive ? "tray.and.arrow.up" : "archivebox",
         ) {
             toggleArchived(customChat)
         }
 
-        Button(isPinned ? "Unpin" : "Pin", systemImage: isPinned ? "pin.slash.fill" : "pin.fill") {
+        Button(isPinned ? .chatListUnpin : .chatListPin, systemImage: isPinned ? "pin.slash.fill" : "pin.fill") {
             rootVM.togglePinned(for: customChat, in: folder.chatList)
         }
 
         Button(
-            customChat.isMuted ? "Unmute" : "Mute",
+            customChat.isMuted ? .chatListUnmute : .chatListMute,
             systemImage: customChat.isMuted ? "speaker.wave.2" : "speaker.slash",
         ) {
             toggleMuted(customChat)
         }
 
         if policy.canClearHistory {
-            Button("Clear History", systemImage: "eraser", role: .destructive) {
+            Button(.chatListClearHistory, systemImage: "eraser", role: .destructive) {
                 requestClearHistory(customChat)
             }
         }
@@ -386,7 +386,7 @@ struct FolderView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Chats (\(rootVM.searchChatResults.count))")
+                Text(.chatListSearchChatsHeader(rootVM.searchChatResults.count))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -403,7 +403,7 @@ struct FolderView: View {
                     .buttonStyle(.plain)
                 }
             } header: {
-                Text("Global Search")
+                Text(.chatListSearchGlobalHeader)
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -436,7 +436,7 @@ struct FolderView: View {
                     }
                 }
             } header: {
-                Text("Messages (\(rootVM.searchMessageResults.count))")
+                Text(.chatListSearchMessagesHeader(rootVM.searchMessageResults.count))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
             }
@@ -445,7 +445,7 @@ struct FolderView: View {
         if rootVM.isSearching {
             HStack {
                 Spacer()
-                ProgressView("Searching…")
+                ProgressView(.chatListSearching)
                 Spacer()
             }
             .padding()

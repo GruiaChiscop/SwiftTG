@@ -17,7 +17,7 @@ struct LastOrDraftMessageView: View {
                     if customChat.showsLastMessageSender,
                        let senderName = customChat.lastMessageSenderName
                     {
-                        Text("\(senderName):")
+                        Text(.chatListSenderPrefix(senderName))
                             .foregroundStyle(.tint)
                     }
 
@@ -42,18 +42,28 @@ private struct DraftMessageView: View {
     let draftMessage: DraftMessage
     
     var body: some View {
+        // The draft text keeps its own formatting, so the localised sentence is split around it:
+        // "Draft: " stays red and "reply " primary, as before.
+        let draft = LocalizedTextSplit(String(localized: .chatListDraft(LocalizedTextSplit.marker)))
+        let reply = draftMessage.replyTo == nil
+            ? LocalizedTextSplit(LocalizedTextSplit.marker)
+            : LocalizedTextSplit(String(localized: .chatListDraftReply(LocalizedTextSplit.marker)))
         HStack(alignment: .bottom, spacing: 0) {
-            Text("Draft: ")
+            Text(draft.before)
                 .foregroundStyle(.red)
-            
-            if draftMessage.replyTo != nil {
-                Text("reply ")
-                    .foregroundStyle(.primary)
-            }
-            
+
+            Text(reply.before)
+                .foregroundStyle(.primary)
+
             if case .draftMessageContentText(let draftMessageContentText) = draftMessage.content {
                 Text(getAttributedString(from: draftMessageContentText.text, .gray))
             }
+
+            Text(reply.after)
+                .foregroundStyle(.primary)
+
+            Text(draft.after)
+                .foregroundStyle(.red)
         }
     }
 }
@@ -83,7 +93,7 @@ private struct LastMesssageView: View {
                     .frame(width: 20, height: 20)
 
                 if messagePhoto.caption.text.isEmpty {
-                    Text("Album")
+                    Text(.chatListPreviewAlbum)
                 } else {
                     Text(getAttributedString(from: messagePhoto.caption, .gray))
                 }
@@ -94,7 +104,7 @@ private struct LastMesssageView: View {
                     .frame(width: 20, height: 20)
 
                 if messageVideo.caption.text.isEmpty {
-                    Text("Album")
+                    Text(.chatListPreviewAlbum)
                 } else {
                     Text(getAttributedString(from: messageVideo.caption, .gray))
                 }
@@ -112,7 +122,7 @@ private struct LastMesssageView: View {
                     .frame(width: 20, height: 20)
                     
                 if messagePhoto.caption.text.isEmpty {
-                    Text("Photo")
+                    Text(.chatListPreviewPhoto)
                 } else {
                     Text(getAttributedString(from: messagePhoto.caption, .gray))
                 }
@@ -123,37 +133,44 @@ private struct LastMesssageView: View {
                     .frame(width: 20, height: 20)
 
                 if messageVideo.caption.text.isEmpty {
-                    Text("Video")
+                    Text(.chatListPreviewVideo)
                 } else {
                     Text(getAttributedString(from: messageVideo.caption, .gray))
                 }
             }
         case .messageVideoNote:
-            Label("Video message", systemImage: "video.circle")
+            Label(.chatListPreviewVideoMessage, systemImage: "video.circle")
         case .messageVoiceNote(let messageVoiceNote):
-            HStack(alignment: .bottom, spacing: 0) {
-                Text("Voice")
+            if messageVoiceNote.caption.text.isEmpty {
+                Text(.chatListPreviewVoice)
                     .foregroundStyle(.primary)
-                    
-                if !messageVoiceNote.caption.text.isEmpty {
-                    Text(": ")
+            } else {
+                // Split around the caption so it keeps its own formatting.
+                let voice = LocalizedTextSplit(String(localized: .chatListPreviewVoiceCaption(LocalizedTextSplit.marker)))
+                HStack(alignment: .bottom, spacing: 0) {
+                    Text(voice.before)
                         .foregroundStyle(.primary)
-                        
+
                     Text(getAttributedString(from: messageVoiceNote.caption, .gray))
+
+                    Text(voice.after)
+                        .foregroundStyle(.primary)
                 }
             }
         case .messageAudio(let messageAudio):
             Text(telegramAudioDescription(messageAudio))
         case .messageDocument(let messageDocument):
             if messageDocument.caption.text.isEmpty {
-                Text("File: \(messageDocument.document.fileName)")
+                Text(.chatListPreviewFile(messageDocument.document.fileName))
             } else {
                 Text(getAttributedString(from: messageDocument.caption, .gray))
             }
         case .messageText(let messageText):
             Text(getAttributedString(from: messageText.text, .gray))
         case .messagePoll(let messagePoll):
-            Text("\(messagePoll.poll.type.isQuiz ? "Quiz" : "Poll"): \(messagePoll.poll.question.text)")
+            Text(messagePoll.poll.type.isQuiz
+                ? .chatListPreviewQuiz(messagePoll.poll.question.text)
+                : .chatListPreviewPoll(messagePoll.poll.question.text))
         default:
             Text(telegramMessageContentDescription(lastMessage))
         }

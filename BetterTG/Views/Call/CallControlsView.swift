@@ -22,7 +22,7 @@ struct CallControlsView: View {
             if session.isLocalVideoEnabled, !session.isScreenSharing {
                 CallControlButton(
                     systemImage: "arrow.triangle.2.circlepath.camera",
-                    label: "Flip",
+                    label: String(localized: .callControlFlip),
                     showsLabel: !isCompact,
                     action: session.flipCamera,
                 )
@@ -39,7 +39,7 @@ struct CallControlsView: View {
 
             CallControlButton(
                 systemImage: session.isScreenSharing ? "rectangle.on.rectangle.slash" : "video.fill",
-                label: session.isScreenSharing ? "Stop Sharing" : "Video",
+                label: String(localized: session.isScreenSharing ? .callControlStopSharing : .callControlVideo),
                 isActive: session.isLocalVideoEnabled,
                 isEnabled: session.canToggleVideo,
                 showsLabel: !isCompact,
@@ -50,7 +50,7 @@ struct CallControlsView: View {
             if session.shouldShowConferenceRaiseHandControl {
                 CallControlButton(
                     systemImage: "hand.raised.fill",
-                    label: "Raise Hand",
+                    label: String(localized: .callControlRaiseHand),
                     isActive: session.isConferenceHandRaised,
                     isEnabled: session.canRaiseConferenceHand,
                     showsLabel: !isCompact,
@@ -60,7 +60,7 @@ struct CallControlsView: View {
             } else {
                 CallControlButton(
                     systemImage: session.isMuted ? "mic.slash.fill" : "mic.fill",
-                    label: "Mute",
+                    label: String(localized: .callControlMute),
                     isActive: session.isMuted,
                     isEnabled: session.canToggleMute,
                     showsLabel: !isCompact,
@@ -72,7 +72,7 @@ struct CallControlsView: View {
             if session.showsConferenceCallUI, session.areConferenceMessagesAvailable {
                 CallControlButton(
                     systemImage: "message.fill",
-                    label: "Message",
+                    label: String(localized: .callControlMessage),
                     showsLabel: !isCompact,
                     action: showConferenceMessages,
                 )
@@ -81,7 +81,7 @@ struct CallControlsView: View {
 
             CallControlButton(
                 systemImage: "phone.down.fill",
-                label: "End",
+                label: String(localized: .callControlEnd),
                 isDestructive: true,
                 showsLabel: !isCompact,
                 action: endCall,
@@ -89,20 +89,20 @@ struct CallControlsView: View {
             .frame(maxWidth: isCompact ? nil : .infinity)
         }
         .frame(maxWidth: isCompact ? nil : 420)
-        .alert("Leave Voice Chat", isPresented: $showsConferenceLeaveConfirmation) {
-            Button("End Voice Chat", role: .destructive) {
+        .alert(Text(.callLeaveVoiceChat), isPresented: $showsConferenceLeaveConfirmation) {
+            Button(.callEndVoiceChat, role: .destructive) {
                 showsConferenceEndConfirmation = true
             }
-            Button("Leave Voice Chat", action: session.end)
-            Button("Cancel", role: .cancel) {}
+            Button(.callLeaveVoiceChat, action: session.end)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Are you sure you want to leave this voice chat?")
+            Text(.callLeaveVoiceChatMessage)
         }
-        .alert("End Voice Chat", isPresented: $showsConferenceEndConfirmation) {
-            Button("End", role: .destructive, action: session.endConferenceForEveryone)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.callEndVoiceChat), isPresented: $showsConferenceEndConfirmation) {
+            Button(.callControlEnd, role: .destructive, action: session.endConferenceForEveryone)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Are you sure you want to end this voice chat?")
+            Text(.callEndVoiceChatMessage)
         }
     }
 }

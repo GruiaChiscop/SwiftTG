@@ -217,7 +217,7 @@ import TDLibKit
         let handle = CXHandle(type: .generic, value: uuid.uuidString)
         provider.reportCall(
             with: uuid,
-            updated: Self.update(handle: handle, displayName: "Group Call"),
+            updated: Self.update(handle: handle, displayName: String(localized: .conferenceTitleGroupCall)),
         )
         log("[CallKit] updated uuid=\(uuid) as conference")
     }
@@ -486,8 +486,8 @@ import TDLibKit
             provider.reportNewIncomingCall(
                 with: uuid,
                 update: Self.update(
-                    handle: Self.callKitHandle(displayName: invitation.displayTitle ?? "Group Call"),
-                    displayName: invitation.displayTitle ?? "Group Call",
+                    handle: Self.callKitHandle(displayName: invitation.displayTitle ?? String(localized: .conferenceTitleGroupCall)),
+                    displayName: invitation.displayTitle ?? String(localized: .conferenceTitleGroupCall),
                     hasVideo: invitation.isVideo,
                 ),
             ) { [weak self] error in
@@ -503,7 +503,7 @@ import TDLibKit
         currentTelegramCallUniqueId = invitation.uniqueId
         isCurrentCallPlaceholder = false
         isCurrentCallOutgoing = false
-        let displayName = invitation.displayTitle ?? "Group Call"
+        let displayName = invitation.displayTitle ?? String(localized: .conferenceTitleGroupCall)
         provider.reportCall(
             with: uuid,
             updated: Self.update(

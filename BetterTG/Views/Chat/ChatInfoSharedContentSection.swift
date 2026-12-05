@@ -13,11 +13,11 @@ struct ChatInfoSharedContentSection: View {
     var body: some View {
         Section {
             Button(action: onOpenSharedMedia) {
-                Label("Shared Media", systemImage: "photo.on.rectangle")
+                Label(.chatInfoSharedMedia, systemImage: "photo.on.rectangle")
             }
 
             Button(action: onOpenScheduledMessages) {
-                Label("Scheduled Messages", systemImage: "clock")
+                Label(.chatInfoScheduledMessages, systemImage: "clock")
             }
 
             if let commonGroupCount = info.commonGroupCount,
@@ -25,7 +25,7 @@ struct ChatInfoSharedContentSection: View {
                info.commonGroupsUserId != nil
             {
                 Button(action: onOpenCommonGroups) {
-                    LabeledContent("Groups in common", value: commonGroupCount.formatted())
+                    LabeledContent(.chatInfoCommonGroupsRow, value: commonGroupCount.formatted())
                         .foregroundStyle(.primary)
                         .contentShape(Rectangle())
                 }

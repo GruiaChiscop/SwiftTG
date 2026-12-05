@@ -21,8 +21,8 @@ enum TelegramBadgeCountStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .chats: "Chats"
-        case .messages: "Messages"
+        case .chats: String(localized: .notificationsBadgeChats)
+        case .messages: String(localized: .notificationsBadgeMessages)
         }
     }
 }

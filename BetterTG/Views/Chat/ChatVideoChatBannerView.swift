@@ -30,7 +30,7 @@ struct ChatVideoChatBannerView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
-                Text(call?.scheduledStartDate ?? 0 > 0 ? "Open" : "Join")
+                Text(call?.scheduledStartDate ?? 0 > 0 ? .videoChatBannerOpen : .videoChatBannerJoin)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.green)
             }
@@ -48,19 +48,22 @@ struct ChatVideoChatBannerView: View {
         if let call, !call.title.isEmpty {
             return call.title
         }
-        return isChannel ? "Live Stream" : "Voice Chat"
+        return String(localized: isChannel ? .videoChatBannerLiveStream : .videoChatBannerVoiceChat)
     }
 
     private var subtitle: String {
-        guard let call else { return "Active now" }
+        guard let call else { return String(localized: .videoChatBannerActiveNow) }
         if call.scheduledStartDate > 0 {
             let date = Foundation.Date(
                 timeIntervalSince1970: TimeInterval(call.scheduledStartDate),
             )
             .formatted(date: .abbreviated, time: .shortened)
-            return "Scheduled for \(date)"
+            return String(localized: .videoChatBannerScheduledFor(date))
         }
-        guard call.participantCount > 0 else { return "Active now" }
-        return "\(call.participantCount) \(call.participantCount == 1 ? "participant" : "participants")"
+        guard call.participantCount > 0 else { return String(localized: .videoChatBannerActiveNow) }
+        return String(localized: .videoChatBannerParticipants(
+            String(call.participantCount),
+            participants: call.participantCount,
+        ))
     }
 }

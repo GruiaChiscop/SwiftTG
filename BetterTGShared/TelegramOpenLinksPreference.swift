@@ -24,7 +24,7 @@ enum TelegramOpenLinksPreference: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .inApp: "In-App"
+        case .inApp: String(localized: .openLinksInApp)
         case .safari: "Safari"
         case .chrome: "Chrome"
         case .firefox: "Firefox"
@@ -133,10 +133,10 @@ struct TelegramOpenLinksSettingsView: View {
                     .accessibilityAddTraits(option == preference ? .isSelected : [])
                 }
             } footer: {
-                Text("Only browsers installed on this device are listed.")
+                Text(.openLinksFooter)
             }
         }
-        .navigationTitle("Open Links In")
+        .navigationTitle(Text(.privacyOpenLinksIn))
         .navigationBarTitleDisplayMode(.inline)
     }
 

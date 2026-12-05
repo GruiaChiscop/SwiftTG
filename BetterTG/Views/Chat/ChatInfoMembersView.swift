@@ -16,14 +16,14 @@ struct ChatInfoMembersView: View {
             if members.isEmpty, isLoading {
                 HStack {
                     Spacer()
-                    ProgressView("Loading \(displayTitle.lowercased())…")
+                    ProgressView(loadingTitle)
                     Spacer()
                 }
             } else if members.isEmpty, !query.isEmpty {
                 ContentUnavailableView.search(text: query)
             } else if members.isEmpty {
                 ContentUnavailableView(
-                    "No \(displayTitle)",
+                    String(localized: emptyTitle),
                     systemImage: "person.2.slash",
                 )
             }
@@ -43,9 +43,11 @@ struct ChatInfoMembersView: View {
                     .onAppear { loadNextPage() }
             }
         }
-        .navigationTitle(totalCount > 0 ? "\(displayTitle), \(totalCount)" : displayTitle)
+        .navigationTitle(totalCount > 0
+            ? String(localized: .chatInfoMembersListTitleWithCount(displayTitle, String(totalCount)))
+            : displayTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: "Search \(displayTitle.lowercased())")
+        .searchable(text: $query, prompt: Text(searchPrompt))
         .task(id: query) {
             await reload(query: query)
         }
@@ -56,8 +58,8 @@ struct ChatInfoMembersView: View {
         .navigationDestination(item: $pushedChat) { customChat in
             ChatView(customChat: customChat)
         }
-        .alert("Can't Open Chat", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -87,7 +89,39 @@ struct ChatInfoMembersView: View {
     }
 
     private var displayTitle: String {
-        filter == .members && isChannel ? "Subscribers" : filter.title
+        switch filter {
+        case .members: String(localized: isChannel ? .chatInfoSubscribers : .chatInfoMembers)
+        case .administrators: String(localized: .chatInfoAdministrators)
+        case .restricted: String(localized: .chatInfoRestricted)
+        case .banned: String(localized: .chatInfoBanned)
+        }
+    }
+
+    private var loadingTitle: LocalizedStringResource {
+        switch filter {
+        case .members: isChannel ? .chatInfoLoadingSubscribers : .chatInfoLoadingMembers
+        case .administrators: .chatInfoLoadingAdministrators
+        case .restricted: .chatInfoLoadingRestricted
+        case .banned: .chatInfoLoadingBanned
+        }
+    }
+
+    private var emptyTitle: LocalizedStringResource {
+        switch filter {
+        case .members: isChannel ? .chatInfoNoSubscribers : .chatInfoNoMembers
+        case .administrators: .chatInfoNoAdministrators
+        case .restricted: .chatInfoNoRestricted
+        case .banned: .chatInfoNoBanned
+        }
+    }
+
+    private var searchPrompt: LocalizedStringResource {
+        switch filter {
+        case .members: isChannel ? .chatInfoSearchSubscribers : .chatInfoSearchMembers
+        case .administrators: .chatInfoSearchAdministrators
+        case .restricted: .chatInfoSearchRestricted
+        case .banned: .chatInfoSearchBanned
+        }
     }
 
     private func memberRow(_ member: TelegramChatInfoMember) -> some View {
@@ -126,7 +160,7 @@ struct ChatInfoMembersView: View {
                     await RootVM.shared.getCustomChat(from: value.chatId)
                 }
             guard let customChat else {
-                errorMessage = "This chat is private or unavailable."
+                errorMessage = String(localized: .chatPrivateOrUnavailable)
                 return
             }
             pushedChat = customChat

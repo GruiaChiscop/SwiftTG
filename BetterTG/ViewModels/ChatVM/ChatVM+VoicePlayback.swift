@@ -84,7 +84,7 @@ extension ChatVM {
             return true
         } catch {
             guard !Task.isCancelled else { return false }
-            messageActionError = "Voice message couldn't be opened: \(telegramErrorDescription(error))"
+            messageActionError = String(localized: .chatVoiceMessageOpenFailed(telegramErrorDescription(error)))
             return false
         }
     }

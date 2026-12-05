@@ -12,7 +12,7 @@ struct TelegramProxyShortcutStatus: Equatable, Sendable {
     static func resolve(proxies: [AddedProxy]) -> Self? {
         guard !proxies.isEmpty else { return nil }
         guard let enabledProxy = proxies.first(where: \.isEnabled) else {
-            return TelegramProxyShortcutStatus(value: "Disabled")
+            return TelegramProxyShortcutStatus(value: String(localized: .proxyDisabled))
         }
         return TelegramProxyShortcutStatus(value: TelegramProxyType(enabledProxy.proxy.type).title)
     }
@@ -88,7 +88,7 @@ struct TelegramProxySettingsView: View {
                     setEnabled(nil)
                 } label: {
                     HStack {
-                        Text("No Proxy")
+                        Text(.proxyNoProxy)
                             .foregroundStyle(.primary)
                         Spacer()
                         if !hasEnabledProxy {
@@ -103,9 +103,9 @@ struct TelegramProxySettingsView: View {
                 .disabled(isWorking)
             }
 
-            Section("Proxies") {
+            Section(.proxyProxies) {
                 if proxies.isEmpty, hasLoaded {
-                    Text("No proxies added yet.")
+                    Text(.proxyNoneAdded)
                         .foregroundStyle(.secondary)
                 }
                 ForEach(proxies) { proxy in
@@ -133,17 +133,17 @@ struct TelegramProxySettingsView: View {
                     .accessibilityAddTraits(proxy.isEnabled ? [.isSelected] : [])
                     .disabled(isWorking)
                     .swipeActions(edge: .trailing) {
-                        Button("Delete", role: .destructive) {
+                        Button(.proxyDelete, role: .destructive) {
                             Task { await remove(proxy) }
                         }
-                        Button("Edit") {
+                        Button(.proxyEdit) {
                             editingProxy = proxy
                         }
                         .tint(.blue)
                     }
                     .contextMenu {
-                        Button("Edit") { editingProxy = proxy }
-                        Button("Delete", role: .destructive) {
+                        Button(.proxyEdit) { editingProxy = proxy }
+                        Button(.proxyDelete, role: .destructive) {
                             Task { await remove(proxy) }
                         }
                     }
@@ -152,19 +152,19 @@ struct TelegramProxySettingsView: View {
 
             if enabledSocks5Proxy != nil {
                 Section {
-                    Toggle("Use for calls", isOn: $usesProxyForCalls)
+                    Toggle(.proxyUseForCalls, isOn: $usesProxyForCalls)
                 } footer: {
-                    Text("Proxy servers may degrade the quality of your calls.")
+                    Text(.proxyUseForCallsFooter)
                 }
             }
         }
-        .navigationTitle("Proxy")
+        .navigationTitle(Text(.proxyTitle))
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     isAddingProxy = true
                 } label: {
-                    Label("Add Proxy", systemImage: "plus")
+                    Label(.proxyAdd, systemImage: "plus")
                 }
             }
         }
@@ -180,8 +180,8 @@ struct TelegramProxySettingsView: View {
         .sheet(item: $editingProxy, onDismiss: { Task { await loadProxies() } }) { proxy in
             TelegramProxyEditView(service: service, proxy: proxy)
         }
-        .alert("Proxy operation failed", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.proxyOperationFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -296,7 +296,7 @@ private struct TelegramProxyEditView: View {
         NavigationStack {
             Form {
                 Section {
-                    Picker("Type", selection: $proxyType) {
+                    Picker(String(localized: .proxyType), selection: $proxyType) {
                         ForEach(TelegramProxyType.allCases) { type in
                             Text(type.title).tag(type)
                         }
@@ -304,13 +304,13 @@ private struct TelegramProxyEditView: View {
                 }
 
                 Section {
-                    TextField("Server", text: $server)
+                    TextField(String(localized: .proxyServer), text: $server)
                         #if os(iOS)
                         .textInputAutocapitalization(.never)
                         .keyboardType(.URL)
                         #endif
                         .autocorrectionDisabled()
-                    TextField("Port", text: $port)
+                    TextField(String(localized: .proxyPort), text: $port)
                         #if os(iOS)
                         .keyboardType(.numberPad)
                         #endif
@@ -319,16 +319,16 @@ private struct TelegramProxyEditView: View {
                 switch proxyType {
                 case .http, .socks5:
                     Section {
-                        TextField("Username (optional)", text: $username)
+                        TextField(String(localized: .proxyUsername), text: $username)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
                             #endif
                             .autocorrectionDisabled()
-                        SecureField("Password (optional)", text: $password)
+                        SecureField(String(localized: .proxyPassword), text: $password)
                     }
                 case .mtproto:
                     Section {
-                        TextField("Secret", text: $secret)
+                        TextField(String(localized: .proxySecret), text: $secret)
                             #if os(iOS)
                             .textInputAutocapitalization(.never)
                             #endif
@@ -337,7 +337,7 @@ private struct TelegramProxyEditView: View {
                 }
 
                 Section {
-                    TextField("Comment (optional)", text: $comment)
+                    TextField(String(localized: .proxyComment), text: $comment)
                 }
 
                 if let pingResult {
@@ -348,22 +348,22 @@ private struct TelegramProxyEditView: View {
                 }
 
                 Section {
-                    Button("Test Connection") {
+                    Button(.proxyTestConnection) {
                         Task { await testConnection() }
                     }
                     .disabled(!isValid || isTesting)
                 }
             }
-            .navigationTitle(proxy == nil ? "Add Proxy" : "Edit Proxy")
+            .navigationTitle(Text(proxy == nil ? .proxyAdd : .proxyEditTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Save") {
+                        Button(.proxySave) {
                             Task { await save() }
                         }
                         .disabled(!isValid || isSaving)
@@ -373,8 +373,8 @@ private struct TelegramProxyEditView: View {
         #if os(macOS)
         .frame(minWidth: 380, minHeight: 420)
         #endif
-        .alert("Couldn't Save Proxy", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.proxySaveFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -438,7 +438,7 @@ private struct TelegramProxyEditView: View {
         defer { isTesting = false }
         do {
             let seconds = try await service.pingProxy(proxy: newProxy)
-            pingResult = String(format: "Connected - %.2fs", seconds.seconds)
+            pingResult = String(localized: .proxyPingConnected(String(format: "%.2f", seconds.seconds)))
         } catch {
             pingResult = nil
             errorMessage = telegramErrorDescription(error)

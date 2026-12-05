@@ -21,7 +21,7 @@ struct ConferenceInviteActionsView: View {
                         Image(systemName: "person.badge.plus")
                             .accessibilityHidden(true)
                     }
-                    Text(isInvitingParticipant ? "Adding Member" : "Add Member")
+                    Text(isInvitingParticipant ? .conferenceAddingMember : .conferenceAddMember)
                     Spacer()
                 }
                 .frame(minHeight: 52)
@@ -36,7 +36,7 @@ struct ConferenceInviteActionsView: View {
                     .padding(.leading, 50)
 
                 ShareLink(item: inviteLink) {
-                    Label("Share Invite Link", systemImage: "link")
+                    Label(.conferenceShareInviteLink, systemImage: "link")
                         .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                         .contentShape(.rect)
                 }

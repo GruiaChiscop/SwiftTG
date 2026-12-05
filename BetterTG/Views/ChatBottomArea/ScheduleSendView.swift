@@ -10,7 +10,7 @@ import TDLibKit
 struct ScheduleSendView: View {
     // MARK: Internal
 
-    var title = "Schedule Message"
+    var title: LocalizedStringResource = .scheduleSendTitle
     /// Only offered for private chats, where TDLib can resolve "when the other user comes online";
     /// the caller is responsible for that check.
     var allowsSendWhenOnline: Bool
@@ -22,7 +22,7 @@ struct ScheduleSendView: View {
             Form {
                 if allowsSendWhenOnline {
                     Section {
-                        Button("Send When Online") {
+                        Button(.scheduleSendWhenOnline) {
                             schedule(.messageSchedulingStateSendWhenOnline)
                         }
                     }
@@ -30,30 +30,30 @@ struct ScheduleSendView: View {
 
                 Section {
                     DatePicker(
-                        "Send at",
+                        String(localized: .scheduleSendAt),
                         selection: $sendDate,
                         in: Date()...Date().addingTimeInterval(Self.maximumScheduleInterval),
                         displayedComponents: [.date, .hourAndMinute],
                     )
                     if allowsRepeat {
-                        Picker("Repeat", selection: $repeatPeriod) {
+                        Picker(String(localized: .scheduleSendRepeat), selection: $repeatPeriod) {
                             ForEach(TelegramMessageRepeatPeriod.allCases) { period in
                                 Text(period.title).tag(period)
                             }
                         }
                     }
                 } footer: {
-                    Text("The message will be sent at this time.")
+                    Text(.scheduleSendFooter)
                 }
             }
-            .navigationTitle(title)
+            .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Schedule") {
+                    Button(.scheduleSendSchedule) {
                         schedule(.messageSchedulingStateSendAtDate(.init(
                             repeatPeriod: repeatPeriod.rawValue,
                             sendDate: Int(sendDate.timeIntervalSince1970),

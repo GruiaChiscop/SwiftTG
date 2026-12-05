@@ -15,13 +15,13 @@ enum ConferenceParticipantMuteAction: Equatable {
     var title: String {
         switch self {
         case .mute:
-            "Mute"
+            String(localized: .conferenceMuteActionMute)
         case .allowToSpeak:
-            "Allow to Speak"
+            String(localized: .conferenceMuteActionAllowToSpeak)
         case .muteForCurrentUser:
-            "Mute for Me"
+            String(localized: .conferenceMuteActionMuteForMe)
         case .unmuteForCurrentUser:
-            "Unmute for Me"
+            String(localized: .conferenceMuteActionUnmuteForMe)
         }
     }
 

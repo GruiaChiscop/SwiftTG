@@ -22,7 +22,9 @@ func telegramComposerPlaceholder(
     status: ChatMemberStatus?,
 ) -> String? {
     if isChannel {
-        return defaultDisableNotification ? "Silent Broadcast" : "Broadcast"
+        return String(
+            localized: defaultDisableNotification ? .composerPlaceholderSilentBroadcast : .composerPlaceholderBroadcast,
+        )
     }
-    return telegramIsAnonymousAdmin(status) ? "Send Anonymously" : nil
+    return telegramIsAnonymousAdmin(status) ? String(localized: .composerPlaceholderSendAnonymously) : nil
 }

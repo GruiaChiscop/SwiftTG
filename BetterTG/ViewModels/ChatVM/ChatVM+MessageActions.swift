@@ -7,7 +7,7 @@ extension ChatVM {
     func deleteMessage(id: Int64, deleteForBoth: Bool) {
         guard let customMessage = messages.first(where: { $0.message.id == id }) else { return }
         let messageIds = customMessage.album.isEmpty ? [id] : customMessage.album.map(\.id)
-        performMessageAction(failureMessage: "Message couldn't be deleted") {
+        performMessageAction(failureMessage: { .chatMessageDeleteFailed($0) }) {
             try await TelegramMessageActions.delete(
                 service: self.service,
                 chatId: self.customChat.chat.id,
@@ -31,8 +31,8 @@ extension ChatVM {
     }
 
     func togglePinnedMessage(_ message: Message) {
-        let action = message.isPinned ? "unpinned" : "pinned"
-        performMessageAction(failureMessage: "Message couldn't be \(action)") {
+        let isPinned = message.isPinned
+        performMessageAction(failureMessage: { isPinned ? .chatMessageUnpinFailed($0) : .chatMessagePinFailed($0) }) {
             try await TelegramMessageActions.togglePinned(service: self.service, message: message)
         }
     }
@@ -85,8 +85,8 @@ extension ChatVM {
         if succeededCount < chats.count {
             await main {
                 self.navigationError = succeededCount == 0
-                    ? "This message couldn't be forwarded."
-                    : "The message couldn't be forwarded to all the selected chats."
+                    ? String(localized: .chatForwardFailed)
+                    : String(localized: .chatForwardPartiallyFailed)
             }
         }
         return succeededCount == chats.count
@@ -101,7 +101,7 @@ extension ChatVM {
     }
 
     func toggleReaction(_ reaction: ReactionType, on message: Message) {
-        performMessageAction(failureMessage: "Reaction couldn't be updated") {
+        performMessageAction(failureMessage: { .chatReactionUpdateFailed($0) }) {
             try await TelegramMessageActions.toggleReaction(
                 service: self.service,
                 message: message,
@@ -111,7 +111,7 @@ extension ChatVM {
     }
 
     func performMessageAction(
-        failureMessage: String,
+        failureMessage: @escaping @Sendable (String) -> LocalizedStringResource,
         _ action: @escaping @Sendable () async throws -> Void,
     ) {
         messageActionError = nil
@@ -121,7 +121,7 @@ extension ChatVM {
             } catch {
                 guard !Task.isCancelled else { return }
                 await main {
-                    self.messageActionError = "\(failureMessage): \(telegramErrorDescription(error))"
+                    self.messageActionError = String(localized: failureMessage(telegramErrorDescription(error)))
                 }
             }
         }

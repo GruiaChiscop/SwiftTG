@@ -19,10 +19,10 @@ enum TelegramKeepMediaPolicy: Int, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .threeDays: "3 days"
-        case .oneWeek: "1 week"
-        case .oneMonth: "1 month"
-        case .forever: "Forever"
+        case .threeDays: String(localized: .keepMediaThreeDays)
+        case .oneWeek: String(localized: .keepMediaOneWeek)
+        case .oneMonth: String(localized: .keepMediaOneMonth)
+        case .forever: String(localized: .keepMediaForever)
         }
     }
 
@@ -97,36 +97,36 @@ struct TelegramStorageSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Storage Usage") {
+            Section(.storageUsage) {
                 if hasLoadedStatistics {
-                    LabeledContent("Cached media", value: formattedCacheSize)
-                    LabeledContent("Cached files", value: "\(cachedFileCount)")
-                    LabeledContent("Database", value: formattedDatabaseSize)
+                    LabeledContent(String(localized: .storageCachedMedia), value: formattedCacheSize)
+                    LabeledContent(String(localized: .storageCachedFiles), value: "\(cachedFileCount)")
+                    LabeledContent(String(localized: .storageDatabase), value: formattedDatabaseSize)
 
                     #if os(iOS)
                         NavigationLink {
                             TelegramStorageUsageView(service: service, sharedMediaDestination: sharedMediaDestination)
                         } label: {
-                            Label("View by Chat", systemImage: "list.bullet")
+                            Label(.storageViewByChat, systemImage: "list.bullet")
                         }
                     #else
                         Button {
                             presentedDataSetting = .storageByChat
                         } label: {
-                            Label("View by Chat", systemImage: "list.bullet")
+                            Label(.storageViewByChat, systemImage: "list.bullet")
                         }
                         .buttonStyle(.plain)
                         .foregroundStyle(.primary)
                     #endif
 
-                    Button("Clear Cache", role: .destructive) {
+                    Button(.storageClearCache, role: .destructive) {
                         confirmsCacheClear = true
                     }
                     .disabled(isWorking || cachedFileCount == 0)
                 } else {
                     HStack {
                         Spacer()
-                        ProgressView("Calculating Storage Usage…")
+                        ProgressView(.storageCalculating)
                         Spacer()
                     }
                 }
@@ -137,13 +137,13 @@ struct TelegramStorageSettingsView: View {
                     NavigationLink {
                         TelegramNetworkUsageView(service: service)
                     } label: {
-                        Label("Network Usage", systemImage: "chart.bar")
+                        Label(.storageNetworkUsage, systemImage: "chart.bar")
                     }
                 #else
                     Button {
                         presentedDataSetting = .networkUsage
                     } label: {
-                        Label("Network Usage", systemImage: "chart.bar")
+                        Label(.storageNetworkUsage, systemImage: "chart.bar")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -155,25 +155,25 @@ struct TelegramStorageSettingsView: View {
                     NavigationLink {
                         TelegramAutoDownloadSettingsView(service: service)
                     } label: {
-                        Label("Automatic Media Download", systemImage: "arrow.down.circle")
+                        Label(.storageAutoDownload, systemImage: "arrow.down.circle")
                     }
                     NavigationLink {
                         TelegramAutoSaveSettingsView(service: service)
                     } label: {
-                        Label("Auto-Save Media", systemImage: "square.and.arrow.down")
+                        Label(.storageAutoSave, systemImage: "square.and.arrow.down")
                     }
                 #else
                     Button {
                         presentedDataSetting = .automaticMediaDownload
                     } label: {
-                        Label("Automatic Media Download", systemImage: "arrow.down.circle")
+                        Label(.storageAutoDownload, systemImage: "arrow.down.circle")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
                     Button {
                         presentedDataSetting = .autoSaveMedia
                     } label: {
-                        Label("Auto-Save Media", systemImage: "square.and.arrow.down")
+                        Label(.storageAutoSave, systemImage: "square.and.arrow.down")
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -181,63 +181,57 @@ struct TelegramStorageSettingsView: View {
             }
 
             Section {
-                Picker("Use Less Data for Calls", selection: $callDataSaving) {
+                Picker(String(localized: .storageLessDataForCalls), selection: $callDataSaving) {
                     ForEach(TelegramCallDataSaving.allCases) { option in
                         Text(option.title).tag(option)
                     }
                 }
             } footer: {
-                Text(
-                    "Using less data may improve your experience on bad networks, but will slightly decrease audio quality.",
-                )
+                Text(.storageLessDataForCallsFooter)
             }
 
-            Section("Keep Media") {
-                Picker("Keep Media", selection: $keepMediaDays) {
+            Section(.storageKeepMedia) {
+                Picker(String(localized: .storageKeepMedia), selection: $keepMediaDays) {
                     ForEach(TelegramKeepMediaPolicy.allCases) { policy in
                         Text(policy.title).tag(policy.rawValue)
                     }
                 }
 
-                Text(
-                    "Media that you haven't accessed during this period will be removed from the TDLib cache. Files saved in Downloads or with Save As aren't affected.",
-                )
+                Text(.storageKeepMediaFooter)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             }
 
             if canIgnoreSensitiveContentRestrictions {
                 Section {
-                    Toggle("Sensitive Content", isOn: sensitiveContentBinding)
+                    Toggle(.storageSensitiveContent, isOn: sensitiveContentBinding)
                         .disabled(isSavingSensitiveContent)
                 } footer: {
-                    Text("Show media that's flagged as sensitive without a spoiler overlay.")
+                    Text(.storageSensitiveContentFooter)
                 }
             }
 
             #if os(iOS)
                 Section {
-                    Toggle("Pause Music While Recording", isOn: $pauseMusicWhileRecording)
-                    Toggle("Raise to Listen", isOn: $raiseToListen)
+                    Toggle(.storagePauseMusicWhileRecording, isOn: $pauseMusicWhileRecording)
+                    Toggle(.storageRaiseToListen, isOn: $raiseToListen)
                 } footer: {
-                    Text(
-                        "Pause Music While Recording stops other audio from playing while you record a video message. Raise to Listen switches a playing voice message to the earpiece when you hold the phone to your ear.",
-                    )
+                    Text(.storageRecordingFooter)
                 }
             #endif
 
-            Section("Connection Type") {
+            Section(.storageConnectionType) {
                 #if os(iOS)
                     NavigationLink {
                         TelegramProxySettingsView(service: service)
                     } label: {
-                        LabeledContent("Proxy", value: proxyStatusStore.shortcutStatus?.value ?? "None")
+                        LabeledContent(String(localized: .storageProxy), value: proxyStatusStore.shortcutStatus?.value ?? String(localized: .storageProxyNone))
                     }
                 #else
                     Button {
                         presentedDataSetting = .proxy
                     } label: {
-                        LabeledContent("Proxy", value: proxyStatusStore.shortcutStatus?.value ?? "None")
+                        LabeledContent(String(localized: .storageProxy), value: proxyStatusStore.shortcutStatus?.value ?? String(localized: .storageProxyNone))
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
@@ -250,7 +244,7 @@ struct TelegramStorageSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Data and Storage")
+        .navigationTitle(Text(.storageTitle))
         .task {
             // None of these depend on one another - run them concurrently so the storage
             // calculation (the only one with a dedicated loading state below) starts immediately
@@ -266,16 +260,16 @@ struct TelegramStorageSettingsView: View {
             guard let policy = TelegramKeepMediaPolicy(rawValue: newValue) else { return }
             Task { await apply(policy) }
         }
-        .alert("Clear Cache?", isPresented: $confirmsCacheClear) {
-            Button("Clear Cache", role: .destructive) {
+        .alert(Text(.storageClearCacheConfirmTitle), isPresented: $confirmsCacheClear) {
+            Button(.storageClearCache, role: .destructive) {
                 Task { await clearCache() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Cached media will be removed. Files saved in Downloads or with Save As will remain available.")
+            Text(.storageClearCacheMessage)
         }
-        .alert("Storage operation failed", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.storageOperationFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
@@ -285,7 +279,7 @@ struct TelegramStorageSettingsView: View {
                 dataSettingDestination(item)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Done") { presentedDataSetting = nil }
+                            Button(.commonDone) { presentedDataSetting = nil }
                         }
                     }
             }
@@ -343,7 +337,7 @@ struct TelegramStorageSettingsView: View {
     @State private var ignoresSensitiveContentRestrictions = false
     @State private var isSavingSensitiveContent = false
     @State private var isWorking = false
-    @State private var workingLabel = "Working…"
+    @State private var workingLabel = String(localized: .storageWorking)
     #if os(macOS)
     @State private var presentedDataSetting: DataSetting?
     #endif
@@ -432,7 +426,7 @@ struct TelegramStorageSettingsView: View {
 
     @MainActor private func clearCache() async {
         isWorking = true
-        workingLabel = "Clearing cache…"
+        workingLabel = String(localized: .storageClearingCache)
         defer { isWorking = false }
         do {
             _ = try await service.optimizeStorage(

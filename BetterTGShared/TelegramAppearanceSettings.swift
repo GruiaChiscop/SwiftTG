@@ -17,9 +17,9 @@ enum TelegramColorSchemeOption: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: String(localized: .appearanceSchemeSystem)
+        case .light: String(localized: .appearanceSchemeLight)
+        case .dark: String(localized: .appearanceSchemeDark)
         }
     }
 
@@ -55,13 +55,13 @@ enum TelegramAccentColor: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .blue: "Blue"
-        case .red: "Red"
-        case .orange: "Orange"
-        case .violet: "Violet"
-        case .green: "Green"
-        case .cyan: "Cyan"
-        case .pink: "Pink"
+        case .blue: String(localized: .appearanceAccentBlue)
+        case .red: String(localized: .appearanceAccentRed)
+        case .orange: String(localized: .appearanceAccentOrange)
+        case .violet: String(localized: .appearanceAccentViolet)
+        case .green: String(localized: .appearanceAccentGreen)
+        case .cyan: String(localized: .appearanceAccentCyan)
+        case .pink: String(localized: .appearanceAccentPink)
         }
     }
 
@@ -99,11 +99,11 @@ enum TelegramMessageTextSize: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .small: "Small"
-        case .medium: "Medium"
-        case .large: "Large"
-        case .extraLarge: "Extra Large"
-        case .huge: "Huge"
+        case .small: String(localized: .appearanceTextSmall)
+        case .medium: String(localized: .appearanceTextMedium)
+        case .large: String(localized: .appearanceTextLarge)
+        case .extraLarge: String(localized: .appearanceTextExtraLarge)
+        case .huge: String(localized: .appearanceTextHuge)
         }
     }
 
@@ -136,8 +136,8 @@ enum TelegramBubbleCornerStyle: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .rounded: "Rounded"
-        case .minimal: "Minimal"
+        case .rounded: String(localized: .appearanceBubbleRounded)
+        case .minimal: String(localized: .appearanceBubbleMinimal)
         }
     }
 
@@ -177,13 +177,13 @@ enum TelegramChatWallpaper: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .default: "Default"
-        case .midnightBlue: "Midnight Blue"
-        case .charcoal: "Charcoal"
-        case .forest: "Forest"
-        case .sunset: "Sunset"
-        case .ocean: "Ocean"
-        case .dusk: "Dusk"
+        case .default: String(localized: .appearanceWallpaperDefault)
+        case .midnightBlue: String(localized: .appearanceWallpaperMidnightBlue)
+        case .charcoal: String(localized: .appearanceWallpaperCharcoal)
+        case .forest: String(localized: .appearanceWallpaperForest)
+        case .sunset: String(localized: .appearanceWallpaperSunset)
+        case .ocean: String(localized: .appearanceWallpaperOcean)
+        case .dusk: String(localized: .appearanceWallpaperDusk)
         }
     }
 
@@ -324,8 +324,8 @@ struct TelegramAppearanceSettingsView: View {
 
     var body: some View {
         Form {
-            Section("Colour Scheme") {
-                Picker("Colour Scheme", selection: $colorSchemeRawValue) {
+            Section(.appearanceColourScheme) {
+                Picker(String(localized: .appearanceColourScheme), selection: $colorSchemeRawValue) {
                     ForEach(TelegramColorSchemeOption.allCases) { option in
                         Text(option.title).tag(option.rawValue)
                     }
@@ -334,7 +334,7 @@ struct TelegramAppearanceSettingsView: View {
                 .labelsHidden()
             }
 
-            Section("Accent Colour") {
+            Section(.appearanceAccentColour) {
                 ForEach(TelegramAccentColor.allCases) { option in
                     Button {
                         accentColorRawValue = option.rawValue
@@ -359,8 +359,8 @@ struct TelegramAppearanceSettingsView: View {
                 }
             }
 
-            Section("Text Size") {
-                Picker("Text Size", selection: $textSizeRawValue) {
+            Section(.appearanceTextSize) {
+                Picker(String(localized: .appearanceTextSize), selection: $textSizeRawValue) {
                     ForEach(TelegramMessageTextSize.allCases) { option in
                         Text(option.title).tag(option.rawValue)
                     }
@@ -368,8 +368,8 @@ struct TelegramAppearanceSettingsView: View {
                 .labelsHidden()
             }
 
-            Section("Bubble Corners") {
-                Picker("Bubble Corners", selection: $bubbleCornerStyleRawValue) {
+            Section(.appearanceBubbleCorners) {
+                Picker(String(localized: .appearanceBubbleCorners), selection: $bubbleCornerStyleRawValue) {
                     ForEach(TelegramBubbleCornerStyle.allCases) { option in
                         Text(option.title).tag(option.rawValue)
                     }
@@ -378,7 +378,7 @@ struct TelegramAppearanceSettingsView: View {
                 .labelsHidden()
             }
 
-            Section("Chat Background") {
+            Section(.appearanceChatBackground) {
                 ForEach(TelegramChatWallpaper.allCases) { option in
                     Button {
                         wallpaperRawValue = option.rawValue
@@ -403,7 +403,7 @@ struct TelegramAppearanceSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Appearance")
+        .navigationTitle(Text(.appearanceTitle))
     }
 
     // MARK: Private

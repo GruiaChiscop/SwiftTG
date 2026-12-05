@@ -127,7 +127,7 @@ struct ChatView: View {
                 }
                 .overlay {
                     if chatVM.customChat.lastMessage == nil {
-                        Text("No messages")
+                        Text(.chatNoMessages)
                             .frame(maxHeight: .infinity)
                             .background(.black)
                     }
@@ -154,7 +154,7 @@ struct ChatView: View {
                 } else if chatVM.customChat.canJoin {
                     joinChatButton
                 } else if chatVM.customChat.kind == .channel {
-                    Text("Only channel administrators can post.")
+                    Text(.chatChannelAdminsOnly)
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -198,24 +198,24 @@ struct ChatView: View {
                         Button(action: dismiss.callAsFunction) {
                             Label(backButtonTitleOverride, systemImage: "chevron.backward")
                         }
-                        .accessibilityLabel("Back to \(backButtonTitleOverride)")
+                        .accessibilityLabel(Text(.chatBackTo(backButtonTitleOverride)))
                     }
                 }
                 ToolbarItem(placement: .principal) { principal }
                 if callPeer != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("Audio Call", systemImage: "phone", action: startAudioCall)
-                            Button("Video Call", systemImage: "video", action: startVideoCall)
+                            Button(.chatAudioCall, systemImage: "phone", action: startAudioCall)
+                            Button(.chatVideoCall, systemImage: "video", action: startVideoCall)
                         } label: {
-                            Label("Call", systemImage: "phone")
+                            Label(.chatCall, systemImage: "phone")
                         }
                     }
                 }
             }
         }
         .alert(
-            "Can't Open Destination",
+            Text(.chatCantOpenDestination),
             isPresented: Binding(
                 get: { chatVM.navigationError != nil },
                 set: {
@@ -225,9 +225,9 @@ struct ChatView: View {
                 },
             ),
         ) {
-            Button("OK") { chatVM.navigationError = nil }
+            Button(.commonOK) { chatVM.navigationError = nil }
         } message: {
-            Text(chatVM.navigationError ?? "The destination is unavailable.")
+            Text(chatVM.navigationError ?? String(localized: .chatDestinationUnavailable))
         }
         .onChange(of: chatVM.messageActionError) { _, message in
             guard let message else { return }
@@ -235,24 +235,24 @@ struct ChatView: View {
         }
         .alert(item: $presentedActionError) { error in
             Alert(
-                title: Text("Action Failed"),
+                title: Text(.chatActionFailed),
                 message: Text(error.message),
-                dismissButton: .default(Text("OK")) {
+                dismissButton: .default(Text(.commonOK)) {
                     chatVM.messageActionError = nil
                 },
             )
         }
-        .alert("Camera Access Required", isPresented: $showsCameraPermissionAlert) {
-            Button("Open Settings", action: openSettings)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.callCameraRequiredTitle), isPresented: $showsCameraPermissionAlert) {
+            Button(.commonOpenSettings, action: openSettings)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Allow camera access in Settings to start video calls.")
+            Text(.callCameraRequiredMessage)
         }
-        .alert("Microphone Access Required", isPresented: $showsMicrophonePermissionAlert) {
-            Button("Open Settings", action: openSettings)
-            Button("Cancel", role: .cancel) {}
+        .alert(Text(.callMicrophoneRequiredTitle), isPresented: $showsMicrophonePermissionAlert) {
+            Button(.commonOpenSettings, action: openSettings)
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("Allow microphone access in Settings to make calls.")
+            Text(.callMicrophoneRequiredMessage)
         }
         .navigationDestination(isPresented: $showsChatInfo) {
             ChatInfoView()
@@ -302,7 +302,7 @@ struct ChatView: View {
                 if chatVM.isJoiningChat {
                     ProgressView()
                 } else {
-                    Text(chatVM.customChat.kind == .channel ? "Join Channel" : "Join Group")
+                    Text(chatVM.customChat.kind == .channel ? .chatJoinChannel : .chatJoinGroup)
                         .font(.body.weight(.semibold))
                 }
                 Spacer()
@@ -372,7 +372,7 @@ struct ChatView: View {
                 .accessibilityHidden(true)
 
             TextField(
-                "Search messages",
+                String(localized: .chatSearchMessages),
                 text: Binding(
                     get: { chatVM.conversationSearchQuery },
                     set: { chatVM.conversationSearchQuery = $0 },
@@ -383,7 +383,7 @@ struct ChatView: View {
             .focused($conversationSearchFocused)
             .submitLabel(.search)
 
-            Button("Cancel", role: .cancel) {
+            Button(.commonCancel, role: .cancel) {
                 chatVM.endConversationSearch()
             }
         }
@@ -403,17 +403,17 @@ struct ChatView: View {
             Text(chatVM.conversationSearchStatus)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-                .accessibilityLabel("Search results, \(chatVM.conversationSearchStatus)")
+                .accessibilityLabel(Text(.chatSearchResults(chatVM.conversationSearchStatus)))
 
             Spacer()
 
-            Button("Older result", systemImage: "chevron.up") {
+            Button(.chatSearchOlderResult, systemImage: "chevron.up") {
                 chatVM.selectOlderConversationSearchResult()
             }
             .labelStyle(.iconOnly)
             .disabled(!chatVM.canSelectOlderConversationSearchResult || chatVM.isSearchingConversation)
 
-            Button("Newer result", systemImage: "chevron.down") {
+            Button(.chatSearchNewerResult, systemImage: "chevron.down") {
                 chatVM.selectNewerConversationSearchResult()
             }
             .labelStyle(.iconOnly)
@@ -446,8 +446,7 @@ struct ChatView: View {
                     .combined(with: .opacity),
                 )
                 .font(.caption)
-                // `telegramUserPresenceDescription` emits "Online" (capitalised).
-                .foregroundStyle(!chatVM.actionStatus.isEmpty || chatVM.onlineStatus == "Online" ? .blue : .gray)
+                .foregroundStyle(!chatVM.actionStatus.isEmpty || chatVM.isPeerOnline ? .blue : .gray)
             }
             .frame(minWidth: Utils.screen.bounds.width * 0.5)
             .padding(.horizontal, 12)
@@ -507,7 +506,7 @@ struct ChatView: View {
             )
             if !joined {
                 presentedActionError = PresentedChatActionError(
-                    message: "This voice chat couldn't be opened.",
+                    message: String(localized: .chatVoiceChatOpenFailed),
                 )
             }
         }

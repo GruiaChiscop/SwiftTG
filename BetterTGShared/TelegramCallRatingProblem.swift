@@ -31,23 +31,23 @@ enum TelegramCallRatingProblem: String, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .distortedSpeech:
-            "Speech was distorted"
+            String(localized: .callRatingDistortedSpeech)
         case .distortedVideo:
-            "Video was distorted"
+            String(localized: .callRatingDistortedVideo)
         case .dropped:
-            "Call ended unexpectedly"
+            String(localized: .callRatingDropped)
         case .echo:
-            "I heard my own voice"
+            String(localized: .callRatingEcho)
         case .interruptions:
-            "The other side kept disappearing"
+            String(localized: .callRatingInterruptions)
         case .noise:
-            "I heard background noise"
+            String(localized: .callRatingNoise)
         case .pixelatedVideo:
-            "Pixelated video"
+            String(localized: .callRatingPixelatedVideo)
         case .silentLocal:
-            "I couldn't hear the other side"
+            String(localized: .callRatingSilentLocal)
         case .silentRemote:
-            "The other side couldn't hear me"
+            String(localized: .callRatingSilentRemote)
         }
     }
 

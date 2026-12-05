@@ -53,7 +53,42 @@ enum TelegramChatFolderIconOption: String, CaseIterable, Identifiable {
     /// verbatim) except where that name is American-spelled and the app's UI otherwise uses
     /// British spelling.
     var accessibilityName: String {
-        self == .favorite ? "Favourite" : rawValue
+        String(localized: accessibilityNameResource)
+    }
+
+    var accessibilityNameResource: LocalizedStringResource {
+        switch self {
+        case .all: .folderIconAll
+        case .unread: .folderIconUnread
+        case .unmuted: .folderIconUnmuted
+        case .bots: .folderIconBots
+        case .channels: .folderIconChannels
+        case .groups: .folderIconGroups
+        case .privateChats: .folderIconPrivate
+        case .custom: .folderIconCustom
+        case .setup: .folderIconSetup
+        case .cat: .folderIconCat
+        case .crown: .folderIconCrown
+        case .favorite: .folderIconFavourite
+        case .flower: .folderIconFlower
+        case .game: .folderIconGame
+        case .home: .folderIconHome
+        case .love: .folderIconLove
+        case .mask: .folderIconMask
+        case .party: .folderIconParty
+        case .sport: .folderIconSport
+        case .study: .folderIconStudy
+        case .trade: .folderIconTrade
+        case .travel: .folderIconTravel
+        case .work: .folderIconWork
+        case .airplane: .folderIconAirplane
+        case .book: .folderIconBook
+        case .light: .folderIconLight
+        case .like: .folderIconLike
+        case .money: .folderIconMoney
+        case .note: .folderIconNote
+        case .palette: .folderIconPalette
+        }
     }
 
     var symbolName: String {
@@ -119,7 +154,7 @@ struct TelegramChatFoldersView: View {
                     }
                     .onMove(perform: moveFolders)
                 } footer: {
-                    Text("Folders appear as tabs above your chat list. Drag to reorder.")
+                    Text(.foldersFooter)
                 }
             }
 
@@ -128,13 +163,13 @@ struct TelegramChatFoldersView: View {
                     NavigationLink {
                         TelegramChatFolderEditView(service: service, existingId: nil) {}
                     } label: {
-                        Label("Create New Folder", systemImage: "plus")
+                        Label(.foldersCreateNew, systemImage: "plus")
                     }
                 #else
                     Button {
                         editingFolderId = .new
                     } label: {
-                        Label("Create New Folder", systemImage: "plus")
+                        Label(.foldersCreateNew, systemImage: "plus")
                     }
                     .buttonStyle(.plain)
                 #endif
@@ -146,11 +181,11 @@ struct TelegramChatFoldersView: View {
                         recommendedFolderRow(recommended)
                     }
                 } header: {
-                    Text("Recommended Folders")
+                    Text(.foldersRecommended)
                 }
             }
         }
-        .navigationTitle("Chat Folders")
+        .navigationTitle(Text(.foldersTitle))
         #if os(iOS)
             .toolbar {
                 if !folders.isEmpty {
@@ -177,8 +212,8 @@ struct TelegramChatFoldersView: View {
             .frame(minWidth: 420, minHeight: 480)
         }
         #endif
-        .alert("Chat Folders operation failed", isPresented: errorIsPresented) {
-                Button("OK") {}
+        .alert(Text(.foldersErrorTitle), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -251,7 +286,7 @@ struct TelegramChatFoldersView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button("Add") {
+            Button(.foldersAdd) {
                 Task { await addRecommended(recommended) }
             }
             .buttonStyle(.borderless)
@@ -309,11 +344,11 @@ struct TelegramChatFolderEditView: View {
 
     var body: some View {
         Form {
-            Section("Name") {
-                TextField("Folder Name", text: $name)
+            Section(.folderEditName) {
+                TextField(String(localized: .folderEditNamePlaceholder), text: $name)
             }
 
-            Section("Icon") {
+            Section(.folderEditIcon) {
                 LazyVGrid(columns: iconGridColumns, spacing: 12) {
                     ForEach(TelegramChatFolderIconOption.allCases) { option in
                         Button {
@@ -334,65 +369,65 @@ struct TelegramChatFolderEditView: View {
             }
 
             Section {
-                Toggle("Contacts", isOn: $includeContacts)
-                Toggle("Other Private Chats", isOn: $includeNonContacts)
-                Toggle("Groups", isOn: $includeGroups)
-                Toggle("Channels", isOn: $includeChannels)
-                Toggle("Bots", isOn: $includeBots)
+                Toggle(.folderEditContacts, isOn: $includeContacts)
+                Toggle(.folderEditOtherPrivateChats, isOn: $includeNonContacts)
+                Toggle(.folderEditGroups, isOn: $includeGroups)
+                Toggle(.folderEditChannels, isOn: $includeChannels)
+                Toggle(.folderEditBots, isOn: $includeBots)
             } header: {
-                Text("Include Chat Types")
+                Text(.folderEditIncludeChatTypes)
             }
 
             chatListSection(
-                title: "Included Chats",
+                title: .folderEditIncludedChats,
                 chatIds: $includedChatIds,
                 pickerTarget: .included,
             )
 
             Section {
-                Toggle("Exclude Muted Chats", isOn: $excludeMuted)
-                Toggle("Exclude Read Chats", isOn: $excludeRead)
-                Toggle("Exclude Archived Chats", isOn: $excludeArchived)
+                Toggle(.folderEditExcludeMuted, isOn: $excludeMuted)
+                Toggle(.folderEditExcludeRead, isOn: $excludeRead)
+                Toggle(.folderEditExcludeArchived, isOn: $excludeArchived)
             } header: {
-                Text("Exclude")
+                Text(.folderEditExclude)
             }
 
             chatListSection(
-                title: "Excluded Chats",
+                title: .folderEditExcludedChats,
                 chatIds: $excludedChatIds,
                 pickerTarget: .excluded,
             )
 
             chatListSection(
-                title: "Pinned in Folder",
+                title: .folderEditPinnedChats,
                 chatIds: $pinnedChatIds,
                 pickerTarget: .pinned,
             )
 
             if existingId != nil {
                 Section {
-                    Button("Delete Folder", role: .destructive) {
+                    Button(.folderEditDeleteFolder, role: .destructive) {
                         Task { await beginDelete() }
                     }
                     .disabled(isPreparingDelete)
                 }
             }
         }
-        .navigationTitle(existingId == nil ? "New Folder" : "Edit Folder")
+        .navigationTitle(Text(existingId == nil ? .folderEditNewTitle : .folderEditEditTitle))
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
         #endif
             .toolbar {
                 #if os(macOS)
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(.commonCancel) { dismiss() }
                 }
                 #endif
                 ToolbarItem(placement: .confirmationAction) {
                     if isSaving {
                         ProgressView()
                     } else {
-                        Button("Save") {
+                        Button(.folderEditSave) {
                             Task { await save() }
                         }
                         .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -413,33 +448,32 @@ struct TelegramChatFolderEditView: View {
                 }
             }
             .alert(
-                "Delete this folder?",
+                Text(.folderEditDeleteConfirmTitle),
                 isPresented: $confirmsDelete,
                 presenting: existingId,
             ) { folderId in
                 if chatsToLeaveCandidates.isEmpty {
-                    Button("Delete", role: .destructive) {
+                    Button(.folderEditDelete, role: .destructive) {
                         Task { await delete(folderId, leaveChatIds: []) }
                     }
                 } else {
-                    Button("Delete and Leave Chats", role: .destructive) {
+                    Button(.folderEditDeleteAndLeave, role: .destructive) {
                         Task { await delete(folderId, leaveChatIds: chatsToLeaveCandidates) }
                     }
-                    Button("Delete Folder Only", role: .destructive) {
+                    Button(.folderEditDeleteFolderOnly, role: .destructive) {
                         Task { await delete(folderId, leaveChatIds: []) }
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(.commonCancel, role: .cancel) {}
             } message: { _ in
                 Text(
                     chatsToLeaveCandidates.isEmpty
-                        ? "Chats inside the folder aren't affected - only the folder itself is removed."
-                        : "\(chatsToLeaveCandidates.count) chat(s) in this folder aren't in any other folder. "
-                            + "You can leave them too, or keep them and only remove the folder.",
+                        ? .folderEditDeleteMessage
+                        : .folderEditDeleteLeaveMessage(chatsToLeaveCandidates.count),
                 )
             }
-            .alert("Chat Folders operation failed", isPresented: errorIsPresented) {
-                Button("OK") {}
+            .alert(Text(.foldersErrorTitle), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -456,11 +490,11 @@ struct TelegramChatFolderEditView: View {
 
         var id: Self { self }
 
-        var title: String {
+        var title: LocalizedStringResource {
             switch self {
-            case .included: "Included Chats"
-            case .excluded: "Excluded Chats"
-            case .pinned: "Pinned in Folder"
+            case .included: .folderEditIncludedChats
+            case .excluded: .folderEditExcludedChats
+            case .pinned: .folderEditPinnedChats
             }
         }
     }
@@ -527,7 +561,7 @@ struct TelegramChatFolderEditView: View {
         )
     }
 
-    private func chatListSection(title: String, chatIds: Binding<[Int64]>, pickerTarget target: ChatListTarget)
+    private func chatListSection(title: LocalizedStringResource, chatIds: Binding<[Int64]>, pickerTarget target: ChatListTarget)
         -> some View
     {
         Section {
@@ -541,7 +575,7 @@ struct TelegramChatFolderEditView: View {
             Button {
                 pickerTarget = target
             } label: {
-                Label("Add Chats…", systemImage: "plus")
+                Label(.folderEditAddChats, systemImage: "plus")
             }
         } header: {
             Text(title)
@@ -673,7 +707,7 @@ struct TelegramChatFolderChatPickerView: View {
                         toggle(chat.id)
                     } label: {
                         HStack {
-                            Text(chat.title.isEmpty ? "Untitled Chat" : chat.title)
+                            Text(chat.title.isEmpty ? String(localized: .folderPickerUntitledChat) : chat.title)
                                 .foregroundStyle(.primary)
                             Spacer()
                             if selectedChatIds.contains(chat.id) {
@@ -694,11 +728,11 @@ struct TelegramChatFolderChatPickerView: View {
                     ProgressView()
                 }
             }
-            .navigationTitle("Choose Chats")
+            .navigationTitle(Text(.folderPickerTitle))
             #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
             #endif
-                .searchable(text: $query, prompt: "Search chats")
+                .searchable(text: $query, prompt: Text(.folderPickerSearchPrompt))
                 .task {
                     guard !hasLoaded else { return }
                     hasLoaded = true
@@ -709,10 +743,10 @@ struct TelegramChatFolderChatPickerView: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Cancel") { dismiss() }
+                        Button(.commonCancel) { dismiss() }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") {
+                        Button(.commonDone) {
                             onDone(selectedChatIds)
                             dismiss()
                         }

@@ -93,7 +93,7 @@ private struct ChatViewAlbumRootView: View {
 
     private var toolbar: some View {
         HStack {
-            Button("Close", systemImage: "xmark.circle.fill") {
+            Button(.albumViewerClose, systemImage: "xmark.circle.fill") {
                 dismiss()
             }
             .labelStyle(.iconOnly)
@@ -110,7 +110,7 @@ private struct ChatViewAlbumRootView: View {
                 Spacer()
             }
 
-            Button("Share", systemImage: "square.and.arrow.up.circle.fill") {
+            Button(.albumViewerShare, systemImage: "square.and.arrow.up.circle.fill") {
                 if let shareURL {
                     showShareSheet([shareURL])
                 }
@@ -205,7 +205,7 @@ private struct ChatVideoPage: View {
             )
             .onAppear { onLoad(file.id, file.local.path) }
         } placeholder: {
-            ProgressView("Downloading video…")
+            ProgressView(.albumViewerDownloadingVideo)
                 .accessibilityAddTraits(.updatesFrequently)
         }
     }
@@ -231,7 +231,7 @@ private struct ChatVideoPlayer: View {
 
     var body: some View {
         VideoPlayer(player: player)
-            .accessibilityLabel("Video, duration \(telegramClockDuration(duration))")
+            .accessibilityLabel(Text(.contentVideoWithDuration(telegramClockDuration(duration))))
             .task(id: isSelected) {
                 if isSelected {
                     if !prepared, startTimestamp > 0 {
@@ -261,7 +261,7 @@ private struct ChatAnimationPage: View {
         AsyncTdFile(id: animation.animation.id) { file in
             ChatAnimationPlayer(fileURL: URL(filePath: file.local.path))
         } placeholder: {
-            ProgressView("Downloading GIF…")
+            ProgressView(.albumViewerDownloadingGif)
                 .accessibilityAddTraits(.updatesFrequently)
         }
     }
@@ -287,7 +287,7 @@ private struct ChatAnimationPlayer: View {
 
     var body: some View {
         VideoPlayer(player: player)
-            .accessibilityLabel("GIF")
+            .accessibilityLabel(Text(.contentTypeGif))
             .onAppear { player.play() }
             .onDisappear { player.pause() }
     }

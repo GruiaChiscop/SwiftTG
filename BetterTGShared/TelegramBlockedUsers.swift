@@ -26,13 +26,13 @@ struct BlockedUsersView: View {
     var body: some View {
         Group {
             if isLoading, rows.isEmpty {
-                ProgressView("Loading…")
+                ProgressView(.blockedUsersLoading)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if rows.isEmpty {
                 ContentUnavailableView(
-                    "No Blocked Users",
+                    String(localized: .blockedUsersEmpty),
                     systemImage: "hand.raised.slash",
-                    description: Text("People and channels you block will appear here."),
+                    description: Text(.blockedUsersEmptyMessage),
                 )
             } else {
                 List(rows) { row in
@@ -51,7 +51,7 @@ struct BlockedUsersView: View {
 
                         Spacer()
 
-                        Button("Unblock") {
+                        Button(.blockedUsersUnblock) {
                             Task { await unblock(row) }
                         }
                         .disabled(isUnblocking.contains(row.id))
@@ -59,14 +59,14 @@ struct BlockedUsersView: View {
                 }
             }
         }
-        .navigationTitle("Blocked Users")
+        .navigationTitle(Text(.blockedUsersTitle))
         .task {
             guard !hasLoaded else { return }
             hasLoaded = true
             await loadBlockedSenders()
         }
-        .alert("Couldn't Load Blocked Users", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.blockedUsersLoadFailed), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }

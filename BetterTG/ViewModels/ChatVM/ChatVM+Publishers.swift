@@ -164,7 +164,7 @@ extension ChatVM {
                 reconcileMessages(with: snapshot)
                 return
             }
-            messageActionError = "Message couldn't be sent: \(telegramErrorDescription(value.error))"
+            messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(value.error)))
             loadedMessageIds.insert(value.message.id)
             renderedMessages.removeValue(forKey: value.oldMessageId)
             renderStore.invalidate(messageId: value.message.id, version: snapshot.version)
@@ -429,20 +429,21 @@ extension ChatVM {
     @MainActor private func updateChatAction(_ update: UpdateChatAction) {
         let status =
             switch update.action {
-            case .chatActionTyping: "typing..."
-            case .chatActionRecordingVideo: "recording video..."
-            case .chatActionUploadingVideo: "uploading video..."
-            case .chatActionRecordingVoiceNote: "recording voice note..."
-            case .chatActionUploadingVoiceNote: "uploading voice note..."
-            case .chatActionUploadingPhoto: "uploading photo..."
-            case .chatActionUploadingDocument: "uploading voice document..."
-            case .chatActionChoosingSticker: "choosing sticker..."
-            case .chatActionChoosingLocation: "choosing location..."
-            case .chatActionChoosingContact: "choosing contact..."
-            case .chatActionStartPlayingGame: "playing game..."
-            case .chatActionRecordingVideoNote: "recording video note..."
-            case .chatActionUploadingVideoNote: "uploading video note..."
-            case .chatActionWatchingAnimations(let watching): "watching animations...\(watching.emoji)"
+            case .chatActionTyping: String(localized: .chatActionTyping)
+            case .chatActionRecordingVideo: String(localized: .chatActionRecordingVideo)
+            case .chatActionUploadingVideo: String(localized: .chatActionUploadingVideo)
+            case .chatActionRecordingVoiceNote: String(localized: .chatActionRecordingVoiceNote)
+            case .chatActionUploadingVoiceNote: String(localized: .chatActionUploadingVoiceNote)
+            case .chatActionUploadingPhoto: String(localized: .chatActionUploadingPhoto)
+            case .chatActionUploadingDocument: String(localized: .chatActionUploadingDocument)
+            case .chatActionChoosingSticker: String(localized: .chatActionChoosingSticker)
+            case .chatActionChoosingLocation: String(localized: .chatActionChoosingLocation)
+            case .chatActionChoosingContact: String(localized: .chatActionChoosingContact)
+            case .chatActionStartPlayingGame: String(localized: .chatActionPlayingGame)
+            case .chatActionRecordingVideoNote: String(localized: .chatActionRecordingVideoNote)
+            case .chatActionUploadingVideoNote: String(localized: .chatActionUploadingVideoNote)
+            case .chatActionWatchingAnimations(let watching):
+                String(localized: .chatActionWatchingAnimations(watching.emoji))
             case .chatActionCancel: ""
             }
         withAnimation { actionStatus = status }

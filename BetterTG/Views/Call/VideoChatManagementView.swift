@@ -32,56 +32,56 @@ struct VideoChatManagementView: View {
 
     var body: some View {
         Form {
-            Section("Title") {
-                TextField("Voice Chat", text: $title)
-                Button("Save Title") { Task { await saveTitle() } }
+            Section(.videoChatManageTitleSection) {
+                TextField(String(localized: .videoChatManageVoiceChat), text: $title)
+                Button(.videoChatManageSaveTitle) { Task { await saveTitle() } }
                     .disabled(title == call.title || isWorking)
             }
 
             if call.canToggleMuteNewParticipants || call.canToggleAreMessagesAllowed {
-                Section("Permissions") {
+                Section(.videoChatManagePermissions) {
                     if call.canToggleMuteNewParticipants {
-                        Toggle("Only Admins Can Unmute New Participants", isOn: muteNewParticipantsBinding)
+                        Toggle(.videoChatManageMuteNew, isOn: muteNewParticipantsBinding)
                             .disabled(isWorking)
                     }
                     if call.canToggleAreMessagesAllowed {
-                        Toggle("Allow Messages", isOn: messagesAllowedBinding)
+                        Toggle(.videoChatManageAllowMessages, isOn: messagesAllowedBinding)
                             .disabled(isWorking)
                     }
                 }
             }
 
-            Section("Invite Links") {
+            Section(.videoChatManageInviteLinks) {
                 if let listenerLink {
                     ShareLink(item: listenerLink) {
-                        Label("Share Listener Link", systemImage: "ear")
+                        Label(.videoChatManageShareListenerLink, systemImage: "ear")
                     }
                 }
                 if let speakerLink {
                     ShareLink(item: speakerLink) {
-                        Label("Share Speaker Link", systemImage: "mic")
+                        Label(.videoChatManageShareSpeakerLink, systemImage: "mic")
                     }
                 }
-                Button("Refresh Invite Links", systemImage: "arrow.clockwise") {
+                Button(.videoChatManageRefreshLinks, systemImage: "arrow.clockwise") {
                     Task { await loadLinks() }
                 }
-                Button("Revoke Invite Links", systemImage: "link.badge.minus", role: .destructive) {
+                Button(.videoChatManageRevokeLinks, systemImage: "link.badge.minus", role: .destructive) {
                     Task { await revokeLinks() }
                 }
             }
 
-            Section("Recording") {
+            Section(.videoChatManageRecording) {
                 if isRecording {
-                    Label("Recording in progress", systemImage: "record.circle.fill")
+                    Label(.videoChatManageRecordingInProgress, systemImage: "record.circle.fill")
                         .foregroundStyle(.red)
-                    Button("Stop Recording", role: .destructive) {
+                    Button(.videoChatManageStopRecording, role: .destructive) {
                         Task { await stopRecording() }
                     }
                 } else {
-                    Button("Start Audio Recording", systemImage: "waveform") {
+                    Button(.videoChatManageStartAudioRecording, systemImage: "waveform") {
                         Task { await startRecording(video: false) }
                     }
-                    Button("Start Video Recording", systemImage: "video") {
+                    Button(.videoChatManageStartVideoRecording, systemImage: "video") {
                         Task { await startRecording(video: true) }
                     }
                 }
@@ -89,7 +89,7 @@ struct VideoChatManagementView: View {
 
             if call.isRtmpStream {
                 Section {
-                    NavigationLink("Stream Key and URL") {
+                    NavigationLink(String(localized: .videoChatStreamKeyAndURL)) {
                         VideoChatRtmpView(
                             chatId: chatId,
                             service: service,
@@ -101,28 +101,28 @@ struct VideoChatManagementView: View {
             }
 
             Section {
-                Button("End Voice Chat", role: .destructive) {
+                Button(.callEndVoiceChat, role: .destructive) {
                     showsEndConfirmation = true
                 }
             }
         }
-        .navigationTitle("Voice Chat")
+        .navigationTitle(Text(.videoChatManageVoiceChat))
         .navigationBarTitleDisplayMode(.inline)
         .task { await loadLinks() }
         .onReceive(service.updatePublisher) { update in
             guard case .updateGroupCall(let value) = update, value.groupCall.id == call.id else { return }
             apply(value.groupCall)
         }
-        .alert("End Voice Chat for Everyone?", isPresented: $showsEndConfirmation) {
-            Button("End for Everyone", role: .destructive) {
+        .alert(Text(.videoChatManageEndConfirm), isPresented: $showsEndConfirmation) {
+            Button(.videoChatManageEndForEveryone, role: .destructive) {
                 Task { await endCall() }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(.commonCancel, role: .cancel) {}
         } message: {
-            Text("The voice chat ends for every participant.")
+            Text(.videoChatManageEndMessage)
         }
-        .alert("Voice Chat Error", isPresented: errorIsPresented) {
-            Button("OK") {}
+        .alert(Text(.videoChatManageError), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
         }
