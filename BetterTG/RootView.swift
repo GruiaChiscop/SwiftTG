@@ -9,35 +9,35 @@ struct RootView: View {
     var body: some View {
         ZStack {
             if rootVM.loggedIn {
-                MainView()
-                    .safeAreaInset(edge: .top, spacing: 0) {
-                        TelegramCallBar()
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        TelegramLiveLocationBar()
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        TelegramAudioPlayerBar()
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
-                        TelegramVoiceNotePlayerBar()
-                    }
-                    .overlay(alignment: .top) {
-                        VStack(spacing: 8) {
-                            if let unconfirmedSession = rootVM.unconfirmedSession,
-                               RootVM.deviceSessionId(unconfirmedSession) != nil
-                            {
-                                TelegramUnconfirmedSessionBannerView(
-                                    session: unconfirmedSession,
-                                    isProcessing: rootVM.isProcessingUnconfirmedSession,
-                                    onConfirm: { rootVM.confirmUnconfirmedSession() },
-                                    onDeny: { rootVM.denyUnconfirmedSession() },
-                                )
-                            }
-                            TelegramInAppNotificationBannerView()
+                // The bars sit below `MainView` in a stack rather than as a `safeAreaInset`: the
+                // `TabView` ignored the inset and kept running under them, so pushed screens didn't
+                // make room (composer hidden under the player) and its UIKit views sat on top of
+                // the bars for VoiceOver touch exploration, which never landed on the player.
+                VStack(spacing: 0) {
+                    MainView()
+                    TelegramLiveLocationBar()
+                    TelegramAudioPlayerBar()
+                    TelegramVoiceNotePlayerBar()
+                }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    TelegramCallBar()
+                }
+                .overlay(alignment: .top) {
+                    VStack(spacing: 8) {
+                        if let unconfirmedSession = rootVM.unconfirmedSession,
+                           RootVM.deviceSessionId(unconfirmedSession) != nil
+                        {
+                            TelegramUnconfirmedSessionBannerView(
+                                session: unconfirmedSession,
+                                isProcessing: rootVM.isProcessingUnconfirmedSession,
+                                onConfirm: { rootVM.confirmUnconfirmedSession() },
+                                onDeny: { rootVM.denyUnconfirmedSession() },
+                            )
                         }
+                        TelegramInAppNotificationBannerView()
                     }
-                    .animation(.default, value: rootVM.inAppNotificationBanner)
+                }
+                .animation(.default, value: rootVM.inAppNotificationBanner)
                     .animation(.default, value: rootVM.unconfirmedSession)
             } else {
                 LoginView()

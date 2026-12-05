@@ -53,10 +53,8 @@ struct MessageAudioView: View {
         if isCurrent, let error = player.playbackError {
             return error
         }
-        if isBuffering {
-            let total = max(1, player.totalBytes)
-            let percent = Int(Double(player.downloadedBytes) / Double(total) * 100)
-            return "\(player.isDownloadingFile ? "Downloading" : "Buffering") \(min(100, max(0, percent)))%"
+        if isCurrent, let loadingStatus = player.loadingStatus {
+            return loadingStatus
         }
         if isCurrent {
             return "\(telegramClockDuration(elapsed)) / \(telegramClockDuration(audio.duration))"

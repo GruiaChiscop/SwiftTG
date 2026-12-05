@@ -1518,12 +1518,12 @@ struct MacMessageRow: View {
         let elapsed = audioPlayer.currentFileId == content.audio.audio.id
             ? audioPlayer.currentTime
             : 0
-        parts.append(telegramVoicePlaybackDescription(
-            duration: content.audio.duration,
-            elapsed: elapsed,
-        ))
+        // The duration is already in the content description ("duration 2:56").
+        parts.append("played \(telegramSpokenDuration(elapsed))")
         if audioPlayer.currentFileId == content.audio.audio.id {
-            if audioPlayer.isBuffering {
+            if audioPlayer.isDownloadingFile {
+                parts.append("Downloading")
+            } else if audioPlayer.isBuffering {
                 parts.append("Buffering")
             }
             if let playbackError = audioPlayer.playbackError {

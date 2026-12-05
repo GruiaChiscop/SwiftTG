@@ -87,7 +87,6 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
                 : dataRequest.requestedOffset,
         )
         let totalSize = fileSize
-        trace("loading request offset=\(startOffset) length=\(dataRequest.requestedLength) total=\(totalSize)")
         guard totalSize > 0, startOffset < totalSize else {
             loadingRequest.finishLoading(with: TDLibAudioStreamingError.invalidFileSize)
             return true
@@ -183,10 +182,6 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
             if file.local.isDownloadingActive, request.nextOffset < request.requestedThrough {
                 return
             }
-            trace(
-                "need more at \(request.nextOffset) active=\(file.local.isDownloadingActive) "
-                    + "fileOffset=\(file.local.downloadOffset) prefix=\(file.local.downloadedPrefixSize)",
-            )
             requestNextChunk(for: request)
         } catch {
             failActiveRequest(error)
@@ -221,7 +216,6 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
         let length = min(remaining, preferredBufferSize)
         request.requestedThrough = request.nextOffset + length
         let offset = request.nextOffset
-        trace("downloadFile offset=\(offset) limit=\(length)")
         downloadTask = Task { [weak self] in
             guard let self else { return }
             do {
@@ -234,11 +228,6 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
                 )
                 queue.async { [weak self] in
                     guard let self else { return }
-                    trace(
-                        "downloadFile returned active=\(updatedFile.local.isDownloadingActive) "
-                            + "offset=\(updatedFile.local.downloadOffset) prefix=\(updatedFile.local.downloadedPrefixSize) "
-                            + "completed=\(updatedFile.local.isDownloadingCompleted)",
-                    )
                     downloadTask = nil
                     file = updatedFile
                     onFileUpdate(updatedFile)
@@ -253,13 +242,8 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
         }
     }
 
-    private func trace(_ message: String) {
-        Task { @MainActor in audioTrace("loader " + message) }
-    }
-
     private func finishActiveRequest() {
         guard let request = activeRequest else { return }
-        trace("request finished through \(request.nextOffset)")
         request.loadingRequest.finishLoading()
         pendingRequests.removeAll { $0 === request }
         activeRequest = nil
@@ -269,7 +253,6 @@ final class TDLibAudioResourceLoader: NSObject, AVAssetResourceLoaderDelegate, @
 
     private func failActiveRequest(_ error: Swift.Error) {
         guard let request = activeRequest else { return }
-        trace("request failed: \(error)")
         request.loadingRequest.finishLoading(with: error)
         pendingRequests.removeAll { $0 === request }
         activeRequest = nil

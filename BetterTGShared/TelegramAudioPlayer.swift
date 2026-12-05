@@ -168,6 +168,13 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
         }
     }
 
+    /// "Downloading 40%" / "Buffering 40%" while the current track waits for data, else nil.
+    var loadingStatus: String? {
+        guard isBuffering else { return nil }
+        let percent = Int(Double(downloadedBytes) / Double(max(1, totalBytes)) * 100)
+        return "\(isDownloadingFile ? "Downloading" : "Buffering") \(min(100, max(0, percent)))%"
+    }
+
     func cyclePlaybackRate() {
         playbackRate = TelegramVoicePlaybackRateSettings.next(after: playbackRate)
         player?.defaultRate = playbackRate
@@ -331,7 +338,6 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
             return TelegramAudioPlaylistItem(chatId: message.chatId, messageId: message.id, audio: content.audio)
         }
         let added = found.filter { older ? $0.messageId < oldest.messageId : $0.messageId > newest.messageId }
-        audioTrace("loaded \(added.count) more audio messages (\(older ? "older" : "newer"))")
         guard !added.isEmpty else {
             if older { reachedOldest = true } else { reachedNewest = true }
             return
@@ -379,12 +385,6 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
     }
 
     private func prepare(audio: Audio, service: any TelegramService) {
-        audioTrace(
-            "prepare fileId=\(audio.audio.id) mime=\(audio.mimeType) duration=\(audio.duration) "
-                + "size=\(audio.audio.size) expected=\(audio.audio.expectedSize) "
-                + "downloaded=\(audio.audio.local.isDownloadingCompleted) "
-                + "active=\(audio.audio.local.isDownloadingActive) prefix=\(audio.audio.local.downloadedPrefixSize)",
-        )
         resetPlayback()
         currentFileId = audio.audio.id
         duration = audio.duration
@@ -435,7 +435,6 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
             guard item.status == .failed else { return }
             Task { @MainActor [weak self] in
                 guard let self, currentFileId == streamedAudio.audio.id else { return }
-                audioTrace("streamed item failed, downloading whole file")
                 // Always resume: the failed item also reports `.paused`, which already cleared
                 // `isPlaying` by now.
                 downloadAndPrepareFallback(audio: streamedAudio, service: service, autoplay: true)
@@ -450,15 +449,8 @@ enum TelegramAudioPlaybackOrder: String, CaseIterable {
             .initial,
             .new,
         ]) { [weak self] player, _ in
-            let status = player.timeControlStatus.rawValue
-            let reason = player.reasonForWaitingToPlay?.rawValue ?? "none"
-            let itemStatus = player.currentItem?.status.rawValue ?? -1
-            let itemError = player.currentItem?.error.map { "\($0)" } ?? "none"
             Task { @MainActor [weak self] in
                 guard let self, currentFileId == fileId else { return }
-                audioTrace(
-                    "timeControlStatus=\(status) waitingReason=\(reason) itemStatus=\(itemStatus) itemError=\(itemError)",
-                )
                 isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
                 // Something else paused the player (the system, another app's audio session):
                 // show it as paused instead of a Pause button over silence.
@@ -719,13 +711,6 @@ nonisolated func telegramRegisterAudioRemoteCommands(for player: TelegramAudioPl
     }
 }
 
-/// Audio playback decisions in the Chat Scroll Log (iOS DEBUG only).
-@MainActor func audioTrace(_ message: @autoclosure () -> String) {
-    #if os(iOS) && DEBUG
-    chatScrollTrace("audio: " + message())
-    #endif
-}
-
 // MARK: - TelegramAudioPlayerBar
 
 struct TelegramAudioPlayerBar: View {
@@ -739,9 +724,7 @@ struct TelegramAudioPlayerBar: View {
                     total: Double(max(1, audio.duration)),
                 )
                 .accessibilityLabel("Playback progress")
-                .accessibilityValue(
-                    "\(telegramClockDuration(player.currentTime)) of \(telegramClockDuration(audio.duration))",
-                )
+                .accessibilityValue(progressValue(for: audio))
 
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -758,7 +741,12 @@ struct TelegramAudioPlayerBar: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // One element, so VoiceOver doesn't read the vertically-centred Previous
                     // button between the title and the artist lines.
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(
+                        audio.performer.isEmpty
+                            ? telegramAudioTitle(audio)
+                            : "\(telegramAudioTitle(audio)) — \(audio.performer)",
+                    )
 
                     Button("Previous", systemImage: "backward.fill") {
                         player.playPrevious()
@@ -815,6 +803,8 @@ struct TelegramAudioPlayerBar: View {
                         player.repeatMode = player.repeatMode.next
                     }
                     .labelStyle(.iconOnly)
+                    // Off and Playlist share the symbol; Off is dimmed, as in Telegram.
+                    .foregroundStyle(player.repeatMode == .off ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
                     .accessibilityValue(player.repeatMode.title)
 
                     Spacer()
@@ -832,6 +822,12 @@ struct TelegramAudioPlayerBar: View {
     // MARK: Private
 
     @State private var player = TelegramAudioPlayer.shared
+
+    private func progressValue(for audio: Audio) -> String {
+        let time = "\(telegramClockDuration(player.currentTime)) of \(telegramClockDuration(audio.duration))"
+        let status = player.playbackError ?? player.loadingStatus
+        return [status, time].compactMap(\.self).joined(separator: ", ")
+    }
 
     private var orderSymbol: String {
         switch player.order {
