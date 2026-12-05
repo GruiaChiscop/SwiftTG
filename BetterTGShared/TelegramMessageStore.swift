@@ -343,13 +343,11 @@ final class TelegramMessageStore: @unchecked Sendable {
 
     // MARK: Private
 
-    #if os(macOS)
-    /// SwiftUI's lazy list can retain every page the user has explicitly loaded. Trimming the
-    /// oldest entries here made backward pagination discard the page it had just fetched.
+    /// Every page the user has explicitly loaded stays retained. Trimming the oldest entries made
+    /// backward pagination discard the page it had just fetched, and on iOS an unread catch-up
+    /// past the cap (44 + 11 × 50 messages) dropped the oldest loaded ids, so the chat never
+    /// counted as loaded: no opening position, no initial focus, no read receipt.
     private static let maxRetainedMessagesPerChat: Int? = nil
-    #else
-    private static let maxRetainedMessagesPerChat: Int? = 500
-    #endif
 
     private let queue = DispatchQueue(label: "com.gruiachiscop.BetterTG.telegram-messages")
     private let stateLock = NSLock()
