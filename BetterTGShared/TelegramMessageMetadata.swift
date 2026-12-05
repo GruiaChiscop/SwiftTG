@@ -267,7 +267,7 @@ func telegramVoicePlaybackDescription(duration: Int, elapsed: Int) -> String {
 }
 
 func telegramAudioDescription(_ content: MessageAudio) -> String {
-    var parts = ["Audio", telegramAudioTitle(content.audio)]
+    var parts = ["Audio message", telegramAudioTitle(content.audio)]
     if !content.audio.performer.isEmpty {
         parts.append("by \(content.audio.performer)")
     }
@@ -318,8 +318,8 @@ enum TelegramContentOwner {
 func telegramTypedContentDescription(_ description: String, owner: TelegramContentOwner) -> String? {
     // Longer prefixes first, so "Video message" isn't taken as "Video".
     let typeNames = [
-        "Voice message", "Video message", "Live Location", "Location", "Photo", "Video", "GIF",
-        "File", "Poll", "Quiz", "Checklist", "Contact", "Sticker", "Audio", "Album",
+        "Voice message", "Video message", "Audio message", "Live Location", "Location", "Photo",
+        "Video", "GIF", "File", "Poll", "Quiz", "Checklist", "Contact", "Sticker", "Album",
     ]
     for typeName in typeNames where description.hasPrefix(typeName) {
         let rest = description.dropFirst(typeName.count)

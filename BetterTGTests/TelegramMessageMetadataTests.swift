@@ -13,6 +13,7 @@ struct TelegramMessageMetadataTests {
         #expect(telegramTypedContentDescription("Voice message, 5 seconds", owner: .own) == "Your voice message, 5 seconds")
         #expect(telegramTypedContentDescription("Video message", owner: .own) == "Your video message")
         #expect(telegramTypedContentDescription("GIF", owner: .own) == "Your GIF")
+        #expect(telegramTypedContentDescription("Audio message, Song", owner: .own) == "Your audio message, Song")
         #expect(telegramTypedContentDescription("Live Location", owner: .own) == "Your live location")
         #expect(telegramTypedContentDescription("Album with 3 items", owner: .own) == "Your album with 3 items")
         #expect(telegramTypedContentDescription("Photography is fun", owner: .own) == nil)

@@ -1,6 +1,7 @@
 // TelegramAudioPlayer.swift
 
 @preconcurrency import AVFoundation
+import MediaPlayer
 import Observation
 import SwiftUI
 @preconcurrency import TDLibKit
@@ -116,10 +117,18 @@ import SwiftUI
         seek(to: min(Double(duration), currentSeconds + 5))
     }
 
+    func seek(toSeconds seconds: Double) {
+        seek(to: seconds)
+    }
+
     func stop() {
         resetPlayback()
         playlist.removeAll()
         service = nil
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        #if os(macOS)
+        MPNowPlayingInfoCenter.default().playbackState = .stopped
+        #endif
     }
 
     // MARK: Private
@@ -132,6 +141,8 @@ import SwiftUI
     @ObservationIgnored private var service: (any TelegramService)?
     @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var timeControlObservation: NSKeyValueObservation?
+    @ObservationIgnored private var registeredRemoteCommands = false
+    @ObservationIgnored private var itemStatusObservation: NSKeyValueObservation?
 
     private var currentPlaylistIndex: Int? {
         guard let currentFileId else { return nil }
@@ -163,6 +174,12 @@ import SwiftUI
     }
 
     private func prepare(audio: Audio, service: any TelegramService) {
+        audioTrace(
+            "prepare fileId=\(audio.audio.id) mime=\(audio.mimeType) duration=\(audio.duration) "
+                + "size=\(audio.audio.size) expected=\(audio.audio.expectedSize) "
+                + "downloaded=\(audio.audio.local.isDownloadingCompleted) "
+                + "active=\(audio.audio.local.isDownloadingActive) prefix=\(audio.audio.local.downloadedPrefixSize)",
+        )
         resetPlayback()
         currentFileId = audio.audio.id
         duration = audio.duration
@@ -176,7 +193,10 @@ import SwiftUI
             return
         }
 
-        guard max(audio.audio.size, audio.audio.expectedSize) > 0 else {
+        // AVFoundation plays FLAC from a local file but rejected it through the streaming
+        // resource loader ("This media format is not supported", after ~25s stuck buffering).
+        guard max(audio.audio.size, audio.audio.expectedSize) > 0, !audio.mimeType.lowercased().contains("flac")
+        else {
             downloadAndPrepareFallback(audio: audio, service: service, autoplay: true)
             return
         }
@@ -203,6 +223,19 @@ import SwiftUI
         let asset = AVURLAsset(url: loader.assetURL)
         asset.resourceLoader.setDelegate(loader, queue: loader.queue)
         configurePlayer(item: AVPlayerItem(asset: asset), fileId: audio.audio.id)
+        // Any other format the streamed item can't open falls back to a full download instead of
+        // leaving the player waiting forever.
+        let streamedAudio = audio
+        itemStatusObservation = player?.currentItem?.observe(\.status, options: [.new]) { [weak self] item, _ in
+            guard item.status == .failed else { return }
+            Task { @MainActor [weak self] in
+                guard let self, currentFileId == streamedAudio.audio.id else { return }
+                audioTrace("streamed item failed, downloading whole file")
+                // Always resume: the failed item also reports `.paused`, which already cleared
+                // `isPlaying` by now.
+                downloadAndPrepareFallback(audio: streamedAudio, service: service, autoplay: true)
+            }
+        }
     }
 
     private func configurePlayer(item: AVPlayerItem, fileId: Int) {
@@ -212,9 +245,22 @@ import SwiftUI
             .initial,
             .new,
         ]) { [weak self] player, _ in
+            let status = player.timeControlStatus.rawValue
+            let reason = player.reasonForWaitingToPlay?.rawValue ?? "none"
+            let itemStatus = player.currentItem?.status.rawValue ?? -1
+            let itemError = player.currentItem?.error.map { "\($0)" } ?? "none"
             Task { @MainActor [weak self] in
                 guard let self, currentFileId == fileId else { return }
+                audioTrace(
+                    "timeControlStatus=\(status) waitingReason=\(reason) itemStatus=\(itemStatus) itemError=\(itemError)",
+                )
                 isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
+                // Something else paused the player (the system, another app's audio session):
+                // show it as paused instead of a Pause button over silence.
+                if player.timeControlStatus == .paused, isPlaying, fallbackTask == nil {
+                    isPlaying = false
+                    updateNowPlaying()
+                }
             }
         }
         timeObserver = player.addPeriodicTimeObserver(
@@ -239,6 +285,7 @@ import SwiftUI
                     self?.isPlaying = false
                     self?.isBuffering = false
                     self?.currentTime = self?.duration ?? 0
+                    self?.updateNowPlaying()
                 }
             }
         }
@@ -250,9 +297,11 @@ import SwiftUI
         for item in proposedPlaylist where seenFileIds.insert(item.audio.id).inserted {
             unique.append(item)
         }
+        // Callers pass the chat's audio oldest first; Telegram (iOS and Android) plays the other
+        // way round - Next, and auto-advance at the end of a track, go to the older message.
         playlist =
             if unique.contains(where: { $0.audio.id == audio.audio.id }) {
-                unique
+                unique.reversed()
             } else {
                 [audio]
             }
@@ -267,11 +316,13 @@ import SwiftUI
         #endif
         player.play()
         isPlaying = true
+        updateNowPlaying()
     }
 
     private func pause() {
         player?.pause()
         isPlaying = false
+        updateNowPlaying()
     }
 
     private func seek(to seconds: Double) {
@@ -279,6 +330,50 @@ import SwiftUI
         let target = max(0, min(seconds, Double(duration)))
         player.seek(to: CMTime(seconds: target, preferredTimescale: 600))
         currentTime = Int(target)
+        updateNowPlaying()
+    }
+
+    // MARK: Now Playing
+
+    /// Music shows on the lock screen and in Control Center, and headphone/AirPods controls drive
+    /// it - like Telegram-iOS, which does this for music files but never for voice messages (see
+    /// `Media`). Elapsed time and rate let the system advance the clock itself between updates.
+    private func updateNowPlaying() {
+        guard let audio = currentAudio else { return }
+        registerRemoteCommandsIfNeeded()
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: telegramAudioTitle(audio),
+            MPMediaItemPropertyPlaybackDuration: Double(audio.duration),
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: currentSeconds,
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
+        ]
+        if !audio.performer.isEmpty {
+            info[MPMediaItemPropertyArtist] = audio.performer
+        }
+        if let artwork = nowPlayingArtwork(for: audio) {
+            info[MPMediaItemPropertyArtwork] = artwork
+        }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        #if os(macOS)
+        MPNowPlayingInfoCenter.default().playbackState = isPlaying ? .playing : .paused
+        #endif
+        let commands = MPRemoteCommandCenter.shared()
+        commands.nextTrackCommand.isEnabled = canPlayNext
+        commands.previousTrackCommand.isEnabled = canPlayPrevious || currentPlaylistIndex != nil
+    }
+
+    private func nowPlayingArtwork(for audio: Audio) -> MPMediaItemArtwork? {
+        guard let path = audio.albumCoverThumbnail?.file.local.path, !path.isEmpty,
+              audio.albumCoverThumbnail?.file.local.isDownloadingCompleted == true
+        else { return nil }
+        return telegramNowPlayingArtwork(contentsOfFile: path)
+    }
+
+    private func registerRemoteCommandsIfNeeded() {
+        guard !registeredRemoteCommands else { return }
+        registeredRemoteCommands = true
+        telegramRegisterAudioRemoteCommands(for: self)
     }
 
     private func downloadAndPrepareFallback(
@@ -345,6 +440,8 @@ import SwiftUI
     private func removePlaybackObservers() {
         timeControlObservation?.invalidate()
         timeControlObservation = nil
+        itemStatusObservation?.invalidate()
+        itemStatusObservation = nil
         if let timeObserver {
             player?.removeTimeObserver(timeObserver)
             self.timeObserver = nil
@@ -354,6 +451,65 @@ import SwiftUI
             self.playbackFinishedObserver = nil
         }
     }
+}
+
+/// Built outside the main actor on purpose: MediaPlayer calls the artwork's image handler on its
+/// own background queue, and a closure formed in `TelegramAudioPlayer` would be main-actor
+/// isolated - Swift 6's runtime check crashed the app there.
+nonisolated func telegramNowPlayingArtwork(contentsOfFile path: String) -> MPMediaItemArtwork? {
+    #if os(iOS)
+    guard let image = UIImage(contentsOfFile: path) else { return nil }
+    return MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in image }
+    #else
+    guard let image = NSImage(contentsOfFile: path) else { return nil }
+    nonisolated(unsafe) let artworkImage = image
+    return MPMediaItemArtwork(boundsSize: image.size) { @Sendable _ in artworkImage }
+    #endif
+}
+
+/// Same reason as `telegramNowPlayingArtwork`: MediaPlayer decides which queue runs these
+/// handlers, so they're formed outside the main actor and only hop to it.
+nonisolated func telegramRegisterAudioRemoteCommands(for player: TelegramAudioPlayer) {
+    let commands = MPRemoteCommandCenter.shared()
+    commands.playCommand.addTarget { [weak player] _ in
+        Task { @MainActor in
+            guard let player, !player.isPlaying else { return }
+            player.togglePlayback()
+        }
+        return .success
+    }
+    commands.pauseCommand.addTarget { [weak player] _ in
+        Task { @MainActor in
+            guard let player, player.isPlaying else { return }
+            player.togglePlayback()
+        }
+        return .success
+    }
+    commands.togglePlayPauseCommand.addTarget { [weak player] _ in
+        Task { @MainActor in player?.togglePlayback() }
+        return .success
+    }
+    commands.nextTrackCommand.addTarget { [weak player] _ in
+        Task { @MainActor in player?.playNext() }
+        return .success
+    }
+    commands.previousTrackCommand.addTarget { [weak player] _ in
+        Task { @MainActor in player?.playPrevious() }
+        return .success
+    }
+    commands.changePlaybackPositionCommand.addTarget { [weak player] event in
+        guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
+        let position = event.positionTime
+        Task { @MainActor in player?.seek(toSeconds: position) }
+        return .success
+    }
+}
+
+/// Audio playback decisions in the Chat Scroll Log (iOS DEBUG only).
+@MainActor func audioTrace(_ message: @autoclosure () -> String) {
+    #if os(iOS) && DEBUG
+    chatScrollTrace("audio: " + message())
+    #endif
 }
 
 // MARK: - TelegramAudioPlayerBar
@@ -386,6 +542,9 @@ struct TelegramAudioPlayerBar: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // One element, so VoiceOver doesn't read the vertically-centred Previous
+                    // button between the title and the artist lines.
+                    .accessibilityElement(children: .combine)
 
                     Button("Previous", systemImage: "backward.fill") {
                         player.playPrevious()
@@ -393,11 +552,21 @@ struct TelegramAudioPlayerBar: View {
                     .labelStyle(.iconOnly)
                     .disabled(!player.canPlayPrevious)
 
+                    Button("Skip Backward", systemImage: "gobackward.5") {
+                        player.seekBackward()
+                    }
+                    .labelStyle(.iconOnly)
+
                     Button(
                         player.isPlaying ? "Pause" : "Play",
                         systemImage: player.isPlaying ? "pause.fill" : "play.fill",
                     ) {
                         player.togglePlayback()
+                    }
+                    .labelStyle(.iconOnly)
+
+                    Button("Skip Forward", systemImage: "goforward.5") {
+                        player.seekForward()
                     }
                     .labelStyle(.iconOnly)
 

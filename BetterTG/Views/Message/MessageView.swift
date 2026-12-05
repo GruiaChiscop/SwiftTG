@@ -1232,6 +1232,12 @@ struct MessageView: View {
                 guard isCurrentVoiceNoteActive else { return }
                 media.seekBackward()
             })
+        } else if let messageAudio = customMessage.messageAudio {
+            // Same 5-second skips the audio row draws as buttons (hidden from VoiceOver).
+            actions.append(.init(name: "Skip Backward") {
+                guard audioPlayer.currentFileId == messageAudio.audio.audio.id else { return }
+                audioPlayer.seekBackward()
+            })
         }
         actions += messageAccessibilityActionItems
         if customMessage.messageContact != nil {
@@ -1246,6 +1252,11 @@ struct MessageView: View {
             actions.append(.init(name: "Skip Forward") {
                 guard isCurrentVoiceNoteActive else { return }
                 media.seekForward()
+            })
+        } else if let messageAudio = customMessage.messageAudio {
+            actions.append(.init(name: "Skip Forward") {
+                guard audioPlayer.currentFileId == messageAudio.audio.audio.id else { return }
+                audioPlayer.seekForward()
             })
         }
 

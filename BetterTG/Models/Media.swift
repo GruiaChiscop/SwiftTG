@@ -107,12 +107,19 @@ import UIKit
             ]
             try audioSession.setCategory(.playAndRecord, mode: .default, options: options)
             try audioSession.setActive(true)
+            isRecordSessionActive = true
         } catch {
             log("Error setting audioSessionRecord: \(error)")
         }
     }
 
     func endAudioSessionRecord() {
+        // Only tear down a record session this app actually set up and that's still current:
+        // deactivating unconditionally on every chat exit also stopped music playing in the
+        // background (`TelegramAudioPlayer`), which had since switched the category to playback.
+        guard isRecordSessionActive else { return }
+        isRecordSessionActive = false
+        guard audioSession.category == .playAndRecord else { return }
         do {
             try audioSession.setActive(false, options: [.notifyOthersOnDeactivation])
         } catch {
@@ -125,6 +132,7 @@ import UIKit
     @ObservationIgnored private let engine: VoiceMessagePlaybackEngine
     private let audioSession = AVAudioSession.sharedInstance()
     @ObservationIgnored private var proximityObserver: NSObjectProtocol?
+    @ObservationIgnored private var isRecordSessionActive = false
 
     private func setAudioSessionPlayback() -> Bool {
         do {
