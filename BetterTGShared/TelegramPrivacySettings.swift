@@ -363,16 +363,7 @@ struct TelegramPrivacyView: View {
 
             Section(.privacySectionTitle) {
                 ForEach(telegramPrivacyItems.filter { $0.setting != .userPrivacySettingAllowChatInvites }) { item in
-                    Button {
-                        selectedItem = item
-                    } label: {
-                        LabeledContent(
-                            item.title,
-                            value: TelegramPrivacyOption(rules: rules[item.setting] ?? emptyPrivacyRules).title,
-                        )
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    privacyItemRow(item)
                 }
 
                 TelegramIncomingMessagePrivacyRow(service: service)
@@ -380,18 +371,7 @@ struct TelegramPrivacyView: View {
                 if let groupsItem = telegramPrivacyItems.first(where: {
                     $0.setting == .userPrivacySettingAllowChatInvites
                 }) {
-                    Button {
-                        selectedItem = groupsItem
-                    } label: {
-                        LabeledContent(
-                            groupsItem.title,
-                            value: TelegramPrivacyOption(
-                                rules: rules[groupsItem.setting] ?? emptyPrivacyRules,
-                            ).title,
-                        )
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    privacyItemRow(groupsItem)
                 }
             }
 
@@ -458,16 +438,10 @@ struct TelegramPrivacyView: View {
             await loadAccountDeletionPeriod()
             await loadPasskeys()
         }
-        .sheet(item: $selectedItem) { item in
-            TelegramPrivacyDetailView(
-                service: service,
-                item: item,
-                rules: rules[item.setting] ?? emptyPrivacyRules,
-            ) { newRules in
-                rules[item.setting] = newRules
-            }
-        }
         #if os(macOS)
+        .sheet(item: $selectedItem) { item in
+            privacyDetail(item)
+        }
         .sheet(item: $presentedSecurityItem) { item in
             NavigationStack {
                 securityDestination(item)
@@ -575,7 +549,43 @@ struct TelegramPrivacyView: View {
     @State private var passkeyCount = 0
     @State private var openLinksPreference = TelegramOpenLinksSettings.preference
     @State private var rules = [UserPrivacySetting: UserPrivacySettingRules]()
-    @State private var selectedItem: TelegramPrivacyItem?
+    #if os(macOS)
+        @State private var selectedItem: TelegramPrivacyItem?
+    #endif
+
+    /// A privacy rule row. iOS pushes its options screen like every other settings row; macOS
+    /// keeps the sheet (see the note at the top of `body` on NavigationSplitView auto-selection).
+    @ViewBuilder
+    private func privacyItemRow(_ item: TelegramPrivacyItem) -> some View {
+        let label = LabeledContent(
+            item.title,
+            value: TelegramPrivacyOption(rules: rules[item.setting] ?? emptyPrivacyRules).title,
+        )
+        #if os(iOS)
+            NavigationLink {
+                privacyDetail(item)
+            } label: {
+                label
+            }
+        #else
+            Button {
+                selectedItem = item
+            } label: {
+                label.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        #endif
+    }
+
+    private func privacyDetail(_ item: TelegramPrivacyItem) -> some View {
+        TelegramPrivacyDetailView(
+            service: service,
+            item: item,
+            rules: rules[item.setting] ?? emptyPrivacyRules,
+        ) { newRules in
+            rules[item.setting] = newRules
+        }
+    }
     #if os(macOS)
     @State private var presentedSecurityItem: SecurityItem?
     #endif
@@ -780,84 +790,98 @@ struct TelegramPrivacyDetailView: View {
     let onSaved: (UserPrivacySettingRules) -> Void
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    ForEach(item.availableOptions) { candidate in
-                        Button {
-                            select(candidate)
-                        } label: {
-                            HStack {
-                                Text(candidate.title)
-                                    .foregroundStyle(.primary)
-                                Spacer()
-                                if candidate == option {
-                                    Image(systemName: "checkmark")
-                                        .foregroundStyle(.tint)
-                                }
-                            }
-                            .contentShape(Rectangle())
+        #if os(iOS)
+            // Pushed from the Privacy and Security list.
+            form
+        #else
+            // Presented as a sheet on macOS.
+            NavigationStack {
+                form
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(.commonDone) { dismiss() }
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(candidate == option ? [.isSelected] : [])
-                        .disabled(isSaving)
                     }
-                } footer: {
-                    if let footer = item.footer {
-                        Text(footer)
-                    }
-                }
-
-                Section {
-                    if option != .everybody {
-                        exceptionButton(
-                            .alwaysAllow,
-                            count: alwaysAllowUserIds.count + alwaysAllowChatIds.count,
-                        )
-                    }
-                    if option != .nobody {
-                        exceptionButton(
-                            .neverAllow,
-                            count: neverAllowUserIds.count + neverAllowChatIds.count,
-                        )
-                    }
-                } header: {
-                    Text(.privacyExceptions)
-                } footer: {
-                    Text(.privacyExceptionsFooter)
-                }
-
-                TelegramRelatedPrivacySettingsSection(service: service, setting: item.setting)
             }
-            .navigationTitle(item.title)
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-            #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(.commonDone) { dismiss() }
-                    }
-                }
-        }
-        #if os(macOS)
-        .frame(minWidth: 400, minHeight: 360)
+            .frame(minWidth: 400, minHeight: 360)
         #endif
-        .sheet(item: $exceptionBeingEdited) { exception in
-            TelegramPrivacyExceptionPicker(
-                service: service,
-                title: exception.title,
-                selection: TelegramPrivacyExceptionSelection(
-                    userIds: exception == .alwaysAllow ? alwaysAllowUserIds : neverAllowUserIds,
-                    chatIds: exception == .alwaysAllow ? alwaysAllowChatIds : neverAllowChatIds,
-                ),
-            ) { selection in
-                update(exception, selection: selection)
+    }
+
+    private var form: some View {
+        Form {
+            Section {
+                ForEach(item.availableOptions) { candidate in
+                    Button {
+                        select(candidate)
+                    } label: {
+                        HStack {
+                            Text(candidate.title)
+                                .foregroundStyle(.primary)
+                            Spacer()
+                            if candidate == option {
+                                Image(systemName: "checkmark")
+                                    .foregroundStyle(.tint)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(candidate == option ? [.isSelected] : [])
+                    .disabled(isSaving)
+                }
+            } footer: {
+                if let footer = item.footer {
+                    Text(footer)
+                }
             }
+
+            Section {
+                if option != .everybody {
+                    exceptionButton(
+                        .alwaysAllow,
+                        count: alwaysAllowUserIds.count + alwaysAllowChatIds.count,
+                    )
+                }
+                if option != .nobody {
+                    exceptionButton(
+                        .neverAllow,
+                        count: neverAllowUserIds.count + neverAllowChatIds.count,
+                    )
+                }
+            } header: {
+                Text(.privacyExceptions)
+            } footer: {
+                Text(.privacyExceptionsFooter)
+            }
+
+            TelegramRelatedPrivacySettingsSection(service: service, setting: item.setting)
         }
+        .navigationTitle(item.title)
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
+        #if os(macOS)
+        .sheet(item: $exceptionBeingEdited) { exception in
+            exceptionPicker(exception)
+        }
+        #endif
         .alert(Text(.privacyUpdateFailed), isPresented: errorIsPresented) {
             Button(.commonOK) {}
         } message: {
             Text(errorMessage ?? "")
+        }
+    }
+
+    private func exceptionPicker(_ exception: PrivacyException) -> some View {
+        TelegramPrivacyExceptionPicker(
+            service: service,
+            title: exception.title,
+            selection: TelegramPrivacyExceptionSelection(
+                userIds: exception == .alwaysAllow ? alwaysAllowUserIds : neverAllowUserIds,
+                chatIds: exception == .alwaysAllow ? alwaysAllowChatIds : neverAllowChatIds,
+            ),
+        ) { selection in
+            update(exception, selection: selection)
         }
     }
 
@@ -881,7 +905,9 @@ struct TelegramPrivacyDetailView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var errorMessage: String?
-    @State private var exceptionBeingEdited: PrivacyException?
+    #if os(macOS)
+        @State private var exceptionBeingEdited: PrivacyException?
+    #endif
     @State private var isSaving = false
     @State private var rules: UserPrivacySettingRules
 
@@ -916,15 +942,29 @@ struct TelegramPrivacyDetailView: View {
         )
     }
 
+    /// iOS pushes the people picker; macOS keeps the sheet, as the rule screen itself does.
+    @ViewBuilder
     private func exceptionButton(_ exception: PrivacyException, count: Int) -> some View {
-        Button {
-            exceptionBeingEdited = exception
-        } label: {
-            LabeledContent(exception.title, value: count == 0 ? String(localized: .privacyExceptionAdd) : String(count))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .disabled(isSaving)
+        let label = LabeledContent(
+            exception.title,
+            value: count == 0 ? String(localized: .privacyExceptionAdd) : String(count),
+        )
+        #if os(iOS)
+            NavigationLink {
+                exceptionPicker(exception)
+            } label: {
+                label
+            }
+            .disabled(isSaving)
+        #else
+            Button {
+                exceptionBeingEdited = exception
+            } label: {
+                label.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(isSaving)
+        #endif
     }
 
     @MainActor private func select(_ candidate: TelegramPrivacyOption) {

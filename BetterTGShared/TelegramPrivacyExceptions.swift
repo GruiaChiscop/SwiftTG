@@ -30,84 +30,94 @@ struct TelegramPrivacyExceptionPicker: View {
     // MARK: Internal
 
     var body: some View {
-        NavigationStack {
-            List {
-                if !filteredUsers.isEmpty {
-                    Section(.privacyExceptionsContacts) {
-                        ForEach(filteredUsers) { user in
-                            Button {
-                                toggleUser(user.id)
-                            } label: {
-                                selectionLabel(
-                                    telegramUserDisplayName(user),
-                                    isSelected: selection.userIds.contains(user.id),
-                                )
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(selection.userIds.contains(user.id) ? [.isSelected] : [])
-                        }
-                    }
-                }
-
-                if !filteredChats.isEmpty {
-                    Section(.privacyExceptionsGroups) {
-                        ForEach(filteredChats) { chat in
-                            Button {
-                                toggleChat(chat.id)
-                            } label: {
-                                selectionLabel(chat.title, isSelected: selection.chatIds.contains(chat.id))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityAddTraits(selection.chatIds.contains(chat.id) ? [.isSelected] : [])
-                        }
-                    }
-                }
+        #if os(iOS)
+            // Pushed from the privacy rule screen.
+            list
+        #else
+            // Presented as a sheet on macOS.
+            NavigationStack {
+                list
             }
-            .overlay {
-                if isLoading, users.isEmpty, chats.isEmpty {
-                    ProgressView(.privacyExceptionsLoading)
-                } else if !isLoading, filteredUsers.isEmpty, filteredChats.isEmpty {
-                    if query.isEmpty {
-                        ContentUnavailableView(
-                            String(localized: .privacyExceptionsEmpty),
-                            systemImage: "person.crop.circle.badge.xmark",
-                            description: Text(.privacyExceptionsEmptyMessage),
-                        )
-                    } else {
-                        ContentUnavailableView.search(text: query)
-                    }
-                }
-            }
-            .searchable(text: $query, prompt: Text(.privacyExceptionsSearchPrompt))
-            .navigationTitle(title)
-            #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-            #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(.commonCancel) { dismiss() }
-                    }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(.commonDone) {
-                            onDone(selection)
-                            dismiss()
-                        }
-                    }
-                }
-        }
-        #if os(macOS)
-        .frame(minWidth: 400, minHeight: 440)
+            .frame(minWidth: 400, minHeight: 440)
         #endif
-        .task {
-            guard !hasLoaded else { return }
-            hasLoaded = true
-            await loadPeers()
+    }
+
+    private var list: some View {
+        List {
+            if !filteredUsers.isEmpty {
+                Section(.privacyExceptionsContacts) {
+                    ForEach(filteredUsers) { user in
+                        Button {
+                            toggleUser(user.id)
+                        } label: {
+                            selectionLabel(
+                                telegramUserDisplayName(user),
+                                isSelected: selection.userIds.contains(user.id),
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selection.userIds.contains(user.id) ? [.isSelected] : [])
+                    }
+                }
+            }
+
+            if !filteredChats.isEmpty {
+                Section(.privacyExceptionsGroups) {
+                    ForEach(filteredChats) { chat in
+                        Button {
+                            toggleChat(chat.id)
+                        } label: {
+                            selectionLabel(chat.title, isSelected: selection.chatIds.contains(chat.id))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(selection.chatIds.contains(chat.id) ? [.isSelected] : [])
+                    }
+                }
+            }
         }
-        .alert(Text(.privacyExceptionsLoadFailed), isPresented: errorIsPresented) {
-            Button(.commonOK) {}
-        } message: {
-            Text(errorMessage ?? "")
+        .overlay {
+            if isLoading, users.isEmpty, chats.isEmpty {
+                ProgressView(.privacyExceptionsLoading)
+            } else if !isLoading, filteredUsers.isEmpty, filteredChats.isEmpty {
+                if query.isEmpty {
+                    ContentUnavailableView(
+                        String(localized: .privacyExceptionsEmpty),
+                        systemImage: "person.crop.circle.badge.xmark",
+                        description: Text(.privacyExceptionsEmptyMessage),
+                    )
+                } else {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
         }
+        .searchable(text: $query, prompt: Text(.privacyExceptionsSearchPrompt))
+        .navigationTitle(title)
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            // Cancel and Save already cover leaving the screen.
+            .navigationBarBackButtonHidden()
+        #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(.commonCancel) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(.privacyExceptionsSave) {
+                        onDone(selection)
+                        dismiss()
+                    }
+                }
+            }
+            .task {
+                guard !hasLoaded else { return }
+                hasLoaded = true
+                await loadPeers()
+            }
+            .alert(Text(.privacyExceptionsLoadFailed), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
     }
 
     // MARK: Private

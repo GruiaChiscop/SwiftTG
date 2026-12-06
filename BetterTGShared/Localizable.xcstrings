@@ -21913,6 +21913,18 @@
         }
       }
     },
+    "privacyExceptionsSave" : {
+      "comment" : "Privacy exceptions screen (Always Allow / Never Allow): button that saves the ticked people and groups and goes back.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
     "privacyExceptionsSearchPrompt" : {
       "comment" : "Privacy exceptions picker: prompt of the search field.",
       "extractionState" : "manual",
