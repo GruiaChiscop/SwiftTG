@@ -1,0 +1,31 @@
+# Crowdin CLI configuration. Credentials come from the environment, never from this file:
+#   export CROWDIN_PROJECT_ID=…
+#   export CROWDIN_PERSONAL_TOKEN=…
+# Then run Scripts/crowdin-sync.sh upload|download.
+#
+# String Catalogs hold every language in one file, so each catalog is its own translation
+# target (`multilingual: true`, no language placeholder).
+project_id_env: CROWDIN_PROJECT_ID
+api_token_env: CROWDIN_PERSONAL_TOKEN
+base_path: "."
+preserve_hierarchy: true
+
+files:
+  # The app (iPhone and Mac share this catalog).
+  - source: /BetterTGShared/Localizable.xcstrings
+    translation: /BetterTGShared/Localizable.xcstrings
+    multilingual: true
+  # Permission prompts (camera, microphone, location…).
+  - source: /BetterTG/InfoPlist.xcstrings
+    translation: /BetterTG/InfoPlist.xcstrings
+    multilingual: true
+  - source: /BetterTGMac/InfoPlist.xcstrings
+    translation: /BetterTGMac/InfoPlist.xcstrings
+    multilingual: true
+  # Extensions.
+  - source: /BetterTGShare/Localizable.xcstrings
+    translation: /BetterTGShare/Localizable.xcstrings
+    multilingual: true
+  - source: /BetterTGBroadcastUpload/Localizable.xcstrings
+    translation: /BetterTGBroadcastUpload/Localizable.xcstrings
+    multilingual: true
