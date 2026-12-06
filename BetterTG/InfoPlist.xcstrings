@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "The app's name under its icon. Don't translate: keep \"SwiftTG\" unless the app has an official local name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SwiftTG"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "The app's name under its icon. Don't translate: keep \"BetterTG\" unless the app has an official local name.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "BetterTG"
+          }
+        }
+      }
+    },
     "NSCameraUsageDescription" : {
       "comment" : "iOS permission prompt for the camera. \"SwiftTG\" is the app's name.",
       "extractionState" : "manual",

@@ -1,6 +1,9 @@
 # Changelog
 
-## Since the 16 September 2026 build
+Each build sent to App Store Connect is tagged `build-N` in git (added automatically when you
+archive in Xcode). To see everything that went into a build: `git log build-8..build-9`.
+
+## Build 9 (December 2026)
 
 ### Audio messages
 - Now Playing on the Lock Screen, in Control Centre and from headphones.
@@ -18,8 +21,6 @@
 - Chats open at the first unread message.
 - Scroll to Bottom loads the latest messages and moves VoiceOver to the newest one.
 - Smoother scrolling.
-- The message field says "Broadcast", "Silent Broadcast" or "Send Anonymously" where it applies.
-- Send As marks identities that need Telegram Premium.
 
 ### Polls
 - Untick your answer to retract your vote, when revoting is allowed.

@@ -14755,6 +14755,18 @@
         }
       }
     },
+    "locationComposerShareLive" : {
+      "comment" : "Location picker: menu button that shares your location live; it opens the duration choices (For 15 Minutes, For 1 Hour…).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Live Location"
+          }
+        }
+      }
+    },
     "locationComposerTitle" : {
       "comment" : "Send Location screen: screen title.",
       "extractionState" : "manual",

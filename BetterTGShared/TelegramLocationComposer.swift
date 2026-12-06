@@ -361,7 +361,7 @@ struct TelegramLocationComposerView: View {
                         shareLiveLocation(seconds: TelegramLiveShare.indefiniteLivePeriod, using: onShareLiveLocation)
                     }
                 } label: {
-                    Label("Share Live Location", systemImage: "location.fill.viewfinder")
+                    Label(.locationComposerShareLive, systemImage: "location.fill.viewfinder")
                 }
                 .disabled(isSending)
             }
