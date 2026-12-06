@@ -21061,6 +21061,18 @@
         }
       }
     },
+    "pollQualifierAnonymous" : {
+      "comment" : "VoiceOver only: the poll is anonymous (votes don't show who voted). Lower case: read after \"Poll\"/\"Quiz\", before \"closed\" or \"multiple answers allowed\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anonymous"
+          }
+        }
+      }
+    },
     "pollQualifierClosed" : {
       "comment" : "VoiceOver: the poll no longer accepts votes. Lower case: read after \"Poll\".",
       "extractionState" : "manual",

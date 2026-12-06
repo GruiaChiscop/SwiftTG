@@ -102,14 +102,19 @@ struct TelegramPollPresentation: Equatable, Sendable {
     }
 
     var typeDescription: String {
-        let type = ([TelegramTypedContent(kind: isQuiz ? .quiz : .poll).description(owner: .none)] + typeQualifiers)
+        let type = ([TelegramTypedContent(kind: isQuiz ? .quiz : .poll).description(owner: .none)] + stateQualifiers)
             .joined(separator: ", ")
         return isAnonymous ? String(localized: .pollTypeAnonymousPoll(type)) : type
     }
 
-    /// What the message element reads after "Poll"/"Quiz": closed, or multiple answers allowed.
-    /// The visual type line underneath is hidden from VoiceOver; "Anonymous" isn't read at all.
+    /// What the message element reads after "Poll"/"Quiz": anonymous, then closed or multiple
+    /// answers allowed. The visual type line underneath is hidden from VoiceOver.
     var typeQualifiers: [String] {
+        (isAnonymous ? [String(localized: .pollQualifierAnonymous)] : []) + stateQualifiers
+    }
+
+    /// Closed, or multiple answers allowed - the visual type line puts "Anonymous" first itself.
+    private var stateQualifiers: [String] {
         if isClosed {
             return [String(localized: .pollQualifierClosed)]
         }
