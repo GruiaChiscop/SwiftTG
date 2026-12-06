@@ -138,13 +138,11 @@ private struct TelegramIncomingMessagePrivacyView: View {
                                 if candidate == mode {
                                     Image(systemName: "checkmark")
                                         .foregroundStyle(.tint)
-                                        .accessibilityHidden(true)
                                 }
                             }
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(candidate == mode ? [.isSelected] : [])
                         .disabled(isSaving)
                     }
                 } footer: {

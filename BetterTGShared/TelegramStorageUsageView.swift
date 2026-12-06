@@ -327,7 +327,6 @@ struct TelegramStorageCategoryRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 
     // MARK: Private

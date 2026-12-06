@@ -99,7 +99,6 @@ struct TelegramProxySettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(hasEnabledProxy ? [] : [.isSelected])
                 .disabled(isWorking)
             }
 
@@ -130,7 +129,6 @@ struct TelegramProxySettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(proxy.isEnabled ? [.isSelected] : [])
                     .disabled(isWorking)
                     .swipeActions(edge: .trailing) {
                         Button(.proxyDelete, role: .destructive) {

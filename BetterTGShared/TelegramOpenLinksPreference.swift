@@ -141,7 +141,6 @@ struct TelegramOpenLinksSettingsView: View {
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.primary)
-                    .accessibilityAddTraits(option == preference ? .isSelected : [])
                 }
             } footer: {
                 Text(.openLinksFooter)

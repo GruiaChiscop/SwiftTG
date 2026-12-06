@@ -355,7 +355,6 @@ struct TelegramAppearanceSettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(accentColorRawValue == option.rawValue ? [.isSelected] : [])
                 }
             }
 
@@ -399,7 +398,6 @@ struct TelegramAppearanceSettingsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(wallpaperRawValue == option.rawValue ? [.isSelected] : [])
                 }
             }
         }

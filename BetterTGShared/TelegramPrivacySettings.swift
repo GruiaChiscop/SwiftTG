@@ -826,7 +826,6 @@ struct TelegramPrivacyDetailView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityAddTraits(candidate == option ? [.isSelected] : [])
                     .disabled(isSaving)
                 }
             } footer: {

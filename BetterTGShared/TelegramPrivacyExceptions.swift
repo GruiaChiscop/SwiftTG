@@ -56,7 +56,6 @@ struct TelegramPrivacyExceptionPicker: View {
                             )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(selection.userIds.contains(user.id) ? [.isSelected] : [])
                     }
                 }
             }
@@ -70,7 +69,6 @@ struct TelegramPrivacyExceptionPicker: View {
                             selectionLabel(chat.title, isSelected: selection.chatIds.contains(chat.id))
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(selection.chatIds.contains(chat.id) ? [.isSelected] : [])
                     }
                 }
             }
@@ -168,7 +166,6 @@ struct TelegramPrivacyExceptionPicker: View {
             if isSelected {
                 Image(systemName: "checkmark")
                     .foregroundStyle(.tint)
-                    .accessibilityHidden(true)
             }
         }
         .contentShape(Rectangle())

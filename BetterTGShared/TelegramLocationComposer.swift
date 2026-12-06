@@ -415,13 +415,12 @@ struct TelegramLocationComposerView: View {
                 if isSelected {
                     Image(systemName: "checkmark")
                         .foregroundStyle(Color.accentColor)
-                        .accessibilityHidden(true)
                 }
             }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Best-effort only - a missing/failed reverse geocode just falls back to raw coordinates
