@@ -12,6 +12,8 @@ import UIKit
 /// in-app browser or per-app external-browser choice to make on macOS.
 enum TelegramOpenLinksPreference: String, CaseIterable, Identifiable {
     case inApp
+    /// Whatever browser is the system default (Settings > Apps > Default Browser App).
+    case systemDefault
     case safari
     case chrome
     case firefox
@@ -25,6 +27,7 @@ enum TelegramOpenLinksPreference: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .inApp: String(localized: .openLinksInApp)
+        case .systemDefault: String(localized: .openLinksDefaultBrowser)
         case .safari: "Safari"
         case .chrome: "Chrome"
         case .firefox: "Firefox"
@@ -48,6 +51,8 @@ enum TelegramOpenLinksPreference: String, CaseIterable, Identifiable {
         switch self {
         case .inApp:
             nil
+        case .systemDefault:
+            url
         case .safari:
             rewritingScheme(of: url) { $0 == "https" ? "x-safari-https" : "x-safari-http" }
         case .chrome:
@@ -65,7 +70,7 @@ enum TelegramOpenLinksPreference: String, CaseIterable, Identifiable {
 
     private var detectionScheme: String? {
         switch self {
-        case .inApp, .safari: nil
+        case .inApp, .systemDefault, .safari: nil
         case .chrome: "googlechrome://"
         case .firefox: "firefox://"
         case .edge: "microsoft-edge-https://"
@@ -121,9 +126,15 @@ struct TelegramOpenLinksSettingsView: View {
                         TelegramOpenLinksSettings.preference = option
                         onSelect(option)
                     } label: {
-                        LabeledContent(option.title) {
+                        // Not `LabeledContent`: with no checkmark its value is empty, and VoiceOver
+                        // then read nothing for the unselected rows. Same layout as the privacy
+                        // option rows, which read correctly.
+                        HStack {
+                            Text(option.title)
+                            Spacer()
                             if option == preference {
                                 Image(systemName: "checkmark")
+                                    .foregroundStyle(.tint)
                             }
                         }
                         .contentShape(Rectangle())

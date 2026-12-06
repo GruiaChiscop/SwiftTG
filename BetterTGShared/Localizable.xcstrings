@@ -20209,6 +20209,18 @@
         }
       }
     },
+    "openLinksDefaultBrowser" : {
+      "comment" : "Open Links In setting: open links in whichever browser is set as the default in the system Settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default Browser"
+          }
+        }
+      }
+    },
     "openLinksFooter" : {
       "comment" : "Open Links In: explanation under the browser list.",
       "extractionState" : "manual",
