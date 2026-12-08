@@ -6,19 +6,34 @@ import UserNotifications
 @MainActor final class PushNotificationsManager {
     // MARK: Lifecycle
 
-    private init(service: any TelegramService = TDLib.shared.service) {
-        self.registration = TelegramApplePushRegistration(
-            service: service,
-            isAppSandbox: Self.isAppSandbox,
-        )
-    }
+    private init() {}
 
     // MARK: Internal
 
     static let shared = PushNotificationsManager()
 
+    /// Registers every account's client for pushes, so all accounts keep getting notifications.
     func start() {
+        isStarted = true
+        for account in TelegramAccounts.shared.accounts {
+            accountDidAppear(account.id)
+        }
+    }
+
+    func accountDidAppear(_ accountId: UUID) {
+        guard isStarted, registrations[accountId] == nil,
+              let service = TDLib.shared.session(for: accountId)
+        else { return }
+        let registration = TelegramApplePushRegistration(service: service, isAppSandbox: Self.isAppSandbox)
+        registrations[accountId] = registration
         registration.start()
+        if let deviceToken {
+            registration.didRegister(deviceToken: deviceToken)
+        }
+    }
+
+    func accountDidDisappear(_ accountId: UUID) {
+        registrations.removeValue(forKey: accountId)?.stop()
     }
 
     /// Must run on every launch while signed in: iOS only delivers the APNs device token to
@@ -44,7 +59,10 @@ import UserNotifications
     }
 
     func didRegister(deviceToken: Data) {
-        registration.didRegister(deviceToken: deviceToken)
+        self.deviceToken = deviceToken
+        for registration in registrations.values {
+            registration.didRegister(deviceToken: deviceToken)
+        }
     }
 
     func didFailToRegister(error: any Swift.Error) {
@@ -53,6 +71,8 @@ import UserNotifications
 
     func process(userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         do {
+            // Handed to the active account's client until pushes are routed by receiver id.
+            guard let registration = registrations[TDLib.shared.currentActiveAccountId] else { return .noData }
             try await registration.process(userInfo: userInfo)
             return .newData
         } catch {
@@ -72,5 +92,7 @@ import UserNotifications
     }
 
     private let notificationCenter = UNUserNotificationCenter.current()
-    private let registration: TelegramApplePushRegistration
+    private var registrations = [UUID: TelegramApplePushRegistration]()
+    private var deviceToken: Data?
+    private var isStarted = false
 }

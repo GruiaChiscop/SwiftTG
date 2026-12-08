@@ -1065,6 +1065,7 @@ struct ChatBottomArea: View {
             messageId: message.id,
             livePeriod: livePeriod,
             expiresIn: livePeriod,
+            service: service,
         )
         chatVM.replyMessage = nil
         await chatVM.updateDraft()

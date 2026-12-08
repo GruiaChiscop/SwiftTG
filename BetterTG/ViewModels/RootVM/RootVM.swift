@@ -93,11 +93,18 @@ struct TelegramVisibleConversation: Equatable {
         self.service = service
         setPublishers()
         bootstrapChatListsIfReady()
+        // `authorizationStatePublisher` doesn't replay, so a model created for an account that is
+        // already logged in (an account switch) would otherwise never see `Ready`.
+        Task { [weak self, service] in
+            guard case .authorizationStateReady? = try? await service.getAuthorizationState() else { return }
+            self?.handleAuthorizationReady()
+        }
     }
     
     // MARK: Internal
 
-    @ObservationIgnored static let shared = RootVM()
+    /// Replaced by `TelegramAccounts.switchTo(_:)`; `RootView` is rebuilt right after.
+    @ObservationIgnored static var shared = RootVM()
     
     var path = [Route]()
     var confirmChatClearHistory = ConfirmChatClearHistory(chat: nil, show: false)
@@ -123,6 +130,8 @@ struct TelegramVisibleConversation: Equatable {
     var showsDeniedSessionNotice = false
     var isProcessingUnconfirmedSession = false
     @ObservationIgnored var cancellables = Set<AnyCancellable>()
+    /// `Ready` can arrive both from the publisher and from the one-shot check in `init`.
+    @ObservationIgnored var didHandleAuthorizationReady = false
     @ObservationIgnored let service: any TelegramService
     @ObservationIgnored var appliedChatListVersion: UInt64?
     @ObservationIgnored var latestChatListSnapshot = ChatListSnapshot.empty
@@ -153,15 +162,13 @@ struct TelegramVisibleConversation: Equatable {
         visibleConversation?.chatId
     }
     
-    var loggedIn: Bool {
-        get {
-            access(keyPath: \.loggedIn)
-            return UserDefaults.standard.bool(forKey: "loggedIn")
-        }
-        set {
-            withMutation(keyPath: \.loggedIn) {
-                UserDefaults.standard.set(newValue, forKey: "loggedIn")
-            }
+    /// Starts from the last persisted value so a cold launch shows the chats without a login
+    /// flash. Only the active account's model persists it: a model left behind by an account
+    /// switch can still see its old session log out, and must not flip the new account's UI.
+    var loggedIn = UserDefaults.standard.bool(forKey: "loggedIn") {
+        didSet {
+            guard self === RootVM.shared else { return }
+            UserDefaults.standard.set(loggedIn, forKey: "loggedIn")
         }
     }
     

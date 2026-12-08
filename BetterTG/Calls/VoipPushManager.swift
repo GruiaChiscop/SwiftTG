@@ -53,6 +53,14 @@ import TDLibKit
         }
     }
 
+    /// VoIP registration and call handling follow the active account for now.
+    func activeAccountDidChange() {
+        authorizationSubscription?.cancel()
+        resetRegistrationForSignedOutState()
+        isTelegramReady = false
+        start()
+    }
+
     // MARK: Private
 
     private static var isAppSandbox: Bool {

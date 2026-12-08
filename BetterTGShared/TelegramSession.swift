@@ -117,11 +117,17 @@ final class TelegramSession: @unchecked Sendable {
         configureIfReady()
     }
 
+    /// Closes only this session's client and blocks until TDLib reports it closed, so a caller
+    /// can safely open the same database directory right after (macOS `recreateSession`).
     func close() {
         stateLock.lock()
         isClosingSession = true
+        let client = internalClient!
         stateLock.unlock()
-        manager.closeClients()
+        guard Self.manager.clients[client.id] != nil else { return }
+        try? client.close(completion: { _ in })
+        // Bounded: a client that already closed on its own never signals again.
+        _ = closedSignal.wait(timeout: .now() + 10)
     }
 
     // MARK: Private
@@ -133,7 +139,13 @@ final class TelegramSession: @unchecked Sendable {
     private var isClosingSession = false
     private var isReplacingClient = false
     private var isWaitingForParameters = false
-    private let manager = TDLibClientManager()
+    /// One per process, shared by every account's session: TDLib's `td_receive` is global and
+    /// must never be polled from two threads, and each manager only routes updates to its own
+    /// clients. A second manager crashed TDLib (`TdReceiver::receive` fatal error).
+    /// `nonisolated(unsafe)`: TDLibKit doesn't mark it `Sendable`, but it serialises its own work
+    /// on private queues and a concurrent client dictionary, exactly as when each session owned one.
+    nonisolated(unsafe) private static let manager = TDLibClientManager()
+    private let closedSignal = DispatchSemaphore(value: 0)
     private let stateLock = NSLock()
     private let updateStore = TelegramUpdateStore()
 
@@ -154,7 +166,7 @@ final class TelegramSession: @unchecked Sendable {
     }
 
     private func makeClient() -> TDLibClient {
-        let client = manager.createClient { [weak self] data, client in
+        let client = Self.manager.createClient { [weak self] data, client in
             guard let self else { return }
             do {
                 let update = try decodeUpdate(from: data, using: client.decoder)
@@ -176,7 +188,14 @@ final class TelegramSession: @unchecked Sendable {
                 stateLock.unlock()
                 configureIfReady()
             case .authorizationStateClosed:
-                replaceClosedClientIfNeeded(client)
+                stateLock.lock()
+                let isClosing = isClosingSession
+                stateLock.unlock()
+                if isClosing {
+                    closedSignal.signal()
+                } else {
+                    replaceClosedClientIfNeeded(client)
+                }
             default:
                 break
             }

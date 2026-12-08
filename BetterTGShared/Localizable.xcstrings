@@ -29875,6 +29875,54 @@
         }
       }
     },
+    "youAccountLimitMessage" : {
+      "comment" : "You tab: message of the account limit alert. %lld is the maximum number of accounts, as digits (currently 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can add up to %lld accounts."
+          }
+        }
+      }
+    },
+    "youAccountLimitTitle" : {
+      "comment" : "You tab: title of the alert shown when Add Account is tapped but the maximum number of accounts is already logged in.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Account Limit Reached"
+          }
+        }
+      }
+    },
+    "youAccountsHeader" : {
+      "comment" : "You tab: header of the section listing the accounts logged in on this device. The active account is ticked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accounts"
+          }
+        }
+      }
+    },
+    "youAddAccount" : {
+      "comment" : "You tab: row that starts logging in to another Telegram account on this device.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Account"
+          }
+        }
+      }
+    },
     "youAppearance" : {
       "comment" : "You tab: row that opens appearance settings.",
       "extractionState" : "manual",

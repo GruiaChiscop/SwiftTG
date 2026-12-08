@@ -26,6 +26,8 @@ struct YouView: View {
                 }
             }
 
+            accountsSection
+
             Section {
                 Button {
                     showsEditProfile = true
@@ -138,6 +140,23 @@ struct YouView: View {
         .sheet(isPresented: $showsEditProfile, onDismiss: { Task { await loadProfile() } }) {
             EditProfileView(service: service, showsCancelButton: true)
         }
+        .sheet(isPresented: $accounts.isAddingAccount, onDismiss: { accounts.cancelAddAccount() }) {
+            if let pendingService = accounts.pendingService {
+                NavigationStack {
+                    LoginView(service: pendingService)
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(.commonCancel) { accounts.cancelAddAccount() }
+                            }
+                        }
+                }
+            }
+        }
+        .alert(Text(.youAccountLimitTitle), isPresented: $showsAccountLimit) {
+            Button(.commonOK) {}
+        } message: {
+            Text(.youAccountLimitMessage(TelegramAccountRegistry.maxAccounts))
+        }
         .alert(Text(.youProfileLoadFailed), isPresented: errorIsPresented) {
             Button(.commonOK) {}
         } message: {
@@ -158,6 +177,8 @@ struct YouView: View {
     @State private var isLoggingOut = false
     @State private var rootVM = RootVM.shared
     @State private var showsEditProfile = false
+    @State private var showsAccountLimit = false
+    @State private var accounts = TelegramAccounts.shared
     @State private var showsLogoutConfirmation = false
     @State private var user: User?
 
@@ -173,6 +194,58 @@ struct YouView: View {
                 }
             },
         )
+    }
+
+    private var accountsSection: some View {
+        Section {
+            ForEach(accounts.accounts) { account in
+                if let summary = accounts.summaries[account.id], let name = summary.name {
+                    accountRow(account, name: name, unreadCount: summary.unreadCount)
+                }
+            }
+
+            Button {
+                if accounts.canAddAccount {
+                    accounts.beginAddAccount()
+                } else {
+                    showsAccountLimit = true
+                }
+            } label: {
+                Label(.youAddAccount, systemImage: "plus")
+            }
+            .foregroundStyle(.primary)
+        } header: {
+            Text(.youAccountsHeader)
+        }
+    }
+
+    private func accountRow(_ account: TelegramAccount, name: String, unreadCount: Int) -> some View {
+        let isActive = account.id == accounts.activeAccountId
+        return Button {
+            accounts.switchTo(account.id)
+        } label: {
+            // Same layout as the other ticked lists (see TelegramOpenLinksSettingsView).
+            HStack {
+                Text(name)
+                Spacer()
+                if isActive {
+                    Image(systemName: "checkmark")
+                        .foregroundStyle(.tint)
+                } else if unreadCount > 0 {
+                    Text("\(unreadCount)")
+                        .font(.caption.bold())
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 7)
+                        .frame(minWidth: 24, minHeight: 22)
+                        .background(.tint, in: Capsule())
+                        .accessibilityLabel(Text(.chatListUnreadCount(String(unreadCount), unread: unreadCount)))
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.primary)
+        .disabled(!isActive && !accounts.canSwitchAccounts)
     }
 
     private func profileHeader(_ user: User) -> some View {

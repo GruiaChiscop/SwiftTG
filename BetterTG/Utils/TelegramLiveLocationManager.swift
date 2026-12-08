@@ -16,6 +16,8 @@ struct TelegramLiveShare: Identifiable {
     let chatTitle: String
     let livePeriod: Int
     let expiresAt: Foundation.Date
+    /// The account that sent it - live locations keep updating after an account switch.
+    let service: any TelegramService
 
     var id: Int64 { messageId }
     var isIndefinite: Bool { livePeriod == Self.indefiniteLivePeriod }
@@ -31,7 +33,7 @@ struct TelegramLiveShare: Identifiable {
 ///
 /// TDLib itself tracks which messages still need updates (`getActiveLiveLocationMessages`,
 /// persisted across restarts via the message database), so this class doesn't need its own
-/// persistence layer - `resumeActiveShares()` just asks TDLib on every launch.
+/// persistence layer - `resumeActiveShares(service:)` just asks TDLib on every launch.
 @MainActor @Observable final class TelegramLiveLocationManager: NSObject, CLLocationManagerDelegate {
     // MARK: Internal
 
@@ -40,13 +42,21 @@ struct TelegramLiveShare: Identifiable {
     private(set) var activeShares = [Int64: TelegramLiveShare]()
 
     /// Registers a share that was just sent - called right after the composer's send succeeds.
-    func start(chatId: Int64, chatTitle: String, messageId: Int64, livePeriod: Int, expiresIn: Int) {
+    func start(
+        chatId: Int64,
+        chatTitle: String,
+        messageId: Int64,
+        livePeriod: Int,
+        expiresIn: Int,
+        service: any TelegramService,
+    ) {
         activeShares[messageId] = TelegramLiveShare(
             messageId: messageId,
             chatId: chatId,
             chatTitle: chatTitle,
             livePeriod: livePeriod,
             expiresAt: Foundation.Date().addingTimeInterval(TimeInterval(expiresIn)),
+            service: service,
         )
         armTrackingIfNeeded()
         rescheduleExpiryTimer()
@@ -59,13 +69,13 @@ struct TelegramLiveShare: Identifiable {
         guard let share = activeShares[messageId] else { return }
         activeShares.removeValue(forKey: messageId)
         lastSentAt.removeValue(forKey: messageId)
-        if let edited = try? await TDLib.shared.service.editMessageLiveLocation(
+        if let edited = try? await share.service.editMessageLiveLocation(
             chatId: share.chatId,
             location: nil,
             messageId: messageId,
             replyMarkup: nil,
         ) {
-            TDLib.shared.service.notifyMessageContentChanged(
+            share.service.notifyMessageContentChanged(
                 chatId: share.chatId,
                 messageId: messageId,
                 newContent: edited.content,
@@ -77,17 +87,18 @@ struct TelegramLiveShare: Identifiable {
 
     /// Rebuilds `activeShares` from whatever TDLib still considers live - called once TDLib is
     /// ready, on every launch, so tracking resumes after the app was fully relaunched.
-    func resumeActiveShares() async {
-        guard let messages = try? await TDLib.shared.service.getActiveLiveLocationMessages().messages else { return }
+    func resumeActiveShares(service: any TelegramService) async {
+        guard let messages = try? await service.getActiveLiveLocationMessages().messages else { return }
         for message in messages {
             guard case .messageLiveLocation(let content) = message.content else { continue }
-            let chatTitle = await (try? TDLib.shared.service.getChat(chatId: message.chatId))?.title ?? ""
+            let chatTitle = await (try? service.getChat(chatId: message.chatId))?.title ?? ""
             activeShares[message.id] = TelegramLiveShare(
                 messageId: message.id,
                 chatId: message.chatId,
                 chatTitle: chatTitle,
                 livePeriod: content.location.livePeriod,
                 expiresAt: Foundation.Date().addingTimeInterval(TimeInterval(content.expiresIn)),
+                service: service,
             )
         }
         armTrackingIfNeeded()
@@ -163,7 +174,7 @@ struct TelegramLiveShare: Identifiable {
                 continue
             }
             lastSentAt[messageId] = now
-            if let edited = try? await TDLib.shared.service.editMessageLiveLocation(
+            if let edited = try? await share.service.editMessageLiveLocation(
                 chatId: share.chatId,
                 location: LiveLocation(
                     heading: heading,
@@ -178,7 +189,7 @@ struct TelegramLiveShare: Identifiable {
                 messageId: messageId,
                 replyMarkup: nil,
             ) {
-                TDLib.shared.service.notifyMessageContentChanged(
+                share.service.notifyMessageContentChanged(
                     chatId: share.chatId,
                     messageId: messageId,
                     newContent: edited.content,

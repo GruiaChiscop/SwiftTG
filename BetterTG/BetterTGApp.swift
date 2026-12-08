@@ -14,6 +14,7 @@ import UserNotifications
     init() {
         guard !Utils.isRunningTests else { return }
         TDLib.shared.startTdLibUpdateHandler()
+        TelegramAccounts.shared.start()
 
         let appearance = UINavigationBarAppearance()
         appearance.configureWithDefaultBackground()
@@ -35,7 +36,7 @@ import UserNotifications
             if Utils.isRunningTests {
                 EmptyView()
             } else {
-                RootView()
+                AccountRootView()
                     .telegramAppearance()
                     .appLockOverlay()
                     // Handles both the Share Extension's `swifttg://share?id=<uuid>` hand-off
@@ -354,4 +355,17 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
     func scene(_: UIScene, continue userActivity: NSUserActivity) {
         _ = handleStartCallActivity(userActivity)
     }
+}
+
+// MARK: - AccountRootView
+
+/// A new identity per account throws away every view (and its `@State`) that belonged to the
+/// previous account, so nothing on screen keeps talking to the old account's client.
+private struct AccountRootView: View {
+    var body: some View {
+        RootView()
+            .id(accounts.activeAccountId)
+    }
+
+    @State private var accounts = TelegramAccounts.shared
 }

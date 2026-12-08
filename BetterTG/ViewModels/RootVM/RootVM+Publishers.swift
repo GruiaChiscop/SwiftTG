@@ -11,21 +11,7 @@ extension RootVM {
                 guard let self else { return }
                 switch state {
                 case .authorizationStateReady:
-                    withAnimation { self.loggedIn = true }
-                    bootstrapChatListsIfReady()
-                    Task { @MainActor [weak self] in
-                        await self?.resumePendingNotificationOpen()
-                    }
-                    Task { @MainActor [weak self] in
-                        await self?.processPendingShareRequests()
-                    }
-                    Task { @MainActor in
-                        await TelegramLiveLocationManager.shared.resumeActiveShares()
-                    }
-                    Task { [weak self] in
-                        guard let self else { return }
-                        await TelegramNotificationSoundCacheRefresh.refreshAll(service: service)
-                    }
+                    handleAuthorizationReady()
                 case .authorizationStateWaitCode,
                      .authorizationStateWaitEmailAddress,
                      .authorizationStateWaitEmailCode,
@@ -68,11 +54,31 @@ extension RootVM {
             .store(in: &cancellables)
     }
 
+    func handleAuthorizationReady() {
+        guard !didHandleAuthorizationReady else { return }
+        didHandleAuthorizationReady = true
+        withAnimation { loggedIn = true }
+        bootstrapChatListsIfReady()
+        Task { @MainActor [weak self] in
+            await self?.resumePendingNotificationOpen()
+        }
+        Task { @MainActor [weak self] in
+            await self?.processPendingShareRequests()
+        }
+        Task { @MainActor [service] in
+            await TelegramLiveLocationManager.shared.resumeActiveShares(service: service)
+        }
+        Task { [service] in
+            await TelegramNotificationSoundCacheRefresh.refreshAll(service: service)
+        }
+    }
+
     /// A logged-out TDLib client passes through logging-out/closing/closed before a replacement
     /// client reaches a usable authorization step. Keep the current UI mounted during those
     /// terminal states, then clear all account-specific presentation state exactly when the new
     /// client is ready to accept login input.
     private func resetForSignedOutState() {
+        didHandleAuthorizationReady = false
         chatListBootstrapTask?.cancel()
         chatListBootstrapTask = nil
         didBootstrapChatLists = false

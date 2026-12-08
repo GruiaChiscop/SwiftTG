@@ -139,7 +139,9 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         let isVideo: Bool
     }
 
-    static let shared = TelegramCallSession(service: TDLib.shared.service)
+    /// Replaced on account switch (only while no call is running), so calls start from the
+    /// active account.
+    @MainActor static var shared = TelegramCallSession(service: TDLib.shared.service)
 
     private(set) var activeCall: Call?
     private(set) var incomingConferenceInvitation: IncomingConferenceInvitation?
