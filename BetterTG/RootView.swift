@@ -44,16 +44,6 @@ struct RootView: View {
             }
         }
         .transition(.opacity)
-        .overlay {
-            if callSession.callRatingSuccessToken != nil {
-                CallFeedbackSuccessView()
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: callSession.callRatingSuccessToken)
-        .task(id: callSession.callRatingSuccessToken) {
-            await presentCallRatingSuccessIfNeeded()
-        }
         .task(id: rootVM.loggedIn) {
             guard rootVM.loggedIn else { return }
             PushNotificationsManager.shared.registerForRemoteNotifications()
@@ -206,40 +196,11 @@ struct RootView: View {
         } message: {
             Text(.rootTheSessionWasTerminatedIf)
         }
-        .fullScreenCover(isPresented: Binding(
-            get: { callSession.shouldShowCallView },
-            set: { isPresented in
-                if isPresented {
-                    callSession.restoreCallView()
-                }
-            },
-        )) {
-            CallView()
-        }
-        .sheet(item: $callSession.pendingCallRating, content: CallRatingView.init)
     }
 
     // MARK: Private
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var rootVM = RootVM.shared
-    @State private var callSession = TelegramCallSession.shared
     @State private var inAppBrowserURL: URL?
-
-    private func presentCallRatingSuccessIfNeeded() async {
-        guard let token = callSession.callRatingSuccessToken else { return }
-        do {
-            try await Task.sleep(for: .milliseconds(300))
-        } catch {
-            return
-        }
-        guard callSession.callRatingSuccessToken == token else { return }
-        UIAccessibility.post(notification: .announcement, argument: String(localized: .rootThanksForFeedback))
-        do {
-            try await Task.sleep(for: .seconds(2))
-        } catch {
-            return
-        }
-        callSession.dismissCallRatingSuccess(token: token)
-    }
 }

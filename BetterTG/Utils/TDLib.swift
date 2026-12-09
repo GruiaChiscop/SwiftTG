@@ -44,6 +44,10 @@ final class TDLib: @unchecked Sendable {
         lock.withLock { Array(sessions.values) }
     }
 
+    func accountId(of session: TelegramSession) -> UUID? {
+        lock.withLock { sessions.first { $0.value === session }?.key }
+    }
+
     @MainActor func startTdLibUpdateHandler() {
         Self.removeOrphanedAccountDirectories(keeping: TelegramAccountRegistry.load().accounts)
         for account in TelegramAccountRegistry.load().accounts {

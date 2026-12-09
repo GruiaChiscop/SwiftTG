@@ -229,7 +229,7 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
                 let accounts = TelegramAccounts.shared
                 if let receiver, receiver.accountId != accounts.activeAccountId {
                     accounts.switchTo(receiver.accountId)
-                    // Switching is refused during a call; the chat belongs to the other account.
+                    // The chat belongs to the other account, so it can't open if switching failed.
                     guard accounts.activeAccountId == receiver.accountId else {
                         capturedCompletionHandler()
                         return
@@ -420,11 +420,13 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
 // MARK: - AccountRootView
 
 /// A new identity per account throws away every view (and its `@State`) that belonged to the
-/// previous account, so nothing on screen keeps talking to the old account's client.
+/// previous account, so nothing on screen keeps talking to the old account's client. The call
+/// screen sits outside it: a call keeps going across a switch.
 private struct AccountRootView: View {
     var body: some View {
         RootView()
             .id(accounts.activeAccountId)
+            .callPresentation()
     }
 
     @State private var accounts = TelegramAccounts.shared

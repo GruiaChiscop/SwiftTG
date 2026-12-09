@@ -880,12 +880,18 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     }
 
     func openConferenceParticipantConversation(_ participant: ConferenceParticipantPresentation) {
-        // The conversation opens in the UI, which shows the active account.
         guard participant.canOpenConversation,
-              isBound(to: TDLib.shared.activeSession),
               let coordinator = groupCallCoordinator,
               participant.userId != nil || participant.chatId != nil
         else { return }
+        // The conversation belongs to the call's account, so the app moves to it first.
+        if !isBound(to: TDLib.shared.activeSession) {
+            guard let session = service as? TelegramSession,
+                  let accountId = TDLib.shared.accountId(of: session)
+            else { return }
+            TelegramAccounts.shared.switchTo(accountId)
+            guard isBound(to: TDLib.shared.activeSession) else { return }
+        }
 
         conferenceConversationNavigationTask?.cancel()
         let generation = UUID()

@@ -38,12 +38,6 @@ import SwiftUI
         accounts.count < TelegramAccountRegistry.maxAccounts
     }
 
-    /// Switching rebuilds the whole UI, call screen included, so it waits for the call to end.
-    var canSwitchAccounts: Bool {
-        TelegramCallSession.shared.activeCall == nil
-            && TelegramCallSession.shared.groupCallCoordinator == nil
-    }
-
     /// Call once, after `TDLib.startTdLibUpdateHandler()`.
     func start() {
         for account in accounts {
@@ -54,7 +48,6 @@ import SwiftUI
     func switchTo(_ accountId: UUID) {
         guard accountId != activeAccountId,
               accounts.contains(where: { $0.id == accountId }),
-              canSwitchAccounts,
               let newSession = TDLib.shared.session(for: accountId)
         else { return }
 
@@ -187,7 +180,7 @@ import SwiftUI
         if accountId == activeAccountId {
             guard let next = accounts.first(where: { $0.id != accountId }) else { return }
             switchTo(next.id)
-            // A call blocks switching; keep the account until it can be left.
+            // Keep the account if it couldn't be left.
             guard activeAccountId != accountId else { return }
         }
         stopObserving(accountId)

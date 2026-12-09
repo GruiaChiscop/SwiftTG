@@ -245,7 +245,6 @@ struct YouView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(.primary)
-        .disabled(!isActive && !accounts.canSwitchAccounts)
     }
 
     private func profileHeader(_ user: User) -> some View {
