@@ -52,8 +52,8 @@ import UIKit
             return
         }
         for message in messages {
-            var item = Item(chatId: message.chatId, messageId: message.id, fileId: Self.uploadFile(of: message.content)?.id)
-            if let file = Self.uploadFile(of: message.content) {
+            var item = Item(chatId: message.chatId, messageId: message.id, fileId: telegramUploadFile(of: message.content)?.id)
+            if let file = telegramUploadFile(of: message.content) {
                 item.update(with: file)
             }
             if let state = earlyResults.removeValue(forKey: item.key) {
@@ -179,19 +179,6 @@ import UIKit
         }
     }
     @ObservationIgnored private var subscription: AnyCancellable?
-
-    private static func uploadFile(of content: MessageContent) -> File? {
-        switch content {
-        case .messagePhoto(let photo):
-            photo.photo.sizes.max { $0.width * $0.height < $1.width * $1.height }?.photo
-        case .messageVideo(let video):
-            video.video.video
-        case .messageDocument(let document):
-            document.document.document
-        default:
-            nil
-        }
-    }
 
     private func handle(_ update: Update) {
         switch update {

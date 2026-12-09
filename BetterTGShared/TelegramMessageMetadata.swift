@@ -44,7 +44,9 @@ func telegramChatListMessageDescription(_ message: Message) -> String {
             messageDate: message.date,
         ).title
     }
-    guard message.mediaAlbumId != 0 else {
+    // Files and music sent together share an album id too, but they aren't an album: like the
+    // chat, which groups only photos and videos, describe them as what they are.
+    guard message.mediaAlbumId != 0, telegramMessageSupportsVisualAlbum(message) else {
         return telegramMessageContentDescription(message)
     }
     if let caption = telegramMessageFormattedText(message)?.text, !caption.isEmpty {
@@ -265,10 +267,47 @@ func telegramMessageEditStatus(_ message: Message) -> String? {
     message.editDate > 0 ? String(localized: .messageEdited) : nil
 }
 
-func telegramMessageDeliveryStatus(_ message: Message, lastReadOutboxMessageId: Int64) -> String? {
+/// The file TDLib uploads to send this message, if it has one.
+func telegramUploadFile(of content: MessageContent) -> File? {
+    switch content {
+    case .messagePhoto(let photo):
+        photo.photo.sizes.max { $0.width * $0.height < $1.width * $1.height }?.photo
+    case .messageVideo(let video):
+        video.video.video
+    case .messageDocument(let document):
+        document.document.document
+    case .messageAudio(let audio):
+        audio.audio.audio
+    case .messageAnimation(let animation):
+        animation.animation.animation
+    case .messageVoiceNote(let voiceNote):
+        voiceNote.voiceNote.voice
+    case .messageVideoNote(let videoNote):
+        videoNote.videoNote.video
+    default:
+        nil
+    }
+}
+
+/// Whole percent of `file` uploaded, once TDLib knows its size.
+func telegramUploadPercent(_ file: File) -> Int? {
+    let total = max(file.size, file.expectedSize)
+    guard total > 0 else { return nil }
+    return Int(min(100, file.remote.uploadedSize * 100 / total))
+}
+
+/// `uploadPercent`: how much of the message's file has uploaded while it's sending, if known.
+func telegramMessageDeliveryStatus(
+    _ message: Message,
+    lastReadOutboxMessageId: Int64,
+    uploadPercent: Int? = nil,
+) -> String? {
     guard message.isOutgoing else { return nil }
     switch message.sendingState {
     case .messageSendingStatePending:
+        if let uploadPercent {
+            return String(localized: .messageStatusSendingProgress((Double(uploadPercent) / 100).formatted(.percent)))
+        }
         return String(localized: .messageStatusSending)
     case .messageSendingStateFailed:
         return String(localized: .messageStatusFailed)

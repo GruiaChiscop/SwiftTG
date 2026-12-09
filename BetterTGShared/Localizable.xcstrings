@@ -18769,6 +18769,18 @@
         }
       }
     },
+    "messageStatusSendingProgress" : {
+      "comment" : "VoiceOver: delivery status of your message while its file uploads. %@ is how much has uploaded, like 45%.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending, %@"
+          }
+        }
+      }
+    },
     "messageStatusSent" : {
       "comment" : "VoiceOver: delivery status of your message (not read yet).",
       "extractionState" : "manual",

@@ -31,6 +31,8 @@ struct MessageView: View {
     @State var isSavingGif = false
     @State var isAddingContact = false
     @State var documentTransferStatus: MessageDocumentTransferStatus?
+    /// How much of this message's file has uploaded while it's still sending.
+    @State var uploadPercent: Int?
     @State var documentPreviewRequest = 0
     @State var selectedStickerPack: TelegramStickerPackReference?
     @State var pendingStickerFromPack: Sticker?
@@ -155,6 +157,13 @@ struct MessageView: View {
             messageBody
                 .onChange(of: accessibilitySink.map { _ in cellAccessibilityModel.signature }, initial: true) {
                     accessibilitySink?.onModel?(cellAccessibilityModel)
+                }
+                .background {
+                    if let uploadFileId {
+                        MessageUploadProgressObserver(fileId: uploadFileId, service: chatVM.service) {
+                            uploadPercent = $0
+                        }
+                    }
                 },
         )
     }
@@ -500,6 +509,7 @@ struct MessageView: View {
         if let status = telegramMessageDeliveryStatus(
             customMessage.message,
             lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
+            uploadPercent: uploadFileId == nil ? nil : uploadPercent,
         ) {
             parts.append(status)
         }
@@ -560,10 +570,22 @@ struct MessageView: View {
         )
     }
 
+    /// The file being uploaded for this message while it's still sending - only then is its
+    /// progress followed.
+    private var uploadFileId: Int? {
+        guard customMessage.message.isOutgoing,
+              case .messageSendingStatePending = customMessage.message.sendingState
+        else { return nil }
+        return telegramUploadFile(of: customMessage.message.content)?.id
+    }
+
     private var visualDeliveryStatusGlyph: String? {
         guard customMessage.message.isOutgoing else { return nil }
         switch customMessage.message.sendingState {
         case .messageSendingStatePending:
+            if let uploadPercent {
+                return "◷ " + (Double(uploadPercent) / 100).formatted(.percent)
+            }
             return "◷"
         case .messageSendingStateFailed:
             return "⚠︎"

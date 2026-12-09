@@ -76,7 +76,7 @@ private struct LastMesssageView: View {
     let lastMessage: Message
     
     var body: some View {
-        if lastMessage.mediaAlbumId != 0 {
+        if lastMessage.mediaAlbumId != 0, telegramMessageSupportsVisualAlbum(lastMessage) {
             albumPreview
         } else {
             messagePreview
