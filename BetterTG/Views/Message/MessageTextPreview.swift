@@ -28,9 +28,26 @@ struct MessageTextPreview: View {
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
+        } else if let trailingText {
+            // Like Telegram, the time sits at the bottom-right: after the last line when it fits,
+            // otherwise on a line of its own. An invisible copy reserves its room in the text.
+            Text(text + Self.invisible(trailingText))
+                .fixedSize(horizontal: false, vertical: true)
+                .overlay(alignment: .bottomTrailing) {
+                    Text(trailingText)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
         } else {
-            Text(text + (trailingText ?? AttributedString()))
+            Text(text)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    private static func invisible(_ text: AttributedString) -> AttributedString {
+        var text = text
+        text.foregroundColor = .clear
+        text.uiKit.foregroundColor = .clear
+        return text
     }
 }

@@ -84,13 +84,16 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                 )
             } else {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 20) {
+                    LazyVStack(alignment: .leading, spacing: TelegramStickerGridMetrics.packSpacing) {
                         if normalizedQuery.isEmpty, !emojiCategories.isEmpty {
+                            // Scrolls under the picker's side insets instead of being cut off at them.
                             TelegramEmojiCategoryBar(
                                 categories: emojiCategories,
                                 selectedCategory: selectedEmojiCategory,
                                 onSelect: { selectedEmojiCategory = $0 },
                             )
+                            .contentMargins(.horizontal, TelegramStickerGridMetrics.sideInset, for: .scrollContent)
+                            .padding(.horizontal, -TelegramStickerGridMetrics.sideInset)
                         }
 
                         if normalizedQuery.isEmpty, selectedEmojiCategory == nil {
@@ -111,7 +114,8 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding()
+                    .padding(.horizontal, TelegramStickerGridMetrics.sideInset)
+                    .padding(.vertical, 9)
                 }
                 .modifier(TelegramChoosingStickerActivityModifier(
                     service: service,
@@ -314,16 +318,21 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
         }
     }
 
+    /// Telegram's pack titles: 13pt medium, upper case, secondary. VoiceOver keeps the title as
+    /// written, so it isn't spelled out letter by letter.
     private func sectionHeading(_ title: String) -> some View {
         Text(title)
-            .font(.headline)
+            .font(.footnote.weight(.medium))
+            .textCase(.uppercase)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(title)
             .accessibilityAddTraits(.isHeader)
     }
 
     private func stickerGrid(_ stickers: [Sticker], allowsRemovingFromRecent: Bool = false) -> some View {
         LazyVGrid(
-            columns: [GridItem(.adaptive(minimum: 76, maximum: 96), spacing: 12)],
-            spacing: 12,
+            columns: TelegramStickerGridMetrics.columns,
+            spacing: TelegramStickerGridMetrics.rowSpacing,
         ) {
             ForEach(stickers, id: \.sticker.id) { sticker in
                 let presentation = TelegramStickerPresentation(sticker)
@@ -343,7 +352,7 @@ struct TelegramStickerPickerContent<Preview: View, ContextPreview: View>: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                    .frame(minHeight: 76)
+                    .frame(minHeight: TelegramStickerGridMetrics.previewSide)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
@@ -724,8 +733,8 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
                 if let stickerSet {
                     ScrollView {
                         LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 76, maximum: 96), spacing: 12)],
-                            spacing: 12,
+                            columns: TelegramStickerGridMetrics.columns,
+                            spacing: TelegramStickerGridMetrics.rowSpacing,
                         ) {
                             ForEach(stickerSet.stickers, id: \.sticker.id) { sticker in
                                 let presentation = TelegramStickerPresentation(sticker)
@@ -743,7 +752,7 @@ private struct TelegramStickerSetPickerView<Preview: View, ContextPreview: View>
                                                 .accessibilityHidden(true)
                                         }
                                     }
-                                    .frame(minHeight: 76)
+                                    .frame(minHeight: TelegramStickerGridMetrics.previewSide)
                                     .contentShape(.rect)
                                 }
                                 .buttonStyle(.plain)

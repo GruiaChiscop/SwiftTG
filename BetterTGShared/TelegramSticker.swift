@@ -75,6 +75,11 @@ struct TelegramStickerPresentation: Equatable {
         return parts.joined(separator: ", ")
     }
 
+    /// Telegram-iOS's chat sizes: 184pt for static stickers, 180pt for animated ones.
+    var messageMaxSide: CGFloat {
+        kind == .image ? 184 : 180
+    }
+
     func displaySize(maxSide: CGFloat = 224) -> CGSize {
         guard maxSide > 0 else { return .zero }
         let width = CGFloat(pixelWidth)

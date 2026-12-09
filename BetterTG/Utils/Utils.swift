@@ -72,7 +72,9 @@ enum Utils {
     /// background and the text it encloses.
     @MainActor static var maxMessageContentWidth: CGFloat {
         let width = screen.bounds.width
+        // Telegram-iOS `maximumNumberOfPixels`: the bubble frame is width - 36 (85% when wider),
+        // which includes a 6pt tail column this app doesn't draw.
         let tmpWidth = width <= 500 ? max(1, width - 36) : max(1, floor(width * 0.85))
-        return floor(tmpWidth - 9 - 6)
+        return floor(tmpWidth - 6)
     }
 }

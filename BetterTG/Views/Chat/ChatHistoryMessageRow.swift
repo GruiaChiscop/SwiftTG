@@ -17,7 +17,7 @@ struct ChatHistoryMessageRow: View {
         HStack(alignment: .bottom, spacing: 0) {
             if customMessage.serviceMessageText != nil || customMessage.message.isOutgoing {
                 Spacer(minLength: 0)
-            } else if let user = customMessage.senderUser, shouldShowProfileImage {
+            } else if let user = customMessage.senderUser, showsAvatarColumn {
                 if nextMessage?.senderUser?.id != user.id {
                     ProfileImageView(
                         photo: user.profilePhoto?.big,
@@ -25,12 +25,12 @@ struct ChatHistoryMessageRow: View {
                         title: user.firstName,
                         userId: user.id,
                     )
-                    .frame(width: 32, height: 32)
+                    .frame(width: MessageLayoutMetrics.avatarSize, height: MessageLayoutMetrics.avatarSize)
                     .accessibilityHidden(true)
                 } else {
-                    Spacer().frame(width: 32, height: 32)
+                    Spacer().frame(width: MessageLayoutMetrics.avatarSize, height: MessageLayoutMetrics.avatarSize)
                 }
-                Spacer().frame(width: 5)
+                Spacer().frame(width: MessageLayoutMetrics.avatarToBubbleSpacing)
             }
 
             MessageView(
@@ -40,7 +40,8 @@ struct ChatHistoryMessageRow: View {
                 messageAccessibilityFocused: messageAccessibilityFocused,
             )
             .frame(
-                maxWidth: Utils.maxMessageContentWidth,
+                maxWidth: Utils.maxMessageContentWidth
+                    - (showsAvatarColumn ? MessageLayoutMetrics.avatarColumnInset : 0),
                 alignment: customMessage.serviceMessageText != nil
                     ? .center
                     : (customMessage.message.isOutgoing ? .trailing : .leading),
@@ -54,8 +55,13 @@ struct ChatHistoryMessageRow: View {
             customMessage.serviceMessageText != nil
                 ? .horizontal
                 : (customMessage.message.isOutgoing ? .trailing : .leading),
-            16,
+            showsAvatarColumn ? MessageLayoutMetrics.avatarRowEdgePadding : MessageLayoutMetrics.rowHorizontalEdgePadding,
         )
         .accessibilityFocused(messageAccessibilityFocused, equals: customMessage.id)
+    }
+
+    private var showsAvatarColumn: Bool {
+        customMessage.serviceMessageText == nil && !customMessage.message.isOutgoing
+            && customMessage.senderUser != nil && shouldShowProfileImage
     }
 }

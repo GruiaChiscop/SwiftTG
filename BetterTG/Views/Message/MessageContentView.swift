@@ -37,6 +37,7 @@ struct MessageContentView: View {
                         document: messageDocument.document,
                         service: service,
                         previewRequest: documentPreviewRequest,
+                        isOutgoing: customMessage.message.isOutgoing,
                         onTransferStatusChange: onDocumentTransferStatusChange,
                     )
                 case .messagePhoto(let messagePhoto):
@@ -71,6 +72,7 @@ struct MessageContentView: View {
                     TelegramStickerView(
                         content: messageSticker,
                         service: service,
+                        maxSide: TelegramStickerPresentation(messageSticker).messageMaxSide,
                         playsAnimation: customMessage.message.sendingState == nil,
                     )
                 case .messageContact(let messageContact):

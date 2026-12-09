@@ -10,14 +10,16 @@ struct MessageDayHeader: View {
     var body: some View {
         HStack {
             Spacer()
+            // Telegram's date pill (`ChatMessageDateHeader`): 13pt medium, 22pt tall, centred in
+            // a 34pt header.
             Text(title)
-                .font(.caption.weight(.semibold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 4)
+                .font(.footnote.weight(.medium))
+                .padding(.horizontal, 8)
+                .padding(.vertical, 3)
                 .background(.ultraThinMaterial, in: Capsule())
             Spacer()
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }

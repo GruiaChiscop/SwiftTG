@@ -22,7 +22,6 @@ struct MessageLayoutMeasurement: Equatable {
     var isTextPreviewShortened: Bool
     /// Per-piece breakdown that sums (with inter-piece spacing) to `height` - DEBUG logging reads
     /// it so a measured-vs-actual mismatch points at the piece that's wrong, not just the row.
-    /// A trailing `reactionsSlotWidth` entry, when present, is a width, not part of that sum.
     var components = [Component]()
 }
 
@@ -69,10 +68,7 @@ struct MessageLayoutContext {
         viewportHeight: CGFloat,
         context: MessageLayoutContext,
     ) -> MessageLayoutMeasurement {
-        // `MessageView.row` puts the reactions pill beside the bubble in the same HStack, so the
-        // bubble - and everything wrapping inside it - only gets what the pill leaves over.
-        let reactionsSlotWidth = reactionsSlotWidth(message)
-        let contentWidth = rowContentWidth - reactionsSlotWidth
+        let contentWidth = rowContentWidth
         guard contentWidth > 0 else { return MessageLayoutMeasurement(
             height: 0,
             textPreviewLineLimit: nil,
@@ -122,12 +118,12 @@ struct MessageLayoutContext {
                 width: contentWidth - MessageLayoutMetrics.textHorizontalPadding * 2,
                 viewportHeight: viewportHeight,
             )
-            var height = measurement.height + MessageLayoutMetrics.textHorizontalPadding * 2
+            var height = measurement.height + MessageLayoutMetrics.textVerticalPadding * 2
             if message.showsTranslation {
                 height += 2 + lineHeight(.caption2)
             }
             if hasReplyPreview || message.forwardedFrom != nil {
-                height -= 8
+                height -= MessageLayoutMetrics.textVerticalPadding
             }
             pieces.append(.init(name: "text", height: height))
             lineLimit = measurement.lineLimit
@@ -148,11 +144,26 @@ struct MessageLayoutContext {
             pieces.append(.init(name: "comments", height: max(symbolHeight, lineHeight(.footnote)) + 12))
         }
 
+        // `MessageView.reactionsPiece`: one row of 30pt chips (more rows when they wrap).
+        if message.message.interactionInfo?.reactions?.reactions.isEmpty == false {
+            pieces.append(.init(
+                name: "reactions",
+                height: MessageLayoutMetrics.reactionChipHeight + MessageLayoutMetrics.reactionsTopPadding
+                    + MessageLayoutMetrics.reactionsBottomPadding,
+            ))
+        }
+
         // `MessageView.hasInlineVisualMetadata` - otherwise `standaloneVisualMessageMetadata`.
         let hasInlineMetadata = message.messageCall != nil || message.messageGroupCall != nil
             || message.formattedText?.text.isEmpty == false
-        if !hasInlineMetadata {
-            pieces.append(.init(name: "metadata", height: UIFont.systemFont(ofSize: 12).lineHeight + 6 + 5))
+        // With reactions, a time without a row of its own sits beside them instead.
+        let hasReactions = message.message.interactionInfo?.reactions?.reactions.isEmpty == false
+        if !hasInlineMetadata, !hasReactions || showsMetadataOverMedia(message) {
+            // Over media the time is drawn on the picture and takes no height of its own.
+            let height = showsMetadataOverMedia(message)
+                ? 0
+                : ceil(MessageLayoutMetrics.metadataFont.lineHeight) + MessageLayoutMetrics.metadataBottomPadding
+            pieces.append(.init(name: "metadata", height: height))
         }
 
         let spacing = CGFloat(max(0, pieces.count - 1)) * MessageLayoutMetrics.contentColumnSpacing
@@ -162,8 +173,7 @@ struct MessageLayoutContext {
             height: max(height, 1),
             textPreviewLineLimit: lineLimit,
             isTextPreviewShortened: isShortened,
-            components: pieces + [.init(name: "spacing+row", height: spacing + rowPadding)]
-                + (reactionsSlotWidth > 0 ? [.init(name: "reactionsSlotWidth", height: reactionsSlotWidth)] : []),
+            components: pieces + [.init(name: "spacing+row", height: spacing + rowPadding)],
         )
     }
 
@@ -171,7 +181,7 @@ struct MessageLayoutContext {
     /// uses - so the live view and the precomputed height can't disagree, and the box never
     /// changes size as the thumbnail or full image loads. `nil` for anything else, and for albums.
     static func mediaBoxSize(for message: CustomMessage, rowContentWidth: CGFloat) -> CGSize? {
-        mediaBoxSize(for: message, bubbleWidth: rowContentWidth - reactionsSlotWidth(message))
+        mediaBoxSize(for: message, bubbleWidth: rowContentWidth)
     }
 
     /// The album items `MessageContentView` draws, in order - photos and videos only.
@@ -189,7 +199,7 @@ struct MessageLayoutContext {
     /// (256x256 when a dimension is missing), and the mosaic is bounded by the single-photo
     /// maximum fitted to the bubble's width - so it's fixed before any thumbnail loads.
     static func albumLayout(for message: CustomMessage, rowContentWidth: CGFloat) -> MediaAlbum.AlbumLayout? {
-        albumLayout(for: message, bubbleWidth: rowContentWidth - reactionsSlotWidth(message))
+        albumLayout(for: message, bubbleWidth: rowContentWidth)
     }
 
     /// The variant `MessageTextPreview` draws: `nil` for the full text, otherwise the line count
@@ -205,8 +215,7 @@ struct MessageLayoutContext {
         textPreviewLineLimit(
             displayedText,
             trailingText: trailingText,
-            width: Utils.maxMessageContentWidth - reactionsSlotWidth(message)
-                - MessageLayoutMetrics.textHorizontalPadding * 2,
+            width: Utils.maxMessageContentWidth - MessageLayoutMetrics.textHorizontalPadding * 2,
             viewportHeight: viewportHeight,
         )
     }
@@ -262,12 +271,20 @@ struct MessageLayoutContext {
 
     private static let placeholderOtherContentHeight: CGFloat = 56
 
-    /// `TelegramMessageReactionsView`: "Reactions" in callout, `.padding(.horizontal, 7)`.
-    private static func reactionsPillWidth(_ message: CustomMessage) -> CGFloat? {
-        guard message.message.interactionInfo?.reactions?.reactions.isEmpty == false else { return nil }
-        let font = UIFont.preferredFont(forTextStyle: .callout)
-        return ceil(("Reactions" as NSString).size(withAttributes: [.font: font]).width) + 14
+    /// Photos, videos, GIFs, video notes and stickers without a caption show their time as a pill
+    /// over the bottom-right of the picture, like Telegram, instead of on a row below it.
+    static func showsMetadataOverMedia(_ message: CustomMessage) -> Bool {
+        if !message.album.isEmpty {
+            return true
+        }
+        switch message.message.content {
+        case .messagePhoto, .messageVideo, .messageAnimation, .messageVideoNote, .messageSticker:
+            return true
+        default:
+            return false
+        }
     }
+
 
     // MARK: Text - the preview decision `MessageTextPreview` draws
 
@@ -297,7 +314,7 @@ struct MessageLayoutContext {
         }
 
         let showMoreFont = UIFont.preferredFont(forTextStyle: .footnote)
-        let showMoreRowHeight = max(showMoreFont.lineHeight, UIFont.systemFont(ofSize: 12).lineHeight)
+        let showMoreRowHeight = max(showMoreFont.lineHeight, MessageLayoutMetrics.metadataFont.lineHeight)
             + MessageLayoutMetrics.textPreviewShowMoreSpacing
         var candidateHeight: CGFloat = 0
         var candidateLineCount = MessageLayoutMetrics.textPreviewLineCountLadder.last ?? 1
@@ -317,7 +334,7 @@ struct MessageLayoutContext {
     private static func metadataText(_ message: CustomMessage, context: MessageLayoutContext) -> NSAttributedString {
         var value = " "
         if telegramMessageEditStatus(message.message) != nil {
-            value += "edited "
+            value += String(localized: .messageMetadataEdited) + " "
         }
         if let viewCount = telegramMessageViewCountDescription(message.message) {
             value += "\(viewCount) "
@@ -333,7 +350,7 @@ struct MessageLayoutContext {
                 value += message.id <= context.lastReadOutboxMessageId ? " ✓✓" : " ✓"
             }
         }
-        return NSAttributedString(string: value, attributes: [.font: UIFont.systemFont(ofSize: 12)])
+        return NSAttributedString(string: value, attributes: [.font: MessageLayoutMetrics.metadataFont])
     }
 
     /// SwiftUI renders runs with no font in the environment's body font; TextKit would fall back
@@ -435,8 +452,15 @@ struct MessageLayoutContext {
         // Voice note, audio, document, sticker, contact, location, poll, checklist, call,
         // group call: Phase C fills these in as each one's UIKit cell is built. A fixed
         // placeholder here deliberately avoids guessing at per-type chrome this early.
-        if message.messageVoiceNote != nil || message.messageAudio != nil || message.messageDocument != nil
-            || message.messageSticker != nil || message.messageContact != nil
+        if message.messageDocument != nil {
+            return ("document", MessageLayoutMetrics.documentTopPadding + MessageLayoutMetrics.documentIconSize)
+        }
+        if let sticker = message.messageSticker {
+            let presentation = TelegramStickerPresentation(sticker)
+            return ("sticker", presentation.displaySize(maxSide: presentation.messageMaxSide).height)
+        }
+        if message.messageVoiceNote != nil || message.messageAudio != nil
+            || message.messageContact != nil
             || message.locationPresentation != nil || message.messagePoll != nil
             || message.messageChecklist != nil || message.messageCall != nil || message.messageGroupCall != nil
             || message.messageVideoNote != nil
@@ -473,9 +497,6 @@ struct MessageLayoutContext {
         return MediaAlbum.makeLayout(itemSizes: itemSizes, maxSize: maxSize)
     }
 
-    private static func reactionsSlotWidth(_ message: CustomMessage) -> CGFloat {
-        reactionsPillWidth(message).map { $0 + 5 } ?? 0
-    }
 
     /// Port of Telegram-iOS's `ChatMessageInteractiveMediaNode` sizing for a single photo, video,
     /// or GIF, using its compact (phone) constants: the media's native size is half its pixel

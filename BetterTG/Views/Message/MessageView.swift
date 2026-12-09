@@ -551,8 +551,11 @@ struct MessageView: View {
         return NSAttributedString(
             string: value,
             attributes: [
-                .font: UIFont.systemFont(ofSize: 12),
-                .foregroundColor: UIColor.white.withAlphaComponent(0.65),
+                .font: MessageLayoutMetrics.metadataFont,
+                // Readable on both bubbles in light and dark mode: incoming bubbles are gray6.
+                .foregroundColor: customMessage.message.isOutgoing
+                    ? UIColor.white.withAlphaComponent(0.7)
+                    : UIColor.secondaryLabel,
             ],
         )
     }
@@ -569,20 +572,6 @@ struct MessageView: View {
         }
     }
 
-    private var leadingReactionsSlot: AnyView {
-        guard customMessage.message.isOutgoing, !messageReactions.isEmpty else {
-            return AnyView(EmptyView())
-        }
-        return AnyView(reactionsButton)
-    }
-
-    private var trailingReactionsSlot: AnyView {
-        guard !customMessage.message.isOutgoing, !messageReactions.isEmpty else {
-            return AnyView(EmptyView())
-        }
-        return AnyView(reactionsButton)
-    }
-
     /// One pre-erased `AnyView` per piece of the message's leading content column, combined via
     /// `ForEach` in `messageBody` instead of a chain of `if`/`else if` statements - see that
     /// property's doc comment for why.
@@ -595,7 +584,7 @@ struct MessageView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.tint)
                     .lineLimit(1)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, MessageLayoutMetrics.textHorizontalPadding)
                     .padding(.top, 6)
                     .accessibilityHidden(true),
             ))
@@ -648,11 +637,12 @@ struct MessageView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .padding(8)
+                .padding(.horizontal, MessageLayoutMetrics.textHorizontalPadding)
+                .padding(.vertical, MessageLayoutMetrics.textVerticalPadding)
                 .padding(
                     .top,
                     customMessage.replySenderName != nil && customMessage.replyToMessage != nil
-                        || customMessage.forwardedFrom != nil ? -8 : 0,
+                        || customMessage.forwardedFrom != nil ? -MessageLayoutMetrics.textVerticalPadding : 0,
                 ),
             ))
         }
@@ -808,8 +798,21 @@ struct MessageView: View {
                 piece
             }
 
-            if !hasInlineVisualMetadata {
-                standaloneVisualMessageMetadata
+            // Telegram keeps the time on the bubble's last row: beside the reactions when the time
+            // would otherwise have a row of its own, and reactions below a time drawn in the text
+            // or over a picture.
+            let timeHasOwnRow = !hasInlineVisualMetadata
+                && !MessageLayoutMeasurer.showsMetadataOverMedia(customMessage)
+            if !messageReactions.isEmpty, timeHasOwnRow {
+                reactionsPiece(reservesMetadata: true)
+                metadataBesideReactions
+            } else {
+                if !hasInlineVisualMetadata {
+                    standaloneVisualMessageMetadata
+                }
+                if !messageReactions.isEmpty {
+                    reactionsPiece(reservesMetadata: false)
+                }
             }
         }
         .background {
@@ -817,7 +820,8 @@ struct MessageView: View {
                 messageBubbleColor
             }
         }
-        .clipShape(bubbleCornerShape)
+        // A sticker has no bubble; clipping it would cut its corners.
+        .clipShape(isStickerMessage ? AnyShape(.rect) : AnyShape(bubbleCornerShape))
         .contextMenu {
             messageContextMenu
         }
@@ -1020,7 +1024,6 @@ struct MessageView: View {
 
     private var row: some View {
         HStack(alignment: .bottom, spacing: 5) {
-            leadingReactionsSlot
             mainColumn
                 .onGeometryChange(for: CGRect.self) {
                     $0.frame(in: .named(MessageAccessibilitySink.coordinateSpace))
@@ -1030,30 +1033,78 @@ struct MessageView: View {
                     guard !hasHostedControlsBelowHeader else { return }
                     accessibilitySink?.onMessageFrame?(frame)
                 }
-            trailingReactionsSlot
         }
     }
 
-    private var standaloneVisualMessageMetadata: some View {
-        Text(visualMessageMetadataText)
-            .padding(3)
-            .background(Color.gray6)
-            .clipShape(.rect(cornerRadius: 10))
-            .padding(.horizontal, 5)
-            .padding(.bottom, 5)
+    /// Telegram's two styles: a pill over the bottom-right of a picture or sticker, otherwise
+    /// plain text at the bottom-right of the bubble.
+    @ViewBuilder private var standaloneVisualMessageMetadata: some View {
+        if MessageLayoutMeasurer.showsMetadataOverMedia(customMessage) {
+            let pillHeight = ceil(MessageLayoutMetrics.metadataFont.lineHeight)
+                + MessageLayoutMetrics.mediaMetadataVerticalPadding * 2
+            Text(mediaMetadataText)
+                .lineLimit(1)
+                .padding(.horizontal, MessageLayoutMetrics.mediaMetadataHorizontalPadding)
+                .padding(.vertical, MessageLayoutMetrics.mediaMetadataVerticalPadding)
+                .background(.black.opacity(0.4), in: .capsule)
+                .fixedSize()
+                .padding(.trailing, MessageLayoutMetrics.mediaMetadataInset)
+                // Pulled up over the picture, so it adds no height below it.
+                .padding(.top, -(pillHeight + MessageLayoutMetrics.mediaMetadataInset))
+                .accessibilityHidden(true)
+                .messageColumnAlignment(.trailing)
+        } else {
+            Text(visualMessageMetadataText)
+                .lineLimit(1)
+                .fixedSize()
+                .padding(.trailing, MessageLayoutMetrics.textHorizontalPadding)
+                .padding(.bottom, MessageLayoutMetrics.metadataBottomPadding)
+                .accessibilityHidden(true)
+                .messageColumnAlignment(.trailing)
+        }
+    }
+
+    private var mediaMetadataText: AttributedString {
+        var text = visualMessageMetadataText
+        text.foregroundColor = .white
+        text.uiKit.foregroundColor = .white
+        return text
+    }
+
+    /// The reaction chips inside the bubble. With `reservesMetadata`, an invisible copy of the time
+    /// keeps room beside the last row for `metadataBesideReactions`.
+    private func reactionsPiece(reservesMetadata: Bool) -> some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            reactionsButton
+            if reservesMetadata {
+                Text(visualMessageMetadataText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .hidden()
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.horizontal, isStickerMessage ? 0 : MessageLayoutMetrics.textHorizontalPadding)
+        .padding(.top, MessageLayoutMetrics.reactionsTopPadding)
+        .padding(.bottom, MessageLayoutMetrics.reactionsBottomPadding)
+    }
+
+    /// The time at the bubble's trailing edge, pulled up onto the reactions' last row - into the
+    /// room `reactionsPiece(reservesMetadata: true)` kept - so it adds no height.
+    private var metadataBesideReactions: some View {
+        let lineHeight = ceil(MessageLayoutMetrics.metadataFont.lineHeight)
+        return Text(visualMessageMetadataText)
+            .lineLimit(1)
             .fixedSize()
-            .opacity(0.5)
+            .padding(.trailing, MessageLayoutMetrics.textHorizontalPadding)
+            .padding(.bottom, MessageLayoutMetrics.reactionsBottomPadding)
+            .padding(.top, -(lineHeight + MessageLayoutMetrics.reactionsBottomPadding + 1))
             .accessibilityHidden(true)
             .messageColumnAlignment(.trailing)
     }
 
-    /// Real, naturally-rendered view, always its own stop - not hidden/virtualized. It sits in
-    /// `leadingReactionsSlot` for outgoing messages (so it draws to the *left* of your own bubble)
-    /// but should still be read right after the message regardless of which side it's drawn on -
-    /// the negative priority (below every other element's default of 0) guarantees that without
-    /// caring about visual left/right placement.
     private var reactionsButton: some View {
-        TelegramMessageReactionsView(reactions: messageReactions) {
+        TelegramMessageReactionsView(reactions: messageReactions, isOutgoing: customMessage.message.isOutgoing) {
             showReactionDetails = true
         }
         .accessibilitySortPriority(-1)

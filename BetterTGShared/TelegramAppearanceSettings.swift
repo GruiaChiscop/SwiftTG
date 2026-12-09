@@ -141,11 +141,10 @@ enum TelegramBubbleCornerStyle: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Matches the radius `MessageView`/`MacMessageRow` already hard-coded before this setting
-    /// existed.
+    /// Rounded is Telegram-iOS's default bubble radius (`PresentationThemeSettings`).
     var radius: CGFloat {
         switch self {
-        case .rounded: 20
+        case .rounded: 16
         case .minimal: 8
         }
     }

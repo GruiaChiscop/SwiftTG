@@ -25,7 +25,7 @@ struct ChatStickersAndGifsPicker: View {
             TelegramStickerView(
                 sticker: sticker,
                 service: chatVM.service,
-                maxSide: 76,
+                maxSide: TelegramStickerGridMetrics.previewSide,
                 playsAnimation: false,
             )
         } stickerContextPreview: { sticker in

@@ -14,40 +14,39 @@ struct MessageGroupCallView: View {
     let dateText: String
 
     var body: some View {
-        HStack(spacing: 14) {
+        // Telegram sizes the bubble to the text and keeps room for the call button. Fixed spacing,
+        // not a `Spacer`: the bubble's column proposes its full width, which a spacer would take.
+        HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(presentation.title)
-                    .font(.body.bold())
-                    .foregroundStyle(.white)
+                    .font(.callout.weight(.medium))
+                    .foregroundStyle(.primary)
 
                 HStack(spacing: 4) {
                     Image(systemName: presentation.directionSystemImage)
-                        .font(.caption.bold())
+                        .font(.caption2.bold())
                         .foregroundStyle(presentation.isSuccessful ? .green : .red)
 
                     Text(statusText)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.65))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
 
                 if let participantDescription = presentation.participantDescription {
                     Text(participantDescription)
-                        .font(.subheadline)
-                        .foregroundStyle(.white.opacity(0.65))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
             Image(systemName: presentation.callSystemImage)
-                .font(.body.bold())
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(.white.opacity(0.15), in: .circle)
+                .font(.title3)
+                .foregroundStyle(isOutgoing ? Color.white : Color.accentColor)
+                .frame(width: 30, height: 30)
         }
-        .frame(minWidth: 220, minHeight: 54)
-        .padding(.leading, 12)
+        .padding(.leading, MessageLayoutMetrics.textHorizontalPadding)
         .padding(.trailing, 8)
-        .padding(.vertical, 6)
+        .padding(.vertical, 10)
         .contentShape(.rect)
         .task(id: messageDate) {
             guard content.duration == 0, !content.wasMissed else { return }

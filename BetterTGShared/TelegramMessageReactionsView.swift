@@ -5,19 +5,26 @@ import TDLibKit
 
 // MARK: - TelegramMessageReactionsView
 
+/// Telegram's reaction chips (`ReactionButtonListComponent`): a 30pt capsule per reaction, 6pt
+/// apart, with its emoji and, above one, its count. Your own reaction is filled. The whole row
+/// opens the reaction details.
 struct TelegramMessageReactionsView: View {
+    static let chipHeight: CGFloat = 30
+    static let chipSpacing: CGFloat = 6
+
     let reactions: [MessageReaction]
+    var isOutgoing = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(.reactionsTitle)
-                .font(.callout)
-                .padding(.horizontal, 7)
-                .padding(.vertical, 3)
+            TelegramReactionChipsLayout(spacing: Self.chipSpacing) {
+                ForEach(reactions, id: \.type) { reaction in
+                    TelegramReactionChip(reaction: reaction, isOutgoing: isOutgoing)
+                }
+            }
         }
         .buttonStyle(.plain)
-        .background(Color.secondary.opacity(0.14), in: Capsule())
         .accessibilityLabel(telegramReactionDescription(reactions) ?? String(localized: .reactionsTitle))
     }
 }

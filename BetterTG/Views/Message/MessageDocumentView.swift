@@ -10,6 +10,7 @@ struct MessageDocumentView: View {
     let document: TDLibKit.Document
     let service: any TelegramService
     let previewRequest: Int
+    var isOutgoing = false
     var onTransferStatusChange: (MessageDocumentTransferStatus?) -> Void = { _ in }
 
     var body: some View {
@@ -22,32 +23,33 @@ struct MessageDocumentView: View {
             Button {
                 preparePreview(for: file)
             } label: {
-                HStack(spacing: 10) {
-                    if isPreparingPreview {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .frame(width: 28, height: 28)
-                    } else {
-                        Image(systemName: "doc.fill")
-                            .frame(width: 28, height: 28)
+                HStack(spacing: MessageLayoutMetrics.documentIconSpacing) {
+                    iconCircle {
+                        if isPreparingPreview {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                        } else {
+                            Image(systemName: "doc.fill")
+                                .font(.title3)
+                        }
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(document.fileName)
+                            .font(.callout)
                             .foregroundStyle(.primary)
                             .lineLimit(2)
                         if isPreparingPreview {
                             Text(.documentPreparingPreview)
-                                .font(.caption)
+                                .font(.footnote)
                                 .foregroundStyle(.secondary)
                         } else if let size = documentSizeLabel {
                             Text(size)
-                                .font(.caption)
+                                .font(.footnote.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(10)
+                .modifier(DocumentContentPadding())
             }
             .buttonStyle(.plain)
             .disabled(isPreparingPreview)
@@ -81,31 +83,31 @@ struct MessageDocumentView: View {
                 ?? (TelegramFileTransferProgress.idleSizeLabel(file: file) ?? documentSizeLabel)
                 .map(MessageDocumentTransferStatus.idle)
             Button(action: requestPreview) {
-                HStack(spacing: 10) {
-                    if let progress = TelegramFileTransferProgress.fraction(file) {
-                        ProgressView(value: progress)
-                            .progressViewStyle(.circular)
-                            .frame(width: 28, height: 28)
-                    } else {
-                        ProgressView()
-                            .progressViewStyle(.circular)
-                            .frame(width: 28, height: 28)
+                HStack(spacing: MessageLayoutMetrics.documentIconSpacing) {
+                    iconCircle {
+                        if let progress = TelegramFileTransferProgress.fraction(file) {
+                            ProgressView(value: progress)
+                                .progressViewStyle(.circular)
+                        } else {
+                            ProgressView()
+                                .progressViewStyle(.circular)
+                        }
                     }
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 1) {
                         Text(document.fileName)
+                            .font(.callout)
                             .lineLimit(2)
                         if let label = TelegramFileTransferProgress.downloadLabel(file: file)
                             ?? TelegramFileTransferProgress.idleSizeLabel(file: file)
                             ?? documentSizeLabel
                         {
                             Text(label)
-                                .font(.caption)
+                                .font(.footnote.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(10)
+                .modifier(DocumentContentPadding())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
@@ -128,6 +130,15 @@ struct MessageDocumentView: View {
         } message: {
             Text(previewError ?? "")
         }
+    }
+
+    /// Telegram's 44pt file circle: accent on incoming bubbles, white on outgoing ones.
+    private func iconCircle(@ViewBuilder _ content: () -> some View) -> some View {
+        content()
+            .foregroundStyle(isOutgoing ? Color.accentColor : .white)
+            .tint(isOutgoing ? Color.accentColor : .white)
+            .frame(width: MessageLayoutMetrics.documentIconSize, height: MessageLayoutMetrics.documentIconSize)
+            .background(isOutgoing ? Color.white : Color.accentColor, in: .circle)
     }
 
     // MARK: Private
@@ -209,5 +220,17 @@ struct MessageDocumentView: View {
                 previewError = telegramErrorDescription(error)
             }
         }
+    }
+}
+
+// MARK: - DocumentContentPadding
+
+/// Telegram's file insets: 9pt top and leading, 12pt trailing; the time row sits right below.
+private struct DocumentContentPadding: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.top, MessageLayoutMetrics.documentTopPadding)
+            .padding(.leading, MessageLayoutMetrics.documentTopPadding)
+            .padding(.trailing, 12)
     }
 }
