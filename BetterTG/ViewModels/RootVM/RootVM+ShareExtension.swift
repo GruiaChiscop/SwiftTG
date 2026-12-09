@@ -32,6 +32,10 @@ extension RootVM {
             guard await self.awaitReadyForShareSend() else { return }
             // A week leaves TDLib ample time to finish an upload it resumed after a relaunch.
             ShareRequestStore.purgeSentRequests(olderThan: 7 * 24 * 60 * 60)
+            await ShareUploadTracker.shared.resumeAfterRelaunch(
+                service: self.service,
+                accountId: TDLib.shared.currentActiveAccountId,
+            )
             for id in ShareRequestStore.pendingRequestIds() {
                 _ = await self.sendShareRequest(id: id)
             }
@@ -72,7 +76,7 @@ extension RootVM {
         let contents = await shareContents(comment: comment, fileURLs: fileURLs, filesDirectory: filesDirectory)
         // The tracker shows the upload and announces the result once TDLib has really sent it.
         let tracker = ShareUploadTracker.shared
-        tracker.begin(service: service)
+        tracker.begin(service: service, accountId: TDLib.shared.currentActiveAccountId)
         var sentToAny = false
         for chatId in request.chatIds {
             guard await getCustomChat(from: chatId) != nil else {

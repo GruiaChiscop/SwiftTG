@@ -31,11 +31,12 @@ import UIKit
     }
 
     /// Call before sending, so a send that completes before `track` still counts.
-    func begin(service: any TelegramService) {
+    func begin(service: any TelegramService, accountId: UUID) {
         // Another share is starting while the last one still uploads: announce them together.
         isTrackingComplete = false
         isCancelled = false
         self.service = service
+        self.accountId = accountId
         guard subscription == nil else { return }
         subscription = service.updatePublisher
             .receive(on: DispatchQueue.main)
@@ -60,6 +61,31 @@ import UIKit
             }
             items.append(item)
         }
+        persist()
+    }
+
+    /// Picks up, once per launch and account, what was still uploading when the app was last
+    /// closed: TDLib resends unsent messages by itself after a restart, but the bar and the
+    /// announcement only knew about them in memory.
+    func resumeAfterRelaunch(service: any TelegramService, accountId: UUID) async {
+        guard resumedAccountIds.insert(accountId).inserted else { return }
+        let entries = Self.storedEntries().filter { $0.accountId == accountId }
+        guard !entries.isEmpty else { return }
+        begin(service: service, accountId: accountId)
+        var messages = [Message]()
+        for entry in entries {
+            // Gone means TDLib already sent it under its final id, or it was deleted.
+            guard let message = try? await service.getMessage(chatId: entry.chatId, messageId: entry.messageId),
+                  case .messageSendingStatePending = message.sendingState
+            else { continue }
+            messages.append(message)
+        }
+        guard !messages.isEmpty else {
+            reset()
+            return
+        }
+        track(messages)
+        finishTracking()
     }
 
     /// A chat that couldn't even be sent to; counted in the final announcement.
@@ -122,6 +148,36 @@ import UIKit
     private var isTrackingComplete = false
     private var isCancelled = false
     @ObservationIgnored private var service: (any TelegramService)?
+    @ObservationIgnored private var accountId: UUID?
+    @ObservationIgnored private var resumedAccountIds = Set<UUID>()
+
+    private struct StoredEntry: Codable {
+        let accountId: UUID
+        let chatId: Int64
+        let messageId: Int64
+    }
+
+    private static let storageKey = "ShareUploadTracker.pending.v1"
+
+    private static func storedEntries() -> [StoredEntry] {
+        guard let data = UserDefaults.standard.data(forKey: storageKey) else { return [] }
+        return (try? JSONDecoder().decode([StoredEntry].self, from: data)) ?? []
+    }
+
+    /// Saves this account's pending messages, keeping other accounts' entries as they are.
+    private func persist() {
+        guard let accountId else { return }
+        let others = Self.storedEntries().filter { $0.accountId != accountId }
+        let pending = items.filter { $0.state == .pending }.map {
+            StoredEntry(accountId: accountId, chatId: $0.chatId, messageId: $0.messageId)
+        }
+        let entries = others + pending
+        if entries.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Self.storageKey)
+        } else if let data = try? JSONEncoder().encode(entries) {
+            UserDefaults.standard.set(data, forKey: Self.storageKey)
+        }
+    }
     @ObservationIgnored private var subscription: AnyCancellable?
 
     private static func uploadFile(of content: MessageContent) -> File? {
@@ -161,6 +217,7 @@ import UIKit
             return
         }
         items[index].state = state
+        persist()
         finishIfDone()
     }
 
@@ -182,6 +239,7 @@ import UIKit
 
     private func reset() {
         items.removeAll()
+        persist()
         earlyResults.removeAll()
         hadFailures = false
         isTrackingComplete = false
