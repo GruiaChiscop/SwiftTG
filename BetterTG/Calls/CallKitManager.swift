@@ -457,7 +457,7 @@ import TDLibKit
         )
 
         Task { [weak self] in
-            guard let self, let user = try? await TDLib.shared.service.getUser(userId: call.userId) else { return }
+            guard let self, let user = try? await TelegramCallSession.shared.service.getUser(userId: call.userId) else { return }
             let name = [user.firstName, user.lastName].filter { !$0.isEmpty }.joined(separator: " ")
             guard !name.isEmpty, currentCallUUID == uuid else { return }
             log("[CallKit] updating caller display name to \(name)")
@@ -515,7 +515,7 @@ import TDLibKit
 
         guard invitation.displayTitle == nil, let inviterUserId = invitation.inviterUserId else { return }
         Task { [weak self] in
-            guard let self, let user = try? await TDLib.shared.service.getUser(userId: inviterUserId) else { return }
+            guard let self, let user = try? await TelegramCallSession.shared.service.getUser(userId: inviterUserId) else { return }
             let name = [user.firstName, user.lastName].filter { !$0.isEmpty }.joined(separator: " ")
             guard !name.isEmpty, currentCallUUID == uuid else { return }
             provider.reportCall(

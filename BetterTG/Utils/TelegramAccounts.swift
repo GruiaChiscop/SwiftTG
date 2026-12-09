@@ -38,7 +38,7 @@ import SwiftUI
         accounts.count < TelegramAccountRegistry.maxAccounts
     }
 
-    /// Switching mid-call would leave the call running on an account the UI no longer shows.
+    /// Switching rebuilds the whole UI, call screen included, so it waits for the call to end.
     var canSwitchAccounts: Bool {
         TelegramCallSession.shared.activeCall == nil
             && TelegramCallSession.shared.groupCallCoordinator == nil
@@ -68,9 +68,7 @@ import SwiftUI
 
         TDLib.shared.setActiveAccount(accountId)
         saveRegistry(activeAccountId: accountId)
-        TelegramCallSession.shared = TelegramCallSession(service: newSession)
         RootVM.shared = RootVM(service: newSession)
-        VoipPushManager.shared.activeAccountDidChange()
         // Last: `RootView` rebuilds its whole tree on this, so everything above must be in place.
         activeAccountId = accountId
     }
@@ -153,6 +151,7 @@ import SwiftUI
             accounts[index].userId = user.id
             saveRegistry(activeAccountId: activeAccountId)
             PushNotificationsManager.shared.accountsDidChange()
+            VoipPushManager.shared.accountsDidChange()
         }
     }
 
@@ -179,6 +178,8 @@ import SwiftUI
         summaries[account.id, default: Summary()].name = telegramUserDisplayName(user)
         saveRegistry(activeAccountId: activeAccountId)
         PushNotificationsManager.shared.accountDidAppear(account.id)
+        VoipPushManager.shared.accountsDidChange()
+        TelegramCallSession.shared.accountsDidChange()
         switchTo(account.id)
     }
 
@@ -193,10 +194,13 @@ import SwiftUI
         accounts.removeAll { $0.id == accountId }
         saveRegistry(activeAccountId: activeAccountId)
         PushNotificationsManager.shared.accountDidDisappear(accountId)
+        VoipPushManager.shared.accountsDidChange()
         TDLib.shared.removeSession(for: accountId)
+        TelegramCallSession.shared.accountsDidChange()
     }
 
     private func saveRegistry(activeAccountId: UUID) {
         TelegramAccountRegistry.save(.init(accounts: accounts, activeAccountId: activeAccountId))
     }
 }
+

@@ -73,11 +73,11 @@ struct ConferenceMessageRow: View {
         chat = nil
         do {
             if let userId = message.userId {
-                let loadedUser = try await TDLib.shared.service.getUser(userId: userId)
+                let loadedUser = try await TelegramCallSession.shared.service.getUser(userId: userId)
                 try Task.checkCancellation()
                 user = loadedUser
             } else if let chatId = message.chatId {
-                let loadedChat = try await TDLib.shared.service.getChat(chatId: chatId)
+                let loadedChat = try await TelegramCallSession.shared.service.getChat(chatId: chatId)
                 try Task.checkCancellation()
                 chat = loadedChat
             }

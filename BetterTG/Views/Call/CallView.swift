@@ -339,7 +339,7 @@ struct CallView: View {
             user = nil
             isLocalVideoPrimary = false
             guard let userId = session.activeCall?.userId else { return }
-            guard let loadedUser = try? await TDLib.shared.service.getUser(userId: userId) else { return }
+            guard let loadedUser = try? await TelegramCallSession.shared.service.getUser(userId: userId) else { return }
             guard !Task.isCancelled else { return }
             user = loadedUser
         }

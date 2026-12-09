@@ -102,7 +102,7 @@ struct ConferenceParticipantPicker: View {
 
     private let excludedUserIds: Set<Int64>
     private let onSelect: (_ userId: Int64, _ isVideo: Bool) -> Void
-    private let service: any TelegramService = TDLib.shared.service
+    private let service: any TelegramService = TelegramCallSession.shared.service
 
     private var errorIsPresented: Binding<Bool> {
         Binding(

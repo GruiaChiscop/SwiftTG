@@ -92,7 +92,7 @@ struct ConferenceParticipantRow: View {
             }
             .sheet(item: $profileEditor, onDismiss: reloadProfile) { mode in
                 EditProfileView(
-                    service: TDLib.shared.service,
+                    service: TelegramCallSession.shared.service,
                     showsCancelButton: true,
                     mode: mode,
                 )
@@ -262,7 +262,7 @@ struct ConferenceParticipantRow: View {
         hasLoadedProfileBio = nil
         isChannelIdentity = false
         guard participant.title == nil else { return }
-        let service = TDLib.shared.service
+        let service = TelegramCallSession.shared.service
         do {
             if let userId {
                 let loadedUser = try await service.getUser(userId: userId)

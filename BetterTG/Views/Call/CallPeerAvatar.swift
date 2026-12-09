@@ -15,7 +15,7 @@ struct CallPeerAvatar: View {
     var body: some View {
         Group {
             if let photo = user?.profilePhoto?.big {
-                AsyncTdImage(id: photo.id, maxPixelSize: 384) { image, _ in
+                AsyncTdImage(id: photo.id, maxPixelSize: 384, service: TelegramCallSession.shared.service) { image, _ in
                     image
                         .resizable()
                         .scaledToFill()

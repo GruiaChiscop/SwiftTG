@@ -26,39 +26,23 @@ import TDLibKit
     func start() {
         registry.delegate = self
         registry.desiredPushTypes = [.voIP]
-        authorizationSubscription = TDLib.shared
-            .service
-            .authorizationStatePublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] state in
-                let isReady =
-                    if case .authorizationStateReady = state {
-                        true
-                    } else {
-                        false
-                    }
-                guard let self else { return }
-                if !isReady, isTelegramReady {
-                    resetRegistrationForSignedOutState()
-                }
-                isTelegramReady = isReady
-                if isReady {
-                    registerTokenIfPossible()
-                }
-            }
-        Task { [weak self] in
-            guard let self, await Self.currentAuthorizationIsReady() else { return }
-            isTelegramReady = true
-            registerTokenIfPossible()
-        }
+        accountsDidChange()
     }
 
-    /// VoIP registration and call handling follow the active account for now.
-    func activeAccountDidChange() {
-        authorizationSubscription?.cancel()
-        resetRegistrationForSignedOutState()
-        isTelegramReady = false
-        start()
+    /// Every logged-in account registers the one VoIP token, each naming the others' user ids, so
+    /// Telegram keeps ringing all of them on this device. Call when accounts or their ids change.
+    func accountsDidChange() {
+        let accounts = TelegramAccounts.shared.accounts
+        let accountIds = Set(accounts.map(\.id))
+        for accountId in Array(registrations.keys) where !accountIds.contains(accountId) {
+            registrations.removeValue(forKey: accountId)?.stop()
+        }
+        for account in accounts {
+            if registrations[account.id] == nil, let session = TDLib.shared.session(for: account.id) {
+                registrations[account.id] = makeRegistration(for: account.id, service: session)
+            }
+            registerTokenIfPossible(for: account.id)
+        }
     }
 
     // MARK: Private
@@ -72,13 +56,8 @@ import TDLibKit
     }
 
     private let registry = PKPushRegistry(queue: .main)
-    private var authorizationSubscription: AnyCancellable?
-    private var isTelegramReady = false
+    private var registrations = [UUID: AccountRegistration]()
     private var voipToken: String?
-    private var registeredToken: String?
-    private var registrationGeneration: UInt64 = 0
-    private var registrationTask: Task<Void, Never>?
-    private var registrationRetryTask: Task<Void, Never>?
 
     private nonisolated static func isOngoing(_ state: CallState) -> Bool {
         switch state {
@@ -87,8 +66,8 @@ import TDLibKit
         }
     }
 
-    private static func currentAuthorizationIsReady() async -> Bool {
-        guard let state = try? await TDLib.shared.service.getAuthorizationState() else { return false }
+    private static func currentAuthorizationIsReady(_ service: any TelegramService) async -> Bool {
+        guard let state = try? await service.getAuthorizationState() else { return false }
         if case .authorizationStateReady = state {
             return true
         }
@@ -119,17 +98,18 @@ import TDLibKit
     /// the rare case it doesn't. Mirrors Telegram-iOS's own VoIP push handler (`AppDelegate.swift`,
     /// `pushRegistryImpl`), which subscribes to its account-context Signal rather than sleeping.
     private func waitUntilTelegramReady(timeoutSeconds: Double) async {
-        if isTelegramReady {
+        let accountId = TDLib.shared.currentActiveAccountId
+        let service = TDLib.shared.service
+        if registrations[accountId]?.isReady == true {
             return
         }
-        if await Self.currentAuthorizationIsReady() {
-            isTelegramReady = true
-            registerTokenIfPossible()
+        if await Self.currentAuthorizationIsReady(service) {
+            markReady(accountId)
             return
         }
         let becameReady = await withTaskGroup(of: Bool.self) { group in
             group.addTask {
-                for await state in TDLib.shared.service.authorizationStatePublisher.values {
+                for await state in service.authorizationStatePublisher.values {
                     if case .authorizationStateReady = state {
                         return true
                     }
@@ -145,13 +125,11 @@ import TDLibKit
             return result
         }
         if becameReady {
-            isTelegramReady = true
-            registerTokenIfPossible()
+            markReady(accountId)
             return
         }
-        if await Self.currentAuthorizationIsReady() {
-            isTelegramReady = true
-            registerTokenIfPossible()
+        if await Self.currentAuthorizationIsReady(service) {
+            markReady(accountId)
             return
         }
         log("VoIP push: TDLib still not ready after \(timeoutSeconds)s, processing anyway")
@@ -177,7 +155,9 @@ import TDLibKit
     private func waitForCallUpdate(timeoutSeconds: Double) async {
         await withTaskGroup(of: Void.self) { group in
             group.addTask {
-                for await call in TDLib.shared.service.callPublisher.values {
+                // Any account's call: `TelegramCallSession` rings for all of them.
+                let calls = Publishers.MergeMany(TDLib.shared.allSessions.map(\.callPublisher))
+                for await call in calls.values {
                     // `callPublisher` now delivers a call's terminal (discarded/error) state as-is,
                     // not collapsed to nil - see TelegramUpdateStore.publish - so a call that arrived
                     // and immediately ended must not be mistaken here for one still worth waiting on.
@@ -230,19 +210,65 @@ import TDLibKit
         }
     }
 
-    private func registerTokenIfPossible() {
-        guard isTelegramReady, let voipToken, registeredToken != voipToken, registrationTask == nil else { return }
-        let tokenToRegister = voipToken
-        let generation = registrationGeneration
-        registrationRetryTask?.cancel()
-        registrationRetryTask = nil
-        registrationTask = Task { [weak self] in
-            guard let self else { return }
+    private func makeRegistration(for accountId: UUID, service: any TelegramService) -> AccountRegistration {
+        let registration = AccountRegistration(service: service)
+        registration.authorizationSubscription = service.authorizationStatePublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                let isReady =
+                    if case .authorizationStateReady = state {
+                        true
+                    } else {
+                        false
+                    }
+                guard let self, let registration = registrations[accountId] else { return }
+                if !isReady, registration.isReady {
+                    registration.reset()
+                }
+                registration.isReady = isReady
+                if isReady {
+                    registerTokenIfPossible(for: accountId)
+                }
+            }
+        Task { [weak self] in
+            guard await Self.currentAuthorizationIsReady(service) else { return }
+            self?.markReady(accountId)
+        }
+        return registration
+    }
+
+    private func markReady(_ accountId: UUID) {
+        guard let registration = registrations[accountId], !registration.isReady else { return }
+        registration.isReady = true
+        registerTokenIfPossible(for: accountId)
+    }
+
+    /// What the account should be registered with right now: the token plus the other accounts.
+    private func registrationKey(for accountId: UUID) -> RegistrationKey? {
+        guard let voipToken else { return nil }
+        let otherUserIds = TelegramAccounts.shared.accounts
+            .compactMap { $0.id == accountId ? nil : $0.userId }
+            .sorted()
+        return RegistrationKey(token: voipToken, otherUserIds: otherUserIds)
+    }
+
+    private func registerTokenIfPossible(for accountId: UUID) {
+        guard let registration = registrations[accountId],
+              registration.isReady,
+              registration.task == nil,
+              let key = registrationKey(for: accountId),
+              registration.registeredKey != key
+        else { return }
+        let generation = registration.generation
+        let service = registration.service
+        registration.retryTask?.cancel()
+        registration.retryTask = nil
+        registration.task = Task { [weak self, weak registration] in
             defer {
-                if registrationGeneration == generation {
-                    registrationTask = nil
-                    if self.voipToken != tokenToRegister {
-                        registerTokenIfPossible()
+                if let registration, registration.generation == generation {
+                    registration.task = nil
+                    if self?.registrationKey(for: accountId) != key {
+                        self?.registerTokenIfPossible(for: accountId)
                     }
                 }
             }
@@ -256,45 +282,41 @@ import TDLibKit
                 // shape TDLib's own generic processPushNotification then fails to parse, since it
                 // always requires loc_key. `encrypt: true` makes TDLib generate and register its
                 // own key, so the server encrypts pushes into the shape TDLib actually expects.
-                _ = try await TDLib.shared.service.registerDevice(
+                _ = try await service.registerDevice(
                     deviceToken: .deviceTokenApplePushVoIP(.init(
-                        deviceToken: tokenToRegister,
+                        deviceToken: key.token,
                         encrypt: true,
                         isAppSandbox: Self.isAppSandbox,
                     )),
-                    otherUserIds: [],
+                    otherUserIds: key.otherUserIds,
                 )
-                if registrationGeneration == generation,
-                   isTelegramReady,
-                   self.voipToken == tokenToRegister
+                if let registration,
+                   registration.generation == generation,
+                   registration.isReady,
+                   self?.registrationKey(for: accountId) == key
                 {
-                    registeredToken = tokenToRegister
+                    registration.registeredKey = key
                 }
             } catch {
-                guard registrationGeneration == generation, !Task.isCancelled else { return }
+                guard let registration, registration.generation == generation, !Task.isCancelled else { return }
                 log("VoIP device registration failed: \(error.localizedDescription)")
-                scheduleRegistrationRetry(for: tokenToRegister)
+                self?.scheduleRegistrationRetry(for: accountId, key: key)
             }
         }
     }
 
-    private func resetRegistrationForSignedOutState() {
-        registrationGeneration &+= 1
-        registeredToken = nil
-        registrationTask?.cancel()
-        registrationTask = nil
-        registrationRetryTask?.cancel()
-        registrationRetryTask = nil
-    }
-
-    private func scheduleRegistrationRetry(for token: String) {
-        guard voipToken == token, registeredToken != token else { return }
-        registrationRetryTask?.cancel()
-        registrationRetryTask = Task { [weak self] in
+    private func scheduleRegistrationRetry(for accountId: UUID, key: RegistrationKey) {
+        guard let registration = registrations[accountId],
+              registrationKey(for: accountId) == key,
+              registration.registeredKey != key
+        else { return }
+        registration.retryTask?.cancel()
+        registration.retryTask = Task { [weak self, weak registration] in
             try? await Task.sleep(for: .seconds(5))
-            guard let self, !Task.isCancelled, voipToken == token else { return }
-            registrationRetryTask = nil
-            registerTokenIfPossible()
+            guard let self, let registration, !Task.isCancelled, registrationKey(for: accountId) == key
+            else { return }
+            registration.retryTask = nil
+            registerTokenIfPossible(for: accountId)
         }
     }
 }
@@ -306,21 +328,23 @@ extension VoipPushManager: @MainActor PKPushRegistryDelegate {
         guard type == .voIP else { return }
         let updatedToken = pushCredentials.token.map { String(format: "%02x", $0) }.joined()
         if voipToken != updatedToken {
-            registrationRetryTask?.cancel()
-            registrationRetryTask = nil
+            for registration in registrations.values {
+                registration.retryTask?.cancel()
+                registration.retryTask = nil
+            }
         }
         voipToken = updatedToken
-        registerTokenIfPossible()
+        for accountId in registrations.keys {
+            registerTokenIfPossible(for: accountId)
+        }
     }
 
     func pushRegistry(_: PKPushRegistry, didInvalidatePushTokenFor type: PKPushType) {
         guard type == .voIP else { return }
         voipToken = nil
-        registeredToken = nil
-        registrationTask?.cancel()
-        registrationTask = nil
-        registrationRetryTask?.cancel()
-        registrationRetryTask = nil
+        for registration in registrations.values {
+            registration.reset()
+        }
     }
 
     func pushRegistry(
@@ -363,22 +387,37 @@ extension VoipPushManager: @MainActor PKPushRegistryDelegate {
             // doc comment says it can be called before authorization, so this may not be the actual
             // failure cause; kept as a no-cost precaution while the real cause is still open).
             await self?.waitUntilTelegramReady(timeoutSeconds: 8)
+            let jsonPayload: String
             do {
-                let jsonPayload = try Self.jsonPayload(from: userInfo)
-                log("VoIP push received; asking TDLib to reconnect/process it")
-                // Reliably fails for call pushes - see the doc comment on `waitForCallUpdate` below
-                // for why that's expected. Still worth calling: TDLib's own C++ handling forces its
-                // connection online as a side effect of this call, before the parse even fails.
-                _ = try await TDLib.shared.service.processPushNotification(payload: jsonPayload)
-            } catch let error as TDLibKit.Error {
-                // `TDLibKit.Error` isn't `LocalizedError`, so `.localizedDescription` always prints
-                // the generic "(TDLibKit.Error error 1.)" Swift/NSError bridging fallback,
-                // regardless of the real code/message inside - read the fields directly instead.
-                log(
-                    "VoIP push processing failed (expected for call pushes): code=\(error.code) message=\(error.message)",
-                )
+                jsonPayload = try Self.jsonPayload(from: userInfo)
             } catch {
                 log("VoIP push processing failed: \(error)")
+                return
+            }
+            log("VoIP push received; asking TDLib to reconnect/process it")
+            // The encrypted push only says which account it is for once decrypted, so every
+            // account gets it: the right one reconnects, the others just fail to decrypt it.
+            await withTaskGroup(of: Void.self) { group in
+                for session in TDLib.shared.allSessions {
+                    group.addTask {
+                        do {
+                            // Reliably fails for call pushes - see the doc comment on
+                            // `waitForCallUpdate` for why that's expected. Still worth calling:
+                            // TDLib's own C++ handling forces its connection online as a side
+                            // effect of this call, before the parse even fails.
+                            _ = try await session.processPushNotification(payload: jsonPayload)
+                        } catch let error as TDLibKit.Error {
+                            // `TDLibKit.Error` isn't `LocalizedError`, so `.localizedDescription`
+                            // always prints the generic "(TDLibKit.Error error 1.)" bridging
+                            // fallback - read the fields directly instead.
+                            log(
+                                "VoIP push processing failed (expected for call pushes): code=\(error.code) message=\(error.message)",
+                            )
+                        } catch {
+                            log("VoIP push processing failed: \(error)")
+                        }
+                    }
+                }
             }
             if let conferenceInvitation {
                 // A conference invitation reaches the app as an `updateNewMessage`, not through
@@ -455,6 +494,49 @@ extension VoipPushManager: @MainActor PKPushRegistryDelegate {
             throw VoipPushError.invalidPayload
         }
         return json
+    }
+}
+
+// MARK: - RegistrationKey
+
+private struct RegistrationKey: Equatable {
+    let token: String
+    let otherUserIds: [Int64]
+}
+
+// MARK: - AccountRegistration
+
+/// One account's VoIP registration state.
+@MainActor private final class AccountRegistration {
+    // MARK: Lifecycle
+
+    init(service: any TelegramService) {
+        self.service = service
+    }
+
+    // MARK: Internal
+
+    let service: any TelegramService
+    var authorizationSubscription: AnyCancellable?
+    var isReady = false
+    var registeredKey: RegistrationKey?
+    var generation: UInt64 = 0
+    var task: Task<Void, Never>?
+    var retryTask: Task<Void, Never>?
+
+    func reset() {
+        generation &+= 1
+        registeredKey = nil
+        task?.cancel()
+        task = nil
+        retryTask?.cancel()
+        retryTask = nil
+    }
+
+    func stop() {
+        authorizationSubscription?.cancel()
+        authorizationSubscription = nil
+        reset()
     }
 }
 

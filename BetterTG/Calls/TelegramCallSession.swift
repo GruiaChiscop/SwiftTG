@@ -33,21 +33,11 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
 @Observable final class TelegramCallSession {
     // MARK: Lifecycle
 
-    init(service: any TelegramService) {
+    private init() {
+        let service = TDLib.shared.service
         self.service = service
         self.conferenceAccessibilityAnnouncer = ConferenceAccessibilityAnnouncer(service: service)
-        service.callPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] call in self?.handle(call: call) }
-            .store(in: &cancellables)
-        service.callSignalingDataPublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] data in self?.handleSignaling(data) }
-            .store(in: &cancellables)
-        service.updatePublisher
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] update in self?.handleConferenceInvitationUpdate(update) }
-            .store(in: &cancellables)
+        accountsDidChange()
         CallKitManager.shared
             .audioSessionActivePublisher
             .receive(on: DispatchQueue.main)
@@ -139,9 +129,13 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         let isVideo: Bool
     }
 
-    /// Replaced on account switch (only while no call is running), so calls start from the
-    /// active account.
-    @MainActor static var shared = TelegramCallSession(service: TDLib.shared.service)
+    /// One for the whole app, like Telegram-iOS's call manager: it listens to every account, so a
+    /// call rings on the account it's for without switching the active one.
+    @MainActor static let shared = TelegramCallSession()
+
+    /// The account the current call belongs to; the active account's when no call is running.
+    /// Anything shown about the call (names, photos) must be loaded from this one.
+    private(set) var service: any TelegramService
 
     private(set) var activeCall: Call?
     private(set) var incomingConferenceInvitation: IncomingConferenceInvitation?
@@ -539,6 +533,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     }
 
     func startCall(userId: Int64, isVideo: Bool, completion: @escaping (Bool) -> Void = { _ in }) {
+        bindToActiveAccountIfIdle()
         Task { [weak self] in
             guard let self else {
                 completion(false)
@@ -555,6 +550,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     }
 
     func createConference(isMuted: Bool = false) async -> Bool {
+        bindToActiveAccountIfIdle()
         guard let coordinator = await prepareStandaloneConference(isMuted: isMuted) else { return false }
         log("[GroupCall] creating standalone conference")
         coordinator.create(
@@ -568,6 +564,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
 
     func joinConference(inviteLink: String, isMuted: Bool) async -> Bool {
         guard !inviteLink.isEmpty else { return false }
+        bindToActiveAccountIfIdle()
         return await joinConference(
             inputGroupCall: .inputGroupCallLink(.init(link: inviteLink)),
             isMuted: isMuted,
@@ -576,7 +573,8 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     }
 
     func joinConference(chatId: Int64, messageId: Int64, isMuted: Bool) async -> Bool {
-        await joinConference(
+        bindToActiveAccountIfIdle()
+        return await joinConference(
             inputGroupCall: .inputGroupCallMessage(.init(chatId: chatId, messageId: messageId)),
             isMuted: isMuted,
             sourceDescription: "message chatId=\(chatId) messageId=\(messageId)",
@@ -591,6 +589,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         startScheduled: Bool = false,
     ) async -> Bool {
         guard groupCallId != 0, activeCall == nil, groupCallCoordinator == nil else { return false }
+        bindToActiveAccountIfIdle()
         if startScheduled {
             do {
                 // `startScheduledVideoChat` returns once the server has actually started the call,
@@ -616,6 +615,7 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
 
     func createVideoChat(chatId: Int64, title: String = "") async -> Bool {
         guard activeCall == nil, groupCallCoordinator == nil else { return false }
+        bindToActiveAccountIfIdle()
         do {
             let created = try await service.createVideoChat(
                 chatId: chatId,
@@ -880,7 +880,9 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     }
 
     func openConferenceParticipantConversation(_ participant: ConferenceParticipantPresentation) {
+        // The conversation opens in the UI, which shows the active account.
         guard participant.canOpenConversation,
+              isBound(to: TDLib.shared.activeSession),
               let coordinator = groupCallCoordinator,
               participant.userId != nil || participant.chatId != nil
         else { return }
@@ -1252,8 +1254,8 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
     /// Number of 1s speaker re-assertions after a triggering event before the settle window ends.
     private static let videoAudioRouteSettleTicks = 5
 
-    private let service: any TelegramService
-    private let conferenceAccessibilityAnnouncer: ConferenceAccessibilityAnnouncer
+    private var conferenceAccessibilityAnnouncer: ConferenceAccessibilityAnnouncer
+    @ObservationIgnored private var accountSubscriptions = [ObjectIdentifier: Set<AnyCancellable>]()
     private let callRatingLogCapture = CallRatingLogCapture()
     private let engine = TelegramCallEngine()
     private let cellularNetworkInfo = CTTelephonyNetworkInfo()
@@ -1942,6 +1944,115 @@ extension GroupCallVideoQuality: @retroactive @unchecked Sendable {}
         if notifyCallKit {
             onCallEnded?(reason)
         }
+    }
+
+    /// Listens to every account's calls. Call when accounts are added or removed.
+    func accountsDidChange() {
+        let sessions = TDLib.shared.allSessions
+        let liveIds = Set(sessions.map(ObjectIdentifier.init))
+        accountSubscriptions = accountSubscriptions.filter { liveIds.contains($0.key) }
+        for session in sessions where accountSubscriptions[ObjectIdentifier(session)] == nil {
+            var bag = Set<AnyCancellable>()
+            session.callPublisher
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self, weak session] call in
+                    guard let self, let session else { return }
+                    receive(call: call, from: session)
+                }
+                .store(in: &bag)
+            session.callSignalingDataPublisher
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self, weak session] data in
+                    guard let self, let session, isBound(to: session) else { return }
+                    handleSignaling(data)
+                }
+                .store(in: &bag)
+            session.updatePublisher
+                .receive(on: DispatchQueue.main)
+                .sink { [weak self, weak session] update in
+                    guard let self, let session else { return }
+                    receive(update: update, from: session)
+                }
+                .store(in: &bag)
+            accountSubscriptions[ObjectIdentifier(session)] = bag
+        }
+        bindToActiveAccountIfIdle()
+    }
+
+    /// No call, conference or invitation is running or ringing.
+    private var isIdle: Bool {
+        activeCall == nil
+            && groupCallCoordinator == nil
+            && reportedIncomingCallId == nil
+            && incomingConferenceInvitation == nil
+            && !isEngineRunning
+    }
+
+    private func isBound(to session: TelegramSession) -> Bool {
+        (service as AnyObject) === session
+    }
+
+    private func bind(to session: TelegramSession) {
+        guard !isBound(to: session) else { return }
+        log("[Call] following another account's call")
+        service = session
+        conferenceAccessibilityAnnouncer = ConferenceAccessibilityAnnouncer(service: session)
+        // TDLib numbers calls per account, so another account's ids can repeat this one's.
+        lastFinishedCallId = nil
+    }
+
+    /// Calls the user starts belong to the account on screen.
+    private func bindToActiveAccountIfIdle() {
+        guard isIdle else { return }
+        bind(to: TDLib.shared.activeSession)
+    }
+
+    private func receive(call: Call?, from session: TelegramSession) {
+        if isBound(to: session) {
+            handle(call: call)
+            return
+        }
+        // A finished call on an account that isn't being followed has nothing left to show.
+        guard let call, !Self.isTerminal(call.state) else { return }
+        if isIdle {
+            bind(to: session)
+            handle(call: call)
+            return
+        }
+        // Busy: like Telegram-iOS, another account's ringing call is turned down at once.
+        guard !call.isOutgoing, case .callStatePending = call.state else { return }
+        log("[Call] declining id=\(call.id) from another account while busy")
+        Task {
+            _ = try? await session.discardCall(
+                callId: call.id,
+                connectionId: 0,
+                duration: 0,
+                inviteLink: "",
+                isDisconnected: false,
+                isVideo: call.isVideo,
+            )
+        }
+    }
+
+    private func receive(update: Update, from session: TelegramSession) {
+        if isBound(to: session) {
+            handleConferenceInvitationUpdate(update)
+            return
+        }
+        guard case .updateNewMessage(let value) = update,
+              !value.message.isOutgoing,
+              case .messageGroupCall(let content) = value.message.content,
+              Self.isRingingConferenceInvitation(content)
+        else { return }
+        // A VoIP push can't say which account its invitation is for, so it rang on the followed
+        // one; TDLib confirming it from another account moves it there.
+        let isUnconfirmedPushInvitation = incomingConferenceInvitation?.uniqueId == content.uniqueId.rawValue
+            && !incomingConferenceInvitationIsConfirmed
+            && activeCall == nil
+            && groupCallCoordinator == nil
+        guard isIdle || isUnconfirmedPushInvitation else { return }
+        bind(to: session)
+        handleConferenceInvitationUpdate(update)
     }
 
     private func handle(call: Call?) {

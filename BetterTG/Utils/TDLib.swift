@@ -40,6 +40,10 @@ final class TDLib: @unchecked Sendable {
         lock.withLock { sessions[accountId] }
     }
 
+    var allSessions: [TelegramSession] {
+        lock.withLock { Array(sessions.values) }
+    }
+
     @MainActor func startTdLibUpdateHandler() {
         Self.removeOrphanedAccountDirectories(keeping: TelegramAccountRegistry.load().accounts)
         for account in TelegramAccountRegistry.load().accounts {

@@ -93,7 +93,7 @@ struct TelegramCallBar: View {
     private func loadUser() async {
         guard let userId = session.activeCall?.userId, user?.id != userId else { return }
         user = nil
-        guard let loadedUser = try? await TDLib.shared.service.getUser(userId: userId) else { return }
+        guard let loadedUser = try? await TelegramCallSession.shared.service.getUser(userId: userId) else { return }
         guard !Task.isCancelled, session.activeCall?.userId == userId else { return }
         user = loadedUser
     }
