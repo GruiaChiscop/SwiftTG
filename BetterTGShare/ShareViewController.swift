@@ -131,7 +131,15 @@ final class ShareViewController: UIViewController {
         guard let filesDirectory = ShareRequestStore.filesDirectory(id: requestId) else { return [] }
         return stagedFileNames.map { relativePath in
             let url = filesDirectory.appending(path: relativePath)
-            return ShareAttachmentPreview(url: url, name: url.lastPathComponent, isImage: isImageAttachment(url))
+            let kind: ShareAttachmentPreview.Kind =
+                if isImageAttachment(url) {
+                    .photo
+                } else if isVideoAttachment(url) {
+                    .video
+                } else {
+                    .document
+                }
+            return ShareAttachmentPreview(url: url, name: url.lastPathComponent, kind: kind)
         }
     }
 

@@ -19,6 +19,12 @@ func imagePixelSize(at url: URL) -> CGSize? {
 
 /// Whether `url` refers to an image file - used to decide whether a batch of staged attachments
 /// (pasted or picked together) should be sent as photos or as generic documents.
+func isVideoAttachment(_ url: URL) -> Bool {
+    let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
+    guard let type = type ?? UTType(filenameExtension: url.pathExtension) else { return false }
+    return type.conforms(to: .movie)
+}
+
 func isImageAttachment(_ url: URL) -> Bool {
     let type = try? url.resourceValues(forKeys: [.contentTypeKey]).contentType
     guard let type = type ?? UTType(filenameExtension: url.pathExtension) else { return false }

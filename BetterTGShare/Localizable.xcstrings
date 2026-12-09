@@ -61,14 +61,14 @@
         }
       }
     },
-    "shareExtensionPhoto" : {
-      "comment" : "VoiceOver only: an attached photo. %@ is its file name.",
+    "shareExtensionPhotoAttachment" : {
+      "comment" : "VoiceOver only: a photo about to be shared.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Photo: %@"
+            "value" : "Photo"
           }
         }
       }
@@ -105,6 +105,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share to…"
+          }
+        }
+      }
+    },
+    "shareExtensionVideoAttachment" : {
+      "comment" : "VoiceOver only: a video about to be shared.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
           }
         }
       }

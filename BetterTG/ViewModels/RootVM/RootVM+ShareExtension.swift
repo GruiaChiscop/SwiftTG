@@ -30,6 +30,8 @@ extension RootVM {
             // the request files in place lets the next launch/`.authorizationStateReady` retry
             // them, instead of silently losing shares that arrived at a cold, not-yet-ready launch.
             guard await self.awaitReadyForShareSend() else { return }
+            // A week leaves TDLib ample time to finish an upload it resumed after a relaunch.
+            ShareRequestStore.purgeSentRequests(olderThan: 7 * 24 * 60 * 60)
             for id in ShareRequestStore.pendingRequestIds() {
                 _ = await self.sendShareRequest(id: id)
             }
@@ -88,7 +90,8 @@ extension RootVM {
             }
         }
 
-        ShareRequestStore.delete(id: id)
+        // Not `delete`: TDLib reads the files while it uploads, after `send` has returned.
+        ShareRequestStore.markSent(id: id)
         guard !destinations.isEmpty else {
             UIAccessibility.post(notification: .announcement, argument: String(localized: .shareSendFailed))
             return false

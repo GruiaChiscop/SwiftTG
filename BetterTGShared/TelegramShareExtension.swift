@@ -110,17 +110,35 @@ enum ShareRequestStore {
         try? FileManager.default.removeItem(at: dir)
     }
 
+    /// Marks a request as sent without deleting its files: `sendMessage` returns as soon as TDLib
+    /// accepts the message, and TDLib reads the file later, while it uploads - possibly after a
+    /// relaunch. The files go in `purgeSentRequests` once that's long over.
+    static func markSent(id: String) {
+        guard let manifestURL = manifestURL(id: id) else { return }
+        try? FileManager.default.removeItem(at: manifestURL)
+    }
+
+    /// Deletes the files of requests sent more than `age` ago.
+    static func purgeSentRequests(olderThan age: TimeInterval) {
+        let cutoff = Date().addingTimeInterval(-age)
+        for url in requestDirectories() {
+            let id = url.lastPathComponent
+            guard let manifestURL = manifestURL(id: id),
+                  !FileManager.default.fileExists(atPath: manifestURL.path(percentEncoded: false)),
+                  let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
+                  modified < cutoff
+            else { continue }
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    /// Requests not yet sent - a directory whose manifest is gone was already sent.
     static func pendingRequestIds() -> [String] {
-        guard let base = TelegramShareExtension.appGroupContainerURL else { return [] }
-        let queueDir = base.appending(path: requestsDirectoryName, directoryHint: .isDirectory)
-        guard let urls = try? FileManager.default.contentsOfDirectory(
-            at: queueDir,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles],
-        ) else { return [] }
-        return urls
-            .filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+        requestDirectories()
             .map(\.lastPathComponent)
+            .filter { id in
+                manifestURL(id: id).map { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) } ?? false
+            }
     }
 
     // MARK: Private
@@ -128,6 +146,17 @@ enum ShareRequestStore {
     private static let requestsDirectoryName = "ShareRequests"
     private static let manifestName = "request.json"
     private static let filesDirectoryName = "files"
+
+    private static func requestDirectories() -> [URL] {
+        guard let base = TelegramShareExtension.appGroupContainerURL else { return [] }
+        let queueDir = base.appending(path: requestsDirectoryName, directoryHint: .isDirectory)
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: queueDir,
+            includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey],
+            options: [.skipsHiddenFiles],
+        ) else { return [] }
+        return urls.filter { (try? $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true }
+    }
 
     private static func manifestURL(id: String) -> URL? {
         requestDirectory(id: id)?.appending(path: manifestName, directoryHint: .notDirectory)

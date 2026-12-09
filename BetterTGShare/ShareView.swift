@@ -1,6 +1,5 @@
 // ShareView.swift
 
-import ImageIO
 import SwiftUI
 
 // MARK: - ShareAttachmentPreview
@@ -11,7 +10,13 @@ struct ShareAttachmentPreview: Identifiable {
     let id = UUID()
     let url: URL
     let name: String
-    let isImage: Bool
+    let kind: Kind
+
+    enum Kind {
+        case photo
+        case video
+        case document
+    }
 }
 
 // MARK: - ShareView
@@ -151,42 +156,28 @@ struct ShareView: View {
         .disabled(isSending)
     }
 
+    @ViewBuilder
     private func attachmentRow(_ attachment: ShareAttachmentPreview) -> some View {
-        HStack(spacing: 12) {
-            Group {
-                if attachment.isImage, let thumbnail = Self.thumbnail(for: attachment.url) {
-                    Image(uiImage: thumbnail)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                } else {
-                    Image(systemName: "doc.fill")
-                        .foregroundStyle(.secondary)
-                }
+        switch attachment.kind {
+        case .photo, .video:
+            // Like Telegram's share sheet: just the picture, no file name.
+            ShareAttachmentThumbnail(attachment: attachment)
+                .accessibilityElement()
+                .accessibilityLabel(Text(attachment.kind == .photo ? .shareExtensionPhotoAttachment : .shareExtensionVideoAttachment))
+        case .document:
+            HStack(spacing: 12) {
+                Image(systemName: "doc.fill")
+                    .foregroundStyle(.secondary)
+                    .frame(width: 40, height: 40)
+                    .accessibilityHidden(true)
+
+                Text(attachment.name)
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
             }
-            .frame(width: 40, height: 40)
-            .clipShape(RoundedRectangle(cornerRadius: 6))
-            .accessibilityHidden(true)
-
-            Text(attachment.name)
-                .foregroundStyle(.primary)
-                .lineLimit(1)
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(Text(.shareExtensionDocument(attachment.name)))
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(attachment.isImage ? .shareExtensionPhoto(attachment.name) : .shareExtensionDocument(attachment.name)))
-    }
-
-    /// Reads a downsized thumbnail directly from the file's image metadata rather than decoding the
-    /// full-resolution image - Share Extensions run under a tight memory budget (~120MB), and this
-    /// preview only ever needs to fill a 40x40 row.
-    private static func thumbnail(for url: URL) -> UIImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceThumbnailMaxPixelSize: 80,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-        ]
-        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary) else { return nil }
-        return UIImage(cgImage: cgImage)
     }
 
     private func toggle(_ chat: ShareTargetChat) {
