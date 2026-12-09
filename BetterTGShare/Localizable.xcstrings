@@ -61,6 +61,42 @@
         }
       }
     },
+    "shareExtensionOK" : {
+      "comment" : "Share extension: button that closes the alert and sends.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "shareExtensionOpenAppMessage" : {
+      "comment" : "Share extension: alert shown after tapping Send. \"SwiftTG\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be sent the next time you open SwiftTG."
+          }
+        }
+      }
+    },
+    "shareExtensionOpenAppTitle" : {
+      "comment" : "Share extension: title of the alert shown after tapping Send. \"SwiftTG\" is the app's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open SwiftTG to Send"
+          }
+        }
+      }
+    },
     "shareExtensionPhotoAttachment" : {
       "comment" : "VoiceOver only: a photo about to be shared.",
       "extractionState" : "manual",

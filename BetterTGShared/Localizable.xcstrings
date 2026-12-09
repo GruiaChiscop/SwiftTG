@@ -25545,6 +25545,18 @@
         }
       }
     },
+    "shareUploadBarSending" : {
+      "comment" : "Bar at the bottom of the app while something shared from another app is uploading; a progress bar follows it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending shared items"
+          }
+        }
+      }
+    },
     "slowModeHours" : {
       "comment" : "Chat Info: slow mode delay in hours, abbreviated. %lld is the number of hours.",
       "extractionState" : "manual",

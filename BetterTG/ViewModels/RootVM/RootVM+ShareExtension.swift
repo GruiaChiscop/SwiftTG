@@ -70,34 +70,33 @@ extension RootVM {
         }
 
         let contents = await shareContents(comment: comment, fileURLs: fileURLs, filesDirectory: filesDirectory)
-        var destinations = [CustomChat]()
-        var anyFailed = false
+        // The tracker shows the upload and announces the result once TDLib has really sent it.
+        let tracker = ShareUploadTracker.shared
+        tracker.begin(service: service)
+        var sentToAny = false
         for chatId in request.chatIds {
-            guard let customChat = await getCustomChat(from: chatId) else {
-                anyFailed = true
+            guard await getCustomChat(from: chatId) != nil else {
+                tracker.noteFailure()
                 continue
             }
             do {
-                try await TelegramMessageSending.send(
+                let messages = try await TelegramMessageSending.send(
                     service: service,
                     chatId: chatId,
                     contents: contents,
                     replyTo: nil,
                 )
-                destinations.append(customChat)
+                tracker.track(messages)
+                sentToAny = true
             } catch {
-                anyFailed = true
+                tracker.noteFailure()
             }
         }
+        tracker.finishTracking()
 
         // Not `delete`: TDLib reads the files while it uploads, after `send` has returned.
         ShareRequestStore.markSent(id: id)
-        guard !destinations.isEmpty else {
-            UIAccessibility.post(notification: .announcement, argument: String(localized: .shareSendFailed))
-            return false
-        }
-        UIAccessibility.post(notification: .announcement, argument: String(localized: anyFailed ? .shareSentToSome : .shareSent))
-        return true
+        return sentToAny
     }
 
     private func shareContents(comment: String?, fileURLs: [URL], filesDirectory: URL) async -> [InputMessageContent] {

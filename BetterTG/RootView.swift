@@ -18,6 +18,7 @@ struct RootView: View {
                     TelegramLiveLocationBar()
                     TelegramAudioPlayerBar()
                     TelegramVoiceNotePlayerBar()
+                    ShareUploadBar()
                 }
                 .safeAreaInset(edge: .top, spacing: 0) {
                     TelegramCallBar()

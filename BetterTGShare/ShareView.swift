@@ -85,6 +85,13 @@ struct ShareView: View {
             .searchable(text: $query, prompt: Text(.shareExtensionSearchChats))
             .navigationTitle(Text(.shareExtensionTitle))
             .navigationBarTitleDisplayMode(.inline)
+            // Says plainly what the footer note says, since a VoiceOver user easily misses that
+            // note: nothing goes until SwiftTG is opened. Sending happens on OK.
+            .alert(Text(.shareExtensionOpenAppTitle), isPresented: $showsOpenAppAlert) {
+                Button(.shareExtensionOK, action: send)
+            } message: {
+                Text(.shareExtensionOpenAppMessage)
+            }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(.shareExtensionCancel, role: .cancel) { onCancel() }
@@ -94,8 +101,7 @@ struct ShareView: View {
                         ProgressView()
                     } else {
                         Button(.shareExtensionSend) {
-                            isSending = true
-                            onSend(Array(selectedChatIds), comment.trimmingCharacters(in: .whitespacesAndNewlines))
+                            showsOpenAppAlert = true
                         }
                         .disabled(selectedChatIds.isEmpty)
                     }
@@ -108,6 +114,7 @@ struct ShareView: View {
 
     @State private var comment: String
     @State private var isSending = false
+    @State private var showsOpenAppAlert = false
     @State private var query = ""
     @State private var selectedChatIds = Set<Int64>()
 
@@ -178,6 +185,11 @@ struct ShareView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(Text(.shareExtensionDocument(attachment.name)))
         }
+    }
+
+    private func send() {
+        isSending = true
+        onSend(Array(selectedChatIds), comment.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     private func toggle(_ chat: ShareTargetChat) {
