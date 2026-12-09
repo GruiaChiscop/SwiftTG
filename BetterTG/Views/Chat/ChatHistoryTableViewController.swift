@@ -420,11 +420,11 @@ import UIKit
         )
     }
 
-    /// VoiceOver navigation need not set the scroll view's dragging/decelerating flags. Let it
-    /// own scrolling during reading; explicit initial positioning and navigation still work.
+    /// Keeps the last message in view (new messages, the keyboard opening) only while the reader
+    /// is already at the bottom, with VoiceOver too: without it, new messages and the keyboard
+    /// pushed the last messages out of view, and touch found older ones in their place.
     private var allowsAutomaticBottomScroll: Bool {
-        !UIAccessibility.isVoiceOverRunning && !navigator.hasPendingInitialPosition
-            && configuration?.hasNewerMessages != true
+        !navigator.hasPendingInitialPosition && configuration?.hasNewerMessages != true
     }
 
     private func rootView(for item: ChatHistoryItem, configuration: Configuration) -> some View {
