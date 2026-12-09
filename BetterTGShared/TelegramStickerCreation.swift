@@ -139,7 +139,9 @@ enum TelegramStickerCreation {
             sticker: .inputFileId(.init(id: uploadedFile.id)),
         )
 
-        if let existingName = TelegramStickerPackName.stored,
+        // Each account has its own pack: another account's can't be added to.
+        let ownerId = try? await service.getMe().id
+        if let existingName = TelegramStickerPackName.stored(for: ownerId),
            let stickerSet = try? await addToExistingPack(name: existingName, sticker: newSticker, service: service)
         {
             return stickerSet
@@ -148,7 +150,7 @@ enum TelegramStickerCreation {
         // No pack yet (or the stored one no longer exists/is reachable) - create a fresh one, named
         // after the user, and remember its name for next time.
         let stickerSet = try await createFreshPack(sticker: newSticker, service: service)
-        TelegramStickerPackName.stored = stickerSet.name
+        TelegramStickerPackName.store(stickerSet.name, for: ownerId)
         return stickerSet
     }
 
@@ -236,18 +238,31 @@ enum TelegramStickerCreation {
 /// this device's "quick stickers" get added to, so repeated sticker creation doesn't spawn a new
 /// pack every time. Deliberately per-device (`UserDefaults.standard`, the same pattern
 /// `RootVM.loggedIn` uses) rather than synced - each installed client just creates its own pack the
-/// first time, same as Telegram's own behavior across separate devices/apps.
+/// first time, same as Telegram's own behavior across separate devices/apps. Kept per account
+/// (by user id); the old single name is still tried for any account, and fails harmlessly for
+/// one that doesn't own that pack.
 enum TelegramStickerPackName {
     // MARK: Internal
 
-    static var stored: String? {
-        get { UserDefaults.standard.string(forKey: key) }
-        set { UserDefaults.standard.set(newValue, forKey: key) }
+    static func stored(for userId: Int64?) -> String? {
+        let defaults = UserDefaults.standard
+        if let userId, let name = defaults.string(forKey: key(for: userId)) {
+            return name
+        }
+        return defaults.string(forKey: legacyKey)
+    }
+
+    static func store(_ name: String, for userId: Int64?) {
+        UserDefaults.standard.set(name, forKey: userId.map(key(for:)) ?? legacyKey)
     }
 
     // MARK: Private
 
-    private static let key = "TelegramStickerCreation.packName"
+    private static let legacyKey = "TelegramStickerCreation.packName"
+
+    private static func key(for userId: Int64) -> String {
+        "\(legacyKey).\(userId)"
+    }
 }
 
 // MARK: - Character + isEmoji
