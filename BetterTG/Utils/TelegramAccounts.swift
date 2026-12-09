@@ -152,6 +152,7 @@ import SwiftUI
         if accounts[index].userId != user.id {
             accounts[index].userId = user.id
             saveRegistry(activeAccountId: activeAccountId)
+            PushNotificationsManager.shared.accountsDidChange()
         }
     }
 

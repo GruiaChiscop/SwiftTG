@@ -20,8 +20,9 @@ struct TelegramInAppNotificationBanner: Identifiable, Equatable {
 }
 
 extension RootVM {
-    @MainActor func openChatFromNotification(userInfo: [AnyHashable: Any]) async {
-        guard let target = TelegramNotificationPayload.target(from: userInfo) else { return }
+    @MainActor func openChatFromNotification(userInfo: [AnyHashable: Any], receiverUserId: Int64? = nil) async {
+        guard let target = TelegramNotificationPayload.target(from: userInfo, receiverUserId: receiverUserId)
+        else { return }
 
         notificationOpenGeneration &+= 1
         pendingNotificationTarget = target

@@ -47,19 +47,36 @@ import TDLibKit
         registerTokenIfPossible()
     }
 
+    /// The other accounts logged in on this device. Telegram then tags each push with the account
+    /// it is for (`getPushReceiverId`), so several accounts can share one device token.
+    func updateOtherUserIds(_ userIds: [Int64]) {
+        let userIds = userIds.sorted()
+        guard userIds != otherUserIds else { return }
+        otherUserIds = userIds
+        serviceGeneration &+= 1
+        registrationTask?.cancel()
+        registrationTask = nil
+        registeredToken = nil
+        registerTokenIfPossible()
+    }
+
     func process(userInfo: [AnyHashable: Any]) async throws {
+        guard let json = Self.payloadJSON(from: userInfo) else {
+            throw PushError.invalidPayload
+        }
+        _ = try await service.processPushNotification(payload: json)
+    }
+
+    /// The push as TDLib's push functions expect it.
+    static func payloadJSON(from userInfo: [AnyHashable: Any]) -> String? {
         let payload = userInfo.reduce(into: [String: Any]()) { result, item in
             guard let key = item.key as? String else { return }
             result[key] = item.value
         }
-        guard JSONSerialization.isValidJSONObject(payload) else {
-            throw PushError.invalidPayload
-        }
-        let data = try JSONSerialization.data(withJSONObject: payload)
-        guard let json = String(data: data, encoding: .utf8) else {
-            throw PushError.invalidPayload
-        }
-        _ = try await service.processPushNotification(payload: json)
+        guard JSONSerialization.isValidJSONObject(payload),
+              let data = try? JSONSerialization.data(withJSONObject: payload)
+        else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     // MARK: Private
@@ -77,6 +94,7 @@ import TDLibKit
     private var registeredToken: String?
     private var registrationTask: Task<Void, Never>?
     private var serviceGeneration: UInt64 = 0
+    private var otherUserIds = [Int64]()
 
     private func observeAuthorizationState() {
         authorizationSubscription = service.authorizationStatePublisher
@@ -106,6 +124,7 @@ import TDLibKit
         let service = service
         let generation = serviceGeneration
         let isAppSandbox = isAppSandbox
+        let otherUserIds = otherUserIds
         registrationTask = Task { [weak self] in
             defer {
                 if self?.serviceGeneration == generation {
@@ -118,7 +137,7 @@ import TDLibKit
                         deviceToken: apnsToken,
                         isAppSandbox: isAppSandbox,
                     )),
-                    otherUserIds: [],
+                    otherUserIds: otherUserIds,
                 )
                 guard self?.serviceGeneration == generation else { return }
                 self?.registeredToken = apnsToken

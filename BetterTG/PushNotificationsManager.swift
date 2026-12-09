@@ -30,10 +30,31 @@ import UserNotifications
         if let deviceToken {
             registration.didRegister(deviceToken: deviceToken)
         }
+        accountsDidChange()
     }
 
     func accountDidDisappear(_ accountId: UUID) {
         registrations.removeValue(forKey: accountId)?.stop()
+        accountsDidChange()
+    }
+
+    /// Re-registers each account with the user ids of the others, once they are known.
+    func accountsDidChange() {
+        let accounts = TelegramAccounts.shared.accounts
+        for (accountId, registration) in registrations {
+            registration.updateOtherUserIds(accounts.compactMap { $0.id == accountId ? nil : $0.userId })
+        }
+    }
+
+    /// Which account a push is for, from the user id Telegram puts in it for devices registered
+    /// with other user ids. `nil` when the push doesn't say, or names no account on this device.
+    func receivingAccount(for userInfo: [AnyHashable: Any]) async -> (accountId: UUID, userId: Int64)? {
+        guard let json = TelegramApplePushRegistration.payloadJSON(from: userInfo),
+              let receiverId = try? await TDLib.shared.service.getPushReceiverId(payload: json).id.rawValue,
+              receiverId != 0,
+              let account = TelegramAccounts.shared.accounts.first(where: { $0.userId == receiverId })
+        else { return nil }
+        return (account.id, receiverId)
     }
 
     /// Must run on every launch while signed in: iOS only delivers the APNs device token to
@@ -71,8 +92,9 @@ import UserNotifications
 
     func process(userInfo: [AnyHashable: Any]) async -> UIBackgroundFetchResult {
         do {
-            // Handed to the active account's client until pushes are routed by receiver id.
-            guard let registration = registrations[TDLib.shared.currentActiveAccountId] else { return .noData }
+            // A push that doesn't name its account goes to the active one, as before.
+            let accountId = await receivingAccount(for: userInfo)?.accountId ?? TDLib.shared.currentActiveAccountId
+            guard let registration = registrations[accountId] else { return .noData }
             try await registration.process(userInfo: userInfo)
             return .newData
         } catch {

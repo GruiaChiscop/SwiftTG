@@ -714,6 +714,10 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func getPushReceiverId(payload _: String?) async throws -> PushReceiverId {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func preliminaryUploadFile(file _: InputFile?, fileType _: FileType?, priority _: Int?) async throws -> File {
         throw FakeTelegramServiceError.unimplemented
     }

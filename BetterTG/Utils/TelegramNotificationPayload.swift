@@ -22,7 +22,12 @@ struct TelegramNotificationTarget: Equatable {
 enum TelegramNotificationPayload {
     // MARK: Internal
 
-    static func target(from userInfo: [AnyHashable: Any]) -> TelegramNotificationTarget? {
+    /// `receiverUserId`: the account the push is for. Telegram puts it in `user_id` for devices
+    /// with several accounts, the same key a private chat's peer can use, so it is dropped here.
+    static func target(
+        from userInfo: [AnyHashable: Any],
+        receiverUserId: Int64? = nil,
+    ) -> TelegramNotificationTarget? {
         var target = TelegramNotificationTarget()
 
         appendValues(
@@ -46,6 +51,9 @@ enum TelegramNotificationPayload {
 
         for json in rawPayloadObjects(from: userInfo) {
             mergeJSON(json, into: &target)
+        }
+        if let receiverUserId {
+            target.userIds.removeAll { $0 == receiverUserId }
         }
 
         return target.isEmpty ? nil : target

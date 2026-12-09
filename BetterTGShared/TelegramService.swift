@@ -288,6 +288,7 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func pinChatMessage(chatId: Int64?, disableNotification: Bool?, messageId: Int64?, onlyForSelf: Bool?) async throws
         -> Ok
     func processPushNotification(payload: String?) async throws -> Ok
+    func getPushReceiverId(payload: String?) async throws -> PushReceiverId
     func preliminaryUploadFile(file: InputFile?, fileType: FileType?, priority: Int?) async throws -> File
     func cancelPreliminaryUploadFile(fileId: Int?) async throws -> Ok
     func registerDevice(deviceToken: DeviceToken?, otherUserIds: [Int64]?) async throws -> PushReceiverId
@@ -720,6 +721,10 @@ extension TelegramSession: TelegramService {
 
     func processPushNotification(payload: String?) async throws -> Ok {
         try await client.processPushNotification(payload: payload)
+    }
+
+    func getPushReceiverId(payload: String?) async throws -> PushReceiverId {
+        try await client.getPushReceiverId(payload: payload)
     }
 
     func preliminaryUploadFile(file: InputFile?, fileType: FileType?, priority: Int?) async throws -> File {

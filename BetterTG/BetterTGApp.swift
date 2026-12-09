@@ -190,14 +190,19 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
     /// and what's actually still unread - `RootVM.handleNotificationGroupUpdate` uses that to decide
     /// whether to show the app's own in-app banner instead, mirroring how Telegram-iOS's own
     /// `willPresent` never calls its completion handler for the active account either.
+    /// Pushes for the other logged-in accounts have no in-app banner (only the active account's
+    /// TDLib notifications drive those), so they keep the system banner instead.
     nonisolated func userNotificationCenter(
         _: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void,
     ) {
-        completionHandler([])
         nonisolated(unsafe) let userInfo = notification.request.content.userInfo
+        nonisolated(unsafe) let capturedCompletionHandler = completionHandler
         Task { @MainActor in
+            let receiver = await PushNotificationsManager.shared.receivingAccount(for: userInfo)
+            let isForOtherAccount = receiver.map { $0.accountId != TelegramAccounts.shared.activeAccountId } ?? false
+            capturedCompletionHandler(isForOtherAccount ? [.banner, .list, .sound] : [])
             _ = await PushNotificationsManager.shared.process(userInfo: userInfo)
         }
     }
@@ -219,13 +224,23 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
             let userInfo = capturedUserInfo
             let response = capturedResponse
             _ = await PushNotificationsManager.shared.process(userInfo: userInfo)
+            let receiver = await PushNotificationsManager.shared.receivingAccount(for: userInfo)
             if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
-                await RootVM.shared.openChatFromNotification(userInfo: userInfo)
+                let accounts = TelegramAccounts.shared
+                if let receiver, receiver.accountId != accounts.activeAccountId {
+                    accounts.switchTo(receiver.accountId)
+                    // Switching is refused during a call; the chat belongs to the other account.
+                    guard accounts.activeAccountId == receiver.accountId else {
+                        capturedCompletionHandler()
+                        return
+                    }
+                }
+                await RootVM.shared.openChatFromNotification(userInfo: userInfo, receiverUserId: receiver?.userId)
             } else if response.actionIdentifier == Self.replyActionIdentifier,
                       let textResponse = response as? UNTextInputNotificationResponse,
                       !textResponse.userText.isEmpty
             {
-                await Self.sendReply(text: textResponse.userText, userInfo: userInfo)
+                await Self.sendReply(text: textResponse.userText, userInfo: userInfo, receiver: receiver)
             }
             capturedCompletionHandler()
         }
@@ -252,6 +267,34 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
     // MARK: Private
 
     private var userDefaultsObserver: NSObjectProtocol?
+
+    /// Same lookup order as `RootVM.customChat(for:)`, for an account that has no `RootVM`.
+    private static func notificationChatId(
+        for target: TelegramNotificationTarget,
+        service: any TelegramService,
+    ) async -> Int64? {
+        for chatId in target.chatIds {
+            if let chat = try? await service.getChat(chatId: chatId) {
+                return chat.id
+            }
+        }
+        for userId in target.userIds {
+            if let chat = try? await service.createPrivateChat(force: false, userId: userId) {
+                return chat.id
+            }
+        }
+        for supergroupId in target.supergroupIds {
+            if let chat = try? await service.createSupergroupChat(force: false, supergroupId: supergroupId) {
+                return chat.id
+            }
+        }
+        for basicGroupId in target.basicGroupIds + target.chatIds.filter({ $0 > 0 }) {
+            if let chat = try? await service.createBasicGroupChat(basicGroupId: basicGroupId, force: false) {
+                return chat.id
+            }
+        }
+        return nil
+    }
 
     /// The action identifier within each repliable category below - Telegram's own push payload
     /// already stamps `aps.category` with one of `repliableCategoryIdentifiers` directly (confirmed
@@ -313,15 +356,32 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
     /// Mirrors Telegram-iOS's own reply-from-notification flow: mark the message read as a side
     /// effect of replying (there's no separate "Mark as Read" action, matching the real app), then
     /// send the typed text as a plain message.
-    @MainActor private static func sendReply(text: String, userInfo: [AnyHashable: Any]) async {
-        guard let target = TelegramNotificationPayload.target(from: userInfo),
-              let customChat = await RootVM.shared.customChat(for: target)
+    /// Replies from the account the notification is for, which needn't be the active one.
+    @MainActor private static func sendReply(
+        text: String,
+        userInfo: [AnyHashable: Any],
+        receiver: (accountId: UUID, userId: Int64)?,
+    ) async {
+        guard let target = TelegramNotificationPayload.target(from: userInfo, receiverUserId: receiver?.userId)
         else { return }
 
-        let service = RootVM.shared.service
+        let service: any TelegramService
+        let chatId: Int64
+        if let receiver, receiver.accountId != TelegramAccounts.shared.activeAccountId {
+            guard let session = TDLib.shared.session(for: receiver.accountId),
+                  let resolved = await notificationChatId(for: target, service: session)
+            else { return }
+            service = session
+            chatId = resolved
+        } else {
+            guard let customChat = await RootVM.shared.customChat(for: target) else { return }
+            service = RootVM.shared.service
+            chatId = customChat.chat.id
+        }
+
         if let messageId = target.messageId {
             _ = try? await service.viewMessages(
-                chatId: customChat.chat.id,
+                chatId: chatId,
                 forceRead: true,
                 messageIds: [messageId],
                 source: .messageSourceChatHistory,
@@ -330,7 +390,7 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
 
         _ = try? await TelegramMessageSending.send(
             service: service,
-            chatId: customChat.chat.id,
+            chatId: chatId,
             contents: [TelegramMessageSending.textContent(FormattedText(entities: [], text: text))],
             replyTo: nil,
         )
