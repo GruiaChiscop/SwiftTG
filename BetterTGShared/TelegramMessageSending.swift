@@ -60,6 +60,35 @@ enum TelegramMessageSending {
         ))
     }
 
+    static func videoContent(
+        url: URL,
+        caption: FormattedText,
+        duration: Int,
+        width: Int,
+        height: Int,
+        thumbnail: (url: URL, width: Int, height: Int)?,
+    ) -> InputMessageContent {
+        .inputMessageVideo(.init(
+            caption: caption,
+            hasSpoiler: false,
+            selfDestructType: nil,
+            showCaptionAboveMedia: false,
+            video: InputVideo(
+                addedStickerFileIds: [],
+                cover: nil,
+                duration: duration,
+                height: height,
+                startTimestamp: 0,
+                supportsStreaming: true,
+                thumbnail: thumbnail.map {
+                    InputThumbnail(height: $0.height, thumbnail: .inputFileLocal(.init(path: localFilePath($0.url))), width: $0.width)
+                },
+                video: .inputFileLocal(.init(path: localFilePath(url))),
+                width: width,
+            ),
+        ))
+    }
+
     static func localFilePath(_ url: URL) -> String {
         url.path(percentEncoded: false)
     }

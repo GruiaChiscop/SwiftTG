@@ -69,7 +69,7 @@ extension RootVM {
             return true
         }
 
-        let contents = shareContents(comment: comment, fileURLs: fileURLs)
+        let contents = await shareContents(comment: comment, fileURLs: fileURLs, filesDirectory: filesDirectory)
         var destinations = [CustomChat]()
         var anyFailed = false
         for chatId in request.chatIds {
@@ -100,27 +100,44 @@ extension RootVM {
         return true
     }
 
-    private func shareContents(comment: String?, fileURLs: [URL]) -> [InputMessageContent] {
+    private func shareContents(comment: String?, fileURLs: [URL], filesDirectory: URL) async -> [InputMessageContent] {
         guard !fileURLs.isEmpty else {
             guard let comment, !comment.isEmpty else { return [] }
             return [TelegramMessageSending.textContent(FormattedText(entities: [], text: comment))]
         }
 
-        return fileURLs.enumerated().map { index, url in
+        var contents = [InputMessageContent]()
+        for (index, url) in fileURLs.enumerated() {
             // The comment rides along as the first file's caption, matching how Telegram itself
             // captions the lead item of a shared album rather than sending a separate text message.
             let caption = index == 0
                 ? FormattedText(entities: [], text: comment ?? "")
                 : FormattedText(entities: [], text: "")
             if isImageAttachment(url), let size = imagePixelSize(at: url) {
-                return TelegramMessageSending.photoContent(
+                contents.append(TelegramMessageSending.photoContent(
                     url: url,
                     caption: caption,
                     width: Int(size.width),
                     height: Int(size.height),
-                )
+                ))
+            } else if isVideoAttachment(url),
+                      let video = await TelegramVideoPreparation.prepare(url, into: filesDirectory)
+            {
+                // Like Telegram: a video, not a file. Files it couldn't convert still go as files.
+                contents.append(TelegramMessageSending.videoContent(
+                    url: video.videoURL,
+                    caption: caption,
+                    duration: video.duration,
+                    width: video.width,
+                    height: video.height,
+                    thumbnail: video.thumbnailURL.map {
+                        ($0, Int(video.thumbnailSize.width), Int(video.thumbnailSize.height))
+                    },
+                ))
+            } else {
+                contents.append(TelegramMessageSending.documentContent(url: url, caption: caption))
             }
-            return TelegramMessageSending.documentContent(url: url, caption: caption)
         }
+        return contents
     }
 }
