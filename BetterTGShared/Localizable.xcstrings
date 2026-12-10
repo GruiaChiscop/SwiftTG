@@ -61,6 +61,18 @@
         }
       }
     },
+    "addAdminTitle" : {
+      "comment" : "Row above the administrators list and title of the screen that picks a member to promote.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Admin"
+          }
+        }
+      }
+    },
     "addContactAdd" : {
       "comment" : "Add Contact sheet (opened from a chat's profile): toolbar button that saves the person to your contacts.",
       "extractionState" : "manual",
@@ -153,6 +165,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share My Phone Number"
+          }
+        }
+      }
+    },
+    "addExceptionTitle" : {
+      "comment" : "Row above the restricted members list and title of the screen that picks a member to restrict.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Exception"
+          }
+        }
+      }
+    },
+    "addMembersAdd" : {
+      "comment" : "Add Members screen button that adds the chosen contacts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "addMembersChannelTitle" : {
+      "comment" : "Row above a channel's subscriber list and title of the screen that adds contacts to the channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Subscribers"
+          }
+        }
+      }
+    },
+    "addMembersGroupTitle" : {
+      "comment" : "Row above a group's member list and title of the screen that adds contacts to the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Members"
+          }
+        }
+      }
+    },
+    "addMembersPrivacyMessage" : {
+      "comment" : "Alert message when some chosen contacts couldn't be added to the group or channel. %lld is how many.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld person couldn't be added because of their privacy settings."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld people couldn't be added because of their privacy settings."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "addMembersSomeNotAdded" : {
+      "comment" : "Alert title when some chosen contacts couldn't be added to the group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some People Weren't Added"
           }
         }
       }
@@ -19237,6 +19333,18 @@
         }
       }
     },
+    "memberActionAddToGroup" : {
+      "comment" : "Removed users list row action: add this person back to the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Group"
+          }
+        }
+      }
+    },
     "memberActionEditAdminRights" : {
       "comment" : "Member list row action on an admin: change what they can do.",
       "extractionState" : "manual",
@@ -22117,6 +22225,18 @@
         }
       }
     },
+    "permissionsExceptions" : {
+      "comment" : "Permissions screen row: opens the list of members with their own restrictions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exceptions"
+          }
+        }
+      }
+    },
     "permissionsLocationAccessWasDeniedTurn" : {
       "comment" : "Error shown when sharing your location but location permission is off.",
       "extractionState" : "manual",
@@ -22125,6 +22245,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Location access was denied. Turn it on in Settings to share your location."
+          }
+        }
+      }
+    },
+    "permissionsRemovedUsers" : {
+      "comment" : "Permissions screen row: opens the list of people removed from the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed Users"
           }
         }
       }

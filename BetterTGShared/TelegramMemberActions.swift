@@ -14,6 +14,7 @@ struct TelegramMemberActionRights: Equatable {
     var canPromote = false
     var canRestrict = false
     var canManageTags = false
+    var canAddMembers = false
     var currentUserId: Int64?
 
     /// The actions Telegram offers in a member's context menu, in its order. None for yourself.
@@ -53,6 +54,9 @@ struct TelegramMemberActionRights: Equatable {
             }
         case .banned:
             if canRestrict {
+                if !isChannel, canAddMembers {
+                    actions.append(.addToGroup)
+                }
                 actions.append(.unban)
             }
         case .creator, .left:
@@ -71,6 +75,7 @@ enum TelegramMemberAction: Hashable {
     case editAdminRights
     case restrict
     case remove
+    case addToGroup
     case unban
 }
 
@@ -96,10 +101,16 @@ func telegramMemberActionRights(chatId: Int64, service: any TelegramService) asy
     case .chatMemberStatusCreator:
         rights.canPromote = true
         rights.canManageTags = true
+        rights.canAddMembers = true
     case .chatMemberStatusAdministrator(let value):
         rights.canPromote = value.rights.canPromoteMembers
         rights.canManageTags = value.rights.canManageTags
-    case .chatMemberStatusBanned, .chatMemberStatusLeft, .chatMemberStatusMember, .chatMemberStatusRestricted:
+        rights.canAddMembers = value.rights.canInviteUsers
+    case .chatMemberStatusMember:
+        rights.canAddMembers = !rights.isChannel && chat.permissions.canInviteUsers
+    case .chatMemberStatusRestricted(let value):
+        rights.canAddMembers = !rights.isChannel && value.permissions.canInviteUsers
+    case .chatMemberStatusBanned, .chatMemberStatusLeft:
         break
     }
     rights.canRestrict = telegramCanRestrictMembers(status)
@@ -109,6 +120,32 @@ func telegramMemberActionRights(chatId: Int64, service: any TelegramService) asy
 /// Changes a member's tag; an empty tag removes it.
 func telegramSetMemberTag(_ tag: String, chatId: Int64, userId: Int64, service: any TelegramService) async throws {
     _ = try await service.setChatMemberTag(chatId: chatId, tag: tag, userId: userId)
+}
+
+/// Adds people to a group or channel and returns how many couldn't be added, usually because
+/// their privacy settings don't allow it. Basic groups take one person at a time and show them
+/// up to 100 earlier messages, like Telegram.
+func telegramAddMembers(
+    _ userIds: [Int64],
+    chatId: Int64,
+    isSupergroup: Bool,
+    service: any TelegramService,
+) async throws -> Int {
+    var failedCount = 0
+    if isSupergroup {
+        // TDLib takes at most 20 people per call in a supergroup.
+        for start in stride(from: 0, to: userIds.count, by: 20) {
+            let batch = Array(userIds[start..<min(start + 20, userIds.count)])
+            failedCount += try await service.addChatMembers(chatId: chatId, userIds: batch).failedToAddMembers.count
+        }
+    } else {
+        for userId in userIds {
+            failedCount += try await service.addChatMember(chatId: chatId, forwardLimit: 100, userId: userId)
+                .failedToAddMembers
+                .count
+        }
+    }
+    return failedCount
 }
 
 /// Removes a member; in supergroups and channels they can't rejoin until unbanned.

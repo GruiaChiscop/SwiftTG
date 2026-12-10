@@ -10,6 +10,8 @@ struct ChatInfoPermissionsView: View {
 
     @Bindable var editor: TelegramCommunityEditor
 
+    let service: any TelegramService
+
     var body: some View {
         Form {
             Section {
@@ -27,6 +29,13 @@ struct ChatInfoPermissionsView: View {
                     Text(.chatPermissionsLockedInPublicGroups)
                 }
             }
+            // Exceptions and removed users only exist in supergroups.
+            if editor.supergroupId != nil {
+                Section {
+                    listButton(.permissionsExceptions, filter: .restricted)
+                    listButton(.permissionsRemovedUsers, filter: .banned)
+                }
+            }
             if editor.canEditSlowMode {
                 Section {
                     Picker(.chatInfoSlowMode, selection: $editor.draft.slowModeDelay) {
@@ -41,11 +50,27 @@ struct ChatInfoPermissionsView: View {
                 }
             }
         }
+        .navigationDestination(item: $memberList) { filter in
+            ChatInfoMembersView(chatId: editor.chatId, isChannel: false, filter: filter, service: service)
+        }
         .navigationTitle(Text(.chatEditPermissions))
         .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Private
+
+    @State private var memberList: TelegramChatInfoMemberFilter?
+
+    private func listButton(_ title: LocalizedStringResource, filter: TelegramChatInfoMemberFilter) -> some View {
+        Button {
+            memberList = filter
+        } label: {
+            Text(title)
+                .foregroundStyle(.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+    }
 
     private func canChange(_ permission: ChatInfoMemberPermissionToggles.Permission) -> Bool {
         switch permission {

@@ -87,6 +87,8 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func getChatMember(chatId: Int64?, memberId: MessageSender?) async throws -> ChatMember
     func setChatMemberStatus(chatId: Int64?, memberId: MessageSender?, status: ChatMemberStatus?) async throws -> Ok
     func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok
+    func addChatMember(chatId: Int64?, forwardLimit: Int?, userId: Int64?) async throws -> FailedToAddMembers
+    func addChatMembers(chatId: Int64?, userIds: [Int64]?) async throws -> FailedToAddMembers
     func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)
         async throws -> Ok
     func deleteChat(chatId: Int64?) async throws -> Ok
@@ -889,6 +891,14 @@ extension TelegramSession: TelegramService {
 
     func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok {
         try await client.setChatMemberTag(chatId: chatId, tag: tag, userId: userId)
+    }
+
+    func addChatMember(chatId: Int64?, forwardLimit: Int?, userId: Int64?) async throws -> FailedToAddMembers {
+        try await client.addChatMember(chatId: chatId, forwardLimit: forwardLimit, userId: userId)
+    }
+
+    func addChatMembers(chatId: Int64?, userIds: [Int64]?) async throws -> FailedToAddMembers {
+        try await client.addChatMembers(chatId: chatId, userIds: userIds)
     }
 
     func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)

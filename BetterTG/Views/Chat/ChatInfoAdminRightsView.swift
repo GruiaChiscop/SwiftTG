@@ -54,8 +54,8 @@ struct ChatInfoAdminRightsView: View {
     private let memberName: String
 
     /// The shown rights in Telegram's order, with message and story rights gathered into groups.
-    private var rows: [Row] {
-        var rows = [Row]()
+    private var rows: [ChatInfoAdminRightsRow] {
+        var rows = [ChatInfoAdminRightsRow]()
         for right in editor.shownRights {
             if Self.messageRights.contains(right) {
                 if !rows.contains(where: \.isMessages) {
@@ -185,29 +185,5 @@ struct ChatInfoAdminRightsView: View {
                 showsError = true
             }
         }
-    }
-}
-
-// MARK: - Row
-
-private enum Row: Hashable {
-    case right(TelegramAdminRight)
-    case messages([TelegramAdminRight])
-    case stories([TelegramAdminRight])
-
-    // MARK: Internal
-
-    var isMessages: Bool {
-        if case .messages = self {
-            return true
-        }
-        return false
-    }
-
-    var isStories: Bool {
-        if case .stories = self {
-            return true
-        }
-        return false
     }
 }

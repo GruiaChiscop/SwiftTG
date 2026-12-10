@@ -231,6 +231,14 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func addChatMember(chatId _: Int64?, forwardLimit _: Int?, userId _: Int64?) async throws -> FailedToAddMembers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func addChatMembers(chatId _: Int64?, userIds _: [Int64]?) async throws -> FailedToAddMembers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func banChatMember(bannedUntilDate _: Int?, chatId _: Int64?, memberId _: MessageSender?, revokeMessages _: Bool?)
         async throws -> Ok
     {

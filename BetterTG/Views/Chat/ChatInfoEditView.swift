@@ -12,6 +12,7 @@ struct ChatInfoEditView: View {
     init(chatId: Int64, isChannel: Bool, service: any TelegramService, onDelete: @escaping () -> Void) {
         _editor = State(initialValue: TelegramCommunityEditor(chatId: chatId, service: service))
         self.isChannel = isChannel
+        self.service = service
         self.onDelete = onDelete
     }
 
@@ -29,7 +30,7 @@ struct ChatInfoEditView: View {
                         ChatInfoEditTypeView(editor: editor, isChannel: isChannel)
                     }
                     .navigationDestination(isPresented: $showsPermissions) {
-                        ChatInfoPermissionsView(editor: editor)
+                        ChatInfoPermissionsView(editor: editor, service: service)
                     }
         }
         .interactiveDismissDisabled(editor.hasChanges || editor.isSaving)
@@ -62,6 +63,7 @@ struct ChatInfoEditView: View {
     @State private var showsDeleteConfirmation = false
 
     private let isChannel: Bool
+    private let service: any TelegramService
     private let onDelete: () -> Void
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {

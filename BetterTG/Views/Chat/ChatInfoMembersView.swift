@@ -15,6 +15,10 @@ struct ChatInfoMembersView: View {
 
     var body: some View {
         List {
+            if let addTitle {
+                Button(addTitle, systemImage: "person.badge.plus") { startAdding() }
+            }
+
             if members.isEmpty, isLoading {
                 HStack {
                     Spacer()
@@ -105,6 +109,21 @@ struct ChatInfoMembersView: View {
             } message: { member in
                 Text(.adminMemberTagFooter(member.name))
             }
+            .sheet(isPresented: $showsAddMembers) {
+                ChatInfoAddMembersView(
+                    chatId: chatId,
+                    isChannel: isChannel,
+                    isSupergroup: actionRights.isSupergroup,
+                    service: service,
+                ) { refreshGeneration &+= 1 }
+            }
+            .sheet(isPresented: $showsMemberPicker, onDismiss: openPickedMember) {
+                ChatInfoMemberPickerView(
+                    chatId: chatId,
+                    title: addTitle ?? .memberActionPromote,
+                    service: service,
+                ) { pickedMember = $0 }
+            }
             .alert(Text(.memberActionFailed), isPresented: $showsActionError) {} message: {
                 Text(actionErrorMessage ?? "")
             }
@@ -144,6 +163,23 @@ struct ChatInfoMembersView: View {
     @State private var taggedMember: TelegramChatInfoMember?
     @State private var editedTag = ""
     @State private var showsTagEditor = false
+    @State private var showsAddMembers = false
+    @State private var showsMemberPicker = false
+    @State private var pickedMember: TelegramChatInfoMember?
+
+    /// The add row Telegram shows above each list, when the current user may use it.
+    private var addTitle: LocalizedStringResource? {
+        switch filter {
+        case .members:
+            actionRights.canAddMembers ? (isChannel ? .addMembersChannelTitle : .addMembersGroupTitle) : nil
+        case .administrators:
+            actionRights.isSupergroup && actionRights.canPromote ? .addAdminTitle : nil
+        case .restricted:
+            actionRights.isSupergroup && !isChannel && actionRights.canRestrict ? .addExceptionTitle : nil
+        case .banned:
+            nil
+        }
+    }
 
     private var errorIsPresented: Binding<Bool> {
         Binding(
@@ -240,10 +276,48 @@ struct ChatInfoMembersView: View {
                 removedMember = member
                 showsRemoveConfirmation = true
             }
+        case .addToGroup:
+            Button(.memberActionAddToGroup) { addToGroup(member) }
         case .unban:
-            Button(.memberActionUnban) {
-                perform { try await telegramUnbanMember(chatId: chatId, memberId: member.id, service: service) }
+            Button(.memberActionUnban) { unban(member) }
+        }
+    }
+
+    private func addToGroup(_ member: TelegramChatInfoMember) {
+        guard case .messageSenderUser(let user) = member.id else { return }
+        perform {
+            let failedCount = try await telegramAddMembers(
+                [user.userId],
+                chatId: chatId,
+                isSupergroup: actionRights.isSupergroup,
+                service: service,
+            )
+            if failedCount > 0 {
+                throw TelegramAddMembersError.privacy(count: failedCount)
             }
+        }
+    }
+
+    private func unban(_ member: TelegramChatInfoMember) {
+        perform { try await telegramUnbanMember(chatId: chatId, memberId: member.id, service: service) }
+    }
+
+    private func startAdding() {
+        if filter == .members {
+            showsAddMembers = true
+        } else {
+            showsMemberPicker = true
+        }
+    }
+
+    /// Opens the admin or exception screen for the member picked in the sheet, once it's gone.
+    private func openPickedMember() {
+        guard let pickedMember else { return }
+        self.pickedMember = nil
+        if filter == .administrators {
+            adminMember = pickedMember
+        } else {
+            restrictedMember = pickedMember
         }
     }
 
