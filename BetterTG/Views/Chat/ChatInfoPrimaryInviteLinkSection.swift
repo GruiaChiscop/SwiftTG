@@ -11,6 +11,7 @@ struct ChatInfoPrimaryInviteLinkSection: View {
     let adminName: String?
     let onOpen: () -> Void
     let onCopy: () -> Void
+    let onQRCode: () -> Void
     let onRevoke: () -> Void
 
     var body: some View {
@@ -27,6 +28,7 @@ struct ChatInfoPrimaryInviteLinkSection: View {
             ShareLink(item: link.inviteLink) {
                 Text(.inviteLinkShare)
             }
+            Button(.inviteLinkGetQRCode, action: onQRCode)
             Button(.inviteLinkRevoke, role: .destructive, action: onRevoke)
         } header: {
             Text(.inviteLinkPrimaryHeader)

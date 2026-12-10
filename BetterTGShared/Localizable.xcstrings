@@ -16027,6 +16027,30 @@
         }
       }
     },
+    "inviteLinkCustomNumberOfUses" : {
+      "comment" : "Invite link field for typing a custom number of uses.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number"
+          }
+        }
+      }
+    },
+    "inviteLinkCustomOption" : {
+      "comment" : "Invite link time limit or number of uses option that lets you choose your own date or number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom"
+          }
+        }
+      }
+    },
     "inviteLinkDelete" : {
       "comment" : "Revoked invite link action and alert button: delete the link for good.",
       "extractionState" : "manual",
@@ -16171,14 +16195,14 @@
         }
       }
     },
-    "inviteLinkExpiryUntil" : {
-      "comment" : "Invite link expiry option keeping the current end. %@ is a date and time.",
+    "inviteLinkGetQRCode" : {
+      "comment" : "Invite link button and action: show the link as a QR code.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Until %@"
+            "value" : "Get QR Code"
           }
         }
       }
@@ -16423,6 +16447,78 @@
         }
       }
     },
+    "inviteLinkPublicHeader" : {
+      "comment" : "Invite Links screen section header above a public group's or channel's t.me link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public Link"
+          }
+        }
+      }
+    },
+    "inviteLinkQRCodeChannelInfo" : {
+      "comment" : "Text under a channel's invite link QR code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone on Telegram can scan this code to join your channel."
+          }
+        }
+      }
+    },
+    "inviteLinkQRCodeGroupInfo" : {
+      "comment" : "Text under a group's invite link QR code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone on Telegram can scan this code to join your group."
+          }
+        }
+      }
+    },
+    "inviteLinkQRCodeImage" : {
+      "comment" : "Description of the QR code picture on the Invite by QR Code sheet, read by VoiceOver.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR Code"
+          }
+        }
+      }
+    },
+    "inviteLinkQRCodeShare" : {
+      "comment" : "Button that shares an invite link's QR code as a picture.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share QR Code"
+          }
+        }
+      }
+    },
+    "inviteLinkQRCodeTitle" : {
+      "comment" : "Title of the sheet showing an invite link as a QR code.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite by QR Code"
+          }
+        }
+      }
+    },
     "inviteLinkRequestApproval" : {
       "comment" : "Invite link switch: people joining through the link need an admin's approval.",
       "extractionState" : "manual",
@@ -16539,6 +16635,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share"
+          }
+        }
+      }
+    },
+    "inviteLinkTimeLimit" : {
+      "comment" : "Invite link picker: how long the link works (Never, 1 Hour, 1 Day, 1 Week or Custom).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time Limit"
           }
         }
       }

@@ -66,6 +66,8 @@ struct TelegramCommunityEditState: Equatable {
     private(set) var canManageTopics = false
     private(set) var hasLinkedChat = false
     private(set) var pendingJoinRequestCount = 0
+    /// The saved public username, which Telegram shows as the main link instead of the private one.
+    private(set) var publicUsername: String?
     private(set) var isAdministrator = false
     private(set) var inviteLink: String?
     private(set) var isSaving = false
@@ -121,6 +123,7 @@ struct TelegramCommunityEditState: Equatable {
             state.description = full.description
             state.isPublic = !(group.usernames?.activeUsernames.isEmpty ?? true)
             state.username = group.usernames?.editableUsername ?? ""
+            publicUsername = group.usernames?.activeUsernames.first
             state.isAllHistoryAvailable = full.isAllHistoryAvailable
             state.isForum = group.isForum
             state.signMessages = group.signMessages

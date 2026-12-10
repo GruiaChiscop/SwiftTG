@@ -30,7 +30,12 @@ struct ChatInfoInviteLinkDetailView: View {
     var body: some View {
         Form {
             if let link {
-                ChatInfoInviteLinkSection(link: link, onCopy: copy, onRevoke: confirmRevoke)
+                ChatInfoInviteLinkSection(
+                    link: link,
+                    onCopy: copy,
+                    onQRCode: showQRCode,
+                    onRevoke: confirmRevoke,
+                )
                 if let creator {
                     ChatInfoInviteLinkCreatorSection(creator: creator, link: link)
                 }
@@ -50,6 +55,9 @@ struct ChatInfoInviteLinkDetailView: View {
             }
         }
         .task { await load() }
+        .sheet(isPresented: $showsQRCode) {
+            ChatInfoInviteLinkQRCodeView(link: inviteLink, isChannel: isChannel)
+        }
         .sheet(isPresented: $showsEdit, onDismiss: editClosed) {
             ChatInfoInviteLinkEditView(store: linksStore, link: link, isChannel: isChannel)
         }
@@ -77,6 +85,7 @@ struct ChatInfoInviteLinkDetailView: View {
     @State private var membersStore: TelegramInviteLinkMembersStore
     @State private var creator: User?
     @State private var showsEdit = false
+    @State private var showsQRCode = false
     @State private var showsRevokeConfirmation = false
     @State private var errorMessage: String?
     @State private var showsError = false
@@ -112,6 +121,10 @@ struct ChatInfoInviteLinkDetailView: View {
 
     private func edit() {
         showsEdit = true
+    }
+
+    private func showQRCode() {
+        showsQRCode = true
     }
 
     private func copy() {

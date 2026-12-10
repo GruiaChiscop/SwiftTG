@@ -35,12 +35,19 @@ struct ChatInfoInviteLinkEditView: View {
                     Text(.inviteLinkNameFooter)
                 }
                 Section {
-                    Picker(.inviteLinkExpiryDate, selection: $draft.expiry) {
-                        ForEach(expiries, id: \.self) { expiry in
+                    Picker(.inviteLinkTimeLimit, selection: $draft.expiry) {
+                        ForEach(TelegramInviteLinkDraft.Expiry.allCases, id: \.self) { expiry in
                             Text(title(for: expiry)).tag(expiry)
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    if draft.expiry == .custom {
+                        DatePicker(
+                            String(localized: .inviteLinkExpiryDate),
+                            selection: $draft.customExpiry,
+                            in: Foundation.Date.now...,
+                        )
+                    }
                 } header: {
                     Text(.inviteLinkTimeLimitHeader)
                 } footer: {
@@ -48,13 +55,20 @@ struct ChatInfoInviteLinkEditView: View {
                 }
                 if !draft.createsJoinRequest {
                     Section {
-                        Picker(.inviteLinkNumberOfUses, selection: $draft.memberLimit) {
-                            ForEach(memberLimits, id: \.self) { limit in
-                                Text(limit == 0 ? String(localized: .inviteLinkUnlimited) : limit.formatted())
-                                    .tag(limit)
+                        Picker(.inviteLinkNumberOfUses, selection: $draft.usesLimit) {
+                            ForEach(usesLimits, id: \.self) { limit in
+                                Text(title(for: limit)).tag(limit)
                             }
                         }
                         .pickerStyle(.navigationLink)
+                        if draft.usesLimit == .custom {
+                            TextField(
+                                String(localized: .inviteLinkCustomNumberOfUses),
+                                value: $draft.customUses,
+                                format: .number,
+                            )
+                            .keyboardType(.numberPad)
+                        }
                     } header: {
                         Text(.inviteLinkUsersLimitHeader)
                     } footer: {
@@ -112,9 +126,7 @@ struct ChatInfoInviteLinkEditView: View {
     private let originalDraft: TelegramInviteLinkDraft
 
     private var canSave: Bool {
-        (link == nil || draft != originalDraft)
-            && draft.name.trimmingCharacters(in: .whitespacesAndNewlines).count <= TelegramInviteLinkDraft
-            .maximumNameLength
+        (link == nil || draft != originalDraft) && draft.isValid
     }
 
     private var approvalFooter: LocalizedStringResource {
@@ -126,23 +138,8 @@ struct ChatInfoInviteLinkEditView: View {
         }
     }
 
-    /// The expiry choices, with the link's existing end date first when it has one.
-    private var expiries: [TelegramInviteLinkDraft.Expiry] {
-        var expiries: [TelegramInviteLinkDraft.Expiry] = [.never, .hour, .day, .week]
-        if case .until = originalDraft.expiry {
-            expiries.insert(originalDraft.expiry, at: 0)
-        }
-        return expiries
-    }
-
-    /// The member limits, with the link's existing limit kept when it isn't one of Telegram's.
-    private var memberLimits: [Int] {
-        var limits = TelegramInviteLinkDraft.memberLimits
-        if !limits.contains(originalDraft.memberLimit) {
-            limits.append(originalDraft.memberLimit)
-            limits.sort()
-        }
-        return limits
+    private var usesLimits: [TelegramInviteLinkDraft.UsesLimit] {
+        [.unlimited] + TelegramInviteLinkDraft.presetUses.map { .preset($0) } + [.custom]
     }
 
     private func title(for expiry: TelegramInviteLinkDraft.Expiry) -> String {
@@ -151,10 +148,15 @@ struct ChatInfoInviteLinkEditView: View {
         case .hour: String(localized: .inviteLinkExpiryOneHour)
         case .day: String(localized: .inviteLinkExpiryOneDay)
         case .week: String(localized: .inviteLinkExpiryOneWeek)
-        case .until(let date): String(localized: .inviteLinkExpiryUntil(date.formatted(
-                date: .abbreviated,
-                time: .shortened,
-            )))
+        case .custom: String(localized: .inviteLinkCustomOption)
+        }
+    }
+
+    private func title(for limit: TelegramInviteLinkDraft.UsesLimit) -> String {
+        switch limit {
+        case .unlimited: String(localized: .inviteLinkUnlimited)
+        case .preset(let count): count.formatted()
+        case .custom: String(localized: .inviteLinkCustomOption)
         }
     }
 

@@ -30,7 +30,12 @@ struct ChatInfoEditView: View {
                         ChatInfoEditTypeView(editor: editor, isChannel: isChannel)
                     }
                     .navigationDestination(isPresented: $showsInviteLinks) {
-                        ChatInfoInviteLinksView(chatId: editor.chatId, isChannel: isChannel, service: service)
+                        ChatInfoInviteLinksView(
+                            chatId: editor.chatId,
+                            isChannel: isChannel,
+                            publicUsername: editor.publicUsername,
+                            service: service,
+                        )
                     }
                     .navigationDestination(isPresented: $showsJoinRequests) {
                         ChatInfoJoinRequestsView(chatId: editor.chatId, isChannel: isChannel, service: service)

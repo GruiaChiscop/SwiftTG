@@ -12,6 +12,7 @@ struct ChatInfoAdditionalInviteLinksSection: View {
     let onOpen: (ChatInviteLink) -> Void
     let onEdit: (ChatInviteLink) -> Void
     let onCopy: (ChatInviteLink) -> Void
+    let onQRCode: (ChatInviteLink) -> Void
     let onRevoke: (ChatInviteLink) -> Void
 
     var body: some View {
@@ -32,11 +33,13 @@ struct ChatInfoAdditionalInviteLinksSection: View {
                 .accessibilityActions {
                     Button(.inviteLinkRevoke) { onRevoke(link) }
                     Button(.inviteLinkEdit) { onEdit(link) }
+                    Button(.inviteLinkGetQRCode) { onQRCode(link) }
                     Button(.inviteLinkCopy) { onCopy(link) }
                 }
                 .contextMenu {
                     Button(.inviteLinkCopy) { onCopy(link) }
                     ShareLink(item: link.inviteLink) { Text(.inviteLinkShare) }
+                    Button(.inviteLinkGetQRCode) { onQRCode(link) }
                     Button(.inviteLinkEdit) { onEdit(link) }
                     Button(.inviteLinkRevoke, role: .destructive) { onRevoke(link) }
                 }

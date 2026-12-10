@@ -9,7 +9,15 @@ struct ChatInfoInviteLinksView: View {
     // MARK: Lifecycle
 
     /// `admin` shows another admin's links instead of the current user's.
-    init(chatId: Int64, isChannel: Bool, admin: User? = nil, service: any TelegramService) {
+    /// `publicUsername` replaces the main private link with the public one, like Telegram.
+    init(
+        chatId: Int64,
+        isChannel: Bool,
+        publicUsername: String? = nil,
+        admin: User? = nil,
+        service: any TelegramService,
+    ) {
+        self.publicUsername = admin == nil ? publicUsername : nil
         _store = State(initialValue: TelegramInviteLinksStore(chatId: chatId, admin: admin, service: service))
         self.isChannel = isChannel
         self.service = service
@@ -20,13 +28,21 @@ struct ChatInfoInviteLinksView: View {
     var body: some View {
         Form {
             if store.isLoaded {
-                if let link = store.primaryLink {
+                if let publicUsername {
+                    ChatInfoPublicLinkSection(
+                        username: publicUsername,
+                        isChannel: isChannel,
+                        onCopy: copyPublicLink,
+                        onQRCode: { showQRCode(telegramPublicLink(username: publicUsername)) },
+                    )
+                } else if let link = store.primaryLink {
                     ChatInfoPrimaryInviteLinkSection(
                         link: link,
                         isChannel: isChannel,
                         adminName: adminName,
                         onOpen: { open(link) },
                         onCopy: { copy(link) },
+                        onQRCode: { showQRCode(link.inviteLink) },
                         onRevoke: { confirmRevoke(link) },
                     )
                 }
@@ -37,6 +53,7 @@ struct ChatInfoInviteLinksView: View {
                         onOpen: open,
                         onEdit: edit,
                         onCopy: copy,
+                        onQRCode: showLinkQRCode,
                         onRevoke: confirmRevoke,
                     )
                 }
@@ -77,6 +94,9 @@ struct ChatInfoInviteLinksView: View {
                 service: service,
             )
         }
+        .sheet(item: $qrCode) { qrCode in
+            ChatInfoInviteLinkQRCodeView(link: qrCode.link, isChannel: isChannel)
+        }
         .sheet(item: $editing) { editing in
             ChatInfoInviteLinkEditView(store: store, link: editing.link, isChannel: isChannel)
         }
@@ -109,6 +129,7 @@ struct ChatInfoInviteLinksView: View {
     @State private var loadFailed = false
     @State private var editing: ChatInfoInviteLinkEditing?
     @State private var openedLink: String?
+    @State private var qrCode: ChatInfoInviteLinkQRCode?
     @State private var openedAdminId: Int64?
     @State private var revokedLink: ChatInviteLink?
     @State private var showsRevokeConfirmation = false
@@ -119,6 +140,7 @@ struct ChatInfoInviteLinksView: View {
     @State private var showsError = false
 
     private let isChannel: Bool
+    private let publicUsername: String?
     private let service: any TelegramService
 
     /// Only the owner of the links can create more.
@@ -164,6 +186,19 @@ struct ChatInfoInviteLinksView: View {
 
     private func confirmDeleteAll() {
         showsDeleteAllConfirmation = true
+    }
+
+    private func showQRCode(_ link: String) {
+        qrCode = ChatInfoInviteLinkQRCode(link: link)
+    }
+
+    private func showLinkQRCode(_ link: ChatInviteLink) {
+        showQRCode(link.inviteLink)
+    }
+
+    private func copyPublicLink() {
+        guard let publicUsername else { return }
+        UIPasteboard.general.string = telegramPublicLink(username: publicUsername)
     }
 
     private func copy(_ link: ChatInviteLink) {

@@ -7,6 +7,7 @@ import SwiftUI
 struct ChatInfoInviteLinkSection: View {
     let link: ChatInviteLink
     let onCopy: () -> Void
+    let onQRCode: () -> Void
     let onRevoke: () -> Void
 
     var body: some View {
@@ -22,6 +23,7 @@ struct ChatInfoInviteLinkSection: View {
             ShareLink(item: link.inviteLink) {
                 Text(.inviteLinkShare)
             }
+            Button(.inviteLinkGetQRCode, action: onQRCode)
             Button(.inviteLinkRevoke, role: .destructive, action: onRevoke)
         } header: {
             Text(verbatim: telegramInviteLinkTitle(link))

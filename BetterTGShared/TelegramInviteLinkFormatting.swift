@@ -10,6 +10,11 @@ func telegramInviteLinkTitle(_ link: ChatInviteLink) -> String {
     return link.inviteLink.replacing("https://", with: "")
 }
 
+/// The t.me address of a public group or channel.
+func telegramPublicLink(username: String) -> String {
+    "https://t.me/\(username)"
+}
+
 /// Telegram's status line for an invite link: how many joined, how many are waiting for
 /// approval, and whether it's revoked, expired, full or when it expires.
 func telegramInviteLinkStatus(_ link: ChatInviteLink, now: Foundation.Date = .now) -> String {
