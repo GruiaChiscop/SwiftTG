@@ -187,6 +187,38 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func setChatTitle(chatId _: Int64?, title _: String?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatDescription(chatId _: Int64?, description _: String?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupIsAllHistoryAvailable(isAllHistoryAvailable _: Bool?, supergroupId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupSignMessages(showMessageSender _: Bool?, signMessages _: Bool?, supergroupId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupIsForum(hasForumTabs _: Bool?, isForum _: Bool?, supergroupId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleChatHasProtectedContent(chatId _: Int64?, hasProtectedContent _: Bool?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatPermissions(chatId _: Int64?, permissions _: ChatPermissions?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatSlowModeDelay(chatId _: Int64?, slowModeDelay _: Int?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func deleteChatHistory(chatId _: Int64?, removeFromChatList _: Bool?, revoke _: Bool?) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }

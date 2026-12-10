@@ -44,6 +44,8 @@ struct ChatInfoView: View {
     @State private var membersFilter: TelegramChatInfoMemberFilter?
     @State private var showsMuteUntil = false
     @State private var showsNotificationSettings = false
+    @State private var showsEdit = false
+    @State private var deletesAfterEdit = false
     @State private var soundEnabledOverride: Bool?
     /// When a timed mute ends; nil when not muted or muted forever.
     @State private var muteExpiry: Foundation.Date?
@@ -111,6 +113,11 @@ struct ChatInfoView: View {
     }
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
+        if let info, canEditCommunity(info) {
+            ToolbarItem(placement: .primaryAction) {
+                Button(.chatInfoEdit) { showsEdit = true }
+            }
+        }
         if let info, hasMoreMenuItems(info) {
             ToolbarItem(placement: .primaryAction) {
                 moreMenu(info)
@@ -286,6 +293,11 @@ struct ChatInfoView: View {
             .onChange(of: chat.notificationSettings) { _, settings in
                 soundEnabledOverride = nil
                 muteExpiry = telegramMuteExpiry(settings)
+            }
+            .sheet(isPresented: $showsEdit, onDismiss: finishEditing) {
+                ChatInfoEditView(chatId: chat.id, isChannel: chat.kind == .channel, service: chatVM.service) {
+                    deletesAfterEdit = true
+                }
             }
             .sheet(isPresented: $showsMuteUntil) {
                 TelegramMuteUntilView(onMute: setMuteDuration)
@@ -608,6 +620,21 @@ struct ChatInfoView: View {
             || policy.canLeave
             || policy.canClearHistory
             || policy.canDeleteChat
+    }
+
+    /// Telegram shows Edit to admins who can change the info and to the creator.
+    private func canEditCommunity(_ info: TelegramChatInfoData) -> Bool {
+        (chat.kind == .group || chat.kind == .channel) && (info.canChangeInfo || info.canDeleteCommunity)
+    }
+
+    /// Deleting waits for the Edit sheet to close, so leaving Chat Info doesn't race it.
+    private func finishEditing() {
+        if deletesAfterEdit {
+            deletesAfterEdit = false
+            deleteChat(forAll: true)
+        } else {
+            Task { await loadInfo() }
+        }
     }
 
     private func deleteChat(forAll: Bool) {

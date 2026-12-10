@@ -76,6 +76,14 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func setChatPhoto(chatId: Int64?, photo: InputChatPhoto?) async throws -> Ok
     func checkChatUsername(chatId: Int64?, username: String?) async throws -> CheckChatUsernameResult
     func setSupergroupUsername(supergroupId: Int64?, username: String?) async throws -> Ok
+    func setChatTitle(chatId: Int64?, title: String?) async throws -> Ok
+    func setChatDescription(chatId: Int64?, description: String?) async throws -> Ok
+    func toggleSupergroupIsAllHistoryAvailable(isAllHistoryAvailable: Bool?, supergroupId: Int64?) async throws -> Ok
+    func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws -> Ok
+    func toggleSupergroupIsForum(hasForumTabs: Bool?, isForum: Bool?, supergroupId: Int64?) async throws -> Ok
+    func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
+    func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
+    func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok
     func deleteChat(chatId: Int64?) async throws -> Ok
     func deleteChatHistory(chatId: Int64?, removeFromChatList: Bool?, revoke: Bool?) async throws -> Ok
     func deleteMessages(chatId: Int64?, messageIds: [Int64]?, revoke: Bool?) async throws -> Ok
@@ -825,6 +833,45 @@ extension TelegramSession: TelegramService {
 
     func setSupergroupUsername(supergroupId: Int64?, username: String?) async throws -> Ok {
         try await client.setSupergroupUsername(supergroupId: supergroupId, username: username)
+    }
+
+    func setChatTitle(chatId: Int64?, title: String?) async throws -> Ok {
+        try await client.setChatTitle(chatId: chatId, title: title)
+    }
+
+    func setChatDescription(chatId: Int64?, description: String?) async throws -> Ok {
+        try await client.setChatDescription(chatId: chatId, description: description)
+    }
+
+    func toggleSupergroupIsAllHistoryAvailable(isAllHistoryAvailable: Bool?, supergroupId: Int64?) async throws -> Ok {
+        try await client.toggleSupergroupIsAllHistoryAvailable(
+            isAllHistoryAvailable: isAllHistoryAvailable,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws -> Ok {
+        try await client.toggleSupergroupSignMessages(
+            showMessageSender: showMessageSender,
+            signMessages: signMessages,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func toggleSupergroupIsForum(hasForumTabs: Bool?, isForum: Bool?, supergroupId: Int64?) async throws -> Ok {
+        try await client.toggleSupergroupIsForum(hasForumTabs: hasForumTabs, isForum: isForum, supergroupId: supergroupId)
+    }
+
+    func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok {
+        try await client.toggleChatHasProtectedContent(chatId: chatId, hasProtectedContent: hasProtectedContent)
+    }
+
+    func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok {
+        try await client.setChatPermissions(chatId: chatId, permissions: permissions)
+    }
+
+    func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok {
+        try await client.setChatSlowModeDelay(chatId: chatId, slowModeDelay: slowModeDelay)
     }
 
     func deleteChat(chatId: Int64?) async throws -> Ok {

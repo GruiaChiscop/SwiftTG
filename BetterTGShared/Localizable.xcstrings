@@ -4991,6 +4991,594 @@
         }
       }
     },
+    "chatEditAllowSaving" : {
+      "comment" : "Group/Channel Type screen: members may copy, save and forward content.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Saving Content"
+          }
+        }
+      }
+    },
+    "chatEditChannelLinkFooter" : {
+      "comment" : "Channel Type screen: explanation under the public link field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can share this link with others and find your channel using Telegram search."
+          }
+        }
+      }
+    },
+    "chatEditChannelName" : {
+      "comment" : "Channel Edit screen: placeholder of the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel Name"
+          }
+        }
+      }
+    },
+    "chatEditChannelPrivateFooter" : {
+      "comment" : "Channel Type screen: explanation under the type when Private is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private channels can only be joined if you were invited or have an invite link."
+          }
+        }
+      }
+    },
+    "chatEditChannelPublicFooter" : {
+      "comment" : "Channel Type screen: explanation under the type when Public is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public channels can be found in search, channel history is available to everyone and anyone can join."
+          }
+        }
+      }
+    },
+    "chatEditChannelSavingAllowedFooter" : {
+      "comment" : "Channel Type screen: explanation when saving content is allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribers can copy, save and forward content from this channel."
+          }
+        }
+      }
+    },
+    "chatEditChannelSavingRestrictedFooter" : {
+      "comment" : "Channel Type screen: explanation when saving content is restricted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribers can't copy, save or forward content from this channel."
+          }
+        }
+      }
+    },
+    "chatEditChannelType" : {
+      "comment" : "Channel Edit screen: row and screen title for choosing whether the channel is public or private.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel Type"
+          }
+        }
+      }
+    },
+    "chatEditChatHistory" : {
+      "comment" : "Group Edit screen: choice whether new members see messages sent before they joined.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat History for New Members"
+          }
+        }
+      }
+    },
+    "chatEditChooseDifferentPhoto" : {
+      "comment" : "Group/channel Edit screen: the photo button after a new photo was picked, before tapping Done.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Different Photo"
+          }
+        }
+      }
+    },
+    "chatEditCopyLink" : {
+      "comment" : "Group/Channel Type screen: copies the invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Link"
+          }
+        }
+      }
+    },
+    "chatEditDeleteChannel" : {
+      "comment" : "Channel Edit screen: deletes the channel for everyone; also the confirmation title and button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Channel"
+          }
+        }
+      }
+    },
+    "chatEditDeleteChannelMessage" : {
+      "comment" : "Channel Edit screen: message of the Delete Channel confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting this channel will remove all subscribers and all messages will be lost."
+          }
+        }
+      }
+    },
+    "chatEditDeleteGroup" : {
+      "comment" : "Group Edit screen: deletes the group for everyone; also the confirmation title and button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Group"
+          }
+        }
+      }
+    },
+    "chatEditDeleteGroupMessage" : {
+      "comment" : "Group Edit screen: message of the Delete Group confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting this group will remove all members and all messages will be lost."
+          }
+        }
+      }
+    },
+    "chatEditDescription" : {
+      "comment" : "Group/channel Edit screen: placeholder of the description field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Description"
+          }
+        }
+      }
+    },
+    "chatEditGroupLinkFooter" : {
+      "comment" : "Group Type screen: explanation under the public link field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "People can share this link with others and find your group using Telegram search."
+          }
+        }
+      }
+    },
+    "chatEditGroupName" : {
+      "comment" : "Group Edit screen: placeholder of the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Name"
+          }
+        }
+      }
+    },
+    "chatEditGroupPrivateFooter" : {
+      "comment" : "Group Type screen: explanation under the type when Private is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private groups can only be joined if you were invited or have an invite link."
+          }
+        }
+      }
+    },
+    "chatEditGroupPublicFooter" : {
+      "comment" : "Group Type screen: explanation under the type when Public is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public groups can be found in search, chat history is available to everyone and anyone can join."
+          }
+        }
+      }
+    },
+    "chatEditGroupSavingAllowedFooter" : {
+      "comment" : "Group Type screen: explanation when saving content is allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members can copy, save and forward content from this group."
+          }
+        }
+      }
+    },
+    "chatEditGroupSavingRestrictedFooter" : {
+      "comment" : "Group Type screen: explanation when saving content is restricted.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members can't copy, save or forward content from this group."
+          }
+        }
+      }
+    },
+    "chatEditGroupType" : {
+      "comment" : "Group Edit screen: row and screen title for choosing whether the group is public or private.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Type"
+          }
+        }
+      }
+    },
+    "chatEditHistoryHidden" : {
+      "comment" : "Group Edit screen: new members don't see earlier messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden"
+          }
+        }
+      }
+    },
+    "chatEditHistoryHiddenFooter" : {
+      "comment" : "Group Edit screen: explanation when chat history is hidden from new members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New members won't see earlier messages."
+          }
+        }
+      }
+    },
+    "chatEditHistoryVisible" : {
+      "comment" : "Group Edit screen: new members see earlier messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visible"
+          }
+        }
+      }
+    },
+    "chatEditHistoryVisibleFooter" : {
+      "comment" : "Group Edit screen: explanation when chat history is visible to new members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New members will see messages that were sent before they joined."
+          }
+        }
+      }
+    },
+    "chatEditInviteLink" : {
+      "comment" : "Group/Channel Type screen: header of the private invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite Link"
+          }
+        }
+      }
+    },
+    "chatEditLinkAvailable" : {
+      "comment" : "Group/Channel Type screen: the typed public link is free. %@ is the link name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is available."
+          }
+        }
+      }
+    },
+    "chatEditLinkChecking" : {
+      "comment" : "Group/Channel Type screen: shown under the public link while Telegram checks it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking link…"
+          }
+        }
+      }
+    },
+    "chatEditLinkInvalid" : {
+      "comment" : "Group/Channel Type screen: the typed public link has characters Telegram doesn't allow.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, this link is invalid."
+          }
+        }
+      }
+    },
+    "chatEditLinkPlaceholder" : {
+      "comment" : "Group/Channel Type screen: placeholder of the field for the part of the public link after t.me/.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
+          }
+        }
+      }
+    },
+    "chatEditLinkTaken" : {
+      "comment" : "Group/Channel Type screen: the typed public link belongs to someone else.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, this link is already taken."
+          }
+        }
+      }
+    },
+    "chatEditLinkTooManyPublic" : {
+      "comment" : "Group/Channel Type screen: the account already owns the maximum number of public links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you have reserved too many public links. You can remove the link from one of your older groups or channels, or keep this one private."
+          }
+        }
+      }
+    },
+    "chatEditLinkTooShort" : {
+      "comment" : "Group/Channel Type screen: the typed public link is too short.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links must have at least 5 characters."
+          }
+        }
+      }
+    },
+    "chatEditPermissions" : {
+      "comment" : "Group Edit screen row and screen title: what regular members of the group are allowed to do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions"
+          }
+        }
+      }
+    },
+    "chatEditPublicLink" : {
+      "comment" : "Group/Channel Type screen: header of the t.me link field of a public group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public Link"
+          }
+        }
+      }
+    },
+    "chatEditRestrictSaving" : {
+      "comment" : "Group/Channel Type screen: members may not copy, save or forward content.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restrict Saving Content"
+          }
+        }
+      }
+    },
+    "chatEditSaveFailed" : {
+      "comment" : "Group/channel Edit screen: title of the error alert when a change couldn't be saved.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save Changes"
+          }
+        }
+      }
+    },
+    "chatEditSavingContent" : {
+      "comment" : "Group/Channel Type screen: header of the choice whether members may save and forward content.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving Content"
+          }
+        }
+      }
+    },
+    "chatEditSetNewPhoto" : {
+      "comment" : "Group/channel Edit screen: button that picks a new photo for the group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set New Photo"
+          }
+        }
+      }
+    },
+    "chatEditShareLink" : {
+      "comment" : "Group/Channel Type screen: shares the invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share Link"
+          }
+        }
+      }
+    },
+    "chatEditSignMessages" : {
+      "comment" : "Channel Edit screen: switch that adds the admin's name to the posts they send.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign Messages"
+          }
+        }
+      }
+    },
+    "chatEditSignMessagesFooter" : {
+      "comment" : "Channel Edit screen: explanation under Sign Messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add names of the admins to the messages they post."
+          }
+        }
+      }
+    },
+    "chatEditTitle" : {
+      "comment" : "Title of the Edit screen of a group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "chatEditTopics" : {
+      "comment" : "Group Edit screen: switch that divides the group into topics.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topics"
+          }
+        }
+      }
+    },
+    "chatEditTopicsFooter" : {
+      "comment" : "Group Edit screen: explanation under the Topics switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The group chat will be divided into topics created by admins or members."
+          }
+        }
+      }
+    },
+    "chatEditTypePrivate" : {
+      "comment" : "Group/channel type: joined only by invitation or invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private"
+          }
+        }
+      }
+    },
+    "chatEditTypePublic" : {
+      "comment" : "Group/channel type: anyone can find and join it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Public"
+          }
+        }
+      }
+    },
     "chatFilePrepareFailed" : {
       "comment" : "Chat: error after attaching a file failed. %@ is the error description.",
       "extractionState" : "manual",
@@ -5503,6 +6091,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Discussion Group"
+          }
+        }
+      }
+    },
+    "chatInfoEdit" : {
+      "comment" : "Chat Info toolbar: button that opens the Edit screen of a group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
           }
         }
       }
@@ -7635,6 +8235,270 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Story Notifications"
+          }
+        }
+      }
+    },
+    "chatPermissionsAddMembers" : {
+      "comment" : "Permissions screen switch: members may add other people to the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Members"
+          }
+        }
+      }
+    },
+    "chatPermissionsAllMedia" : {
+      "comment" : "Permissions screen, first switch inside the Send Media group: turns every kind of media below on or off at once.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow All Media"
+          }
+        }
+      }
+    },
+    "chatPermissionsChangeGroupInfo" : {
+      "comment" : "Permissions screen switch: members may change the group's name, photo and description.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Group Info"
+          }
+        }
+      }
+    },
+    "chatPermissionsCreateTopics" : {
+      "comment" : "Permissions screen switch, in groups with topics: members may create topics.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create Topics"
+          }
+        }
+      }
+    },
+    "chatPermissionsEditOwnTags" : {
+      "comment" : "Permissions screen switch: members may edit their own member tag (the short title shown next to their name).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Own Tags"
+          }
+        }
+      }
+    },
+    "chatPermissionsEmbedLinks" : {
+      "comment" : "Permissions screen switch: members' messages may show link previews.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embed Links"
+          }
+        }
+      }
+    },
+    "chatPermissionsHeader" : {
+      "comment" : "Permissions screen section header above the member permission switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What can members of this group do?"
+          }
+        }
+      }
+    },
+    "chatPermissionsLockedInDiscussionGroups" : {
+      "comment" : "Permissions screen footer in a channel's discussion group, explaining why two switches are dimmed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin Messages and Change Group Info aren't available in discussion groups."
+          }
+        }
+      }
+    },
+    "chatPermissionsLockedInPublicGroups" : {
+      "comment" : "Permissions screen footer in a public group, explaining why two switches are dimmed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin Messages and Change Group Info aren't available in public groups."
+          }
+        }
+      }
+    },
+    "chatPermissionsPinMessages" : {
+      "comment" : "Permissions screen switch: members may pin messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin Messages"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendFiles" : {
+      "comment" : "Permissions screen switch: members may send files (documents).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Files"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendMedia" : {
+      "comment" : "Permissions screen switch: members may send every kind of media at once.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Media"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendMessages" : {
+      "comment" : "Permissions screen switch: members may send text messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Messages"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendMusic" : {
+      "comment" : "Permissions screen switch: members may send music files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Music"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendPhotos" : {
+      "comment" : "Permissions screen switch: members may send photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Photos"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendPolls" : {
+      "comment" : "Permissions screen switch: members may send polls and checklists.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Polls"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendReactions" : {
+      "comment" : "Permissions screen switch: members may react to messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Reactions"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendStickersAndGIFs" : {
+      "comment" : "Permissions screen switch: members may send stickers, GIFs and games.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Stickers & GIFs"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendVideoMessages" : {
+      "comment" : "Permissions screen switch: members may send round video messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Video Messages"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendVideos" : {
+      "comment" : "Permissions screen switch: members may send videos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Videos"
+          }
+        }
+      }
+    },
+    "chatPermissionsSendVoiceMessages" : {
+      "comment" : "Permissions screen switch: members may send voice messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Voice Messages"
+          }
+        }
+      }
+    },
+    "chatPermissionsSlowModeFooter" : {
+      "comment" : "Permissions screen footer under the Slow Mode picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members will be restricted to sending one message per this interval."
           }
         }
       }
