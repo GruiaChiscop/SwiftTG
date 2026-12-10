@@ -73,11 +73,12 @@ struct ForumTopicsListView: View {
                     ) {
                         toggleClosed(topic)
                     }
-                    Button(
-                        isMuted(topic) ? .forumTopicsUnmute : .forumTopicsMute,
-                        systemImage: isMuted(topic) ? "speaker.wave.2" : "speaker.slash",
-                    ) {
-                        muteOrShowOptions(topic)
+                    if isMuted(topic) {
+                        Button(.forumTopicsUnmute, systemImage: "speaker.wave.2") {
+                            setMuteDuration(topic, 0)
+                        }
+                    } else {
+                        muteMenu(for: topic)
                     }
                     Button(.forumTopicsSound, systemImage: "music.note") {
                         soundSheetTopic = topic
@@ -152,13 +153,29 @@ struct ForumTopicsListView: View {
         } message: {
             Text(actionErrorMessage ?? "")
         }
-        .popover(isPresented: mutePresetIsPresented) {
-            if let topic = mutePresetTopic {
-                TelegramMutePresetPopoverContent { duration in
+        // A VoiceOver action can't open a menu, so it offers the same durations in an alert, like
+        // the chat list.
+        .alert(
+            Text(mutePresetTopic.map { .chatListMuteTitle($0.info.name) } ?? .chatListMuteChatTitle),
+            isPresented: mutePresetIsPresented,
+        ) {
+            Button(.commonCancel, role: .cancel) { mutePresetTopic = nil }
+            ForEach(TelegramMutePreset.allCases) { preset in
+                Button(preset.title) {
+                    if let topic = mutePresetTopic {
+                        setMuteDuration(topic, preset.duration)
+                    }
                     mutePresetTopic = nil
-                    setMuteDuration(topic, duration)
                 }
-                .presentationCompactAdaptation(.popover)
+            }
+            Button(.muteMenuMuteUntil) {
+                muteUntilTopic = mutePresetTopic
+                mutePresetTopic = nil
+            }
+        }
+        .sheet(isPresented: muteUntilIsPresented) {
+            if let topic = muteUntilTopic {
+                TelegramMuteUntilView { setMuteDuration(topic, $0) }
             }
         }
         .sheet(isPresented: soundSheetIsPresented) {
@@ -207,8 +224,20 @@ struct ForumTopicsListView: View {
     @State private var editedTopic: ForumTopicInfo?
     @State private var topicPendingDeletion: ForumTopic?
     @State private var mutePresetTopic: ForumTopic?
+    @State private var muteUntilTopic: ForumTopic?
     @State private var soundSheetTopic: ForumTopic?
     @State private var actionErrorMessage: String?
+
+    private var muteUntilIsPresented: Binding<Bool> {
+        Binding(
+            get: { muteUntilTopic != nil },
+            set: { isPresented in
+                if !isPresented {
+                    muteUntilTopic = nil
+                }
+            },
+        )
+    }
 
     private var mutePresetIsPresented: Binding<Bool> {
         Binding(
@@ -404,6 +433,39 @@ struct ForumTopicsListView: View {
 
     private func isMuted(_ topic: ForumTopic) -> Bool {
         TelegramForumTopicSending.isMuted(topic, chatIsMuted: customChat.isMuted)
+    }
+
+    /// Telegram-iOS's topic mute menu. "Customise" is left out: the topic's Sound action is
+    /// its notification settings here.
+    private func muteMenu(for topic: ForumTopic) -> some View {
+        Menu {
+            TelegramMuteMenuContent(
+                onSelect: { setMuteDuration(topic, $0) },
+                onMuteUntil: { muteUntilTopic = topic },
+                isSoundEnabled: telegramIsNotificationSoundEnabled(topic.notificationSettings),
+                onSetSoundEnabled: { setSoundEnabled(topic, $0) },
+            )
+        } label: {
+            Label {
+                Text(.forumTopicsMute)
+            } icon: {
+                Image(systemName: "speaker.slash")
+            }
+        }
+    }
+
+    private func setSoundEnabled(_ topic: ForumTopic, _ isEnabled: Bool) {
+        Task {
+            await TelegramForumTopicSending.setSoundId(
+                service: service,
+                chatId: customChat.chat.id,
+                forumTopicId: topic.info.forumTopicId,
+                soundId: 0,
+                useDefault: isEnabled,
+                current: topic.notificationSettings,
+            )
+            await reload(force: true)
+        }
     }
 
     private func muteOrShowOptions(_ topic: ForumTopic) {

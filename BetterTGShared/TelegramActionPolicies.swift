@@ -45,13 +45,19 @@ struct TelegramChatActionPolicy: Sendable, Equatable {
 
 // MARK: - TelegramMutePreset
 
+/// Telegram-iOS's mute durations (`PeerInfoScreenPerformButtonAction`): 1 hour, 8 hours, 1 day,
+/// 7 days, or forever.
 enum TelegramMutePreset: CaseIterable, Identifiable, Sendable {
     case oneHour
     case eightHours
-    case twoDays
+    case oneDay
+    case sevenDays
     case forever
 
     // MARK: Internal
+
+    /// The durations under "Mute for…", without "forever".
+    static let timed: [TelegramMutePreset] = [.oneHour, .eightHours, .oneDay, .sevenDays]
 
     var id: Self { self }
 
@@ -59,7 +65,8 @@ enum TelegramMutePreset: CaseIterable, Identifiable, Sendable {
         switch self {
         case .oneHour: 60 * 60
         case .eightHours: 8 * 60 * 60
-        case .twoDays: 2 * 24 * 60 * 60
+        case .oneDay: 24 * 60 * 60
+        case .sevenDays: 7 * 24 * 60 * 60
         case .forever: Int(Int32.max)
         }
     }
@@ -68,7 +75,8 @@ enum TelegramMutePreset: CaseIterable, Identifiable, Sendable {
         switch self {
         case .oneHour: String(localized: .mutePresetOneHour)
         case .eightHours: String(localized: .mutePresetEightHours)
-        case .twoDays: String(localized: .mutePresetTwoDays)
+        case .oneDay: String(localized: .mutePresetOneDay)
+        case .sevenDays: String(localized: .mutePresetSevenDays)
         case .forever: String(localized: .mutePresetForever)
         }
     }

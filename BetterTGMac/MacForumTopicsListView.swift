@@ -56,11 +56,12 @@ struct MacForumTopicsListView: View {
                             ) {
                                 toggleClosed(topic)
                             }
-                            Button(
-                                isMuted(topic) ? .forumTopicsUnmute : .forumTopicsMute,
-                                systemImage: isMuted(topic) ? "speaker.wave.2" : "speaker.slash",
-                            ) {
-                                muteOrShowOptions(topic)
+                            if isMuted(topic) {
+                                Button(.forumTopicsUnmute, systemImage: "speaker.wave.2") {
+                                    setMuteDuration(topic, 0)
+                                }
+                            } else {
+                                muteMenu(for: topic)
                             }
                             Button(.forumTopicsSound, systemImage: "music.note") {
                                 soundSheetTopic = topic
@@ -120,12 +121,9 @@ struct MacForumTopicsListView: View {
         } message: {
             Text(actionErrorMessage ?? "")
         }
-        .popover(isPresented: mutePresetIsPresented) {
-            if let topic = mutePresetTopic {
-                TelegramMutePresetPopoverContent { duration in
-                    mutePresetTopic = nil
-                    setMuteDuration(topic, duration)
-                }
+        .sheet(isPresented: muteUntilIsPresented) {
+            if let topic = muteUntilTopic {
+                TelegramMuteUntilView { setMuteDuration(topic, $0) }
             }
         }
         .sheet(isPresented: soundSheetIsPresented) {
@@ -168,16 +166,16 @@ struct MacForumTopicsListView: View {
     @State private var showsCreateComposer = false
     @State private var editedTopic: ForumTopicInfo?
     @State private var topicPendingDeletion: ForumTopic?
-    @State private var mutePresetTopic: ForumTopic?
     @State private var soundSheetTopic: ForumTopic?
+    @State private var muteUntilTopic: ForumTopic?
     @State private var actionErrorMessage: String?
 
-    private var mutePresetIsPresented: Binding<Bool> {
+    private var muteUntilIsPresented: Binding<Bool> {
         Binding(
-            get: { mutePresetTopic != nil },
-            set: {
-                isPresented in if !isPresented {
-                    mutePresetTopic = nil
+            get: { muteUntilTopic != nil },
+            set: { isPresented in
+                if !isPresented {
+                    muteUntilTopic = nil
                 }
             },
         )
@@ -359,11 +357,36 @@ struct MacForumTopicsListView: View {
         return TelegramForumTopicSending.isMuted(topic, chatIsMuted: chatIsMuted)
     }
 
-    private func muteOrShowOptions(_ topic: ForumTopic) {
-        if isMuted(topic) {
-            setMuteDuration(topic, 0)
-        } else {
-            mutePresetTopic = topic
+    /// Telegram-iOS's topic mute menu. "Customise" is left out: the topic's Sound action is
+    /// its notification settings here.
+    private func muteMenu(for topic: ForumTopic) -> some View {
+        Menu {
+            TelegramMuteMenuContent(
+                onSelect: { setMuteDuration(topic, $0) },
+                onMuteUntil: { muteUntilTopic = topic },
+                isSoundEnabled: telegramIsNotificationSoundEnabled(topic.notificationSettings),
+                onSetSoundEnabled: { setSoundEnabled(topic, $0) },
+            )
+        } label: {
+            Label {
+                Text(.forumTopicsMute)
+            } icon: {
+                Image(systemName: "speaker.slash")
+            }
+        }
+    }
+
+    private func setSoundEnabled(_ topic: ForumTopic, _ isEnabled: Bool) {
+        Task {
+            await TelegramForumTopicSending.setSoundId(
+                service: model.service,
+                chatId: chat.chatId,
+                forumTopicId: topic.info.forumTopicId,
+                soundId: 0,
+                useDefault: isEnabled,
+                current: topic.notificationSettings,
+            )
+            await reload(force: true)
         }
     }
 

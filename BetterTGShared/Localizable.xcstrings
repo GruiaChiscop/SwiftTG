@@ -5927,6 +5927,18 @@
         }
       }
     },
+    "chatInfoMutedUntil" : {
+      "comment" : "Chat Info, VoiceOver: value of the Unmute button when the chat is muted for a while. %@ is the date and time the mute ends, like 15 Dec 2026 at 14:45.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muted until %@"
+          }
+        }
+      }
+    },
     "chatInfoNoAdministrators" : {
       "comment" : "Chat Info: the list of administrators is empty.",
       "extractionState" : "manual",
@@ -18901,6 +18913,66 @@
         }
       }
     },
+    "muteMenuCustomise" : {
+      "comment" : "Mute menu (Chat Info): opens the chat's notification settings (sound, previews), as Telegram's \"Customize\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Customise"
+          }
+        }
+      }
+    },
+    "muteMenuDisableSound" : {
+      "comment" : "Mute menu (Chat Info, forum topics): keeps notifications but makes them silent, as in Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable sound"
+          }
+        }
+      }
+    },
+    "muteMenuEnableSound" : {
+      "comment" : "Mute menu (Chat Info, forum topics): turns the notification sound back on after Disable sound, as in Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable sound"
+          }
+        }
+      }
+    },
+    "muteMenuMuteFor" : {
+      "comment" : "Mute menu (Chat Info, forum topics): submenu with how long to silence notifications (1 hour, 8 hours, 1 day, 7 days), as in Telegram.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute for…"
+          }
+        }
+      }
+    },
+    "muteMenuMuteUntil" : {
+      "comment" : "Mute menu (Chat Info, forum topics): opens a date and time picker to mute until then; also the title of that screen, as Telegram's \"Mute Until...\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute until…"
+          }
+        }
+      }
+    },
     "mutePresetEightHours" : {
       "comment" : "Mute menu (chat list, Chat Info, forum topics): option for how long to silence a chat's notifications.",
       "extractionState" : "manual",
@@ -18925,6 +18997,18 @@
         }
       }
     },
+    "mutePresetOneDay" : {
+      "comment" : "Mute menu (chat list, Chat Info, forum topics): option for how long to silence a chat's notifications.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute for 1 day"
+          }
+        }
+      }
+    },
     "mutePresetOneHour" : {
       "comment" : "Mute menu (chat list, Chat Info, forum topics): option for how long to silence a chat's notifications.",
       "extractionState" : "manual",
@@ -18937,14 +19021,26 @@
         }
       }
     },
-    "mutePresetTwoDays" : {
+    "mutePresetSevenDays" : {
       "comment" : "Mute menu (chat list, Chat Info, forum topics): option for how long to silence a chat's notifications.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mute for 2 days"
+            "value" : "Mute for 7 days"
+          }
+        }
+      }
+    },
+    "muteUntilApply" : {
+      "comment" : "Mute until screen: confirm button. %@ is the chosen date and time, like 12 Dec 2026 at 18:00.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mute until %@"
           }
         }
       }

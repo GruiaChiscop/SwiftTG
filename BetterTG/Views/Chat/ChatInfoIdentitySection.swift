@@ -11,7 +11,13 @@ struct ChatInfoIdentitySection: View {
     let isMuted: Bool
     let onMicrophonePermissionDenied: () -> Void
     let onCameraPermissionDenied: () -> Void
-    let onMuteButtonTapped: () -> Void
+    /// Mutes for the chosen duration, in seconds; 0 unmutes.
+    let onMuteDurationSelected: (Int) -> Void
+    let mutedUntil: Date?
+    let onMuteUntil: () -> Void
+    let isSoundEnabled: Bool
+    let onSetSoundEnabled: (Bool) -> Void
+    let onCustomise: (() -> Void)?
 
     var body: some View {
         Section {
@@ -50,7 +56,13 @@ struct ChatInfoIdentitySection: View {
                     startAudioCall: startAudioCall,
                     startVideoCall: startVideoCall,
                     search: openConversationSearch,
-                    onMuteButtonTapped: onMuteButtonTapped,
+                    mute: onMuteDurationSelected,
+                    unmute: { onMuteDurationSelected(0) },
+                    mutedUntil: mutedUntil,
+                    muteUntil: onMuteUntil,
+                    isSoundEnabled: isSoundEnabled,
+                    setSoundEnabled: onSetSoundEnabled,
+                    customise: onCustomise,
                 )
             }
             .frame(maxWidth: .infinity)

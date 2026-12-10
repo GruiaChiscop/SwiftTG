@@ -42,7 +42,11 @@ struct ChatInfoView: View {
     @State private var showsScheduledMessages = false
     @State private var showsCommonGroups = false
     @State private var membersFilter: TelegramChatInfoMemberFilter?
-    @State private var showMuteOptions = false
+    @State private var showsMuteUntil = false
+    @State private var showsNotificationSettings = false
+    @State private var soundEnabledOverride: Bool?
+    /// When a timed mute ends; nil when not muted or muted forever.
+    @State private var muteExpiry: Foundation.Date?
     @State private var muteOverride: Bool?
     @State private var autoDeleteOverride: Int?
     @State private var isSavingAutoDelete = false
@@ -121,13 +125,12 @@ struct ChatInfoView: View {
                 isMuted: isMuted(info),
                 onMicrophonePermissionDenied: { showsMicrophonePermissionAlert = true },
                 onCameraPermissionDenied: { showsCameraPermissionAlert = true },
-                onMuteButtonTapped: {
-                    if isMuted(info) {
-                        setMuteDuration(0)
-                    } else {
-                        showMuteOptions = true
-                    }
-                },
+                onMuteDurationSelected: setMuteDuration,
+                mutedUntil: muteExpiry,
+                onMuteUntil: { showsMuteUntil = true },
+                isSoundEnabled: isSoundEnabled,
+                onSetSoundEnabled: setSoundEnabled,
+                onCustomise: info == nil ? nil : { showsNotificationSettings = true },
             )
 
             if let info {
@@ -137,11 +140,6 @@ struct ChatInfoView: View {
                     canAddContact: canAddContact,
                     onAddContact: { showsAddContact = true },
                 ) { errorMessage = $0 }
-                ChatInfoNotificationsSection(
-                    defaultShowPreview: info.defaultShowPreview,
-                    defaultMuteStories: info.defaultMuteStories,
-                    onError: { errorMessage = $0 },
-                )
                 videoChatSection
                 ChatInfoGroupSettingsSection(info: info)
                 ChatInfoMemberDetailsSection(info: info) { membersFilter = $0 }
@@ -192,6 +190,7 @@ struct ChatInfoView: View {
         }
         .task(id: chat.id) {
             chatVM.refreshVideoChat()
+            await refreshMuteExpiry()
             await loadInfo()
         }
     }
@@ -282,12 +281,36 @@ struct ChatInfoView: View {
             .sheet(isPresented: $showsScheduledMessages) {
                 ScheduledMessagesView()
             }
-            .popover(isPresented: $showMuteOptions) {
-                TelegramMutePresetPopoverContent { duration in
-                    setMuteDuration(duration)
-                    showMuteOptions = false
+            // Once TDLib reports the new sound, or it changes in Customise, the chat's own
+            // settings are the truth again.
+            .onChange(of: chat.notificationSettings) { _, settings in
+                soundEnabledOverride = nil
+                muteExpiry = telegramMuteExpiry(settings)
+            }
+            .sheet(isPresented: $showsMuteUntil) {
+                TelegramMuteUntilView(onMute: setMuteDuration)
+            }
+            // Telegram-iOS's "Customize": the chat's sound and preview settings, which Telegram
+            // keeps off the profile page.
+            .sheet(isPresented: $showsNotificationSettings) {
+                NavigationStack {
+                    List {
+                        if let info {
+                            ChatInfoNotificationsSection(
+                                defaultShowPreview: info.defaultShowPreview,
+                                defaultMuteStories: info.defaultMuteStories,
+                                onError: { errorMessage = $0 },
+                            )
+                        }
+                    }
+                    .navigationTitle(Text(.chatInfoNotifications))
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(.commonDone) { showsNotificationSettings = false }
+                        }
+                    }
                 }
-                .presentationCompactAdaptation(.popover)
             }
             .alert(Text(.callCameraRequiredTitle), isPresented: $showsCameraPermissionAlert) {
                 Button(.commonOpenSettings, action: openSettings)
@@ -645,7 +668,37 @@ struct ChatInfoView: View {
 
     private func setMuteDuration(_ duration: Int) {
         muteOverride = duration > 0
+        muteExpiry = telegramMuteExpiry(muteFor: duration)
         RootVM.shared.setMuteDuration(duration, for: chat)
+    }
+
+    /// TDLib's `muteFor` is the time left when it sent the settings, so the date is worked out
+    /// from a fresh copy of the chat here, and again whenever new settings arrive.
+    private func refreshMuteExpiry() async {
+        guard let freshChat = try? await chatVM.service.getChat(chatId: chat.chat.id) else { return }
+        muteExpiry = telegramMuteExpiry(freshChat.notificationSettings)
+    }
+
+    private var isSoundEnabled: Bool {
+        soundEnabledOverride ?? telegramIsNotificationSoundEnabled(chat.notificationSettings)
+    }
+
+    /// Telegram-iOS's "Disable sound" sets the chat's sound to None; "Enable sound" back to the
+    /// default.
+    private func setSoundEnabled(_ isEnabled: Bool) {
+        soundEnabledOverride = isEnabled
+        let service = chatVM.service
+        let chatId = chat.chat.id
+        let current = chat.notificationSettings
+        Task {
+            await TelegramChatActions.setSoundId(
+                service: service,
+                chatId: chatId,
+                soundId: 0,
+                useDefault: isEnabled,
+                current: current,
+            )
+        }
     }
 
     private func openSettings() {

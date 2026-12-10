@@ -11,7 +11,16 @@ struct ChatInfoHeaderActionsView: View {
     let startAudioCall: () -> Void
     let startVideoCall: () -> Void
     let search: () -> Void
-    let onMuteButtonTapped: () -> Void
+    /// Mutes for the chosen duration, in seconds.
+    let mute: (Int) -> Void
+    let unmute: () -> Void
+    /// When a timed mute ends, the Unmute button's VoiceOver value.
+    let mutedUntil: Date?
+    let muteUntil: () -> Void
+    let isSoundEnabled: Bool
+    let setSoundEnabled: (Bool) -> Void
+    /// Nil until the chat's info has loaded.
+    let customise: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -39,15 +48,38 @@ struct ChatInfoHeaderActionsView: View {
                 .buttonStyle(.plain)
             }
 
-            Button(action: onMuteButtonTapped) {
-                VStack(spacing: 4) {
-                    Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    Text(isMuted ? .chatInfoUnmute : .chatInfoMute)
-                        .font(.caption2)
+            // Like Telegram-iOS: Unmute acts at once, Mute opens the mute menu.
+            if isMuted {
+                Button(action: unmute) {
+                    VStack(spacing: 4) {
+                        Image(systemName: "speaker.slash.fill")
+                        Text(.chatInfoUnmute)
+                            .font(.caption2)
+                    }
+                    .modifier(ChatInfoHeaderButtonStyle())
                 }
-                .modifier(ChatInfoHeaderButtonStyle())
+                .buttonStyle(.plain)
+                .modifier(MutedUntilContent(date: mutedUntil))
+            } else {
+                Menu {
+                    TelegramMuteMenuContent(
+                        onSelect: mute,
+                        onMuteUntil: muteUntil,
+                        isSoundEnabled: isSoundEnabled,
+                        onSetSoundEnabled: setSoundEnabled,
+                        onCustomise: customise,
+                    )
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: "speaker.wave.2.fill")
+                        Text(.chatInfoMute)
+                            .font(.caption2)
+                    }
+                    .modifier(ChatInfoHeaderButtonStyle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
 
             Button(action: search) {
                 VStack(spacing: 4) {
@@ -58,6 +90,23 @@ struct ChatInfoHeaderActionsView: View {
                 .modifier(ChatInfoHeaderButtonStyle())
             }
             .buttonStyle(.plain)
+        }
+    }
+}
+
+// MARK: - MutedUntilContent
+
+/// "Muted until 15 Dec 2026 at 14:45" as the Unmute button's VoiceOver value.
+private struct MutedUntilContent: ViewModifier {
+    let date: Date?
+
+    func body(content: Content) -> some View {
+        if let date {
+            content.accessibilityValue(
+                Text(.chatInfoMutedUntil(date.formatted(date: .abbreviated, time: .shortened))),
+            )
+        } else {
+            content
         }
     }
 }

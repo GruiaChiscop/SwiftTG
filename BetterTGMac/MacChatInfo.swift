@@ -91,14 +91,11 @@ struct MacChatInfoView: View {
                 }
             }
         }
+        .sheet(isPresented: $showsMuteUntil) {
+            TelegramMuteUntilView { model.setMuteDuration($0, for: currentChat) }
+        }
         .sheet(isPresented: $showsScheduledMessages) {
             MacScheduledMessagesView(model: model)
-        }
-        .popover(isPresented: $showMuteOptions) {
-            TelegramMutePresetPopoverContent { duration in
-                model.setMuteDuration(duration, for: currentChat)
-                showMuteOptions = false
-            }
         }
         .alert(Text(.chatInfoLeaveConfirmTitle(chat.title)), isPresented: $confirmLeave) {
             Button(.macChatInfoLeave, role: .destructive) {
@@ -202,6 +199,7 @@ struct MacChatInfoView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var avatarPath: String?
     @State private var confirmBlock = false
+    @State private var showsMuteUntil = false
     @State private var confirmLeave = false
     @State private var confirmStartSecretChat = false
     @State private var showsAddContact = false
@@ -211,7 +209,6 @@ struct MacChatInfoView: View {
     @State private var memberListFilter: TelegramChatInfoMemberFilter?
     @State private var showClearHistoryOptions = false
     @State private var showDeleteOptions = false
-    @State private var showMuteOptions = false
     @State private var autoDeleteOverride: Int?
     @State private var isSavingAutoDelete = false
     @State private var errorMessage: String?
@@ -238,6 +235,23 @@ struct MacChatInfoView: View {
         return settings.useDefaultMuteFor
             ? (info?.defaultMuteFor ?? 0) > 0
             : settings.muteFor > 0
+    }
+
+    /// Telegram-iOS's "Disable sound" sets the chat's sound to None; "Enable sound" back to the
+    /// default.
+    private func setSoundEnabled(_ isEnabled: Bool) {
+        let service = model.service
+        let chatId = chat.chatId
+        let current = chatNotificationSettings
+        Task {
+            await TelegramChatActions.setSoundId(
+                service: service,
+                chatId: chatId,
+                soundId: 0,
+                useDefault: isEnabled,
+                current: current,
+            )
+        }
     }
 
     private var chatNotificationSettings: ChatNotificationSettings {
@@ -309,18 +323,34 @@ struct MacChatInfoView: View {
 
     private func notificationsSection() -> some View {
         Section(.chatInfoNotifications) {
-            Button {
-                if isMuted {
+            // Like Telegram-iOS: Unmute acts at once, Mute opens the mute menu.
+            if isMuted {
+                Button {
                     model.setMuteDuration(0, for: currentChat)
-                } else {
-                    showMuteOptions = true
+                } label: {
+                    Text(.macChatInfoUnmute)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
-            } label: {
-                Text(isMuted ? .macChatInfoUnmute : .macChatInfoMute)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
+                .buttonStyle(.plain)
+            } else {
+                Menu {
+                    // "Customise" is left out: this section already holds the chat's
+                    // notification settings.
+                    TelegramMuteMenuContent(
+                        onSelect: { model.setMuteDuration($0, for: currentChat) },
+                        onMuteUntil: { showsMuteUntil = true },
+                        isSoundEnabled: telegramIsNotificationSoundEnabled(chatNotificationSettings),
+                        onSetSoundEnabled: setSoundEnabled,
+                    )
+                } label: {
+                    Text(.macChatInfoMute)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
 
             TelegramChatSoundRow(service: model.service, chatId: chat.chatId, settings: chatNotificationSettings)
 
