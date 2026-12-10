@@ -1,0 +1,153 @@
+// TelegramAdminEditor.swift
+
+import Foundation
+import Observation
+@preconcurrency import TDLibKit
+
+/// Promotes a member of a supergroup or channel, or changes or dismisses an admin, like Telegram's
+/// admin screen. Only the rights the current user holds are offered; rights they can't see are
+/// kept as they were.
+@MainActor @Observable final class TelegramAdminEditor {
+    // MARK: Lifecycle
+
+    init(chatId: Int64, memberId: MessageSender, service: any TelegramService) {
+        self.chatId = chatId
+        self.memberId = memberId
+        self.service = service
+    }
+
+    // MARK: Internal
+
+    static let maximumTagLength = 16
+
+    private(set) var isLoaded = false
+    private(set) var isChannel = false
+    private(set) var isNewAdmin = true
+    /// Whether the current user may change this admin's rights.
+    private(set) var canEdit = false
+    private(set) var canEditTag = false
+    private(set) var isSaving = false
+    /// The rights shown, in Telegram's order, already limited to the current user's own.
+    private(set) var shownRights = [TelegramAdminRight]()
+    /// Whether members may already add members, which makes the invite right only about links.
+    private(set) var membersCanAddMembers = false
+
+    var rights = TelegramAdminRights()
+    var tag = ""
+
+    var canDismiss: Bool { !isNewAdmin && canEdit }
+    var hasChanges: Bool { isNewAdmin || rights != originalRights || trimmedTag != originalTag }
+    var canSave: Bool {
+        !isSaving && (canEdit || canEditTag) && hasChanges && trimmedTag.count <= Self.maximumTagLength
+    }
+
+    func load() async throws {
+        let chat = try await service.getChat(chatId: chatId)
+        guard case .chatTypeSupergroup(let type) = chat.type else { return }
+        let group = try await service.getSupergroup(supergroupId: type.supergroupId)
+        let member = try await service.getChatMember(chatId: chatId, memberId: memberId)
+        isChannel = group.isChannel
+        membersCanAddMembers = chat.permissions.canInviteUsers
+
+        let applicable = Self.applicableRights(isChannel: group.isChannel, isForum: group.isForum)
+        let ownRights: Set<TelegramAdminRight>
+        let canPromote: Bool
+        switch group.status {
+        case .chatMemberStatusCreator:
+            ownRights = Set(applicable)
+            canPromote = true
+        case .chatMemberStatusAdministrator(let value):
+            ownRights = TelegramAdminRights(value.rights).enabled
+            canPromote = value.rights.canPromoteMembers
+        case .chatMemberStatusBanned, .chatMemberStatusLeft, .chatMemberStatusMember, .chatMemberStatusRestricted:
+            ownRights = []
+            canPromote = false
+        }
+        shownRights = applicable.filter(ownRights.contains)
+        canEditTag = !group.isChannel && (telegramIsChatCreator(group.status) || ownRights.contains(.manageTags))
+
+        switch member.status {
+        case .chatMemberStatusAdministrator(let value):
+            isNewAdmin = false
+            canEdit = value.canBeEdited
+            originalRights = TelegramAdminRights(value.rights)
+        case .chatMemberStatusCreator:
+            isNewAdmin = false
+            canEdit = false
+            originalRights = TelegramAdminRights(Set(applicable))
+        case .chatMemberStatusBanned, .chatMemberStatusLeft, .chatMemberStatusMember, .chatMemberStatusRestricted:
+            isNewAdmin = true
+            canEdit = canPromote
+            // Telegram starts a new admin with the promoter's rights, without adding admins or
+            // staying anonymous.
+            originalRights = TelegramAdminRights(Set(shownRights).subtracting([.addAdmins, .remainAnonymous]))
+        }
+        rights = originalRights
+        originalTag = member.tag
+        tag = member.tag
+        isLoaded = true
+    }
+
+    func save() async throws {
+        isSaving = true
+        defer { isSaving = false }
+
+        if canEdit, isNewAdmin || rights != originalRights {
+            // Rights the current user can't see stay as they were.
+            let shown = Set(shownRights)
+            let enabled = rights.enabled.intersection(shown).union(originalRights.enabled.subtracting(shown))
+            let saved = TelegramAdminRights(enabled)
+            _ = try await service.setChatMemberStatus(
+                chatId: chatId,
+                memberId: memberId,
+                status: .chatMemberStatusAdministrator(.init(canBeEdited: true, rights: saved.administratorRights)),
+            )
+            originalRights = saved
+            rights = saved
+            isNewAdmin = false
+        }
+        let tag = trimmedTag
+        if canEditTag, tag != originalTag, case .messageSenderUser(let user) = memberId {
+            _ = try await service.setChatMemberTag(chatId: chatId, tag: tag, userId: user.userId)
+            originalTag = tag
+        }
+    }
+
+    func dismiss() async throws {
+        isSaving = true
+        defer { isSaving = false }
+        _ = try await service.setChatMemberStatus(
+            chatId: chatId,
+            memberId: memberId,
+            status: .chatMemberStatusMember(.init(memberUntilDate: 0)),
+        )
+    }
+
+    // MARK: Private
+
+    private let chatId: Int64
+    private let memberId: MessageSender
+    private let service: any TelegramService
+    private var originalRights = TelegramAdminRights()
+    private var originalTag = ""
+
+    private var trimmedTag: String { tag.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// The rights Telegram lists for a channel or a group, in its order.
+    private static func applicableRights(isChannel: Bool, isForum: Bool) -> [TelegramAdminRight] {
+        if isChannel {
+            return [
+                .changeInfo, .postMessages, .editMessages, .deleteMessages, .postStories, .editStories,
+                .deleteStories, .banUsers, .inviteUsers, .manageDirectMessages, .manageVideoChats, .addAdmins,
+            ]
+        }
+        var rights: [TelegramAdminRight] = [
+            .changeInfo, .deleteMessages, .banUsers, .inviteUsers, .manageTags, .pinMessages,
+        ]
+        if isForum {
+            rights.append(.manageTopics)
+        }
+        rights += [.postStories, .editStories, .deleteStories, .manageVideoChats, .remainAnonymous, .addAdmins]
+        return rights
+    }
+}

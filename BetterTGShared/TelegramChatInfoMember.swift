@@ -3,7 +3,7 @@
 import Foundation
 import TDLibKit
 
-struct TelegramChatInfoMember: Identifiable, Equatable, Sendable {
+struct TelegramChatInfoMember: Identifiable, Hashable, Sendable {
     // MARK: Lifecycle
 
     init(
@@ -14,6 +14,8 @@ struct TelegramChatInfoMember: Identifiable, Equatable, Sendable {
         photo: File?,
         minithumbnail: Minithumbnail?,
         placeholderId: Int64,
+        standing: Standing = .member,
+        tag: String = "",
     ) {
         self.id = id
         self.name = name
@@ -22,11 +24,41 @@ struct TelegramChatInfoMember: Identifiable, Equatable, Sendable {
         self.photo = photo
         self.minithumbnailStorage = minithumbnail.map(MinithumbnailStorage.init)
         self.placeholderId = placeholderId
+        self.standing = standing
+        self.tag = tag
     }
 
     // MARK: Internal
 
+    /// Where the member stands in the chat, for the admin actions the member lists offer.
+    enum Standing: Hashable, Sendable {
+        case creator
+        /// `canBeEdited` is whether the current user may change or dismiss this admin.
+        case administrator(canBeEdited: Bool)
+        case member
+        case restricted
+        case banned
+        case left
+
+        // MARK: Lifecycle
+
+        init(_ status: ChatMemberStatus) {
+            self =
+                switch status {
+                case .chatMemberStatusCreator: .creator
+                case .chatMemberStatusAdministrator(let value): .administrator(canBeEdited: value.canBeEdited)
+                case .chatMemberStatusMember: .member
+                case .chatMemberStatusRestricted: .restricted
+                case .chatMemberStatusBanned: .banned
+                case .chatMemberStatusLeft: .left
+                }
+        }
+    }
+
     let id: MessageSender
+    let standing: Standing
+    /// The short tag shown next to the member's name; empty when there's none.
+    let tag: String
     let name: String
     let role: String?
     let presence: String?
@@ -41,7 +73,7 @@ struct TelegramChatInfoMember: Identifiable, Equatable, Sendable {
 
     // MARK: Private
 
-    private struct MinithumbnailStorage: Equatable, Sendable {
+    private struct MinithumbnailStorage: Hashable, Sendable {
         // MARK: Lifecycle
 
         init(_ minithumbnail: Minithumbnail) {

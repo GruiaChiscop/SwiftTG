@@ -84,6 +84,11 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok
+    func getChatMember(chatId: Int64?, memberId: MessageSender?) async throws -> ChatMember
+    func setChatMemberStatus(chatId: Int64?, memberId: MessageSender?, status: ChatMemberStatus?) async throws -> Ok
+    func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok
+    func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)
+        async throws -> Ok
     func deleteChat(chatId: Int64?) async throws -> Ok
     func deleteChatHistory(chatId: Int64?, removeFromChatList: Bool?, revoke: Bool?) async throws -> Ok
     func deleteMessages(chatId: Int64?, messageIds: [Int64]?, revoke: Bool?) async throws -> Ok
@@ -872,6 +877,29 @@ extension TelegramSession: TelegramService {
 
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok {
         try await client.setChatSlowModeDelay(chatId: chatId, slowModeDelay: slowModeDelay)
+    }
+
+    func getChatMember(chatId: Int64?, memberId: MessageSender?) async throws -> ChatMember {
+        try await client.getChatMember(chatId: chatId, memberId: memberId)
+    }
+
+    func setChatMemberStatus(chatId: Int64?, memberId: MessageSender?, status: ChatMemberStatus?) async throws -> Ok {
+        try await client.setChatMemberStatus(chatId: chatId, memberId: memberId, status: status)
+    }
+
+    func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok {
+        try await client.setChatMemberTag(chatId: chatId, tag: tag, userId: userId)
+    }
+
+    func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)
+        async throws -> Ok
+    {
+        try await client.banChatMember(
+            bannedUntilDate: bannedUntilDate,
+            chatId: chatId,
+            memberId: memberId,
+            revokeMessages: revokeMessages,
+        )
     }
 
     func deleteChat(chatId: Int64?) async throws -> Ok {

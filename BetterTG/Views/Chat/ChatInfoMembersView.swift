@@ -3,6 +3,8 @@
 import SwiftUI
 import TDLibKit
 
+// MARK: - ChatInfoMembersView
+
 struct ChatInfoMembersView: View {
     // MARK: Internal
 
@@ -35,6 +37,20 @@ struct ChatInfoMembersView: View {
                     memberRow(member)
                 }
                 .buttonStyle(.plain)
+                // Swipe actions showed up twice in VoiceOver's Actions rotor on these button rows,
+                // so the actions are listed once here, and in a context menu for touch. SwiftUI
+                // presents accessibility actions in reverse declaration order, so declare them
+                // from last to first.
+                .accessibilityActions {
+                    ForEach(actionRights.actions(for: member).reversed(), id: \.self) { action in
+                        actionButton(action, member: member)
+                    }
+                }
+                .contextMenu {
+                    ForEach(actionRights.actions(for: member), id: \.self) { action in
+                        actionButton(action, member: member)
+                    }
+                }
             }
 
             if hasMore {
@@ -46,23 +62,64 @@ struct ChatInfoMembersView: View {
         .navigationTitle(totalCount > 0
             ? String(localized: .chatInfoMembersListTitleWithCount(displayTitle, String(totalCount)))
             : displayTitle)
-        .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query, prompt: Text(searchPrompt))
-        .task(id: query) {
-            await reload(query: query)
-        }
-        // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
-        // screen - a `.navigationDestination` registered on an ancestor view inserts its pushed
-        // content at the ancestor's position, not on top of whatever's currently the deepest
-        // active push, which sent the back button to the wrong screen.
-        .navigationDestination(item: $pushedChat) { customChat in
-            ChatView(customChat: customChat)
-        }
-        .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
-            Button(.commonOK) {}
-        } message: {
-            Text(errorMessage ?? "")
-        }
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $query, prompt: Text(searchPrompt))
+            .task(id: ReloadKey(query: query, generation: refreshGeneration)) {
+                await reload(query: query)
+            }
+            .task {
+                actionRights = await telegramMemberActionRights(chatId: chatId, service: service)
+            }
+            .navigationDestination(item: $adminMember) { member in
+                ChatInfoAdminRightsView(chatId: chatId, member: member, service: service)
+            }
+            .navigationDestination(item: $restrictedMember) { member in
+                ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service)
+            }
+            // Coming back from the admin or exception screen shows what changed.
+            .onChange(of: adminMember == nil && restrictedMember == nil) { _, isBack in
+                if isBack {
+                    refreshGeneration &+= 1
+                }
+            }
+            .alert(
+                Text(.memberRemoveTitle(removedMember?.name ?? "")),
+                isPresented: $showsRemoveConfirmation,
+                presenting: removedMember,
+            ) { member in
+                Button(.memberActionRemove, role: .destructive) {
+                    perform { try await telegramRemoveMember(chatId: chatId, memberId: member.id, service: service) }
+                }
+                Button(.commonCancel, role: .cancel) {}
+            } message: { _ in
+                Text(isChannel ? .memberRemoveChannelMessage : .memberRemoveGroupMessage)
+            }
+            .alert(
+                Text(taggedMember.map(tagActionTitle) ?? .memberActionEditTag),
+                isPresented: $showsTagEditor,
+                presenting: taggedMember,
+            ) { member in
+                TextField(String(localized: .memberTagPlaceholder), text: $editedTag)
+                Button(.memberTagSave) { saveTag(for: member) }
+                Button(.commonCancel, role: .cancel) {}
+            } message: { member in
+                Text(.adminMemberTagFooter(member.name))
+            }
+            .alert(Text(.memberActionFailed), isPresented: $showsActionError) {} message: {
+                Text(actionErrorMessage ?? "")
+            }
+            // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
+            // screen - a `.navigationDestination` registered on an ancestor view inserts its pushed
+            // content at the ancestor's position, not on top of whatever's currently the deepest
+            // active push, which sent the back button to the wrong screen.
+            .navigationDestination(item: $pushedChat) { customChat in
+                ChatView(customChat: customChat)
+            }
+            .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
+                Button(.commonOK) {}
+            } message: {
+                Text(errorMessage ?? "")
+            }
     }
 
     // MARK: Private
@@ -76,6 +133,17 @@ struct ChatInfoMembersView: View {
     @State private var pushedChat: CustomChat?
     @State private var query = ""
     @State private var totalCount = 0
+    @State private var actionRights = TelegramMemberActionRights()
+    @State private var adminMember: TelegramChatInfoMember?
+    @State private var restrictedMember: TelegramChatInfoMember?
+    @State private var removedMember: TelegramChatInfoMember?
+    @State private var showsRemoveConfirmation = false
+    @State private var actionErrorMessage: String?
+    @State private var showsActionError = false
+    @State private var refreshGeneration = 0
+    @State private var taggedMember: TelegramChatInfoMember?
+    @State private var editedTag = ""
+    @State private var showsTagEditor = false
 
     private var errorIsPresented: Binding<Bool> {
         Binding(
@@ -150,6 +218,63 @@ struct ChatInfoMembersView: View {
         .contentShape(.rect)
     }
 
+    @ViewBuilder
+    private func actionButton(_ action: TelegramMemberAction, member: TelegramChatInfoMember) -> some View {
+        switch action {
+        case .sendMessage:
+            Button(.memberActionSendMessage) { openMember(member.id) }
+        case .editTag:
+            Button(tagActionTitle(for: member)) {
+                taggedMember = member
+                editedTag = member.tag
+                showsTagEditor = true
+            }
+        case .promote:
+            Button(.memberActionPromote) { adminMember = member }
+        case .editAdminRights:
+            Button(.memberActionEditAdminRights) { adminMember = member }
+        case .restrict:
+            Button(.memberActionRestrict) { restrictedMember = member }
+        case .remove:
+            Button(.memberActionRemove, role: .destructive) {
+                removedMember = member
+                showsRemoveConfirmation = true
+            }
+        case .unban:
+            Button(.memberActionUnban) {
+                perform { try await telegramUnbanMember(chatId: chatId, memberId: member.id, service: service) }
+            }
+        }
+    }
+
+    private func tagActionTitle(for member: TelegramChatInfoMember) -> LocalizedStringResource {
+        if case .administrator = member.standing {
+            .memberActionEditAdminTag
+        } else if member.tag.isEmpty {
+            .memberActionAddTag
+        } else {
+            .memberActionEditTag
+        }
+    }
+
+    private func saveTag(for member: TelegramChatInfoMember) {
+        guard case .messageSenderUser(let user) = member.id else { return }
+        let tag = editedTag.trimmingCharacters(in: .whitespacesAndNewlines)
+        perform { try await telegramSetMemberTag(tag, chatId: chatId, userId: user.userId, service: service) }
+    }
+
+    private func perform(_ action: @escaping @MainActor () async throws -> Void) {
+        Task {
+            do {
+                try await action()
+                refreshGeneration &+= 1
+            } catch {
+                actionErrorMessage = telegramErrorDescription(error)
+                showsActionError = true
+            }
+        }
+    }
+
     private func openMember(_ sender: MessageSender) {
         Task {
             let customChat: CustomChat? =
@@ -213,4 +338,11 @@ struct ChatInfoMembersView: View {
         }
         isLoading = false
     }
+}
+
+// MARK: - ReloadKey
+
+private struct ReloadKey: Equatable {
+    let query: String
+    let generation: Int
 }

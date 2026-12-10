@@ -30,6 +30,13 @@ struct TelegramMemberPermissions: Equatable {
 
     // MARK: Internal
 
+    static var mediaPermissions: [WritableKeyPath<Self, Bool>] {
+        [
+            \.sendsPhotos, \.sendsVideos, \.sendsStickersAndGIFs, \.sendsMusic, \.sendsFiles,
+            \.sendsVoiceNotes, \.sendsVideoNotes, \.embedsLinks, \.sendsPolls, \.reacts,
+        ]
+    }
+
     var sendsMessages = false
     var sendsPhotos = false
     var sendsVideos = false
@@ -49,9 +56,9 @@ struct TelegramMemberPermissions: Equatable {
 
     /// On when every media kind is allowed; switching it sets them all, like Telegram.
     var sendsMedia: Bool {
-        get { Self.mediaKeyPaths.allSatisfy { self[keyPath: $0] } }
+        get { Self.mediaPermissions.allSatisfy { self[keyPath: $0] } }
         set {
-            for keyPath in Self.mediaKeyPaths {
+            for keyPath in Self.mediaPermissions {
                 self[keyPath: keyPath] = newValue
             }
         }
@@ -80,14 +87,14 @@ struct TelegramMemberPermissions: Equatable {
 
     /// How many media kinds are allowed and how many there are, for Send Media's "8/10".
     var mediaCount: (enabled: Int, total: Int) {
-        let values = Self.mediaKeyPaths.map { self[keyPath: $0] }
+        let values = Self.mediaPermissions.map { self[keyPath: $0] }
         return (values.count(where: \.self), values.count)
     }
 
     /// How many permissions are on and how many there are, counting each media kind on its own,
     /// for Telegram's "13/15" Permissions label. Topics only count in a forum.
     func enabledCount(isForum: Bool) -> (enabled: Int, total: Int) {
-        var values = Self.mediaKeyPaths.map { self[keyPath: $0] }
+        var values = Self.mediaPermissions.map { self[keyPath: $0] }
         values += [sendsMessages, addsMembers, pinsMessages, editsOwnTag, changesInfo]
         if isForum {
             values.append(createsTopics)
@@ -95,12 +102,25 @@ struct TelegramMemberPermissions: Equatable {
         return (values.count(where: \.self), values.count)
     }
 
+    /// These permissions with everything `limit` doesn't allow turned off.
+    func limited(to limit: Self) -> Self {
+        var result = self
+        for keyPath in Self.allKeyPaths where !limit[keyPath: keyPath] {
+            result[keyPath: keyPath] = false
+        }
+        return result
+    }
+
     // MARK: Private
 
-    private static var mediaKeyPaths: [WritableKeyPath<Self, Bool>] {
-        [
-            \.sendsPhotos, \.sendsVideos, \.sendsStickersAndGIFs, \.sendsMusic, \.sendsFiles,
-            \.sendsVoiceNotes, \.sendsVideoNotes, \.embedsLinks, \.sendsPolls, \.reacts,
+    private static var allKeyPaths: [WritableKeyPath<Self, Bool>] {
+        mediaPermissions + [
+            \.sendsMessages,
+            \.addsMembers,
+            \.pinsMessages,
+            \.editsOwnTag,
+            \.createsTopics,
+            \.changesInfo,
         ]
     }
 }

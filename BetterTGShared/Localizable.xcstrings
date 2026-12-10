@@ -157,6 +157,390 @@
         }
       }
     },
+    "adminAddAdminsOffFooter" : {
+      "comment" : "Admin rights screen footer when Add New Admins is off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This admin won't be able to add new admins."
+          }
+        }
+      }
+    },
+    "adminAddAdminsOnFooter" : {
+      "comment" : "Admin rights screen footer when Add New Admins is on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This admin will be able to add new admins with the same or more limited rights."
+          }
+        }
+      }
+    },
+    "adminDismiss" : {
+      "comment" : "Admin rights screen button: make this admin a regular member again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss Admin"
+          }
+        }
+      }
+    },
+    "adminEditNewTitle" : {
+      "comment" : "Title of the screen that promotes a member to admin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Admin"
+          }
+        }
+      }
+    },
+    "adminEditTitle" : {
+      "comment" : "Title of the screen that changes an admin's rights.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin Rights"
+          }
+        }
+      }
+    },
+    "adminMemberTag" : {
+      "comment" : "Admin rights screen section header above the tag field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member Tag"
+          }
+        }
+      }
+    },
+    "adminMemberTagFooter" : {
+      "comment" : "Admin rights screen footer under the member tag field. %@ is the member's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add a short tag next to %@'s name."
+          }
+        }
+      }
+    },
+    "adminMemberTagPlaceholder" : {
+      "comment" : "Placeholder of the member tag field on the admin rights screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "admin"
+          }
+        }
+      }
+    },
+    "adminRightAddMembers" : {
+      "comment" : "Admin right switch in a group where members can't add people themselves.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Members"
+          }
+        }
+      }
+    },
+    "adminRightAddNewAdmins" : {
+      "comment" : "Admin right switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add New Admins"
+          }
+        }
+      }
+    },
+    "adminRightAddSubscribers" : {
+      "comment" : "Admin right switch in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Subscribers"
+          }
+        }
+      }
+    },
+    "adminRightBanUsers" : {
+      "comment" : "Admin right switch: restrict, remove and unban members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ban Users"
+          }
+        }
+      }
+    },
+    "adminRightChangeChannelInfo" : {
+      "comment" : "Admin right switch in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Channel Info"
+          }
+        }
+      }
+    },
+    "adminRightChangeGroupInfo" : {
+      "comment" : "Admin right switch in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Group Info"
+          }
+        }
+      }
+    },
+    "adminRightDeleteMessages" : {
+      "comment" : "Admin right switch in a group: delete other members' messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Messages"
+          }
+        }
+      }
+    },
+    "adminRightDeleteMessagesOfOthers" : {
+      "comment" : "Admin right switch in a channel, inside Manage Messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Messages of Others"
+          }
+        }
+      }
+    },
+    "adminRightDeleteStoriesOfOthers" : {
+      "comment" : "Admin right switch, inside Manage Stories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Stories of Others"
+          }
+        }
+      }
+    },
+    "adminRightEditMemberTags" : {
+      "comment" : "Admin right switch in a group: change the short tags shown next to members' names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Member Tags"
+          }
+        }
+      }
+    },
+    "adminRightEditMessagesOfOthers" : {
+      "comment" : "Admin right switch in a channel, inside Manage Messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Messages of Others"
+          }
+        }
+      }
+    },
+    "adminRightEditStoriesOfOthers" : {
+      "comment" : "Admin right switch, inside Manage Stories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Stories of Others"
+          }
+        }
+      }
+    },
+    "adminRightInviteViaLink" : {
+      "comment" : "Admin right switch in a group where members can already add people: create invite links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite Users via Link"
+          }
+        }
+      }
+    },
+    "adminRightManageDirectMessages" : {
+      "comment" : "Admin right switch in a channel: answer the channel's direct messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Direct Messages"
+          }
+        }
+      }
+    },
+    "adminRightManageLiveStreams" : {
+      "comment" : "Admin right switch in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Live Streams"
+          }
+        }
+      }
+    },
+    "adminRightManageTopics" : {
+      "comment" : "Admin right switch in a group with topics.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Topics"
+          }
+        }
+      }
+    },
+    "adminRightManageVoiceChats" : {
+      "comment" : "Admin right switch in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Voice Chats"
+          }
+        }
+      }
+    },
+    "adminRightPinMessages" : {
+      "comment" : "Admin right switch in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pin Messages"
+          }
+        }
+      }
+    },
+    "adminRightPostMessages" : {
+      "comment" : "Admin right switch in a channel, inside Manage Messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post Messages"
+          }
+        }
+      }
+    },
+    "adminRightPostStories" : {
+      "comment" : "Admin right switch, inside Manage Stories.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post Stories"
+          }
+        }
+      }
+    },
+    "adminRightRemainAnonymous" : {
+      "comment" : "Admin right switch in a group: the admin's messages show the group's name instead of theirs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remain Anonymous"
+          }
+        }
+      }
+    },
+    "adminRightsHeader" : {
+      "comment" : "Admin rights screen section header above the right switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What can this admin do?"
+          }
+        }
+      }
+    },
+    "adminRightsManageMessages" : {
+      "comment" : "Admin rights screen, expandable group of message rights in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Messages"
+          }
+        }
+      }
+    },
+    "adminRightsManageStories" : {
+      "comment" : "Admin rights screen, expandable group of story rights.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manage Stories"
+          }
+        }
+      }
+    },
     "albumViewerClose" : {
       "comment" : "Media viewer: button that closes the full-screen photo or video.",
       "extractionState" : "manual",
@@ -13163,6 +13547,138 @@
         }
       }
     },
+    "exceptionDelete" : {
+      "comment" : "Exception screen button: lift this member's restrictions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Exception"
+          }
+        }
+      }
+    },
+    "exceptionDuration" : {
+      "comment" : "Exception screen picker: how long the restriction lasts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        }
+      }
+    },
+    "exceptionFooter" : {
+      "comment" : "Exception screen footer explaining why some switches are dimmed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permissions turned off for all members can't be given to one member."
+          }
+        }
+      }
+    },
+    "exceptionForever" : {
+      "comment" : "Exception duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forever"
+          }
+        }
+      }
+    },
+    "exceptionHeader" : {
+      "comment" : "Exception screen section header above the permission switches.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What can this member do?"
+          }
+        }
+      }
+    },
+    "exceptionNewTitle" : {
+      "comment" : "Title of the screen that restricts a member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Exception"
+          }
+        }
+      }
+    },
+    "exceptionOneDay" : {
+      "comment" : "Exception duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Day"
+          }
+        }
+      }
+    },
+    "exceptionOneMonth" : {
+      "comment" : "Exception duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Month"
+          }
+        }
+      }
+    },
+    "exceptionOneWeek" : {
+      "comment" : "Exception duration option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Week"
+          }
+        }
+      }
+    },
+    "exceptionTitle" : {
+      "comment" : "Title of the screen that changes what one restricted member can do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exception"
+          }
+        }
+      }
+    },
+    "exceptionUntil" : {
+      "comment" : "Exception duration option keeping the current end. %@ is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
     "fileDownloadFailed" : {
       "comment" : "Error shown when downloading a file from a message failed.",
       "extractionState" : "manual",
@@ -18709,6 +19225,162 @@
         }
       }
     },
+    "memberActionAddTag" : {
+      "comment" : "Member list row action and alert title: give this member a short tag shown next to their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Member Tag"
+          }
+        }
+      }
+    },
+    "memberActionEditAdminRights" : {
+      "comment" : "Member list row action on an admin: change what they can do.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Admin Rights"
+          }
+        }
+      }
+    },
+    "memberActionEditAdminTag" : {
+      "comment" : "Member list row action and alert title on an admin: change their tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Admin Tag"
+          }
+        }
+      }
+    },
+    "memberActionEditTag" : {
+      "comment" : "Member list row action and alert title: change this member's tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Member Tag"
+          }
+        }
+      }
+    },
+    "memberActionFailed" : {
+      "comment" : "Alert title when promoting, restricting, removing or unbanning a member fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Update Member"
+          }
+        }
+      }
+    },
+    "memberActionPromote" : {
+      "comment" : "Member list row action: make this member an admin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Promote"
+          }
+        }
+      }
+    },
+    "memberActionRemove" : {
+      "comment" : "Member list row action and confirmation button: remove this member from the group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        }
+      }
+    },
+    "memberActionRestrict" : {
+      "comment" : "Member list row action: limit what this member can do in the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restrict"
+          }
+        }
+      }
+    },
+    "memberActionSendMessage" : {
+      "comment" : "Member list row action: open a private chat with this member.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Message"
+          }
+        }
+      }
+    },
+    "memberActionUnban" : {
+      "comment" : "Removed users list row action: let this person join again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unban"
+          }
+        }
+      }
+    },
+    "memberRemoveChannelMessage" : {
+      "comment" : "Confirmation alert message before removing a subscriber from a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They won't be able to rejoin the channel through invite links until you unban them."
+          }
+        }
+      }
+    },
+    "memberRemoveGroupMessage" : {
+      "comment" : "Confirmation alert message before removing a member from a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "They won't be able to rejoin the group through invite links until you unban them."
+          }
+        }
+      }
+    },
+    "memberRemoveTitle" : {
+      "comment" : "Confirmation alert title before removing a member. %@ is the member's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@?"
+          }
+        }
+      }
+    },
     "memberRoleAdministrator" : {
       "comment" : "Member list: role shown under a group or channel administrator's name.",
       "extractionState" : "manual",
@@ -18753,6 +19425,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restricted"
+          }
+        }
+      }
+    },
+    "memberTagPlaceholder" : {
+      "comment" : "Placeholder of the member tag field in the tag alert. Leaving it empty removes the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag"
+          }
+        }
+      }
+    },
+    "memberTagSave" : {
+      "comment" : "Member tag alert button that saves the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
           }
         }
       }

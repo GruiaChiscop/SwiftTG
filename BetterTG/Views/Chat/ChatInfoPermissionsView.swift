@@ -13,20 +13,11 @@ struct ChatInfoPermissionsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle(.chatPermissionsSendMessages, isOn: $editor.draft.permissions.sendsMessages)
-                mediaGroup
-                Toggle(.chatPermissionsAddMembers, isOn: $editor.draft.permissions.addsMembers)
-                    .disabled(!editor.canInviteUsers)
-                Toggle(.chatPermissionsPinMessages, isOn: $editor.draft.permissions.pinsMessages)
-                    .disabled(!editor.canPinMessages || editor.locksAdminPermissions)
-                Toggle(.chatPermissionsEditOwnTags, isOn: $editor.draft.permissions.editsOwnTag)
-                    .disabled(!editor.canManageTags)
-                if editor.draft.isForum {
-                    Toggle(.chatPermissionsCreateTopics, isOn: $editor.draft.permissions.createsTopics)
-                        .disabled(!editor.canManageTopics)
-                }
-                Toggle(.chatPermissionsChangeGroupInfo, isOn: $editor.draft.permissions.changesInfo)
-                    .disabled(!editor.canChangeInfo || editor.locksAdminPermissions)
+                ChatInfoMemberPermissionToggles(
+                    permissions: $editor.draft.permissions,
+                    isForum: editor.draft.isForum,
+                    isEnabled: canChange,
+                )
             } header: {
                 Text(.chatPermissionsHeader)
             } footer: {
@@ -56,24 +47,14 @@ struct ChatInfoPermissionsView: View {
 
     // MARK: Private
 
-    @State private var showsMedia = false
-
-    private var mediaGroup: some View {
-        DisclosureGroup(isExpanded: $showsMedia) {
-            Toggle(.chatPermissionsAllMedia, isOn: $editor.draft.permissions.sendsMedia)
-            Toggle(.chatPermissionsSendPhotos, isOn: $editor.draft.permissions.sendsPhotos)
-            Toggle(.chatPermissionsSendVideos, isOn: $editor.draft.permissions.sendsVideos)
-            Toggle(.chatPermissionsSendStickersAndGIFs, isOn: $editor.draft.permissions.sendsStickersAndGIFs)
-            Toggle(.chatPermissionsSendMusic, isOn: $editor.draft.permissions.sendsMusic)
-            Toggle(.chatPermissionsSendFiles, isOn: $editor.draft.permissions.sendsFiles)
-            Toggle(.chatPermissionsSendVoiceMessages, isOn: $editor.draft.permissions.sendsVoiceNotes)
-            Toggle(.chatPermissionsSendVideoMessages, isOn: $editor.draft.permissions.sendsVideoNotes)
-            Toggle(.chatPermissionsEmbedLinks, isOn: $editor.draft.permissions.embedsLinks)
-            Toggle(.chatPermissionsSendPolls, isOn: $editor.draft.permissions.sendsPolls)
-            Toggle(.chatPermissionsSendReactions, isOn: $editor.draft.permissions.reacts)
-        } label: {
-            let count = editor.draft.permissions.mediaCount
-            LabeledContent(.chatPermissionsSendMedia, value: "\(count.enabled)/\(count.total)")
+    private func canChange(_ permission: ChatInfoMemberPermissionToggles.Permission) -> Bool {
+        switch permission {
+        case \.addsMembers: editor.canInviteUsers
+        case \.pinsMessages: editor.canPinMessages && !editor.locksAdminPermissions
+        case \.editsOwnTag: editor.canManageTags
+        case \.createsTopics: editor.canManageTopics
+        case \.changesInfo: editor.canChangeInfo && !editor.locksAdminPermissions
+        default: true
         }
     }
 }

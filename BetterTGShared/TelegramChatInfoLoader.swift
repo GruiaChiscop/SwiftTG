@@ -160,6 +160,8 @@ struct TelegramChatInfoLoader {
                             photo: user.profilePhoto?.small,
                             minithumbnail: user.profilePhoto?.minithumbnail,
                             placeholderId: user.id,
+                            standing: .init(member.status),
+                            tag: member.tag,
                         ))
                     case .messageSenderChat(let value):
                         guard let chat = try? await service.getChat(chatId: value.chatId) else { return (index, nil) }
@@ -171,6 +173,8 @@ struct TelegramChatInfoLoader {
                             photo: chat.photo?.small,
                             minithumbnail: chat.photo?.minithumbnail,
                             placeholderId: chat.id,
+                            standing: .init(member.status),
+                            tag: member.tag,
                         ))
                     }
                 }
