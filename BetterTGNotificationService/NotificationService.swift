@@ -34,6 +34,8 @@ final class NotificationService: UNNotificationServiceExtension {
             return
         }
 
+        Self.markReceivingAccount(in: bestAttemptContent)
+
         // Telegram's server pre-resolves the correct sound for this specific notification
         // (factoring in whatever per-chat/per-topic/mention override applies - the client never
         // has to work that out itself) and embeds it as `aps.ringtone`, a saved-notification-sound
@@ -62,11 +64,15 @@ final class NotificationService: UNNotificationServiceExtension {
         // Fallback: the sound the server pointed at (if any) isn't cached locally yet - e.g. the
         // user just switched to a sound never played on this device before. Approximate with
         // whatever this chat/scope was last known to use.
-        let chatKey = Self.chatKey(from: request.content.userInfo)
-        let scopeKey = Self.scopeKey(from: request.content.userInfo)
-        let resolvedKey = [chatKey, scopeKey]
-            .compactMap(\.self)
-            .first { TelegramNotificationSoundManifest.soundFileURL(forScopeKey: $0) != nil }
+        // Sounds are kept per account: look them up under the account the push is for.
+        let resolvedKey: String? = if let receiverUserId = Self.receiverUserId(from: request.content.userInfo) {
+            [Self.chatKey(from: request.content.userInfo), Self.scopeKey(from: request.content.userInfo)]
+                .compactMap(\.self)
+                .map { TelegramNotificationSoundManifest.accountKey($0, userId: receiverUserId) }
+                .first { TelegramNotificationSoundManifest.soundFileURL(forScopeKey: $0) != nil }
+        } else {
+            nil
+        }
 
         if let resolvedKey, let soundURL = TelegramNotificationSoundManifest.soundFileURL(forScopeKey: resolvedKey) {
             // UNNotificationSound(named:) only resolves a bare filename against this process's own
@@ -95,6 +101,42 @@ final class NotificationService: UNNotificationServiceExtension {
     // MARK: Private
 
     private var bestAttemptContent: UNMutableNotificationContent?
+
+    /// With several accounts, a notification for an account other than the one open in the app
+    /// reads "Sender → Account". Telegram names the receiving account in `user_id`, which is what
+    /// TDLib's `getPushReceiverId` reads too (`NotificationManager::get_push_receiver_id`); it's
+    /// there only when the device has several accounts. The arrow joins two names, so it isn't
+    /// translated.
+    private static func markReceivingAccount(in content: UNMutableNotificationContent) {
+        guard let receiverUserId = int64(content.userInfo[receiverKey]),
+              let registry = TelegramAccountRegistry.stored(),
+              registry.accounts.count > 1,
+              let receiver = registry.accounts.first(where: { $0.userId == receiverUserId }),
+              receiver.id != registry.activeAccountId,
+              let name = receiver.name, !name.isEmpty
+        else { return }
+        content.title = content.title.isEmpty ? name : "\(content.title) → \(name)"
+    }
+
+    private static let receiverKey = "user_id"
+
+    /// The account the push is for: Telegram names it in `user_id` when the device has several
+    /// accounts; with one, it's that account.
+    private static func receiverUserId(from userInfo: [AnyHashable: Any]) -> Int64? {
+        if let receiverUserId = int64(userInfo[receiverKey]) {
+            return receiverUserId
+        }
+        guard let registry = TelegramAccountRegistry.stored(), registry.accounts.count == 1 else { return nil }
+        return registry.accounts.first?.userId
+    }
+
+    private static func int64(_ value: Any?) -> Int64? {
+        switch value {
+        case let number as NSNumber: number.int64Value
+        case let string as String: Int64(string)
+        default: nil
+        }
+    }
     private var contentHandler: ((UNNotificationContent) -> Void)?
 
     /// Reads the server-pre-resolved sound id, if any - `0` means TDLib's own convention for

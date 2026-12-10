@@ -68,9 +68,6 @@ extension RootVM {
         Task { @MainActor [service] in
             await TelegramLiveLocationManager.shared.resumeActiveShares(service: service)
         }
-        Task { [service] in
-            await TelegramNotificationSoundCacheRefresh.refreshAll(service: service)
-        }
     }
 
     /// A logged-out TDLib client passes through logging-out/closing/closed before a replacement

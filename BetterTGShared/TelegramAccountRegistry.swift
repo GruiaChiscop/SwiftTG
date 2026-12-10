@@ -12,6 +12,8 @@ struct TelegramAccount: Codable, Hashable, Identifiable, Sendable {
     let directoryName: String
     /// Filled in once the account reaches `authorizationStateReady`. `nil` while logging in.
     var userId: Int64?
+    /// The account's own name, for the notification extension, which has no TDLib to look it up.
+    var name: String?
 }
 
 // MARK: - TelegramAccountRegistry
@@ -51,6 +53,15 @@ enum TelegramAccountRegistry {
             let state = State(accounts: [first], activeAccountId: first.id)
             saveLocked(state)
             return state
+        }
+    }
+
+    /// The saved registry, without creating one - for the extensions, which must never make up
+    /// an account.
+    static func stored() -> State? {
+        lock.withLock {
+            guard let data = defaults.data(forKey: storageKey) else { return nil }
+            return try? JSONDecoder().decode(State.self, from: data)
         }
     }
 

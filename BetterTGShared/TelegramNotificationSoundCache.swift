@@ -31,12 +31,6 @@ enum TelegramNotificationSoundCache {
         }
     }
 
-    /// The `Library/Sounds` filename registered for `scope`, if any - `nil` means "no custom
-    /// sound cached", which callers should treat as the system default tone.
-    static func soundFileName(for scope: NotificationSettingsScope) -> String? {
-        TelegramNotificationSoundManifest.soundFileURL(forScopeKey: key(for: scope))?.lastPathComponent
-    }
-
     /// Downloads, transcodes, and caches `soundId` if it isn't already - safe to call repeatedly.
     /// `soundId <= 0` (default/off) has no file to cache and returns `nil`.
     @discardableResult static func ensureCached(soundId: TdInt64, service: any TelegramService) async -> URL? {
@@ -78,6 +72,29 @@ enum TelegramNotificationSoundCache {
         await updateManifestEntry(key: key(for: scope), soundId: soundId, service: service)
     }
 
+    /// Caches every saved sound of the account, so the Notification Service Extension can play
+    /// the sound Telegram names in a push (`aps.ringtone`) for any account, not only the one open
+    /// in the app. Kept in the manifest as "<user id>/saved:<sound id>" so the files aren't pruned.
+    static func refreshSavedSounds(service: any TelegramService) async {
+        guard let userId = try? await service.getMe().id,
+              let sounds = try? await service.getSavedNotificationSounds().notificationSounds
+        else { return }
+        var cachedIds = [Int64]()
+        for sound in sounds where await ensureCached(soundId: sound.id, service: service) != nil {
+            cachedIds.append(sound.id.rawValue)
+        }
+        let prefix = TelegramNotificationSoundManifest.accountKey("saved:", userId: userId)
+        TelegramNotificationSoundManifest.update { manifest in
+            for key in manifest.keys where key.hasPrefix(prefix) {
+                manifest[key] = nil
+            }
+            for id in cachedIds {
+                manifest[prefix + String(id)] = id
+            }
+        }
+        TelegramNotificationSoundManifest.pruneOrphanedFiles()
+    }
+
     /// Same as `refresh(scope:soundId:service:)`, but for a single chat's override. `useDefault`
     /// (mirrors `ChatNotificationSettings.useDefaultSound`) clears any chat-level override so the
     /// Notification Service Extension falls back to resolving the chat's scope instead - it has no
@@ -93,20 +110,24 @@ enum TelegramNotificationSoundCache {
 
     // MARK: Private
 
+    /// `key` is stored under the account `service` belongs to - see
+    /// `TelegramNotificationSoundManifest.accountKey(_:userId:)`.
     private static func updateManifestEntry(key: String, soundId: TdInt64, service: any TelegramService) async {
-        var manifest = TelegramNotificationSoundManifest.load()
+        guard let userId = try? await service.getMe().id else {
+            debug("updateManifestEntry: no account for \(key)")
+            return
+        }
+        let key = TelegramNotificationSoundManifest.accountKey(key, userId: userId)
 
         guard soundId.rawValue > 0 else {
-            manifest[key] = nil
-            TelegramNotificationSoundManifest.save(manifest)
+            TelegramNotificationSoundManifest.update { $0[key] = nil }
             TelegramNotificationSoundManifest.pruneOrphanedFiles()
             debug("updateManifestEntry: cleared \(key)")
             return
         }
 
         let cachedURL = await ensureCached(soundId: soundId, service: service)
-        manifest[key] = soundId.rawValue
-        TelegramNotificationSoundManifest.save(manifest)
+        TelegramNotificationSoundManifest.update { $0[key] = soundId.rawValue }
         TelegramNotificationSoundManifest.pruneOrphanedFiles()
         debug("updateManifestEntry: \(key) -> soundId \(soundId.rawValue), cached=\(cachedURL != nil)")
     }
@@ -175,13 +196,21 @@ enum TelegramNotificationSoundCache {
 
 // MARK: - TelegramNotificationSoundCacheRefresh
 
-/// Re-syncs every scope's cached sound file - call once at launch, since the manifest can drift
-/// from TDLib's actual settings (e.g. after a fresh install, or a sound chosen on another device).
+/// Re-syncs one account's scope sounds and saved sounds - call once per account when it's ready,
+/// since the manifest can drift from TDLib's actual settings (e.g. after a fresh install, or a
+/// sound chosen on another device).
 enum TelegramNotificationSoundCacheRefresh {
     static func refreshAll(service: any TelegramService) async {
+        // Entries from before sounds were kept per account can't be told apart, so they go.
+        TelegramNotificationSoundManifest.update { manifest in
+            for key in manifest.keys where !key.contains("/") {
+                manifest[key] = nil
+            }
+        }
         for item in telegramNotificationScopeItems {
             guard let settings = try? await service.getScopeNotificationSettings(scope: item.scope) else { continue }
             await TelegramNotificationSoundCache.refresh(scope: item.scope, soundId: settings.soundId, service: service)
         }
+        await TelegramNotificationSoundCache.refreshSavedSounds(service: service)
     }
 }

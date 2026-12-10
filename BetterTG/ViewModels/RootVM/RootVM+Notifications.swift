@@ -94,7 +94,7 @@ extension RootVM {
         let messageTopic = await notificationMessageTopic(for: target, in: customChat)
         guard generation == notificationOpenGeneration else { return }
         pendingNotificationTarget = nil
-        openChatReplacingStack(customChat, messageId: target.messageId, messageTopic: messageTopic)
+        openChatReplacingStack(customChat, messageTopic: messageTopic)
     }
 
     /// Telegram surfaces a notification's chat as a fresh top-level screen: any chat already
@@ -103,9 +103,10 @@ extension RootVM {
     /// and the in-app banner tap.
     @MainActor private func openChatReplacingStack(
         _ customChat: CustomChat,
-        messageId: Int64? = nil,
         messageTopic: MessageTopic? = nil,
     ) {
+        // Like Telegram-iOS, a message notification opens the chat as usual (at the unread
+        // divider, or the newest message) rather than at the notified message.
         if case .customChat(let current, _, let currentTopic, _) = path.last,
            current.id == customChat.id,
            currentTopic == messageTopic
@@ -113,7 +114,7 @@ extension RootVM {
             return
         }
         guard !path.isEmpty else {
-            path.append(.customChat(customChat, messageId: messageId, messageTopic: messageTopic))
+            path.append(.customChat(customChat, messageTopic: messageTopic))
             return
         }
         // Swapping the whole stack in one assignment (`[chatA]` -> `[chatB]`) doesn't reliably
@@ -123,7 +124,7 @@ extension RootVM {
         path.removeAll()
         Task { @MainActor [weak self] in
             await Task.yield()
-            self?.path.append(.customChat(customChat, messageId: messageId, messageTopic: messageTopic))
+            self?.path.append(.customChat(customChat, messageTopic: messageTopic))
         }
     }
 
@@ -220,7 +221,7 @@ extension RootVM {
         dismissInAppNotification()
         Task { @MainActor [weak self] in
             guard let self, let chat = await getCustomChat(from: banner.chatId) else { return }
-            openChatReplacingStack(chat, messageId: banner.messageId, messageTopic: banner.messageTopic)
+            openChatReplacingStack(chat, messageTopic: banner.messageTopic)
         }
     }
 

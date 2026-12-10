@@ -38,6 +38,22 @@ enum TelegramNotificationSoundManifest {
         "chat:\(chatId)"
     }
 
+    /// Sounds are chosen per account, so every scope or chat key is stored under the user id of
+    /// the account it belongs to: "<user id>/private", "<user id>/chat:<id>".
+    static func accountKey(_ key: String, userId: Int64) -> String {
+        "\(userId)/\(key)"
+    }
+
+    /// Changes the manifest in one step, so two accounts refreshing their sounds at the same time
+    /// can't overwrite each other's entries.
+    static func update(_ body: (inout Contents) -> Void) {
+        updateLock.withLock {
+            var contents = load()
+            body(&contents)
+            save(contents)
+        }
+    }
+
     /// The `-v3` bumps past files cached by earlier (broken) transcoder versions: v1 wrote
     /// unconverted source-format samples into a file declared as Int16 PCM; v2's AVAudioConverter
     /// step failed outright (Core Audio error -50) but still left an empty destination file behind.
@@ -104,6 +120,7 @@ enum TelegramNotificationSoundManifest {
     // MARK: Private
 
     private static let manifestName = "NotificationSoundManifest.json"
+    private static let updateLock = NSLock()
     private static let soundsDirectoryName = "Library/Sounds"
 
     private static var localSoundsDirectoryURL: URL? {

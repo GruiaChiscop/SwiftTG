@@ -134,12 +134,20 @@ import SwiftUI
     }
 
     private func accountDidBecomeReady(_ accountId: UUID, user: User, session: TelegramSession) {
+        // Every account caches its own notification sounds, not only the one on screen, so a
+        // notification for any of them plays that account's sound.
+        Task { await TelegramNotificationSoundCacheRefresh.refreshAll(service: session) }
         if pendingAccount?.id == accountId {
             finishAddAccount(user: user, session: session)
             return
         }
         guard let index = accounts.firstIndex(where: { $0.id == accountId }) else { return }
-        summaries[accountId, default: Summary()].name = telegramUserDisplayName(user)
+        let name = telegramUserDisplayName(user)
+        summaries[accountId, default: Summary()].name = name
+        if accounts[index].name != name {
+            accounts[index].name = name
+            saveRegistry(activeAccountId: activeAccountId)
+        }
         if accounts[index].userId != user.id {
             accounts[index].userId = user.id
             saveRegistry(activeAccountId: activeAccountId)
@@ -167,6 +175,7 @@ import SwiftUI
         }
 
         account.userId = user.id
+        account.name = telegramUserDisplayName(user)
         accounts.append(account)
         summaries[account.id, default: Summary()].name = telegramUserDisplayName(user)
         saveRegistry(activeAccountId: activeAccountId)

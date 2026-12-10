@@ -26,6 +26,7 @@
 		F1000000000000000000000B /* BetterTGNotificationService.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F10000000000000000000001 /* BetterTGNotificationService.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		F1000000000000000000000F /* BetterTGShared/TelegramNotificationSoundManifest.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* BetterTGShared/TelegramNotificationSoundManifest.swift */; };
 		F10000000000000000000010 /* BetterTGShared/TelegramShareExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1000000000000000000000E /* BetterTGShared/TelegramShareExtension.swift */; };
+		F10000000000000000000011 /* BetterTGShared/TelegramAccountRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* BetterTGShared/TelegramAccountRegistry.swift */; };
 		G1000000000000000000000B /* BetterTGBroadcastUpload.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = G10000000000000000000001 /* BetterTGBroadcastUpload.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -107,6 +108,7 @@
 		E10000000000000000000012 /* BetterTGShared/AttachmentStaging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterTGShared/AttachmentStaging.swift; sourceTree = "<group>"; };
 		F10000000000000000000001 /* BetterTGNotificationService.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BetterTGNotificationService.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F1000000000000000000000E /* BetterTGShared/TelegramNotificationSoundManifest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterTGShared/TelegramNotificationSoundManifest.swift; sourceTree = "<group>"; };
+		F10000000000000000000012 /* BetterTGShared/TelegramAccountRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BetterTGShared/TelegramAccountRegistry.swift; sourceTree = "<group>"; };
 		G10000000000000000000001 /* BetterTGBroadcastUpload.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BetterTGBroadcastUpload.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -231,6 +233,7 @@
 				E1000000000000000000000F /* BetterTGShared/TelegramAvatarColor.swift */,
 				E10000000000000000000012 /* BetterTGShared/AttachmentStaging.swift */,
 				F1000000000000000000000E /* BetterTGShared/TelegramNotificationSoundManifest.swift */,
+				F10000000000000000000012 /* BetterTGShared/TelegramAccountRegistry.swift */,
 				DF4B997F28C3F3F50087C1B9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -442,6 +445,7 @@
 			knownRegions = (
 				en,
 				Base,
+				fr,
 			);
 			mainGroup = DF4B997528C3F3F50087C1B9;
 			packageReferences = (
@@ -572,6 +576,7 @@
 			files = (
 				F10000000000000000000010 /* BetterTGShared/TelegramShareExtension.swift in Sources */,
 				F1000000000000000000000F /* BetterTGShared/TelegramNotificationSoundManifest.swift in Sources */,
+				F10000000000000000000011 /* BetterTGShared/TelegramAccountRegistry.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

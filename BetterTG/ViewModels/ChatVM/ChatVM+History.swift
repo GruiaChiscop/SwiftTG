@@ -104,14 +104,24 @@ extension ChatVM {
         // A real boundary to catch up to gets more pages than the plain bounded-window case, but
         // still a hard cap - an account that ignored a chat for months shouldn't eagerly pull its
         // entire backlog into memory on open.
-        let maximumRequestCount = initialWindowTarget == nil
-            ? 1
-            : (unreadBoundaryMessageId == nil ? 2 : Self.maximumUnreadCatchUpRequestCount)
+        // Opening around a message (from a notification or a link): TDLib often answers with only
+        // what it has stored, which for an account that ran in the background is a few messages,
+        // so older pages are fetched until the window is full, as `jumpToLatestMessages` does.
+        let aroundMessageWindow = 31
+        let maximumRequestCount = if loadsAroundInitialMessage {
+            3
+        } else if initialWindowTarget == nil {
+            1
+        } else {
+            unreadBoundaryMessageId == nil ? 2 : Self.maximumUnreadCatchUpRequestCount
+        }
 
         for requestIndex in 0..<maximumRequestCount {
             let limit: Int =
                 if loadsAroundInitialMessage {
-                    31
+                    requestIndex == 0
+                        ? aroundMessageWindow
+                        : max(1, aroundMessageWindow - collectedIds.count + 1)
                 } else if let initialWindowTarget, collectedIds.count < initialWindowTarget {
                     max(1, initialWindowTarget - collectedIds.count + (nextFromMessageId == 0 ? 0 : 1))
                 } else {
@@ -120,7 +130,7 @@ extension ChatVM {
                     // negative here and clamp to 1, turning the catch-up into one message per request).
                     50
                 }
-            let offset = loadsAroundInitialMessage ? -15 : 0
+            let offset = loadsAroundInitialMessage && requestIndex == 0 ? -15 : 0
 
             chatScrollTrace("_loadMessages: requesting page \(requestIndex + 1)/\(maximumRequestCount) " +
                 "fromMessageId=\(nextFromMessageId) limit=\(limit)")
@@ -143,15 +153,19 @@ extension ChatVM {
                 collectedMessages.append(message)
             }
 
-            let reachedWindowTarget = initialWindowTarget.map { collectedIds.count >= $0 } ?? true
+            let windowTarget = loadsAroundInitialMessage ? aroundMessageWindow : initialWindowTarget
+            let reachedWindowTarget = windowTarget.map { collectedIds.count >= $0 } ?? true
             let reachedUnreadBoundary = unreadBoundaryMessageId.map { boundary in
                 collectedMessages.contains { $0.id <= boundary }
             } ?? true
             guard requestIndex + 1 < maximumRequestCount,
                   !(reachedWindowTarget && reachedUnreadBoundary),
-                  let boundaryMessage = page.last(where: { $0.id != nextFromMessageId })
+                  let boundaryMessageId = loadsAroundInitialMessage
+                  ? collectedIds.min()
+                  : page.last(where: { $0.id != nextFromMessageId })?.id,
+                  boundaryMessageId != nextFromMessageId
             else { break }
-            nextFromMessageId = boundaryMessage.id
+            nextFromMessageId = boundaryMessageId
         }
 
         let newestLoadedMessageId = collectedMessages.map(\.id).max()
