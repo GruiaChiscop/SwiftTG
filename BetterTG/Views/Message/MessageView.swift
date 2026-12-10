@@ -159,8 +159,8 @@ struct MessageView: View {
                     accessibilitySink?.onModel?(cellAccessibilityModel)
                 }
                 .background {
-                    if let uploadFileId {
-                        MessageUploadProgressObserver(fileId: uploadFileId, service: chatVM.service) {
+                    if !uploadFiles.isEmpty {
+                        MessageUploadProgressObserver(messageFiles: uploadFiles, service: chatVM.service) {
                             uploadPercent = $0
                         }
                     }
@@ -509,7 +509,7 @@ struct MessageView: View {
         if let status = telegramMessageDeliveryStatus(
             customMessage.message,
             lastReadOutboxMessageId: chatVM.customChat.lastReadOutboxMessageId,
-            uploadPercent: uploadFileId == nil ? nil : uploadPercent,
+            uploadPercent: uploadFiles.isEmpty ? nil : uploadPercent,
         ) {
             parts.append(status)
         }
@@ -570,13 +570,15 @@ struct MessageView: View {
         )
     }
 
-    /// The file being uploaded for this message while it's still sending - only then is its
-    /// progress followed.
-    private var uploadFileId: Int? {
+    /// The files being uploaded for this message while it's still sending - only then is their
+    /// progress followed. An album uploads all its photos and videos before any of them is sent,
+    /// so its progress covers every one of them.
+    private var uploadFiles: [File] {
         guard customMessage.message.isOutgoing,
               case .messageSendingStatePending = customMessage.message.sendingState
-        else { return nil }
-        return telegramUploadFile(of: customMessage.message.content)?.id
+        else { return [] }
+        let messages = customMessage.album.isEmpty ? [customMessage.message] : customMessage.album
+        return messages.compactMap { telegramUploadFile(of: $0.content) }
     }
 
     private var visualDeliveryStatusGlyph: String? {

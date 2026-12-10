@@ -89,9 +89,18 @@ final class TelegramOutgoingFileStaging: @unchecked Sendable {
         case retainUntilStale
     }
 
-    static let shared = TelegramOutgoingFileStaging(
-        directory: FileManager.default.temporaryDirectory.appending(path: "BetterTGOutgoingFiles"),
-    )
+    /// Not the temporary directory, which iOS may empty while the app isn't running: TDLib
+    /// resends pending messages after a relaunch and reads these files then. Kept for 7 days, like
+    /// shared files, because which file belongs to which pending message isn't remembered across
+    /// launches.
+    static let shared: TelegramOutgoingFileStaging = {
+        var directory = URL.applicationSupportDirectory.appending(path: "BetterTGOutgoingFiles", directoryHint: .isDirectory)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? directory.setResourceValues(values)
+        return TelegramOutgoingFileStaging(directory: directory, staleFileAge: 7 * 24 * 60 * 60)
+    }()
 
     func voiceNoteFileURL(identifier: UUID = UUID()) -> URL {
         let voiceDirectory = directory.appending(path: "VoiceNotes", directoryHint: .isDirectory)
@@ -244,6 +253,15 @@ final class TelegramOutgoingFileStaging: @unchecked Sendable {
             .flatMap(\.self)
         }
         for fileURL in fileURLs {
+            removeStagedItem(at: fileURL)
+        }
+    }
+
+    /// Deletes the files that no sent message has claimed - for a send that failed part-way,
+    /// where the groups TDLib accepted still need their files.
+    func discardUnregistered(fileURLs: [URL]) {
+        let registeredURLs = lock.withLock { Set(stagedFiles.values.flatMap(\.fileURLs)) }
+        for fileURL in fileURLs where !registeredURLs.contains(fileURL) {
             removeStagedItem(at: fileURL)
         }
     }

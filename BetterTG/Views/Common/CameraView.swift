@@ -6,7 +6,7 @@ struct CameraView: UIViewControllerRepresentable {
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
         // MARK: Lifecycle
 
-        init(_ onSelection: @escaping (SelectedImage) -> Void) {
+        init(_ onSelection: @escaping @MainActor (SelectedImage) -> Void) {
             self.onSelection = onSelection
         }
         
@@ -21,16 +21,26 @@ struct CameraView: UIViewControllerRepresentable {
             didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any],
         ) {
             picker.dismiss(animated: true)
-            guard let image = writeImage(info[.originalImage] as? UIImage, withSaving: true) else { return }
-            onSelection(image)
+            guard let uiImage = info[.originalImage] as? UIImage else { return }
+            UIImageWriteToSavedPhotosAlbum(uiImage, nil, nil, nil)
+            let onSelection = onSelection
+            Task { @MainActor in
+                guard let image = await Self.stage(uiImage) else { return }
+                onSelection(image)
+            }
         }
 
         // MARK: Private
 
-        private let onSelection: (SelectedImage) -> Void
+        private let onSelection: @MainActor (SelectedImage) -> Void
+
+        /// Scaling and encoding a full-resolution photo is too slow for the main thread.
+        @concurrent private static func stage(_ image: UIImage) async -> SelectedImage? {
+            writeImage(image)
+        }
     }
 
-    let onSelection: (SelectedImage) -> Void
+    let onSelection: @MainActor (SelectedImage) -> Void
     
     func makeUIViewController(context: Context) -> some UIViewController {
         let controller = UIImagePickerController()

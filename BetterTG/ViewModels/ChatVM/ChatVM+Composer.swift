@@ -66,6 +66,11 @@ extension ChatVM {
         set { composer.showDocumentPicker = newValue }
     }
 
+    var isPreparingPhotos: Bool {
+        get { composer.isPreparingPhotos }
+        set { composer.isPreparingPhotos = newValue }
+    }
+
     var showPhotoPickerView: Bool {
         get { composer.showPhotoPickerView }
         set { composer.showPhotoPickerView = newValue }
@@ -145,6 +150,23 @@ extension ChatVM {
     func sendMessage(schedulingState: MessageSchedulingState? = nil) async {
         guard !composer.isSubmittingMessage else { return }
         typingActionManager.cancel()
+        if let attachments = composer.takeAttachments() {
+            messageActionError = nil
+            // Sent on its own task, not under `isSubmittingMessage` or `sendMessageTask`: once the
+            // preview closes the chat's input bar is free again, and a later send can't cancel this
+            // one. The composer is kept alive until the photos or files are handed to TDLib.
+            let composer = composer
+            Task { [weak self] in
+                do {
+                    try await composer.sendAttachments(attachments, schedulingState: schedulingState)
+                } catch {
+                    self?.messageActionError = String(
+                        localized: .chatMessageSendFailed(telegramErrorDescription(error)),
+                    )
+                }
+            }
+            return
+        }
         let isEditing = composer.editCustomMessage != nil
         composer.isSubmittingMessage = true
         messageActionError = nil

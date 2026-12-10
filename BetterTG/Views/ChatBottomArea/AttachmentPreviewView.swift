@@ -81,19 +81,11 @@ struct AttachmentPreviewView: View {
             )
         }
         .sheet(isPresented: $showsPhotoPicker) {
-            PhotoPicker { index, image, error in
-                if let image {
-                    let baseCount = addPhotoBaseCount
-                    Task.main {
-                        withAnimation {
-                            chatVM.displayedImages.place(image, at: baseCount + index)
-                        }
-                    }
-                } else if let error {
-                    print("Error picking image: \(error.localizedDescription)")
-                }
-            } clear: {}
-                .ignoresSafeArea()
+            PhotoPicker(onStart: { chatVM.isPreparingPhotos = true }) { images in
+                chatVM.isPreparingPhotos = false
+                withAnimation { chatVM.displayedImages.append(contentsOf: images) }
+            }
+            .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: $showsCamera) {
             NavigationStack {
@@ -122,7 +114,7 @@ struct AttachmentPreviewView: View {
     @State private var showsCamera = false
     @State private var showsDocumentPicker = false
     @State private var showsScheduleSendPicker = false
-    @State private var addPhotoBaseCount = 0
+    @AppStorage(OutgoingPhotoEncoding.highQualityDefaultsKey) private var sendsPhotosInHighQuality = false
 
     private var itemCount: Int {
         chatVM.displayedImages.count + chatVM.displayedDocuments.count
@@ -136,7 +128,6 @@ struct AttachmentPreviewView: View {
         } else {
             Menu(.attachmentPreviewAdd, systemImage: "plus") {
                 Button(.attachmentPreviewAddPhotos, systemImage: "photo") {
-                    addPhotoBaseCount = chatVM.displayedImages.count
                     showsPhotoPicker = true
                 }
                 Button(.attachmentPreviewTakePhoto, systemImage: "camera.fill") {
@@ -149,12 +140,26 @@ struct AttachmentPreviewView: View {
     private var captionBar: some View {
         @Bindable var chatVM = chatVM
         return HStack(alignment: .bottom, spacing: 10) {
-            MessageTextEditor(String(localized: .attachmentPreviewCaptionPlaceholder), text: $chatVM.text, onSubmit: send) { images in
-                withAnimation {
-                    chatVM.displayedDocuments.removeAll()
-                    chatVM.displayedImages.append(contentsOf: images)
+            // Telegram-iOS's HD switch: off sends photos at 1280 px, on at 2560 px.
+            if !chatVM.displayedImages.isEmpty {
+                Toggle(isOn: $sendsPhotosInHighQuality) {
+                    Text(.attachmentPreviewHighQuality)
                 }
+                .toggleStyle(.switch)
+                .fixedSize()
+                .frame(minHeight: 32)
             }
+
+            // Pasting a photo while files are staged would replace them, so it's only offered
+            // for photos.
+            MessageTextEditor(
+                String(localized: .attachmentPreviewCaptionPlaceholder),
+                text: $chatVM.text,
+                onSubmit: send,
+                onPasteImages: chatVM.displayedDocuments.isEmpty
+                    ? { images in withAnimation { chatVM.displayedImages.append(contentsOf: images) } }
+                    : nil,
+            )
             .lineLimit(6)
             .padding(.horizontal, 5)
             .background(Color.gray6)
@@ -173,7 +178,7 @@ struct AttachmentPreviewView: View {
         }
         .padding(10)
         .background(.bar)
-        .disabled(chatVM.isSubmittingMessage)
+        .disabled(chatVM.isSubmittingMessage || chatVM.isPreparingPhotos)
         .sheet(isPresented: $showsScheduleSendPicker) {
             ScheduleSendView(allowsSendWhenOnline: chatVM.customChat.user != nil) { schedulingState in
                 chatVM.sendMessageTask?.cancel()

@@ -471,20 +471,9 @@ struct ChatBottomArea: View {
             .disabled(chatVM.editCustomMessage != nil)
             .frame(width: 40, height: 40)
             .sheet(isPresented: $chatVM.showPhotoPickerView) {
-                PhotoPicker { index, image, error in
-                    if let image {
-                        Task.main {
-                            withAnimation {
-                                chatVM.displayedImages.place(image, at: index)
-                            }
-                        }
-                    } else if let error {
-                        print("Error picking image: \(error.localizedDescription)")
-                    }
-                } clear: {
-                    withAnimation {
-                        chatVM.displayedImages.removeAll()
-                    }
+                PhotoPicker(onStart: { chatVM.isPreparingPhotos = true }) { images in
+                    chatVM.isPreparingPhotos = false
+                    withAnimation { chatVM.displayedImages.append(contentsOf: images) }
                 }
                 .ignoresSafeArea()
             }
@@ -684,13 +673,10 @@ struct ChatBottomArea: View {
             contextID: chatVM.editCustomMessage.map { AnyHashable($0.id) } ?? AnyHashable("composer"),
             voiceOverFocusRequest: voiceOverFocusRequest,
             onSubmit: submitMessage,
-            onPasteImages: isEditing
+            onPasteImages: isEditing || !chatVM.displayedDocuments.isEmpty
                 ? nil
                 : { images in
-                    withAnimation {
-                        chatVM.displayedDocuments.removeAll()
-                        chatVM.displayedImages.append(contentsOf: images)
-                    }
+                    withAnimation { chatVM.displayedImages.append(contentsOf: images) }
                 },
         )
         .focused(focused)

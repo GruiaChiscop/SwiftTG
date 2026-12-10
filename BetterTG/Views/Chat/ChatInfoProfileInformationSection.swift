@@ -21,7 +21,7 @@ struct ChatInfoProfileInformationSection: View {
         {
             Section {
                 if let phoneNumber = info.phoneNumber {
-                    LabeledContent(.chatInfoPhone, value: phoneNumber)
+                    ChatInfoLabeledValueRow(label: .chatInfoPhone, value: phoneNumber, isAccent: true)
                         .textSelection(.enabled)
                         .contextMenu {
                             Button(.chatInfoCopyPhoneNumber, systemImage: "doc.on.doc") {
@@ -43,7 +43,7 @@ struct ChatInfoProfileInformationSection: View {
                 }
 
                 if let birthdate = info.birthdate {
-                    LabeledContent(.chatInfoBirthdate, value: birthdate)
+                    ChatInfoLabeledValueRow(label: .chatInfoBirthdate, value: birthdate)
                 }
 
                 if info.personalChatId != 0 {
@@ -62,10 +62,9 @@ struct ChatInfoProfileInformationSection: View {
                 }
 
                 if let about = info.about, !about.text.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 3) {
                         Text(aboutLabel)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .font(.subheadline)
                         Text(getAttributedString(from: about, .primary))
                     }
                     .textSelection(.enabled)
@@ -108,36 +107,30 @@ struct ChatInfoProfileInformationSection: View {
         return kind == .group || kind == .channel ? .chatInfoDescription : .chatInfoBio
     }
 
+    /// Telegram-iOS's username item: "Username" (or "Link" for a public chat) above the
+    /// accent-coloured @username or t.me link, with any other usernames on a line below.
     private func profileLinkRow(username: String, usernames: [String], url: URL) -> some View {
         let isPublicChat = kind == .group || kind == .channel
         let title = isPublicChat ? url.absoluteString : "@\(username)"
-        let subtitle = linkSubtitle(usernames, isPublicChat: isPublicChat)
         let copyValue = isPublicChat ? url.absoluteString : "@\(username)"
+        let others = usernames.dropFirst().map { "@\($0)" }.joined(separator: ", ")
 
         return Link(destination: url) {
-            HStack(spacing: 12) {
-                Image(systemName: isPublicChat ? "link" : "at")
-                    .frame(width: 20)
-                    .foregroundStyle(.secondary)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(isPublicChat ? .chatInfoLink : .chatInfoUsername)
+                    .font(.subheadline)
+                    .foregroundStyle(.primary)
+                Text(title)
+                    .foregroundStyle(.tint)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                if !others.isEmpty {
+                    Text(.chatInfoAlsoUsernames(others))
+                        .font(.subheadline)
                         .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .truncationMode(.middle)
-                    Text(subtitle)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(2)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                Image(systemName: "chevron.forward")
-                    .font(.caption)
-                    .foregroundStyle(.tertiary)
-                    .accessibilityHidden(true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -153,14 +146,6 @@ struct ChatInfoProfileInformationSection: View {
                 Button(.chatInfoCopyUsername, systemImage: "doc.on.doc") { UIPasteboard.general.string = copyValue }
             }
         }
-    }
-
-    private func linkSubtitle(_ usernames: [String], isPublicChat: Bool) -> String {
-        guard usernames.count > 1 else {
-            return String(localized: isPublicChat ? .chatInfoLink : .chatInfoUsername)
-        }
-        let others = usernames.dropFirst().map { "@\($0)" }.joined(separator: ", ")
-        return String(localized: isPublicChat ? .chatInfoLinkAlso(others) : .chatInfoUsernameAlso(others))
     }
 
     /// For a bot that exposes a `/privacy` command instead of a policy URL: mirrors Telegram's

@@ -157,9 +157,7 @@ extension MacSessionModel {
                     replyingToMessage = nil
                 }
             } catch {
-                for stagedURL in stagedURLs {
-                    TelegramOutgoingFileStaging.shared.discard(fileURL: stagedURL)
-                }
+                TelegramOutgoingFileStaging.shared.discardUnregistered(fileURLs: stagedURLs)
                 guard !Task.isCancelled else { return }
                 messageActionError = String(localized: .chatMessageSendFailed(telegramErrorDescription(error)))
             }

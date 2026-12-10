@@ -289,11 +289,16 @@ func telegramUploadFile(of content: MessageContent) -> File? {
     }
 }
 
-/// Whole percent of `file` uploaded, once TDLib knows its size.
-func telegramUploadPercent(_ file: File) -> Int? {
-    let total = max(file.size, file.expectedSize)
-    guard total > 0 else { return nil }
-    return Int(min(100, file.remote.uploadedSize * 100 / total))
+/// Whole percent of `files` uploaded together, once TDLib knows all their sizes.
+func telegramUploadPercent(_ files: [File]) -> Int? {
+    guard !files.isEmpty else { return nil }
+    let sizes = files.map { file in
+        (uploaded: file.remote.uploadedSize, total: max(file.size, file.expectedSize))
+    }
+    guard sizes.allSatisfy({ $0.total > 0 }) else { return nil }
+    let total = sizes.reduce(Int64(0)) { $0 + $1.total }
+    let uploaded = sizes.reduce(Int64(0)) { $0 + min($1.uploaded, $1.total) }
+    return Int(min(100, uploaded * 100 / total))
 }
 
 /// `uploadPercent`: how much of the message's file has uploaded while it's sending, if known.

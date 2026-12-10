@@ -121,35 +121,54 @@ enum TelegramMessageSending {
             disableNotification: disableNotification,
             effectId: effectId,
         )
+        var sentMessages = [Message]()
         do {
-            // swiftformat:disable:next conditionalAssignment
-            if contents.count == 1, let content = contents.first {
-                let message = try await service.sendMessage(
-                    chatId: chatId,
-                    inputMessageContent: content,
-                    options: options,
-                    replyMarkup: nil,
-                    replyTo: replyTo,
-                    topicId: topicId,
-                )
-                onAccepted?([message])
-                await cancelChatAction(service: service, chatId: chatId, topicId: topicId)
-                return [message]
-            } else {
-                let messages = try await service.sendMessageAlbum(
-                    chatId: chatId,
-                    inputMessageContents: contents,
-                    options: options,
-                    replyTo: replyTo,
-                    topicId: topicId,
-                )
-                onAccepted?(messages.messages ?? [])
-                await cancelChatAction(service: service, chatId: chatId, topicId: topicId)
-                return messages.messages ?? []
+            for group in albumGroups(contents) {
+                if group.count == 1, let content = group.first {
+                    let message = try await service.sendMessage(
+                        chatId: chatId,
+                        inputMessageContent: content,
+                        options: options,
+                        replyMarkup: nil,
+                        replyTo: replyTo,
+                        topicId: topicId,
+                    )
+                    sentMessages.append(message)
+                } else {
+                    let messages = try await service.sendMessageAlbum(
+                        chatId: chatId,
+                        inputMessageContents: group,
+                        options: options,
+                        replyTo: replyTo,
+                        topicId: topicId,
+                    )
+                    sentMessages.append(contentsOf: messages.messages ?? [])
+                }
             }
+            onAccepted?(sentMessages)
+            await cancelChatAction(service: service, chatId: chatId, topicId: topicId)
+            return sentMessages
         } catch {
+            // The groups sent before the failure are already in the chat and still uploading.
+            if !sentMessages.isEmpty {
+                onAccepted?(sentMessages)
+            }
             await cancelChatAction(service: service, chatId: chatId, topicId: topicId)
             throw error
+        }
+    }
+
+    /// Telegram-iOS's grouping (`sentShareItems`, `ChatControllerOpenAttachmentMenu`): items are
+    /// grouped only when they are all photos/videos, all audio or all documents - TDLib rejects
+    /// documents or audio in an album with anything else - and a group holds at most ten.
+    /// Otherwise each item goes as its own message.
+    static func albumGroups(_ contents: [InputMessageContent]) -> [[InputMessageContent]] {
+        let kinds = contents.map(albumKind)
+        guard contents.count > 1, let kind = kinds.first ?? nil, kinds.allSatisfy({ $0 == kind }) else {
+            return contents.map { [$0] }
+        }
+        return stride(from: 0, to: contents.count, by: maxAlbumSize).map {
+            Array(contents[$0 ..< min($0 + maxAlbumSize, contents.count)])
         }
     }
 
@@ -175,6 +194,27 @@ enum TelegramMessageSending {
     }
 
     // MARK: Private
+
+    private enum AlbumKind {
+        case media
+        case audio
+        case document
+    }
+
+    private static let maxAlbumSize = 10
+
+    private static func albumKind(_ content: InputMessageContent) -> AlbumKind? {
+        switch content {
+        case .inputMessagePhoto, .inputMessageVideo:
+            .media
+        case .inputMessageAudio:
+            .audio
+        case .inputMessageDocument:
+            .document
+        default:
+            nil
+        }
+    }
 
     private static func cancelChatAction(
         service: any TelegramService,

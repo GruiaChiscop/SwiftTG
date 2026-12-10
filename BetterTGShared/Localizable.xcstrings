@@ -793,6 +793,18 @@
         }
       }
     },
+    "attachmentPreviewHighQuality" : {
+      "comment" : "Attachment preview: switch for sending the photos in high quality (HD), as in Telegram. Keep it short, like \"HD\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HD"
+          }
+        }
+      }
+    },
     "attachmentPreviewItemCount" : {
       "comment" : "Attachment preview: title when several photos or files will be sent. %lld is how many (always 2 or more).",
       "extractionState" : "manual",
@@ -5035,6 +5047,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Administrators"
+          }
+        }
+      }
+    },
+    "chatInfoAlsoUsernames" : {
+      "comment" : "Chat Info: line under the main @username or t.me link listing the chat's other usernames, as in Telegram. %@ is a comma-separated list of the other @usernames.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also: %@"
           }
         }
       }

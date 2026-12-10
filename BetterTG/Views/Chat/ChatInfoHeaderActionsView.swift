@@ -20,11 +20,11 @@ struct ChatInfoHeaderActionsView: View {
                     VStack(spacing: 4) {
                         Image(systemName: "phone.fill")
                         Text(.chatInfoCall)
-                            .font(.caption)
+                            .font(.caption2)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .modifier(ChatInfoHeaderButtonStyle())
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
             }
 
             if canStartVideoCall {
@@ -32,32 +32,32 @@ struct ChatInfoHeaderActionsView: View {
                     VStack(spacing: 4) {
                         Image(systemName: "video.fill")
                         Text(.chatInfoVideo)
-                            .font(.caption)
+                            .font(.caption2)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .modifier(ChatInfoHeaderButtonStyle())
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.plain)
             }
 
             Button(action: onMuteButtonTapped) {
                 VStack(spacing: 4) {
                     Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     Text(isMuted ? .chatInfoUnmute : .chatInfoMute)
-                        .font(.caption)
+                        .font(.caption2)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .modifier(ChatInfoHeaderButtonStyle())
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
 
             Button(action: search) {
                 VStack(spacing: 4) {
                     Image(systemName: "magnifyingglass")
                     Text(.chatInfoSearch)
-                        .font(.caption)
+                        .font(.caption2)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .modifier(ChatInfoHeaderButtonStyle())
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.plain)
         }
     }
 }

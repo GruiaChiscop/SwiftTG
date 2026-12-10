@@ -2,16 +2,6 @@
 
 import TDLibKit
 
-extension Array {
-    mutating func place(_ element: Element, at index: Int) {
-        if index >= count {
-            append(element)
-        } else {
-            self[index] = element
-        }
-    }
-}
-
 extension Array where Element: Equatable {
     func uniqued() -> [Element] {
         var result = [Element]()

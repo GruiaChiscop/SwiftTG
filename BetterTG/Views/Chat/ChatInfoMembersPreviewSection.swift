@@ -37,7 +37,7 @@ struct ChatInfoMembersPreviewSection: View {
                 userId: member.placeholderId,
                 fontSize: 16,
             )
-            .frame(width: 36, height: 36)
+            .frame(width: 40, height: 40)
             .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -46,7 +46,7 @@ struct ChatInfoMembersPreviewSection: View {
                 let details = [member.role, member.presence].compactMap(\.self)
                 if !details.isEmpty {
                     Text(details.joined(separator: ", "))
-                        .font(.caption)
+                        .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
             }

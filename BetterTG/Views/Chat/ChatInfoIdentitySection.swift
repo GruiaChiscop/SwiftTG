@@ -25,11 +25,11 @@ struct ChatInfoIdentitySection: View {
                         fontSize: 36,
                         isSavedMessages: chat.isSavedMessages,
                     )
-                    .frame(width: 96, height: 96)
+                    .frame(width: 100, height: 100)
                     .accessibilityHidden(true)
 
                     Text(chat.displayTitle)
-                        .font(.title2.bold())
+                        .font(.title.weight(.medium))
                         .multilineTextAlignment(.center)
 
                     if let info {
@@ -37,7 +37,7 @@ struct ChatInfoIdentitySection: View {
                     }
 
                     Text(subtitle)
-                        .font(.subheadline)
+                        .font(.body)
                         // Blue exactly while the subtitle is the peer's "Online" presence line.
                         .foregroundStyle(chatVM.actionStatus.isEmpty && chatVM.isPeerOnline ? .blue : .secondary)
                 }

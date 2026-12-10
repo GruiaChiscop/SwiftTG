@@ -44,6 +44,8 @@ import TDLibKit
     var showDocumentPicker = false
     var showPhotoPickerView = false
     var isSubmittingMessage = false
+    /// Picked photos are still being prepared; Send waits so none are left out.
+    var isPreparingPhotos = false
     @ObservationIgnored var sendMessageTask: Task<Void, Never>?
 
     let linkPreviewComposer: TelegramLinkPreviewComposer
@@ -84,13 +86,7 @@ import TDLibKit
     func sendMessage(schedulingState: MessageSchedulingState? = nil) async throws {
         let wasEditing = editCustomMessage != nil
         let submitted: Bool
-        if !displayedDocuments.isEmpty {
-            try await sendMessageDocuments(schedulingState: schedulingState)
-            submitted = true
-        } else if !displayedImages.isEmpty {
-            try await sendMessagePhotos(schedulingState: schedulingState)
-            submitted = true
-        } else if canEditMessage {
+        if canEditMessage {
             submitted = try await editMessage()
         } else if !text.characters.isEmpty {
             try await sendMessageText(schedulingState: schedulingState)
@@ -177,56 +173,146 @@ import TDLibKit
         displayedImages.removeAll()
     }
 
-    func sendMessageDocuments(schedulingState: MessageSchedulingState? = nil) async throws {
+    /// The photos or files picked for sending, with their caption and reply, once they have left
+    /// the composer.
+    struct PendingAttachments {
+        let documentURLs: [URL]
+        let imageURLs: [URL]
+        let captionText: AttributedString
+        let replyTo: InputMessageReplyTo?
+    }
+
+    /// Like Telegram-iOS and WhatsApp, the attachment preview closes as soon as Send is pressed:
+    /// the staged files, caption and reply leave the composer here - which closes the preview
+    /// without discarding them - and `sendAttachments(_:schedulingState:)` sends them.
+    func takeAttachments() -> PendingAttachments? {
+        guard !displayedDocuments.isEmpty || !displayedImages.isEmpty else { return nil }
         let documentURLs = displayedDocuments
+        let attachments = PendingAttachments(
+            documentURLs: documentURLs,
+            imageURLs: documentURLs.isEmpty ? displayedImages.map(\.url) : [],
+            captionText: text,
+            replyTo: getMessageReplyTo(from: replyMessage),
+        )
+        withAnimation {
+            if documentURLs.isEmpty {
+                displayedImages.removeAll()
+            } else {
+                displayedDocuments.removeAll()
+            }
+            text = ""
+            replyMessage = nil
+        }
+        return attachments
+    }
+
+    func sendAttachments(_ attachments: PendingAttachments, schedulingState: MessageSchedulingState?) async throws {
+        await updateDraft()
         let caption = await TelegramTextFormatting.addingAutomaticEntities(
             service: service,
-            to: FormattedText(entities: getEntities(from: text), text: text.string),
+            to: FormattedText(entities: getEntities(from: attachments.captionText), text: attachments.captionText.string),
         )
-        let contents = documentURLs.map { url in
-            TelegramMessageSending.documentContent(url: url, caption: caption)
+        if attachments.documentURLs.isEmpty {
+            try await sendPhotos(
+                attachments.imageURLs,
+                caption: caption,
+                replyTo: attachments.replyTo,
+                schedulingState: schedulingState,
+            )
+        } else {
+            try await sendDocuments(
+                attachments.documentURLs,
+                caption: caption,
+                replyTo: attachments.replyTo,
+                schedulingState: schedulingState,
+            )
         }
-        try await TelegramMessageSending.send(
-            service: service,
-            chatId: chatId,
-            contents: contents,
-            replyTo: getMessageReplyTo(from: replyMessage),
+    }
+
+    private func sendDocuments(
+        _ documentURLs: [URL],
+        caption: FormattedText,
+        replyTo: InputMessageReplyTo?,
+        schedulingState: MessageSchedulingState?,
+    ) async throws {
+        // Like Telegram-iOS's attachment menu: a group of files carries the caption on its last file.
+        let contents = documentURLs.enumerated().map { index, url in
+            TelegramMessageSending.documentContent(
+                url: url,
+                caption: index == documentURLs.count - 1 ? caption : FormattedText(entities: [], text: ""),
+            )
+        }
+        try await send(
+            contents,
+            fileURLs: documentURLs,
+            replyTo: replyTo,
             uploadAction: .chatActionUploadingDocument(.init(progress: 0)),
             schedulingState: schedulingState,
-            topicId: topicId,
-            onAccepted: { [chatId] messages in
-                TelegramOutgoingFileStaging.shared.register(
-                    fileURLs: documentURLs,
-                    chatId: chatId,
-                    temporaryMessageIds: messages.map(\.id),
-                )
-            },
         )
     }
 
-    func sendMessagePhotos(schedulingState: MessageSchedulingState? = nil) async throws {
-        let imageURLs = displayedImages.map(\.url)
-        let caption = await TelegramTextFormatting.addingAutomaticEntities(
-            service: service,
-            to: FormattedText(entities: getEntities(from: text), text: text.string),
-        )
-        let contents = displayedImages.map { makeInputMessageContent(for: $0.url, caption: caption) }
-        try await TelegramMessageSending.send(
-            service: service,
-            chatId: chatId,
-            contents: contents,
-            replyTo: getMessageReplyTo(from: replyMessage),
+    private func sendPhotos(
+        _ stagedURLs: [URL],
+        caption: FormattedText,
+        replyTo: InputMessageReplyTo?,
+        schedulingState: MessageSchedulingState?,
+    ) async throws {
+        let highQuality = UserDefaults.standard.bool(forKey: OutgoingPhotoEncoding.highQualityDefaultsKey)
+        let imageURLs = await Self.photoFilesForSending(stagedURLs, highQuality: highQuality)
+        // Like Telegram-iOS's media picker: an album carries the caption on its first photo.
+        let contents = imageURLs.enumerated().map { index, url in
+            makeInputMessageContent(for: url, caption: index == 0 ? caption : FormattedText(entities: [], text: ""))
+        }
+        try await send(
+            contents,
+            fileURLs: imageURLs,
+            replyTo: replyTo,
             uploadAction: .chatActionUploadingPhoto(.init(progress: 0)),
             schedulingState: schedulingState,
-            topicId: topicId,
-            onAccepted: { [chatId] messages in
-                TelegramOutgoingFileStaging.shared.register(
-                    fileURLs: imageURLs,
-                    chatId: chatId,
-                    temporaryMessageIds: messages.map(\.id),
-                )
-            },
         )
+    }
+
+    /// Re-encodes the staged photos at the standard size when HD is off, deleting the HD copies
+    /// that are no longer needed.
+    @concurrent private static func photoFilesForSending(_ stagedURLs: [URL], highQuality: Bool) async -> [URL] {
+        stagedURLs.map { stagedURL in
+            let url = photoFileForSending(at: stagedURL, highQuality: highQuality)
+            if url != stagedURL {
+                TelegramOutgoingFileStaging.shared.discard(fileURL: stagedURL)
+            }
+            return url
+        }
+    }
+
+    private func send(
+        _ contents: [InputMessageContent],
+        fileURLs: [URL],
+        replyTo: InputMessageReplyTo?,
+        uploadAction: ChatAction,
+        schedulingState: MessageSchedulingState?,
+    ) async throws {
+        do {
+            try await TelegramMessageSending.send(
+                service: service,
+                chatId: chatId,
+                contents: contents,
+                replyTo: replyTo,
+                uploadAction: uploadAction,
+                schedulingState: schedulingState,
+                topicId: topicId,
+                onAccepted: { [chatId] messages in
+                    TelegramOutgoingFileStaging.shared.register(
+                        fileURLs: fileURLs,
+                        chatId: chatId,
+                        temporaryMessageIds: messages.map(\.id),
+                    )
+                },
+            )
+        } catch {
+            // The preview has already closed, so files TDLib didn't take would be left behind.
+            TelegramOutgoingFileStaging.shared.discardUnregistered(fileURLs: fileURLs)
+            throw error
+        }
     }
 
     func makeInputMessageContent(for url: URL, caption: FormattedText) -> InputMessageContent {
