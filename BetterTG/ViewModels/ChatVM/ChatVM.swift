@@ -163,6 +163,14 @@ import TDLibKit
     /// See `ChatVM+VideoChat`.
     var videoChat = VideoChat(defaultParticipantId: nil, groupCallId: 0, hasParticipants: false)
     var videoChatCall: GroupCall?
+    /// Who's asking to join this group or channel, kept live from `updateChatPendingJoinRequests`.
+    /// See `ChatVM+JoinRequests`.
+    var pendingJoinRequests: ChatJoinRequestsInfo?
+    /// How many people the Requests to Join bar shows; 0 hides it, including after it's dismissed
+    /// until someone new asks.
+    var joinRequestsBarCount = 0
+    /// The people whose photos the Requests to Join bar shows, up to three, newest first.
+    var joinRequestsBarUsers = [User]()
     /// Identity currently selected to send messages in this chat as (self, or a channel the user
     /// administers) - kept live from `updateChatMessageSender`. See `ChatVM+SendAs`.
     var sendAsIdentity: MessageSender?
@@ -221,6 +229,7 @@ import TDLibKit
     @ObservationIgnored var scheduledMessagesTask: Task<Void, Never>?
     @ObservationIgnored var scheduledMessagesGeneration = 0
     @ObservationIgnored var videoChatRefreshTask: Task<Void, Never>?
+    @ObservationIgnored var joinRequestsUsersTask: Task<Void, Never>?
     /// Bumped every time a new history-loading task starts, so a superseded task's completion
     /// can tell it's stale and avoid clobbering `loadingMessagesTask`/`pendingNavigationMessageId`
     /// out from under a newer one (cancellation doesn't stop a network call already in flight).
@@ -281,6 +290,7 @@ import TDLibKit
         isChatTranslationEnabled = TelegramChatTranslationPreferences.isEnabled(chatId: chatId)
         setPublishers()
         startVideoChatObservation()
+        startJoinRequestsObservation()
         startSendAsObservation()
         startComposerPlaceholderObservation()
         refreshConversationStatus()

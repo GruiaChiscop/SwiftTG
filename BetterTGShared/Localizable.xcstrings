@@ -9031,6 +9031,30 @@
         }
       }
     },
+    "chatRequestsToJoin" : {
+      "comment" : "Bar at the top of a group or channel for admins: how many people are asking to join. Opens Member Requests. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Request to Join"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Requests to Join"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "chatScrollToBottom" : {
       "comment" : "VoiceOver only: the button that jumps to the newest message.",
       "extractionState" : "manual",
@@ -15903,6 +15927,918 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Chat"
+          }
+        }
+      }
+    },
+    "inviteLinkActionFailed" : {
+      "comment" : "Alert title when creating, editing, revoking or deleting an invite link fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Update Link"
+          }
+        }
+      }
+    },
+    "inviteLinkApprovalOffChannelFooter" : {
+      "comment" : "Invite link footer when admin approval is off, in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New users will be able to join the channel without being approved by the admins."
+          }
+        }
+      }
+    },
+    "inviteLinkApprovalOffGroupFooter" : {
+      "comment" : "Invite link footer when admin approval is off, in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New users will be able to join the group without being approved by the admins."
+          }
+        }
+      }
+    },
+    "inviteLinkApprovalOnChannelFooter" : {
+      "comment" : "Invite link footer when admin approval is on, in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New users will be able to join the channel only after being approved by the admins."
+          }
+        }
+      }
+    },
+    "inviteLinkApprovalOnGroupFooter" : {
+      "comment" : "Invite link footer when admin approval is on, in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New users will be able to join the group only after being approved by the admins."
+          }
+        }
+      }
+    },
+    "inviteLinkCopy" : {
+      "comment" : "Invite link button and action: copy the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy"
+          }
+        }
+      }
+    },
+    "inviteLinkCreate" : {
+      "comment" : "New Link screen button that creates the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        }
+      }
+    },
+    "inviteLinkCreatedBy" : {
+      "comment" : "Invite link screen section header above the person who created the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Created By"
+          }
+        }
+      }
+    },
+    "inviteLinkDelete" : {
+      "comment" : "Revoked invite link action and alert button: delete the link for good.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "inviteLinkDeleteMessage" : {
+      "comment" : "Alert message before deleting a revoked invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This link will be completely gone."
+          }
+        }
+      }
+    },
+    "inviteLinkDeleteTitle" : {
+      "comment" : "Alert title before deleting a revoked invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Link?"
+          }
+        }
+      }
+    },
+    "inviteLinkEdit" : {
+      "comment" : "Invite link action: change the link's settings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "inviteLinkEditTitle" : {
+      "comment" : "Title of the screen that edits an invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Link"
+          }
+        }
+      }
+    },
+    "inviteLinkExpired" : {
+      "comment" : "Invite link status: the link's time limit has passed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expired"
+          }
+        }
+      }
+    },
+    "inviteLinkExpires" : {
+      "comment" : "Invite link status: when the link stops working. %@ is a relative time, like 'in 2 days'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expires %@"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryDate" : {
+      "comment" : "Invite link picker: when the link stops working.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expiry Date"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryNever" : {
+      "comment" : "Invite link expiry option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Never"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryOneDay" : {
+      "comment" : "Invite link expiry option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Day"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryOneHour" : {
+      "comment" : "Invite link expiry option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Hour"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryOneWeek" : {
+      "comment" : "Invite link expiry option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 Week"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryUntil" : {
+      "comment" : "Invite link expiry option keeping the current end. %@ is a date and time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
+    "inviteLinkJoinedCount" : {
+      "comment" : "Invite link status: how many people joined through it. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld joined"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld joined"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinkLimitReached" : {
+      "comment" : "Invite link status: as many people joined as the link allows.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "limit reached"
+          }
+        }
+      }
+    },
+    "inviteLinkMemberJoined" : {
+      "comment" : "Invite link screen: when someone joined. %@ is a relative time, like 'yesterday'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "joined %@"
+          }
+        }
+      }
+    },
+    "inviteLinkNameFooter" : {
+      "comment" : "Invite link footer under the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only you and other admins will see this name."
+          }
+        }
+      }
+    },
+    "inviteLinkNameHeader" : {
+      "comment" : "Invite link section header above the name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Name"
+          }
+        }
+      }
+    },
+    "inviteLinkNamePlaceholder" : {
+      "comment" : "Placeholder of the invite link name field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Name (Optional)"
+          }
+        }
+      }
+    },
+    "inviteLinkNewTitle" : {
+      "comment" : "Title of the screen that creates an invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Link"
+          }
+        }
+      }
+    },
+    "inviteLinkNoOneJoined" : {
+      "comment" : "Invite link screen, when no one has joined through the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No one joined yet"
+          }
+        }
+      }
+    },
+    "inviteLinkNumberOfUses" : {
+      "comment" : "Invite link picker: how many people can join through the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of Uses"
+          }
+        }
+      }
+    },
+    "inviteLinkOtherAdminPrimaryFooter" : {
+      "comment" : "Footer under another admin's main invite link, seen by the owner. %@ is the admin's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can see this link and use it to invite new members."
+          }
+        }
+      }
+    },
+    "inviteLinkPeopleJoined" : {
+      "comment" : "Invite link screen section header above the people who joined through it. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld person joined"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld people joined"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinkPeopleRemaining" : {
+      "comment" : "Invite link screen footer: how many more people can join through the link. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld remaining"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld remaining"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinkPeopleRequested" : {
+      "comment" : "Invite link screen section header above the people asking to join through it. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld requested to join"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld requested to join"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinkPrimaryChannelFooter" : {
+      "comment" : "Invite Links screen footer under a channel's main link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who has Telegram installed will be able to join your channel by following this link."
+          }
+        }
+      }
+    },
+    "inviteLinkPrimaryGroupFooter" : {
+      "comment" : "Invite Links screen footer under a group's main link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anyone who has Telegram installed will be able to join your group by following this link."
+          }
+        }
+      }
+    },
+    "inviteLinkPrimaryHeader" : {
+      "comment" : "Invite Links screen section header above the main link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite Link"
+          }
+        }
+      }
+    },
+    "inviteLinkRequestApproval" : {
+      "comment" : "Invite link switch: people joining through the link need an admin's approval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Request Admin Approval"
+          }
+        }
+      }
+    },
+    "inviteLinkRequestedCount" : {
+      "comment" : "Invite link status: how many people are waiting for approval. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld requested"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld requested"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinkRevoke" : {
+      "comment" : "Invite link button, action and alert button: stop the link from working.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke"
+          }
+        }
+      }
+    },
+    "inviteLinkRevokeChannelMessage" : {
+      "comment" : "Alert message before revoking a channel's invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once you revoke this link, no one will be able to join the channel using it."
+          }
+        }
+      }
+    },
+    "inviteLinkRevokeGroupMessage" : {
+      "comment" : "Alert message before revoking a group's invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once you revoke this link, no one will be able to join the group using it."
+          }
+        }
+      }
+    },
+    "inviteLinkRevokeTitle" : {
+      "comment" : "Alert title before revoking an invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoke Link?"
+          }
+        }
+      }
+    },
+    "inviteLinkRevoked" : {
+      "comment" : "Invite link status: the link no longer works because it was revoked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "revoked"
+          }
+        }
+      }
+    },
+    "inviteLinkSave" : {
+      "comment" : "Edit Link screen button that saves the changes.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        }
+      }
+    },
+    "inviteLinkShare" : {
+      "comment" : "Invite link button and action: open the share sheet for the link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share"
+          }
+        }
+      }
+    },
+    "inviteLinkTimeLimitFooter" : {
+      "comment" : "Invite link footer under the expiry picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can make the link expire after a certain time."
+          }
+        }
+      }
+    },
+    "inviteLinkTimeLimitHeader" : {
+      "comment" : "Invite link section header above the expiry picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit by Time Period"
+          }
+        }
+      }
+    },
+    "inviteLinkUnlimited" : {
+      "comment" : "Invite link number of uses option.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited"
+          }
+        }
+      }
+    },
+    "inviteLinkUsersLimitFooter" : {
+      "comment" : "Invite link footer under the number of uses picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can make the link expire after it has been used a certain number of times."
+          }
+        }
+      }
+    },
+    "inviteLinkUsersLimitHeader" : {
+      "comment" : "Invite link section header above the number of uses picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit by Number of Users"
+          }
+        }
+      }
+    },
+    "inviteLinksAdditionalFooter" : {
+      "comment" : "Invite Links screen footer under the extra links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can create additional invite links that are limited by time or number of users."
+          }
+        }
+      }
+    },
+    "inviteLinksAdditionalHeader" : {
+      "comment" : "Invite Links screen section header above the extra links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional Links"
+          }
+        }
+      }
+    },
+    "inviteLinksAdminLinkCount" : {
+      "comment" : "Invite Links screen, under an admin's name: how many active invite links they have. %lld is the number.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld link"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld links"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "inviteLinksCreate" : {
+      "comment" : "Invite Links screen button that opens the New Link screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create a New Link"
+          }
+        }
+      }
+    },
+    "inviteLinksDeleteAll" : {
+      "comment" : "Alert button that deletes every revoked invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All"
+          }
+        }
+      }
+    },
+    "inviteLinksDeleteAllRevoked" : {
+      "comment" : "Invite Links screen button and alert title: delete every revoked link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete All Revoked Links"
+          }
+        }
+      }
+    },
+    "inviteLinksDeleteAllRevokedMessage" : {
+      "comment" : "Alert message before deleting every revoked invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will delete all revoked links."
+          }
+        }
+      }
+    },
+    "inviteLinksOtherAdminsHeader" : {
+      "comment" : "Invite Links screen section header, for the owner, above the other admins who have links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite Links Created by Other Admins"
+          }
+        }
+      }
+    },
+    "inviteLinksRevokedHeader" : {
+      "comment" : "Invite Links screen section header above revoked links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoked Links"
+          }
+        }
+      }
+    },
+    "inviteLinksTitle" : {
+      "comment" : "Group/channel Edit screen row and screen title for managing invite links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite Links"
+          }
+        }
+      }
+    },
+    "joinRequestAddToChannel" : {
+      "comment" : "Member request button: approve the request to join the channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Channel"
+          }
+        }
+      }
+    },
+    "joinRequestAddToGroup" : {
+      "comment" : "Member request button: approve the request to join the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add to Group"
+          }
+        }
+      }
+    },
+    "joinRequestDismiss" : {
+      "comment" : "Member request button: decline the request.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dismiss"
+          }
+        }
+      }
+    },
+    "joinRequestFailed" : {
+      "comment" : "Alert title when approving or dismissing a member request fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Process Request"
+          }
+        }
+      }
+    },
+    "joinRequestSent" : {
+      "comment" : "Member request detail: when the request was sent. %@ is a relative time, like 'yesterday'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "requested %@"
+          }
+        }
+      }
+    },
+    "joinRequestsEmptyChannelMessage" : {
+      "comment" : "Member Requests screen message when a channel has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no pending requests to join the channel."
+          }
+        }
+      }
+    },
+    "joinRequestsEmptyGroupMessage" : {
+      "comment" : "Member Requests screen message when a group has none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have no pending requests to join the group."
+          }
+        }
+      }
+    },
+    "joinRequestsEmptyTitle" : {
+      "comment" : "Member Requests screen when there are none.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Member Requests"
+          }
+        }
+      }
+    },
+    "joinRequestsTitle" : {
+      "comment" : "Group/channel Edit screen row and screen title for pending requests to join.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member Requests"
           }
         }
       }

@@ -79,7 +79,8 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func setChatTitle(chatId: Int64?, title: String?) async throws -> Ok
     func setChatDescription(chatId: Int64?, description: String?) async throws -> Ok
     func toggleSupergroupIsAllHistoryAvailable(isAllHistoryAvailable: Bool?, supergroupId: Int64?) async throws -> Ok
-    func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws -> Ok
+    func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws
+        -> Ok
     func toggleSupergroupIsForum(hasForumTabs: Bool?, isForum: Bool?, supergroupId: Int64?) async throws -> Ok
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
@@ -89,6 +90,47 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok
     func addChatMember(chatId: Int64?, forwardLimit: Int?, userId: Int64?) async throws -> FailedToAddMembers
     func addChatMembers(chatId: Int64?, userIds: [Int64]?) async throws -> FailedToAddMembers
+    func getChatInviteLinks(
+        chatId: Int64?,
+        creatorUserId: Int64?,
+        isRevoked: Bool?,
+        limit: Int?,
+        offsetDate: Int?,
+        offsetInviteLink: String?,
+    ) async throws -> ChatInviteLinks
+    func createChatInviteLink(
+        chatId: Int64?,
+        createsJoinRequest: Bool?,
+        expirationDate: Int?,
+        memberLimit: Int?,
+        name: String?,
+    ) async throws -> ChatInviteLink
+    func editChatInviteLink(
+        chatId: Int64?,
+        createsJoinRequest: Bool?,
+        expirationDate: Int?,
+        inviteLink: String?,
+        memberLimit: Int?,
+        name: String?,
+    ) async throws -> ChatInviteLink
+    func revokeChatInviteLink(chatId: Int64?, inviteLink: String?) async throws -> ChatInviteLinks
+    func deleteRevokedChatInviteLink(chatId: Int64?, inviteLink: String?) async throws -> Ok
+    func deleteAllRevokedChatInviteLinks(chatId: Int64?, creatorUserId: Int64?) async throws -> Ok
+    func getChatJoinRequests(
+        chatId: Int64?,
+        inviteLink: String?,
+        limit: Int?,
+        offsetRequest: ChatJoinRequest?,
+        query: String?,
+    ) async throws -> ChatJoinRequests
+    func processChatJoinRequest(approve: Bool?, chatId: Int64?, userId: Int64?) async throws -> Ok
+    func getChatInviteLinkMembers(
+        chatId: Int64?,
+        inviteLink: String?,
+        limit: Int?,
+        offsetMember: ChatInviteLinkMember?,
+    ) async throws -> ChatInviteLinkMembers
+    func getChatInviteLinkCounts(chatId: Int64?) async throws -> ChatInviteLinkCounts
     func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)
         async throws -> Ok
     func deleteChat(chatId: Int64?) async throws -> Ok
@@ -857,7 +899,11 @@ extension TelegramSession: TelegramService {
         )
     }
 
-    func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws -> Ok {
+    func toggleSupergroupSignMessages(
+        showMessageSender: Bool?,
+        signMessages: Bool?,
+        supergroupId: Int64?,
+    ) async throws -> Ok {
         try await client.toggleSupergroupSignMessages(
             showMessageSender: showMessageSender,
             signMessages: signMessages,
@@ -866,7 +912,11 @@ extension TelegramSession: TelegramService {
     }
 
     func toggleSupergroupIsForum(hasForumTabs: Bool?, isForum: Bool?, supergroupId: Int64?) async throws -> Ok {
-        try await client.toggleSupergroupIsForum(hasForumTabs: hasForumTabs, isForum: isForum, supergroupId: supergroupId)
+        try await client.toggleSupergroupIsForum(
+            hasForumTabs: hasForumTabs,
+            isForum: isForum,
+            supergroupId: supergroupId,
+        )
     }
 
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok {
@@ -899,6 +949,109 @@ extension TelegramSession: TelegramService {
 
     func addChatMembers(chatId: Int64?, userIds: [Int64]?) async throws -> FailedToAddMembers {
         try await client.addChatMembers(chatId: chatId, userIds: userIds)
+    }
+
+    func getChatInviteLinks(
+        chatId: Int64?,
+        creatorUserId: Int64?,
+        isRevoked: Bool?,
+        limit: Int?,
+        offsetDate: Int?,
+        offsetInviteLink: String?,
+    ) async throws -> ChatInviteLinks {
+        try await client.getChatInviteLinks(
+            chatId: chatId,
+            creatorUserId: creatorUserId,
+            isRevoked: isRevoked,
+            limit: limit,
+            offsetDate: offsetDate,
+            offsetInviteLink: offsetInviteLink,
+        )
+    }
+
+    func createChatInviteLink(
+        chatId: Int64?,
+        createsJoinRequest: Bool?,
+        expirationDate: Int?,
+        memberLimit: Int?,
+        name: String?,
+    ) async throws -> ChatInviteLink {
+        try await client.createChatInviteLink(
+            chatId: chatId,
+            createsJoinRequest: createsJoinRequest,
+            expirationDate: expirationDate,
+            memberLimit: memberLimit,
+            name: name,
+        )
+    }
+
+    func editChatInviteLink(
+        chatId: Int64?,
+        createsJoinRequest: Bool?,
+        expirationDate: Int?,
+        inviteLink: String?,
+        memberLimit: Int?,
+        name: String?,
+    ) async throws -> ChatInviteLink {
+        try await client.editChatInviteLink(
+            chatId: chatId,
+            createsJoinRequest: createsJoinRequest,
+            expirationDate: expirationDate,
+            inviteLink: inviteLink,
+            memberLimit: memberLimit,
+            name: name,
+        )
+    }
+
+    func revokeChatInviteLink(chatId: Int64?, inviteLink: String?) async throws -> ChatInviteLinks {
+        try await client.revokeChatInviteLink(chatId: chatId, inviteLink: inviteLink)
+    }
+
+    func deleteRevokedChatInviteLink(chatId: Int64?, inviteLink: String?) async throws -> Ok {
+        try await client.deleteRevokedChatInviteLink(chatId: chatId, inviteLink: inviteLink)
+    }
+
+    func deleteAllRevokedChatInviteLinks(chatId: Int64?, creatorUserId: Int64?) async throws -> Ok {
+        try await client.deleteAllRevokedChatInviteLinks(chatId: chatId, creatorUserId: creatorUserId)
+    }
+
+    func getChatJoinRequests(
+        chatId: Int64?,
+        inviteLink: String?,
+        limit: Int?,
+        offsetRequest: ChatJoinRequest?,
+        query: String?,
+    ) async throws -> ChatJoinRequests {
+        try await client.getChatJoinRequests(
+            chatId: chatId,
+            inviteLink: inviteLink,
+            limit: limit,
+            offsetRequest: offsetRequest,
+            query: query,
+        )
+    }
+
+    func processChatJoinRequest(approve: Bool?, chatId: Int64?, userId: Int64?) async throws -> Ok {
+        try await client.processChatJoinRequest(approve: approve, chatId: chatId, userId: userId)
+    }
+
+    func getChatInviteLinkMembers(
+        chatId: Int64?,
+        inviteLink: String?,
+        limit: Int?,
+        offsetMember: ChatInviteLinkMember?,
+    ) async throws -> ChatInviteLinkMembers {
+        try await client.getChatInviteLinkMembers(
+            chatId: chatId,
+            inviteLink: inviteLink,
+            limit: limit,
+            offsetMember: offsetMember,
+            onlyWithExpiredSubscription: false,
+        )
+    }
+
+    func getChatInviteLinkCounts(chatId: Int64?) async throws -> ChatInviteLinkCounts {
+        try await client.getChatInviteLinkCounts(chatId: chatId)
     }
 
     func banChatMember(bannedUntilDate: Int?, chatId: Int64?, memberId: MessageSender?, revokeMessages: Bool?)

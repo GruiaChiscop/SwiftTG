@@ -195,11 +195,18 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
-    func toggleSupergroupIsAllHistoryAvailable(isAllHistoryAvailable _: Bool?, supergroupId _: Int64?) async throws -> Ok {
+    func toggleSupergroupIsAllHistoryAvailable(
+        isAllHistoryAvailable _: Bool?,
+        supergroupId _: Int64?,
+    ) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }
 
-    func toggleSupergroupSignMessages(showMessageSender _: Bool?, signMessages _: Bool?, supergroupId _: Int64?) async throws -> Ok {
+    func toggleSupergroupSignMessages(
+        showMessageSender _: Bool?,
+        signMessages _: Bool?,
+        supergroupId _: Int64?,
+    ) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }
 
@@ -223,7 +230,11 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
-    func setChatMemberStatus(chatId _: Int64?, memberId _: MessageSender?, status _: ChatMemberStatus?) async throws -> Ok {
+    func setChatMemberStatus(
+        chatId _: Int64?,
+        memberId _: MessageSender?,
+        status _: ChatMemberStatus?,
+    ) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }
 
@@ -236,6 +247,77 @@ final class FakeTelegramService: TelegramService {
     }
 
     func addChatMembers(chatId _: Int64?, userIds _: [Int64]?) async throws -> FailedToAddMembers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatInviteLinks(
+        chatId _: Int64?,
+        creatorUserId _: Int64?,
+        isRevoked _: Bool?,
+        limit _: Int?,
+        offsetDate _: Int?,
+        offsetInviteLink _: String?,
+    ) async throws -> ChatInviteLinks {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func createChatInviteLink(
+        chatId _: Int64?,
+        createsJoinRequest _: Bool?,
+        expirationDate _: Int?,
+        memberLimit _: Int?,
+        name _: String?,
+    ) async throws -> ChatInviteLink {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func editChatInviteLink(
+        chatId _: Int64?,
+        createsJoinRequest _: Bool?,
+        expirationDate _: Int?,
+        inviteLink _: String?,
+        memberLimit _: Int?,
+        name _: String?,
+    ) async throws -> ChatInviteLink {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func revokeChatInviteLink(chatId _: Int64?, inviteLink _: String?) async throws -> ChatInviteLinks {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func deleteRevokedChatInviteLink(chatId _: Int64?, inviteLink _: String?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func deleteAllRevokedChatInviteLinks(chatId _: Int64?, creatorUserId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatJoinRequests(
+        chatId _: Int64?,
+        inviteLink _: String?,
+        limit _: Int?,
+        offsetRequest _: ChatJoinRequest?,
+        query _: String?,
+    ) async throws -> ChatJoinRequests {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func processChatJoinRequest(approve _: Bool?, chatId _: Int64?, userId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatInviteLinkMembers(
+        chatId _: Int64?,
+        inviteLink _: String?,
+        limit _: Int?,
+        offsetMember _: ChatInviteLinkMember?,
+    ) async throws -> ChatInviteLinkMembers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatInviteLinkCounts(chatId _: Int64?) async throws -> ChatInviteLinkCounts {
         throw FakeTelegramServiceError.unimplemented
     }
 

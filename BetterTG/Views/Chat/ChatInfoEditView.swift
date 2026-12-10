@@ -29,6 +29,12 @@ struct ChatInfoEditView: View {
                     .navigationDestination(isPresented: $showsType) {
                         ChatInfoEditTypeView(editor: editor, isChannel: isChannel)
                     }
+                    .navigationDestination(isPresented: $showsInviteLinks) {
+                        ChatInfoInviteLinksView(chatId: editor.chatId, isChannel: isChannel, service: service)
+                    }
+                    .navigationDestination(isPresented: $showsJoinRequests) {
+                        ChatInfoJoinRequestsView(chatId: editor.chatId, isChannel: isChannel, service: service)
+                    }
                     .navigationDestination(isPresented: $showsPermissions) {
                         ChatInfoPermissionsView(editor: editor, service: service)
                     }
@@ -60,6 +66,8 @@ struct ChatInfoEditView: View {
     @State private var loadFailed = false
     @State private var showsType = false
     @State private var showsPermissions = false
+    @State private var showsInviteLinks = false
+    @State private var showsJoinRequests = false
     @State private var showsDeleteConfirmation = false
 
     private let isChannel: Bool
@@ -99,6 +107,9 @@ struct ChatInfoEditView: View {
                         .foregroundStyle(.primary)
                     }
                 }
+            }
+            if editor.canManageInviteLinks {
+                linksSection
             }
             if editor.canEditHistory {
                 historySection
@@ -162,6 +173,26 @@ struct ChatInfoEditView: View {
             .pickerStyle(.navigationLink)
         } footer: {
             Text(editor.draft.isAllHistoryAvailable ? .chatEditHistoryVisibleFooter : .chatEditHistoryHiddenFooter)
+        }
+    }
+
+    private var linksSection: some View {
+        Section {
+            Button {
+                showsInviteLinks = true
+            } label: {
+                Text(.inviteLinksTitle)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if editor.pendingJoinRequestCount > 0 {
+                Button {
+                    showsJoinRequests = true
+                } label: {
+                    LabeledContent(.joinRequestsTitle, value: editor.pendingJoinRequestCount.formatted())
+                        .foregroundStyle(.primary)
+                }
+            }
         }
     }
 

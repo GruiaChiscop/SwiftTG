@@ -71,9 +71,11 @@ struct ChatView: View {
                         join: joinActiveVideoChat,
                     )
                 }
-                ChatTopBannerView(chatVM: chatVM) {
-                    showsPinnedMessages = true
-                }
+                ChatTopBannerView(
+                    chatVM: chatVM,
+                    onShowAllPinnedMessages: { showsPinnedMessages = true },
+                    onOpenJoinRequests: { showsJoinRequests = true },
+                )
             }
 
             bodyView
@@ -258,6 +260,13 @@ struct ChatView: View {
             ChatInfoView()
                 .environment(chatVM)
         }
+        .navigationDestination(isPresented: $showsJoinRequests) {
+            ChatInfoJoinRequestsView(
+                chatId: chatVM.customChat.chat.id,
+                isChannel: chatVM.customChat.kind == .channel,
+                service: chatVM.service,
+            )
+        }
         .sheet(item: $chatVM.messagePendingForward) { message in
             ForwardChatPickerView(message: message, chatVM: chatVM)
         }
@@ -326,6 +335,7 @@ struct ChatView: View {
     @State private var rootVM = RootVM.shared
     @State private var showsChatInfo = false
     @State private var showsPinnedMessages = false
+    @State private var showsJoinRequests = false
     @State private var showsCameraPermissionAlert = false
     @State private var showsMicrophonePermissionAlert = false
     @State private var presentedActionError: PresentedChatActionError?

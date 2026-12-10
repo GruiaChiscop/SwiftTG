@@ -65,6 +65,8 @@ struct TelegramCommunityEditState: Equatable {
     private(set) var canManageTags = false
     private(set) var canManageTopics = false
     private(set) var hasLinkedChat = false
+    private(set) var pendingJoinRequestCount = 0
+    private(set) var isAdministrator = false
     private(set) var inviteLink: String?
     private(set) var isSaving = false
     private(set) var usernameCheck: UsernameCheck?
@@ -82,6 +84,8 @@ struct TelegramCommunityEditState: Equatable {
     var canEditTopics: Bool { supergroupId != nil && !isChannel && isCreator && !hasLinkedChat }
     var canEditSignMessages: Bool { supergroupId != nil && isChannel && canChangeInfo }
     var canDelete: Bool { isCreator }
+    /// Invite links and join requests are for the owner and admins who can add people.
+    var canManageInviteLinks: Bool { isCreator || (isAdministrator && canInviteUsers) }
     var canEditPermissions: Bool { !isChannel && canRestrictMembers }
     /// Basic groups have no slow mode until they become supergroups.
     var canEditSlowMode: Bool { canEditPermissions && supergroupId != nil }
@@ -102,6 +106,7 @@ struct TelegramCommunityEditState: Equatable {
         state.title = chat.title
         state.hasProtectedContent = chat.hasProtectedContent
         state.permissions = TelegramMemberPermissions(chat.permissions)
+        pendingJoinRequestCount = chat.pendingJoinRequests?.totalCount ?? 0
         switch chat.type {
         case .chatTypeSupergroup(let type):
             let group = try await service.getSupergroup(supergroupId: type.supergroupId)
@@ -208,6 +213,7 @@ struct TelegramCommunityEditState: Equatable {
         isCreator = telegramIsChatCreator(status)
         canChangeInfo = telegramCanChangeInfo(status)
         canRestrictMembers = telegramCanRestrictMembers(status)
+        isAdministrator = telegramIsChatAdministrator(status)
         switch status {
         case .chatMemberStatusCreator:
             canInviteUsers = true

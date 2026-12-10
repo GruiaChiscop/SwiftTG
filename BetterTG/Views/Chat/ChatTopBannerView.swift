@@ -10,6 +10,7 @@ struct ChatTopBannerView: View {
 
     let chatVM: ChatVM
     let onShowAllPinnedMessages: () -> Void
+    let onOpenJoinRequests: () -> Void
 
     /// Pinned-message state is known as soon as the chat opens, while the translation banner only
     /// appears later - once background language detection resolves, seconds after the initial
@@ -21,6 +22,15 @@ struct ChatTopBannerView: View {
         VStack(spacing: 0) {
             if chatVM.currentPinnedMessage != nil {
                 pinnedMessageBanner
+                Divider()
+            }
+            if chatVM.joinRequestsBarCount > 0 {
+                ChatJoinRequestsBanner(
+                    count: chatVM.joinRequestsBarCount,
+                    users: chatVM.joinRequestsBarUsers,
+                    onOpen: onOpenJoinRequests,
+                    onDismiss: chatVM.dismissJoinRequests,
+                )
                 Divider()
             }
             if chatVM.showsChatTranslationBanner || chatVM.isChatTranslationEnabled {
