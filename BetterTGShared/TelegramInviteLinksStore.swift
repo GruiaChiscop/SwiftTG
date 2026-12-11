@@ -37,25 +37,11 @@ import Observation
 
     func load() async throws {
         let userId = try await linksUserId()
-        let active = try await service.getChatInviteLinks(
-            chatId: chatId,
-            creatorUserId: userId,
-            isRevoked: false,
-            limit: 100,
-            offsetDate: 0,
-            offsetInviteLink: "",
-        )
-        let revoked = try await service.getChatInviteLinks(
-            chatId: chatId,
-            creatorUserId: userId,
-            isRevoked: true,
-            limit: 100,
-            offsetDate: 0,
-            offsetInviteLink: "",
-        )
-        primaryLink = active.inviteLinks.first(where: \.isPrimary)
-        additionalLinks = active.inviteLinks.filter { !$0.isPrimary }
-        revokedLinks = revoked.inviteLinks
+        let active = try await allLinks(creatorUserId: userId, isRevoked: false)
+        let revoked = try await allLinks(creatorUserId: userId, isRevoked: true)
+        primaryLink = active.first(where: \.isPrimary)
+        additionalLinks = active.filter { !$0.isPrimary }
+        revokedLinks = revoked
         if admin == nil {
             otherAdmins = await loadOtherAdmins(excluding: userId)
         }
@@ -122,6 +108,24 @@ import Observation
             admins.append(OtherAdmin(user: user, linkCount: count.inviteLinkCount))
         }
         return admins
+    }
+
+    /// Every link, fetched a page at a time. Actions reload the whole list, so it's loaded in full
+    /// rather than on scroll.
+    private func allLinks(creatorUserId: Int64, isRevoked: Bool) async throws -> [ChatInviteLink] {
+        var links = [ChatInviteLink]()
+        while true {
+            let page = try await service.getChatInviteLinks(
+                chatId: chatId,
+                creatorUserId: creatorUserId,
+                isRevoked: isRevoked,
+                limit: 100,
+                offsetDate: links.last?.date ?? 0,
+                offsetInviteLink: links.last?.inviteLink ?? "",
+            )
+            links += page.inviteLinks
+            guard !page.inviteLinks.isEmpty, links.count < page.totalCount else { return links }
+        }
     }
 
     private func linksUserId() async throws -> Int64 {

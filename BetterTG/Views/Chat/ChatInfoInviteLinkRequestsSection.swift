@@ -6,6 +6,7 @@ import SwiftUI
 struct ChatInfoInviteLinkRequestsSection: View {
     let store: TelegramJoinRequestsStore
     let isChannel: Bool
+    let onOpen: (Int64) -> Void
     let onProcess: (TelegramJoinRequestsStore.Request, Bool) -> Void
 
     var body: some View {
@@ -14,9 +15,15 @@ struct ChatInfoInviteLinkRequestsSection: View {
                 ChatInfoJoinRequestRow(
                     request: request,
                     isChannel: isChannel,
+                    onOpen: { onOpen(request.id) },
                     onApprove: { onProcess(request, true) },
                     onDismiss: { onProcess(request, false) },
                 )
+            }
+            if store.hasMore {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .task { try? await store.loadMore() }
             }
         } header: {
             Text(.inviteLinkPeopleRequested(store.totalCount))

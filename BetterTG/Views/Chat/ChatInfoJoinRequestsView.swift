@@ -14,17 +14,27 @@ struct ChatInfoJoinRequestsView: View {
     // MARK: Internal
 
     var body: some View {
-        List(store.requests) { request in
-            ChatInfoJoinRequestRow(
-                request: request,
-                isChannel: isChannel,
-                onApprove: { process(request, approve: true) },
-                onDismiss: { process(request, approve: false) },
-            )
+        List {
+            ForEach(store.requests) { request in
+                ChatInfoJoinRequestRow(
+                    request: request,
+                    isChannel: isChannel,
+                    onOpen: { open(request) },
+                    onApprove: { process(request, approve: true) },
+                    onDismiss: { process(request, approve: false) },
+                )
+            }
+            if store.hasMore {
+                ProgressView()
+                    .frame(maxWidth: .infinity)
+                    .task { await loadMore() }
+            }
         }
         .overlay {
             if !store.isLoaded, !loadFailed {
                 ProgressView(.chatInfoLoading)
+            } else if store.requests.isEmpty, !query.isEmpty {
+                ContentUnavailableView.search
             } else if store.requests.isEmpty {
                 ContentUnavailableView(
                     String(localized: .joinRequestsEmptyTitle),
@@ -35,7 +45,9 @@ struct ChatInfoJoinRequestsView: View {
         }
         .navigationTitle(Text(.joinRequestsTitle))
         .navigationBarTitleDisplayMode(.inline)
-        .task { await load() }
+        .searchable(text: $query)
+        .task(id: query) { await load() }
+        .opensUserChat($openedUserId)
         .alert(Text(.joinRequestFailed), isPresented: $showsError) {} message: {
             Text(errorMessage ?? "")
         }
@@ -45,6 +57,8 @@ struct ChatInfoJoinRequestsView: View {
 
     @State private var store: TelegramJoinRequestsStore
     @State private var loadFailed = false
+    @State private var query = ""
+    @State private var openedUserId: Int64?
     @State private var errorMessage: String?
     @State private var showsError = false
 
@@ -52,10 +66,20 @@ struct ChatInfoJoinRequestsView: View {
 
     private func load() async {
         do {
-            try await store.load()
+            try await store.load(query: query)
         } catch {
-            loadFailed = true
+            if !Task.isCancelled {
+                loadFailed = true
+            }
         }
+    }
+
+    private func loadMore() async {
+        try? await store.loadMore()
+    }
+
+    private func open(_ request: TelegramJoinRequestsStore.Request) {
+        openedUserId = request.id
     }
 
     private func process(_ request: TelegramJoinRequestsStore.Request, approve: Bool) {

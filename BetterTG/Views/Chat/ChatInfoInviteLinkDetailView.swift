@@ -37,12 +37,17 @@ struct ChatInfoInviteLinkDetailView: View {
                     onRevoke: confirmRevoke,
                 )
                 if let creator {
-                    ChatInfoInviteLinkCreatorSection(creator: creator, link: link)
+                    ChatInfoInviteLinkCreatorSection(creator: creator, link: link) { openUser(creator.id) }
                 }
                 if !requestsStore.requests.isEmpty {
-                    ChatInfoInviteLinkRequestsSection(store: requestsStore, isChannel: isChannel, onProcess: process)
+                    ChatInfoInviteLinkRequestsSection(
+                        store: requestsStore,
+                        isChannel: isChannel,
+                        onOpen: openUser,
+                        onProcess: process,
+                    )
                 }
-                ChatInfoInviteLinkMembersSection(link: link, store: membersStore)
+                ChatInfoInviteLinkMembersSection(link: link, store: membersStore, onOpen: openUser)
             }
         }
         .navigationTitle(Text(.inviteLinkPrimaryHeader))
@@ -55,6 +60,7 @@ struct ChatInfoInviteLinkDetailView: View {
             }
         }
         .task { await load() }
+        .opensUserChat($openedUserId)
         .sheet(isPresented: $showsQRCode) {
             ChatInfoInviteLinkQRCodeView(link: inviteLink, isChannel: isChannel)
         }
@@ -86,6 +92,7 @@ struct ChatInfoInviteLinkDetailView: View {
     @State private var creator: User?
     @State private var showsEdit = false
     @State private var showsQRCode = false
+    @State private var openedUserId: Int64?
     @State private var showsRevokeConfirmation = false
     @State private var errorMessage: String?
     @State private var showsError = false
@@ -121,6 +128,10 @@ struct ChatInfoInviteLinkDetailView: View {
 
     private func edit() {
         showsEdit = true
+    }
+
+    private func openUser(_ userId: Int64) {
+        openedUserId = userId
     }
 
     private func showQRCode() {

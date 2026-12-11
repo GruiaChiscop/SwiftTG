@@ -8,6 +8,7 @@ import SwiftUI
 struct ChatInfoInviteLinkMembersSection: View {
     let link: ChatInviteLink
     let store: TelegramInviteLinkMembersStore
+    let onOpen: (Int64) -> Void
 
     var body: some View {
         Section {
@@ -16,7 +17,17 @@ struct ChatInfoInviteLinkMembersSection: View {
                     .foregroundStyle(.secondary)
             } else {
                 ForEach(store.members) { member in
-                    ChatInfoInviteLinkMemberRow(member: member)
+                    Button {
+                        onOpen(member.id)
+                    } label: {
+                        ChatInfoInviteLinkMemberRow(member: member)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if store.hasMore {
+                    ProgressView()
+                        .frame(maxWidth: .infinity)
+                        .task { try? await store.loadMore() }
                 }
             }
         } header: {
