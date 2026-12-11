@@ -19,6 +19,8 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     var unreadChatCountPublisher: AnyPublisher<UpdateUnreadChatCount?, Never> { get }
     var unreadMessageCountPublisher: AnyPublisher<UpdateUnreadMessageCount?, Never> { get }
     var availableMessageEffectsPublisher: AnyPublisher<UpdateAvailableMessageEffects?, Never> { get }
+    /// The emoji Telegram currently offers as reactions, in its order.
+    var activeEmojiReactionsPublisher: AnyPublisher<[String], Never> { get }
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> { get }
     var updatePublisher: AnyPublisher<Update, Never> { get }
     var callPublisher: AnyPublisher<Call?, Never> { get }
@@ -85,6 +87,11 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok
+    func setChatAvailableReactions(chatId: Int64?, availableReactions: ChatAvailableReactions?) async throws -> Ok
+    func getEmojiReaction(emoji: String?) async throws -> EmojiReaction
+    func getSuitableDiscussionChats() async throws -> Chats
+    func setChatDiscussionGroup(chatId: Int64?, discussionChatId: Int64?) async throws -> Ok
+    func upgradeBasicGroupChatToSupergroupChat(chatId: Int64?) async throws -> Chat
     func getChatMember(chatId: Int64?, memberId: MessageSender?) async throws -> ChatMember
     func setChatMemberStatus(chatId: Int64?, memberId: MessageSender?, status: ChatMemberStatus?) async throws -> Ok
     func setChatMemberTag(chatId: Int64?, tag: String?, userId: Int64?) async throws -> Ok
@@ -925,6 +932,26 @@ extension TelegramSession: TelegramService {
 
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok {
         try await client.setChatPermissions(chatId: chatId, permissions: permissions)
+    }
+
+    func getSuitableDiscussionChats() async throws -> Chats {
+        try await client.getSuitableDiscussionChats()
+    }
+
+    func setChatDiscussionGroup(chatId: Int64?, discussionChatId: Int64?) async throws -> Ok {
+        try await client.setChatDiscussionGroup(chatId: chatId, discussionChatId: discussionChatId)
+    }
+
+    func upgradeBasicGroupChatToSupergroupChat(chatId: Int64?) async throws -> Chat {
+        try await client.upgradeBasicGroupChatToSupergroupChat(chatId: chatId)
+    }
+
+    func getEmojiReaction(emoji: String?) async throws -> EmojiReaction {
+        try await client.getEmojiReaction(emoji: emoji)
+    }
+
+    func setChatAvailableReactions(chatId: Int64?, availableReactions: ChatAvailableReactions?) async throws -> Ok {
+        try await client.setChatAvailableReactions(availableReactions: availableReactions, chatId: chatId)
     }
 
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok {

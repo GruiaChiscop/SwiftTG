@@ -1,0 +1,168 @@
+// ChatInfoDiscussionView.swift
+
+import SwiftUI
+
+/// Telegram's Discussion screen: a channel picks the group for comments or unlinks it, and a
+/// linked group can unlink its channel. Changes apply at once.
+struct ChatInfoDiscussionView: View {
+    // MARK: Lifecycle
+
+    init(editor: TelegramCommunityEditor, isChannel: Bool, service: any TelegramService) {
+        self.editor = editor
+        _discussion = State(initialValue: TelegramDiscussionGroup(
+            chatId: editor.chatId,
+            isChannel: isChannel,
+            linkedChatId: editor.linkedChatId,
+            service: service,
+        ))
+    }
+
+    // MARK: Internal
+
+    let editor: TelegramCommunityEditor
+
+    var body: some View {
+        Form { content }
+            .disabled(discussion.isWorking)
+            .navigationTitle(Text(discussion.isChannel ? .discussionTitle : .discussionLinkedChannel))
+            .navigationBarTitleDisplayMode(.inline)
+            .task { await load() }
+            .alert(Text(.discussionTopicsUnavailable), isPresented: $showsTopicsUnavailable) {}
+            .alert(linkTitle, isPresented: $showsLinkConfirmation, presenting: pendingGroup) { group in
+                Button(.discussionLinkGroup) { link(group, makingHistoryVisible: false) }
+                Button(.commonCancel, role: .cancel) {}
+            } message: { group in
+                if group.username == nil {
+                    Text(.discussionLinkPrivateMessage)
+                }
+            }
+            .alert(
+                Text(.discussionMakeHistoryVisible),
+                isPresented: $showsHistoryWarning,
+                presenting: pendingGroup,
+            ) { group in
+                Button(.discussionMakeHistoryVisibleProceed) { link(group, makingHistoryVisible: true) }
+                Button(.commonCancel, role: .cancel) {}
+            }
+            .sheet(isPresented: $showsNewGroup) {
+                ChatInfoDiscussionNewGroupView(
+                    discussion: discussion,
+                    defaultTitle: String(localized: .discussionNewGroupDefaultName(editor.draft.title)),
+                ) {
+                    editor.setLinkedChat(discussion.linkedChat)
+                }
+            }
+            .alert(Text(.discussionChangeFailed), isPresented: $showsError) {} message: {
+                Text(errorMessage ?? "")
+            }
+    }
+
+    // MARK: Private
+
+    @State private var discussion: TelegramDiscussionGroup
+    @State private var loadFailed = false
+    @State private var pendingGroup: TelegramDiscussionChat?
+    @State private var showsTopicsUnavailable = false
+    @State private var showsNewGroup = false
+    @State private var showsLinkConfirmation = false
+    @State private var showsHistoryWarning = false
+    @State private var errorMessage: String?
+    @State private var showsError = false
+
+    private var linkTitle: Text {
+        Text(.discussionLinkConfirm(pendingGroup?.title ?? "", editor.draft.title))
+    }
+
+    @ViewBuilder private var content: some View {
+        if let linked = discussion.linkedChat {
+            Section {
+                ChatInfoDiscussionChatRow(chat: linked)
+            } header: {
+                Text(discussion.isChannel
+                    ? .discussionLinkedGroupHeader(linked.title)
+                    : .discussionLinkedChannelHeader(linked.title))
+            } footer: {
+                Text(.discussionFooter)
+            }
+            Section {
+                Button(
+                    discussion.isChannel ? .discussionUnlinkGroup : .discussionUnlinkChannel,
+                    role: .destructive,
+                    action: unlink,
+                )
+            }
+        } else if let chats = discussion.suitableChats {
+            Section {
+                Button(.discussionCreateGroup) { showsNewGroup = true }
+                ForEach(chats) { chat in
+                    Button {
+                        choose(chat)
+                    } label: {
+                        ChatInfoDiscussionChatRow(chat: chat)
+                    }
+                }
+            } header: {
+                Text(.discussionChooseHeader)
+            } footer: {
+                Text(.discussionFooter)
+            }
+        } else if loadFailed {
+            ContentUnavailableView(
+                String(localized: .chatInfoUnavailableTitle),
+                systemImage: "exclamationmark.triangle",
+                description: Text(.chatInfoUnavailableMessage),
+            )
+        } else {
+            ProgressView(.chatInfoLoading)
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    private func load() async {
+        do {
+            try await discussion.load()
+        } catch {
+            // Leaving the screen cancels the load; that isn't a failure.
+            loadFailed = !Task.isCancelled
+        }
+    }
+
+    private func choose(_ group: TelegramDiscussionChat) {
+        pendingGroup = group
+        if group.isForum {
+            showsTopicsUnavailable = true
+        } else {
+            showsLinkConfirmation = true
+        }
+    }
+
+    private func link(_ group: TelegramDiscussionChat, makingHistoryVisible: Bool) {
+        Task {
+            do {
+                try await discussion.link(group, makingHistoryVisible: makingHistoryVisible)
+                editor.setLinkedChat(discussion.linkedChat)
+            } catch TelegramDiscussionGroup.LinkError.historyHidden(let upgraded) {
+                pendingGroup = upgraded
+                showsHistoryWarning = true
+            } catch {
+                show(error)
+            }
+        }
+    }
+
+    private func unlink() {
+        Task {
+            do {
+                try await discussion.unlink()
+                editor.setLinkedChat(nil)
+            } catch {
+                show(error)
+            }
+        }
+    }
+
+    private func show(_ error: any Error) {
+        errorMessage = telegramErrorDescription(error)
+        showsError = true
+    }
+}

@@ -55,6 +55,13 @@ final class TelegramUpdateStore: @unchecked Sendable {
     }
 
     /// Same `CurrentValueSubject` reasoning as `chatFoldersPublisher` - TDLib pushes
+    /// `updateActiveEmojiReactions` once early in the session, and a group's Reactions screen
+    /// opened later needs the list it already sent.
+    var activeEmojiReactionsPublisher: AnyPublisher<[String], Never> {
+        activeEmojiReactionsSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
+
+    /// Same `CurrentValueSubject` reasoning as `chatFoldersPublisher` - TDLib pushes
     /// `updateReactionNotificationSettings` once early in the session with no matching getter, so a
     /// Notifications screen opened afterward needs the value replayed, not just future changes.
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> {
@@ -128,7 +135,7 @@ final class TelegramUpdateStore: @unchecked Sendable {
         queue.async {
             [
                 updateSubject, chatFoldersSubject, unreadChatCountSubject, unreadMessageCountSubject,
-                availableMessageEffectsSubject,
+                availableMessageEffectsSubject, activeEmojiReactionsSubject,
                 reactionNotificationSettingsSubject, callSubject, callSignalingDataSubject,
             ] in
             dispatchPrecondition(condition: .onQueue(self.queue))
@@ -146,6 +153,9 @@ final class TelegramUpdateStore: @unchecked Sendable {
             }
             if case .updateAvailableMessageEffects(let value) = update {
                 availableMessageEffectsSubject.send(value)
+            }
+            if case .updateActiveEmojiReactions(let value) = update {
+                activeEmojiReactionsSubject.send(value.emojis)
             }
             if case .updateReactionNotificationSettings(let value) = update {
                 reactionNotificationSettingsSubject.send(value.notificationSettings)
@@ -171,6 +181,7 @@ final class TelegramUpdateStore: @unchecked Sendable {
     private let unreadChatCountSubject = CurrentValueSubject<UpdateUnreadChatCount?, Never>(nil)
     private let unreadMessageCountSubject = CurrentValueSubject<UpdateUnreadMessageCount?, Never>(nil)
     private let availableMessageEffectsSubject = CurrentValueSubject<UpdateAvailableMessageEffects?, Never>(nil)
+    private let activeEmojiReactionsSubject = CurrentValueSubject<[String], Never>([])
     private let reactionNotificationSettingsSubject = CurrentValueSubject<ReactionNotificationSettings?, Never>(nil)
     private let callSubject = CurrentValueSubject<Call?, Never>(nil)
     private let callSignalingDataSubject = PassthroughSubject<UpdateNewCallSignalingData, Never>()

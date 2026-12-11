@@ -40,6 +40,12 @@ struct ChatInfoEditView: View {
                     .navigationDestination(isPresented: $showsJoinRequests) {
                         ChatInfoJoinRequestsView(chatId: editor.chatId, isChannel: isChannel, service: service)
                     }
+                    .navigationDestination(isPresented: $showsDiscussion) {
+                        ChatInfoDiscussionView(editor: editor, isChannel: isChannel, service: service)
+                    }
+                    .navigationDestination(isPresented: $showsReactions) {
+                        ChatInfoReactionsView(editor: editor, isChannel: isChannel, service: service)
+                    }
                     .navigationDestination(isPresented: $showsPermissions) {
                         ChatInfoPermissionsView(editor: editor, service: service)
                     }
@@ -71,6 +77,8 @@ struct ChatInfoEditView: View {
     @State private var loadFailed = false
     @State private var showsType = false
     @State private var showsPermissions = false
+    @State private var showsReactions = false
+    @State private var showsDiscussion = false
     @State private var showsInviteLinks = false
     @State private var showsJoinRequests = false
     @State private var showsDeleteConfirmation = false
@@ -91,6 +99,15 @@ struct ChatInfoEditView: View {
                 Button(.commonDone) { save() }
                     .disabled(!editor.isLoaded || !editor.canSave)
             }
+        }
+    }
+
+    private var reactionsSummary: String {
+        let reactions = editor.draft.reactions
+        return switch reactions.mode {
+        case .all: String(localized: .chatReactionsAll)
+        case .some: String(localized: .reactionsSummaryEnabled(reactions.listedEmojis.count { reactions[allows: $0] }))
+        case .none: String(localized: .reactionsSummaryOff)
         }
     }
 
@@ -115,6 +132,12 @@ struct ChatInfoEditView: View {
             }
             if editor.canManageInviteLinks {
                 linksSection
+            }
+            if editor.canEditDiscussion {
+                discussionSection
+            }
+            if editor.canEditReactions {
+                reactionsSection
             }
             if editor.canEditHistory {
                 historySection
@@ -197,6 +220,31 @@ struct ChatInfoEditView: View {
                     LabeledContent(.joinRequestsTitle, value: editor.pendingJoinRequestCount.formatted())
                         .foregroundStyle(.primary)
                 }
+            }
+        }
+    }
+
+    private var discussionSection: some View {
+        Section {
+            Button {
+                showsDiscussion = true
+            } label: {
+                LabeledContent(
+                    isChannel ? .discussionTitle : .discussionLinkedChannel,
+                    value: editor.linkedChatTitle ?? String(localized: .discussionAdd),
+                )
+                .foregroundStyle(.primary)
+            }
+        }
+    }
+
+    private var reactionsSection: some View {
+        Section {
+            Button {
+                showsReactions = true
+            } label: {
+                LabeledContent(.chatInfoReactions, value: reactionsSummary)
+                    .foregroundStyle(.primary)
             }
         }
     }

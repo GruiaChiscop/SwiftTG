@@ -16,6 +16,7 @@ struct TelegramCommunityEditState: Equatable {
     var isForum = false
     var signMessages = false
     var hasProtectedContent = false
+    var reactions = TelegramReactionSettings()
     var permissions = TelegramMemberPermissions()
     /// In seconds; 0 is off.
     var slowModeDelay = 0
@@ -65,10 +66,15 @@ struct TelegramCommunityEditState: Equatable {
     private(set) var canManageTags = false
     private(set) var canManageTopics = false
     private(set) var hasLinkedChat = false
+    /// The channel's discussion group, or the group's channel; 0 when none.
+    private(set) var linkedChatId: Int64 = 0
+    private(set) var linkedChatTitle: String?
     private(set) var pendingJoinRequestCount = 0
     /// The saved public username, which Telegram shows as the main link instead of the private one.
     private(set) var publicUsername: String?
     private(set) var isAdministrator = false
+    /// Whether a channel can turn on paid reactions.
+    private(set) var canEnablePaidReactions = false
     private(set) var inviteLink: String?
     private(set) var isSaving = false
     private(set) var usernameCheck: UsernameCheck?
@@ -86,6 +92,12 @@ struct TelegramCommunityEditState: Equatable {
     var canEditTopics: Bool { supergroupId != nil && !isChannel && isCreator && !hasLinkedChat }
     var canEditSignMessages: Bool { supergroupId != nil && isChannel && canChangeInfo }
     var canDelete: Bool { isCreator }
+    var canEditReactions: Bool { canChangeInfo }
+    /// A channel picks its discussion group; a linked group can only unlink its channel.
+    var canEditDiscussion: Bool {
+        supergroupId != nil && canChangeInfo && (isChannel || hasLinkedChat)
+    }
+
     /// Invite links and join requests are for the owner and admins who can add people.
     var canManageInviteLinks: Bool { isCreator || (isAdministrator && canInviteUsers) }
     var canEditPermissions: Bool { !isChannel && canRestrictMembers }
@@ -108,6 +120,7 @@ struct TelegramCommunityEditState: Equatable {
         state.title = chat.title
         state.hasProtectedContent = chat.hasProtectedContent
         state.permissions = TelegramMemberPermissions(chat.permissions)
+        state.reactions = TelegramReactionSettings(chat.availableReactions)
         pendingJoinRequestCount = chat.pendingJoinRequests?.totalCount ?? 0
         switch chat.type {
         case .chatTypeSupergroup(let type):
@@ -117,9 +130,14 @@ struct TelegramCommunityEditState: Equatable {
             isChannel = group.isChannel
             applyStatus(group.status)
             hasLinkedChat = group.hasLinkedChat
+            linkedChatId = full.linkedChatId
+            if full.linkedChatId != 0 {
+                linkedChatTitle = try? await service.getChat(chatId: full.linkedChatId).title
+            }
             hasForumTabs = group.hasForumTabs
             showsMessageSender = group.showMessageSender
             inviteLink = full.inviteLink?.inviteLink
+            canEnablePaidReactions = full.canEnablePaidReaction
             state.description = full.description
             state.isPublic = !(group.usernames?.activeUsernames.isEmpty ?? true)
             state.username = group.usernames?.editableUsername ?? ""
@@ -140,6 +158,19 @@ struct TelegramCommunityEditState: Equatable {
         original = state
         draft = state
         isLoaded = true
+    }
+
+    /// Gives the reaction settings Telegram's list of emoji reactions, which isn't a change.
+    func setActiveReactionEmojis(_ emojis: [String]) {
+        original.reactions.activeEmojis = emojis
+        draft.reactions.activeEmojis = emojis
+    }
+
+    /// Records a discussion group linked or unlinked on its own screen, which applies at once.
+    func setLinkedChat(_ chat: TelegramDiscussionChat?) {
+        linkedChatId = chat?.id ?? 0
+        linkedChatTitle = chat?.title
+        hasLinkedChat = chat != nil
     }
 
     /// Checks the typed public link with Telegram. Call it after the typing settles.
@@ -197,6 +228,13 @@ struct TelegramCommunityEditState: Equatable {
                 hasProtectedContent: draft.hasProtectedContent,
             )
             original.hasProtectedContent = draft.hasProtectedContent
+        }
+        if canEditReactions, draft.reactions != original.reactions {
+            _ = try await service.setChatAvailableReactions(
+                chatId: chatId,
+                availableReactions: draft.reactions.chatAvailableReactions(),
+            )
+            original.reactions = draft.reactions
         }
         try await savePermissions()
     }

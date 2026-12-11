@@ -9031,6 +9031,186 @@
         }
       }
     },
+    "chatReactionsAll" : {
+      "comment" : "Option on a group's Reactions screen, and the value of the Reactions row on the Edit screen, when every reaction is allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsAllFooter" : {
+      "comment" : "Footer on a group's Reactions screen when All Reactions is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this group can use any emoji as reactions to messages."
+          }
+        }
+      }
+    },
+    "chatReactionsAllow" : {
+      "comment" : "Switch on a channel's Reactions screen that lets subscribers react to posts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsAllowChannelFooter" : {
+      "comment" : "Footer under the Allow Reactions switch on a channel's Reactions screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow subscribers to react to channel posts."
+          }
+        }
+      }
+    },
+    "chatReactionsAvailable" : {
+      "comment" : "Disclosure group on the Reactions screen listing each emoji with a switch. Its value shows how many are allowed out of all.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsMaxCountFooter" : {
+      "comment" : "Footer under the maximum reactions stepper on a channel's Reactions screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit the number of different reactions that can be added to a post, including posts already published."
+          }
+        }
+      }
+    },
+    "chatReactionsMaxCountHeader" : {
+      "comment" : "Section header on a channel's Reactions screen for how many different reactions one post can get.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum Reactions per Post"
+          }
+        }
+      }
+    },
+    "chatReactionsMaxCountValue" : {
+      "comment" : "Stepper on a channel's Reactions screen: the most different reactions one post can get, from 1 to 11.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reaction"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reactions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chatReactionsNone" : {
+      "comment" : "Option on a group's Reactions screen to turn reactions off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsNoneFooter" : {
+      "comment" : "Footer on a group's Reactions screen when No Reactions is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this group can't add any reactions to messages."
+          }
+        }
+      }
+    },
+    "chatReactionsPaid" : {
+      "comment" : "Switch on a channel's Reactions screen that lets subscribers send paid reactions with Telegram Stars.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable Paid Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsPaidFooter" : {
+      "comment" : "Footer under the Enable Paid Reactions switch on a channel's Reactions screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch this on to let your subscribers send paid reactions with Telegram Stars, which you can withdraw later."
+          }
+        }
+      }
+    },
+    "chatReactionsSome" : {
+      "comment" : "Option on a group's Reactions screen to allow only the ticked reactions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some Reactions"
+          }
+        }
+      }
+    },
+    "chatReactionsSomeFooter" : {
+      "comment" : "Footer on a group's Reactions screen when Some Reactions is chosen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members of this group can use only the allowed emoji as reactions to messages."
+          }
+        }
+      }
+    },
     "chatRequestsToJoin" : {
       "comment" : "Bar at the top of a group or channel for admins: how many people are asking to join. Opens Member Requests. %lld is the number.",
       "extractionState" : "manual",
@@ -12931,6 +13111,246 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't join this voice chat."
+          }
+        }
+      }
+    },
+    "discussionAdd" : {
+      "comment" : "Value of the Discussion row on a channel's Edit screen when no discussion group is linked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        }
+      }
+    },
+    "discussionChangeFailed" : {
+      "comment" : "Alert title when linking or unlinking a discussion group fails.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Change the Discussion Group"
+          }
+        }
+      }
+    },
+    "discussionChooseHeader" : {
+      "comment" : "Header above the list of groups a channel can link as its discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select a group chat for discussion that will be displayed in your channel."
+          }
+        }
+      }
+    },
+    "discussionCreateGroup" : {
+      "comment" : "Button on a channel's Discussion screen, and the title of the screen it opens, to create a group and link it as the channel's discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create New Group"
+          }
+        }
+      }
+    },
+    "discussionFooter" : {
+      "comment" : "Footer on the Discussion screen explaining what a discussion group gets.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything you post in the channel will be forwarded to this group."
+          }
+        }
+      }
+    },
+    "discussionLinkConfirm" : {
+      "comment" : "Alert title before linking a group to a channel. The first argument is the group, the second the channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to make %1$@ the discussion board for %2$@?"
+          }
+        }
+      }
+    },
+    "discussionLinkGroup" : {
+      "comment" : "Alert button that links the chosen group to the channel as its discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link Group"
+          }
+        }
+      }
+    },
+    "discussionLinkPrivateMessage" : {
+      "comment" : "Alert message when linking a private group to a channel as its discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any member of this group will be able to see messages in the channel."
+          }
+        }
+      }
+    },
+    "discussionLinkedChannel" : {
+      "comment" : "Row on a group's Edit screen and title of the screen showing the channel this group is the discussion group of.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linked Channel"
+          }
+        }
+      }
+    },
+    "discussionLinkedChannelHeader" : {
+      "comment" : "Header on a group's Linked Channel screen. The argument is the channel's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is using this group as its discussion board."
+          }
+        }
+      }
+    },
+    "discussionLinkedGroupHeader" : {
+      "comment" : "Header on a channel's Discussion screen when a group is linked. The argument is the group's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A link to %@ is shown to all subscribers in the bottom panel."
+          }
+        }
+      }
+    },
+    "discussionMakeHistoryVisible" : {
+      "comment" : "Alert before linking a group that hides its history from new members as a channel's discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you set this private group as the discussion group for your channel, all channel subscribers will be able to access the group. Chat history for new members will be switched to Visible."
+          }
+        }
+      }
+    },
+    "discussionMakeHistoryVisibleProceed" : {
+      "comment" : "Alert button that makes the group's history visible and links it to the channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proceed"
+          }
+        }
+      }
+    },
+    "discussionNewGroupDefaultName" : {
+      "comment" : "Suggested name for a new discussion group. The argument is the channel's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Chat"
+          }
+        }
+      }
+    },
+    "discussionPrivateChannel" : {
+      "comment" : "Detail under a channel without a public link on the Linked Channel screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "private channel"
+          }
+        }
+      }
+    },
+    "discussionPrivateGroup" : {
+      "comment" : "Detail under a group without a public link on the Discussion screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "private group"
+          }
+        }
+      }
+    },
+    "discussionTitle" : {
+      "comment" : "Row on a channel's Edit screen and title of the screen where the channel picks its discussion group for comments.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discussion"
+          }
+        }
+      }
+    },
+    "discussionTopicsUnavailable" : {
+      "comment" : "Alert when choosing a group with topics as a channel's discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Topics can't be enabled in discussion groups at the moment."
+          }
+        }
+      }
+    },
+    "discussionUnlinkChannel" : {
+      "comment" : "Button on a group's Linked Channel screen that stops this group being the channel's discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink Channel"
+          }
+        }
+      }
+    },
+    "discussionUnlinkGroup" : {
+      "comment" : "Button on a channel's Discussion screen that removes the linked discussion group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlink Group"
           }
         }
       }

@@ -51,6 +51,8 @@ final class FakeTelegramService: TelegramService {
         Empty().eraseToAnyPublisher()
     }
 
+    var activeEmojiReactionsPublisher: AnyPublisher<[String], Never> { Empty().eraseToAnyPublisher() }
+
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> {
         Empty().eraseToAnyPublisher()
     }
@@ -219,6 +221,26 @@ final class FakeTelegramService: TelegramService {
     }
 
     func setChatPermissions(chatId _: Int64?, permissions _: ChatPermissions?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getSuitableDiscussionChats() async throws -> Chats {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatDiscussionGroup(chatId _: Int64?, discussionChatId _: Int64?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func upgradeBasicGroupChatToSupergroupChat(chatId _: Int64?) async throws -> Chat {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getEmojiReaction(emoji _: String?) async throws -> EmojiReaction {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatAvailableReactions(chatId _: Int64?, availableReactions _: ChatAvailableReactions?) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }
 
