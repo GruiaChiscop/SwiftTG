@@ -30383,6 +30383,42 @@
         }
       }
     },
+    "publicLinksLimitFinalText" : {
+      "comment" : "Limit Reached screen for public links, when even the Premium limit is reached.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reserved too many public links. Try revoking the link from an older group or channel, or create a private one instead."
+          }
+        }
+      }
+    },
+    "publicLinksLimitNoPremiumText" : {
+      "comment" : "Limit Reached screen for public links, when Premium can't be bought.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reserved too many public links. Try revoking the link from an older group or channel. We are working to let you increase this limit in the future."
+          }
+        }
+      }
+    },
+    "publicLinksLimitText" : {
+      "comment" : "Limit Reached screen for public links. The number is the Premium limit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reserved too many public links. Try revoking a link from an older group or channel, or upgrade to Telegram Premium to double the limit to %lld public links."
+          }
+        }
+      }
+    },
     "reactionCustomEmoji" : {
       "comment" : "Name of a reaction that is a custom emoji. Lower case.",
       "extractionState" : "manual",

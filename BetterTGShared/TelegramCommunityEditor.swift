@@ -489,6 +489,18 @@ struct TelegramCommunityEditState: Equatable {
         }
     }
 
+    /// Like Telegram, choosing Public first checks the limit on public links, unless the chat is
+    /// already public or has a collectible link.
+    func canGoPublic() async -> Bool {
+        guard !original.isPublic, !publicLinks.contains(where: { !$0.isEditable }) else { return true }
+        do {
+            _ = try await service.checkCreatedPublicChatsLimit(type: .publicChatTypeHasUsername)
+            return true
+        } catch {
+            return !TelegramPublicLinksLimit.isTooManyPublicLinks(error)
+        }
+    }
+
     /// Shows or hides a collectible link on the info page, like Telegram's Activate and Deactivate.
     func setPublicLink(_ link: TelegramPublicLink, isActive: Bool) async throws {
         guard let supergroupId else { return }

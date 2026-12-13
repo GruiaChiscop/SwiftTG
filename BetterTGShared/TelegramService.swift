@@ -272,6 +272,8 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func getChatBoostFeatures(isChannel: Bool) async throws -> ChatBoostFeatures
     func getChatBoostLevelFeatures(isChannel: Bool, level: Int) async throws -> ChatBoostLevelFeatures
     func getInactiveSupergroupChats() async throws -> Chats
+    func getCreatedPublicChats(type: PublicChatType) async throws -> Chats
+    func checkCreatedPublicChatsLimit(type: PublicChatType) async throws -> Ok
     func getConnectedAffiliatePrograms(affiliate: AffiliateType, limit: Int, offset: String) async throws
         -> ConnectedAffiliatePrograms
     func searchAffiliatePrograms(
@@ -1813,6 +1815,14 @@ extension TelegramSession: TelegramService {
 
     func getChatBoostLevelFeatures(isChannel: Bool, level: Int) async throws -> ChatBoostLevelFeatures {
         try await client.getChatBoostLevelFeatures(isChannel: isChannel, level: level)
+    }
+
+    func getCreatedPublicChats(type: PublicChatType) async throws -> Chats {
+        try await client.getCreatedPublicChats(type: type)
+    }
+
+    func checkCreatedPublicChatsLimit(type: PublicChatType) async throws -> Ok {
+        try await client.checkCreatedPublicChatsLimit(type: type)
     }
 
     func getInactiveSupergroupChats() async throws -> Chats {

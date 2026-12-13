@@ -109,6 +109,18 @@ struct ChatInfoEditTypeView: View {
         } message: {
             Text(isChannel ? .chatEditPublicChannelLinkWarning : .chatEditPublicGroupLinkWarning)
         }
+        // Like Telegram, too many public links opens the list to revoke one instead.
+        .onChange(of: editor.draft.isPublic) { _, isPublic in
+            guard isPublic, !didApply, !isLeaving else { return }
+            Task {
+                guard await !editor.canGoPublic() else { return }
+                editor.draft.isPublic = false
+                publicLinksLimit = TelegramPublicLinksLimit(service: service)
+            }
+        }
+        .sheet(item: $publicLinksLimit) { store in
+            ChatInfoPublicLinksLimitView(store: store)
+        }
         // Like Telegram, turning Approve New Members on or off asks about the existing links.
         .onChange(of: editor.draft.joinByRequest) { _, isOn in
             editor.appliesJoinRequestToInviteLinks = false
@@ -167,6 +179,7 @@ struct ChatInfoEditTypeView: View {
     @State private var showsGuardBot = false
     @State private var isLeaving = false
     @State private var pendingLink: TelegramPublicLink?
+    @State private var publicLinksLimit: TelegramPublicLinksLimit?
     @State private var showsLinkAlert = false
     @State private var linkErrorMessage: String?
     @State private var showsLinkError = false

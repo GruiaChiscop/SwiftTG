@@ -709,6 +709,14 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func getCreatedPublicChats(type _: PublicChatType) async throws -> Chats {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func checkCreatedPublicChatsLimit(type _: PublicChatType) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func getInactiveSupergroupChats() async throws -> Chats {
         throw FakeTelegramServiceError.unimplemented
     }
