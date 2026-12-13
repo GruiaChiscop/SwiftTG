@@ -20741,6 +20741,42 @@
         }
       }
     },
+    "linksOrderChannelFooter" : {
+      "comment" : "Footer under a channel's Links Order list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag and drop links to change the order in which they will be displayed on the channel info page."
+          }
+        }
+      }
+    },
+    "linksOrderGroupFooter" : {
+      "comment" : "Footer under a group's Links Order list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag and drop links to change the order in which they will be displayed on the group info page."
+          }
+        }
+      }
+    },
+    "linksOrderTitle" : {
+      "comment" : "Header of the list of a group or channel's public links, which can be reordered.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links Order"
+          }
+        }
+      }
+    },
     "liveLocationBarIndefinitely" : {
       "comment" : "Live location bar (above the chat list while sharing your location): shown as the remaining time when sharing has no end time.",
       "extractionState" : "manual",
@@ -30211,6 +30247,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Username (optional)"
+          }
+        }
+      }
+    },
+    "publicLinkActivateChannel" : {
+      "comment" : "Message of the Activate Link alert for a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to show this link on the channel info page?"
+          }
+        }
+      }
+    },
+    "publicLinkActivateGroup" : {
+      "comment" : "Message of the Activate Link alert for a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to show this link on the group info page?"
+          }
+        }
+      }
+    },
+    "publicLinkActivateTitle" : {
+      "comment" : "Title of the alert asking to show a collectible link on the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate Link"
+          }
+        }
+      }
+    },
+    "publicLinkActive" : {
+      "comment" : "Under a public link in Links Order: it shows on the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "active"
+          }
+        }
+      }
+    },
+    "publicLinkActiveLimit" : {
+      "comment" : "Error when activating a link while the group or channel already has the most active links allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you have too many active public links already. Please hide one of your active public links first."
+          }
+        }
+      }
+    },
+    "publicLinkDeactivateChannel" : {
+      "comment" : "Message of the Deactivate Link alert for a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to hide this link from the channel info page?"
+          }
+        }
+      }
+    },
+    "publicLinkDeactivateGroup" : {
+      "comment" : "Message of the Deactivate Link alert for a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do you want to hide this link from the group info page?"
+          }
+        }
+      }
+    },
+    "publicLinkDeactivateTitle" : {
+      "comment" : "Title of the alert asking to hide a collectible link from the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivate Link"
+          }
+        }
+      }
+    },
+    "publicLinkHide" : {
+      "comment" : "Button in the Deactivate Link alert that hides the link from the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        }
+      }
+    },
+    "publicLinkInactive" : {
+      "comment" : "Under a public link in Links Order: it is hidden from the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inactive"
+          }
+        }
+      }
+    },
+    "publicLinkShow" : {
+      "comment" : "Button in the Activate Link alert that shows the link on the info page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
           }
         }
       }

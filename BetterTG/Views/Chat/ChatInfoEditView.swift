@@ -516,8 +516,15 @@ struct ChatInfoEditView: View {
     /// A row that opens a list, with Telegram's count beside it, blank when there are none.
     private func countRow(_ title: LocalizedStringResource, count: Int, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            LabeledContent(title, value: count > 0 ? count.formatted() : "")
-                .foregroundStyle(.primary)
+            // An empty value left VoiceOver reading only "Button", so a zero count shows no value.
+            Group {
+                if count > 0 {
+                    LabeledContent(title, value: count.formatted())
+                } else {
+                    Text(title)
+                }
+            }
+            .foregroundStyle(.primary)
         }
     }
 

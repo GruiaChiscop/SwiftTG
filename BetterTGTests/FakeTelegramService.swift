@@ -652,6 +652,22 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func toggleSupergroupUsernameIsActive(
+        supergroupId _: Int64,
+        username _: String,
+        isActive _: Bool,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func reorderSupergroupActiveUsernames(supergroupId _: Int64, usernames _: [String]) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func disableAllSupergroupUsernames(supergroupId _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {
         throw FakeTelegramServiceError.unimplemented
     }

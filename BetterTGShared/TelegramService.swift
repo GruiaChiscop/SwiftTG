@@ -254,6 +254,9 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
         applyToInviteLinks: Bool,
     ) async throws -> Ok
     func toggleSupergroupJoinToSendMessages(supergroupId: Int64, joinToSendMessages: Bool) async throws -> Ok
+    func toggleSupergroupUsernameIsActive(supergroupId: Int64, username: String, isActive: Bool) async throws -> Ok
+    func reorderSupergroupActiveUsernames(supergroupId: Int64, usernames: [String]) async throws -> Ok
+    func disableAllSupergroupUsernames(supergroupId: Int64) async throws -> Ok
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis
     func setChatEmojiStatus(chatId: Int64, emojiStatus: EmojiStatus?) async throws -> Ok
     func setSupergroupCustomEmojiStickerSet(customEmojiStickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok
@@ -1747,6 +1750,22 @@ extension TelegramSession: TelegramService {
             joinToSendMessages: joinToSendMessages,
             supergroupId: supergroupId,
         )
+    }
+
+    func toggleSupergroupUsernameIsActive(supergroupId: Int64, username: String, isActive: Bool) async throws -> Ok {
+        try await client.toggleSupergroupUsernameIsActive(
+            isActive: isActive,
+            supergroupId: supergroupId,
+            username: username,
+        )
+    }
+
+    func reorderSupergroupActiveUsernames(supergroupId: Int64, usernames: [String]) async throws -> Ok {
+        try await client.reorderSupergroupActiveUsernames(supergroupId: supergroupId, usernames: usernames)
+    }
+
+    func disableAllSupergroupUsernames(supergroupId: Int64) async throws -> Ok {
+        try await client.disableAllSupergroupUsernames(supergroupId: supergroupId)
     }
 
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {

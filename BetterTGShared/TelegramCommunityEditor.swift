@@ -124,6 +124,8 @@ struct TelegramCommunityEditState: Equatable {
     /// The bot that approves people joining, which Telegram names under Approve New Members.
     private(set) var guardBot: TelegramChatInfoMember?
     private(set) var guardBotUsername: String?
+    /// The public links in Telegram's Links Order list, as saved.
+    private(set) var publicLinks = [TelegramPublicLink]()
     /// Whether Approve New Members also changes the existing invite links, as Telegram asks.
     var appliesJoinRequestToInviteLinks = false
 
@@ -134,6 +136,9 @@ struct TelegramCommunityEditState: Equatable {
     var canEditJoinByRequest: Bool {
         (supergroupId != nil || canEditType) && !isBroadcastGroup && !(isChannel && draft.isPublic)
     }
+
+    /// Like Telegram, Links Order shows when public and there's a link besides the editable one.
+    var showsLinksOrder: Bool { draft.isPublic && publicLinks.contains { !$0.isEditable } }
 
     /// Like Telegram, a basic group's owner sees these too; using them makes it a supergroup.
     var canEditType: Bool { isCreator }
@@ -289,6 +294,7 @@ struct TelegramCommunityEditState: Equatable {
             state.isPublic = !(group.usernames?.activeUsernames.isEmpty ?? true) || full.location != nil
             state.username = group.usernames?.editableUsername ?? ""
             publicUsername = group.usernames?.activeUsernames.first
+            publicLinks = TelegramPublicLink.links(group.usernames)
             state.isAllHistoryAvailable = full.isAllHistoryAvailable
             state.isForum = group.isForum
             state.slowModeDelay = full.slowModeDelay
@@ -438,15 +444,22 @@ struct TelegramCommunityEditState: Equatable {
         let username = trimmedUsername
         if draft.isPublic != original.isPublic || (draft.isPublic && username != original.username) {
             let supergroupId = try await supergroupIdUpgrading()
-            _ = try await service.setSupergroupUsername(
-                supergroupId: supergroupId,
-                username: draft.isPublic ? username : "",
-            )
+            // Like Telegram, going private also hides the collectible links.
+            if !draft.isPublic, publicLinks.contains(where: { $0.isActive && !$0.isEditable }) {
+                _ = try await service.disableAllSupergroupUsernames(supergroupId: supergroupId)
+            }
+            // Like Telegram, there's nothing to clear without an editable username.
+            if draft.isPublic || publicLinks.contains(where: \.isEditable) {
+                _ = try await service.setSupergroupUsername(
+                    supergroupId: supergroupId,
+                    username: draft.isPublic ? username : "",
+                )
+            }
             original.isPublic = draft.isPublic
             original.username = draft.isPublic ? username : original.username
             draft.username = original.username
-            publicUsername = draft.isPublic && !username.isEmpty ? username : nil
             usernameCheck = nil
+            await reloadPublicLinks()
         }
         if draft.hasProtectedContent != original.hasProtectedContent {
             _ = try await service.toggleChatHasProtectedContent(
@@ -473,6 +486,35 @@ struct TelegramCommunityEditState: Equatable {
             )
             original.joinByRequest = draft.joinByRequest
             appliesJoinRequestToInviteLinks = false
+        }
+    }
+
+    /// Shows or hides a collectible link on the info page, like Telegram's Activate and Deactivate.
+    func setPublicLink(_ link: TelegramPublicLink, isActive: Bool) async throws {
+        guard let supergroupId else { return }
+        _ = try await service.toggleSupergroupUsernameIsActive(
+            supergroupId: supergroupId,
+            username: link.username,
+            isActive: isActive,
+        )
+        await reloadPublicLinks()
+    }
+
+    /// Reorders the active links, like dragging them in Telegram's Links Order.
+    func moveActivePublicLinks(from source: IndexSet, to destination: Int) async throws {
+        guard let supergroupId else { return }
+        var active = publicLinks.filter(\.isActive)
+        let inactive = publicLinks.filter { !$0.isActive }
+        active.move(fromOffsets: source, toOffset: destination)
+        publicLinks = active + inactive
+        do {
+            _ = try await service.reorderSupergroupActiveUsernames(
+                supergroupId: supergroupId,
+                usernames: active.map(\.username),
+            )
+        } catch {
+            await reloadPublicLinks()
+            throw error
         }
     }
 
@@ -592,6 +634,12 @@ struct TelegramCommunityEditState: Equatable {
     private var trimmedTitle: String { draft.title.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedUsername: String { draft.username.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var keepsOriginalUsername: Bool { original.isPublic && trimmedUsername == original.username }
+
+    private func reloadPublicLinks() async {
+        guard let supergroupId, let group = try? await service.getSupergroup(supergroupId: supergroupId) else { return }
+        publicLinks = TelegramPublicLink.links(group.usernames)
+        publicUsername = group.usernames?.activeUsernames.first
+    }
 
     private func applyStatus(_ status: ChatMemberStatus, memberPermissions: ChatPermissions, isBasicGroup: Bool) {
         isCreator = telegramIsChatCreator(status)

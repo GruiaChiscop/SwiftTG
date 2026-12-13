@@ -1,6 +1,7 @@
 // ChatInfoEditTypeView.swift
 
 import SwiftUI
+import TDLibKit
 import UIKit
 
 /// Telegram's Group Type / Channel Type screen: public with a t.me link, or private with its
@@ -34,6 +35,9 @@ struct ChatInfoEditTypeView: View {
 
             if editor.draft.isPublic {
                 publicLinkSection
+                if editor.showsLinksOrder {
+                    linksOrderSection
+                }
             } else if let inviteLink = editor.inviteLink {
                 inviteLinkSection(inviteLink)
             }
@@ -119,6 +123,19 @@ struct ChatInfoEditTypeView: View {
         } message: {
             Text(applyToLinksText)
         }
+        .alert(Text(linkAlertTitle), isPresented: $showsLinkAlert, presenting: pendingLink) { link in
+            Button(.commonCancel, role: .cancel) {}
+            Button(link.isActive ? .publicLinkHide : .publicLinkShow) {
+                setPublicLink(link, isActive: !link.isActive)
+            }
+        } message: { link in
+            Text(linkAlertMessage(link))
+        }
+        .alert(Text(verbatim: ""), isPresented: $showsLinkError) {
+            Button(.commonOK) {}
+        } message: {
+            Text(linkErrorMessage ?? "")
+        }
         .navigationDestination(isPresented: $showsGuardBot) {
             if let guardBot = editor.guardBot {
                 ChatInfoAdminRightsView(chatId: editor.chatId, member: guardBot, service: service)
@@ -149,6 +166,14 @@ struct ChatInfoEditTypeView: View {
     @State private var applyToLinksIsOn = false
     @State private var showsGuardBot = false
     @State private var isLeaving = false
+    @State private var pendingLink: TelegramPublicLink?
+    @State private var showsLinkAlert = false
+    @State private var linkErrorMessage: String?
+    @State private var showsLinkError = false
+
+    private var linkAlertTitle: LocalizedStringResource {
+        pendingLink?.isActive == true ? .publicLinkDeactivateTitle : .publicLinkActivateTitle
+    }
 
     /// Telegram's explanation, naming the guard bot as a link to its admin rights.
     private var approveFooter: AttributedString {
@@ -227,6 +252,45 @@ struct ChatInfoEditTypeView: View {
         }
     }
 
+    /// Telegram's Links Order: the active links can be moved, and tapping a collectible one asks to
+    /// show or hide it.
+    private var linksOrderSection: some View {
+        Section {
+            ForEach(editor.publicLinks.filter(\.isActive)) { link in
+                publicLinkRow(link)
+            }
+            .onMove { source, destination in
+                Task { try? await editor.moveActivePublicLinks(from: source, to: destination) }
+            }
+            ForEach(editor.publicLinks.filter { !$0.isActive }) { link in
+                publicLinkRow(link)
+            }
+        } header: {
+            Text(.linksOrderTitle)
+        } footer: {
+            Text(isChannel ? .linksOrderChannelFooter : .linksOrderGroupFooter)
+        }
+    }
+
+    @ViewBuilder private func publicLinkRow(_ link: TelegramPublicLink) -> some View {
+        let label = VStack(alignment: .leading) {
+            Text(verbatim: "t.me/\(link.username)")
+            Text(link.isActive ? .publicLinkActive : .publicLinkInactive)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        if link.isEditable {
+            label
+        } else {
+            Button {
+                pendingLink = link
+                showsLinkAlert = true
+            } label: {
+                label
+            }
+        }
+    }
+
     private func inviteLinkSection(_ inviteLink: String) -> some View {
         Section {
             Text(inviteLink)
@@ -241,6 +305,29 @@ struct ChatInfoEditTypeView: View {
             }
         } header: {
             Text(.chatEditInviteLink)
+        }
+    }
+
+    private func linkAlertMessage(_ link: TelegramPublicLink) -> LocalizedStringResource {
+        switch (isChannel, link.isActive) {
+        case (false, false): .publicLinkActivateGroup
+        case (false, true): .publicLinkDeactivateGroup
+        case (true, false): .publicLinkActivateChannel
+        case (true, true): .publicLinkDeactivateChannel
+        }
+    }
+
+    private func setPublicLink(_ link: TelegramPublicLink, isActive: Bool) {
+        Task {
+            do {
+                try await editor.setPublicLink(link, isActive: isActive)
+            } catch {
+                // Like Telegram: its own text for too many active links.
+                linkErrorMessage = (error as? TDLibKit.Error)?.message == "USERNAMES_ACTIVE_TOO_MUCH"
+                    ? String(localized: .publicLinkActiveLimit)
+                    : telegramErrorDescription(error)
+                showsLinkError = true
+            }
         }
     }
 
