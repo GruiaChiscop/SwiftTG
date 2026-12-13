@@ -2183,6 +2183,150 @@
         }
       }
     },
+    "approveApplyToLinksDisableChannel" : {
+      "comment" : "Alert after turning Approve New Subscribers off in a channel. %@ is the number of existing invite links, like '2 existing invite links'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also disable Approve New Subscribers for %@ in this channel?"
+          }
+        }
+      }
+    },
+    "approveApplyToLinksDisableGroup" : {
+      "comment" : "Alert after turning Approve New Members off in a group. %@ is the number of existing invite links, like '2 existing invite links'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also disable Approve New Members for %@ in this group?"
+          }
+        }
+      }
+    },
+    "approveApplyToLinksEnableChannel" : {
+      "comment" : "Alert after turning Approve New Subscribers on in a channel. %@ is the number of existing invite links, like '2 existing invite links'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also enable Approve New Subscribers for %@ in this channel?"
+          }
+        }
+      }
+    },
+    "approveApplyToLinksEnableGroup" : {
+      "comment" : "Alert after turning Approve New Members on in a group. %@ is the number of existing invite links, like '2 existing invite links'.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Also enable Approve New Members for %@ in this group?"
+          }
+        }
+      }
+    },
+    "approveApplyToLinksTitle" : {
+      "comment" : "Alert after turning Approve New Members on or off, when the chat has invite links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apply to existing invite links?"
+          }
+        }
+      }
+    },
+    "approveExistingLinks" : {
+      "comment" : "Alert after turning Approve New Members on or off: how many invite links the chat has. Goes into the alert's question.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld existing invite link"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld existing invite links"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "approveManagedBy" : {
+      "comment" : "Group/channel Type screen: added after the Approve New Members explanation when a bot approves people. %@ is the bot's @username, a link to its admin rights.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Managed by %@"
+          }
+        }
+      }
+    },
+    "approveNewMembers" : {
+      "comment" : "Group Type screen: switch that makes people joining the group wait for an admin's approval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve New Members"
+          }
+        }
+      }
+    },
+    "approveNewMembersInfo" : {
+      "comment" : "Group Type screen: explanation under Approve New Members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this on if you want users to be able to send messages only after they are approved by an admin."
+          }
+        }
+      }
+    },
+    "approveNewSubscribers" : {
+      "comment" : "Channel Type screen: switch that makes people joining the channel wait for an admin's approval.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approve New Subscribers"
+          }
+        }
+      }
+    },
+    "approveNewSubscribersInfo" : {
+      "comment" : "Channel Type screen: explanation under Approve New Subscribers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this on if you want users to be able to join only after they are approved by an admin."
+          }
+        }
+      }
+    },
     "attachmentPreviewAdd" : {
       "comment" : "Attachment preview: menu for adding more photos.",
       "extractionState" : "manual",
@@ -12603,6 +12747,18 @@
         }
       }
     },
+    "commonNo" : {
+      "comment" : "No button in an alert that asks a question, used throughout the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
     "commonNotChecked" : {
       "comment" : "VoiceOver only: value of a selectable option or checklist item that isn't selected.",
       "extractionState" : "manual",
@@ -12671,6 +12827,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "commonYes" : {
+      "comment" : "Yes button in an alert that asks a question, used throughout the app.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes"
           }
         }
       }
@@ -20449,6 +20617,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Member Requests"
+          }
+        }
+      }
+    },
+    "joinToSendEveryone" : {
+      "comment" : "Group Type screen, Who Can Send Messages: anyone, without joining the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone"
+          }
+        }
+      }
+    },
+    "joinToSendOnlyMembers" : {
+      "comment" : "Group Type screen, Who Can Send Messages: only people who joined the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Members"
+          }
+        }
+      }
+    },
+    "joinToSendTitle" : {
+      "comment" : "Group Type screen of a channel's discussion group: header above the choice of who can send messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Who Can Send Messages?"
           }
         }
       }

@@ -23,6 +23,10 @@ struct TelegramCommunityEditState: Equatable {
     var permissions = TelegramMemberPermissions()
     /// In seconds; 0 is off.
     var slowModeDelay = 0
+    /// Approve New Members: people joining wait for an admin.
+    var joinByRequest = false
+    /// Who can send messages in a discussion group: only members, or everyone.
+    var joinToSendMessages = true
 }
 
 // MARK: - TelegramCommunityEditor
@@ -64,7 +68,7 @@ struct TelegramCommunityEditState: Equatable {
     private(set) var isLoaded = false
     private(set) var isChannel = false
     /// Nil for a basic group: its type, history and topics only change after an upgrade to a
-    /// supergroup, which this screen doesn't do yet.
+    /// supergroup.
     private(set) var supergroupId: Int64?
     private(set) var isCreator = false
     /// The admin right to change info, which Telegram asks for reactions, appearance and the
@@ -116,6 +120,20 @@ struct TelegramCommunityEditState: Equatable {
 
     /// Like Telegram: a channel's admins who can change its info, when Telegram allows programs.
     private(set) var canJoinAffiliatePrograms = false
+
+    /// The bot that approves people joining, which Telegram names under Approve New Members.
+    private(set) var guardBot: TelegramChatInfoMember?
+    private(set) var guardBotUsername: String?
+    /// Whether Approve New Members also changes the existing invite links, as Telegram asks.
+    var appliesJoinRequestToInviteLinks = false
+
+    /// Like Telegram, a discussion group's Type screen asks who can send messages.
+    var canEditJoinToSend: Bool { supergroupId != nil && !isChannel && hasLinkedChat }
+    /// Like Telegram: groups, and channels while private. TDLib can't set it for broadcast groups.
+    /// Like Unigram, a basic group's owner sees it too; using it makes the group a supergroup.
+    var canEditJoinByRequest: Bool {
+        (supergroupId != nil || canEditType) && !isBroadcastGroup && !(isChannel && draft.isPublic)
+    }
 
     /// Like Telegram, a basic group's owner sees these too; using them makes it a supergroup.
     var canEditType: Bool { isCreator }
@@ -210,7 +228,6 @@ struct TelegramCommunityEditState: Equatable {
 
     var canSave: Bool { !isSaving && !trimmedTitle.isEmpty }
 
-    /// Applies the Type screen, like its Done in Telegram: the public link, then saving content.
     /// Whether Done would set a new public link, which Telegram warns about the first time.
     var setsNewPublicLink: Bool {
         draft.isPublic && !trimmedUsername.isEmpty
@@ -275,6 +292,10 @@ struct TelegramCommunityEditState: Equatable {
             state.isAllHistoryAvailable = full.isAllHistoryAvailable
             state.isForum = group.isForum
             state.slowModeDelay = full.slowModeDelay
+            state.joinByRequest = group.joinByRequest
+            state.joinToSendMessages = group.joinToSendMessages
+            guardBotUserId = full.guardBotUserId
+            await loadGuardBot()
         case .chatTypeBasicGroup(let type):
             let group = try await service.getBasicGroup(basicGroupId: type.basicGroupId)
             let full = try await service.getBasicGroupFullInfo(basicGroupId: type.basicGroupId)
@@ -307,7 +328,8 @@ struct TelegramCommunityEditState: Equatable {
             await directMessages.load()
             canJoinAffiliatePrograms = await TelegramAffiliatePrograms.isAllowed(service: service)
         }
-        if canManageInviteLinks, let me = try? await service.getMe().id {
+        // Approve New Members asks about these links too.
+        if canManageInviteLinks || canEditType, let me = try? await service.getMe().id {
             inviteLinkCount = await (try? service.getChatInviteLinks(
                 chatId: chatId,
                 creatorUserId: me,
@@ -408,6 +430,8 @@ struct TelegramCommunityEditState: Equatable {
         hasPhoto = false
     }
 
+    /// Applies the Type screen, like its Done in Telegram: the public link, saving content, who can
+    /// send messages, then Approve New Members.
     func applyType() async throws {
         isSaving = true
         defer { isSaving = false }
@@ -431,6 +455,25 @@ struct TelegramCommunityEditState: Equatable {
             )
             original.hasProtectedContent = draft.hasProtectedContent
         }
+        if draft.joinToSendMessages != original.joinToSendMessages, let supergroupId {
+            _ = try await service.toggleSupergroupJoinToSendMessages(
+                supergroupId: supergroupId,
+                joinToSendMessages: draft.joinToSendMessages,
+            )
+            original.joinToSendMessages = draft.joinToSendMessages
+        }
+        if draft.joinByRequest != original.joinByRequest {
+            let supergroupId = try await supergroupIdUpgrading()
+            // Like Telegram, the guard bot stays.
+            _ = try await service.toggleSupergroupJoinByRequest(
+                supergroupId: supergroupId,
+                joinByRequest: draft.joinByRequest,
+                guardBotUserId: guardBotUserId,
+                applyToInviteLinks: appliesJoinRequestToInviteLinks,
+            )
+            original.joinByRequest = draft.joinByRequest
+            appliesJoinRequestToInviteLinks = false
+        }
     }
 
     /// Leaves the Type screen without applying it, like its back button in Telegram.
@@ -438,6 +481,9 @@ struct TelegramCommunityEditState: Equatable {
         draft.isPublic = original.isPublic
         draft.username = original.username
         draft.hasProtectedContent = original.hasProtectedContent
+        draft.joinByRequest = original.joinByRequest
+        draft.joinToSendMessages = original.joinToSendMessages
+        appliesJoinRequestToInviteLinks = false
         usernameCheck = nil
     }
 
@@ -533,6 +579,8 @@ struct TelegramCommunityEditState: Equatable {
         let isForum: Bool
         let hasForumTabs: Bool
     }
+
+    private var guardBotUserId: Int64 = 0
 
     private let service: any TelegramService
     private var original = TelegramCommunityEditState()
@@ -630,6 +678,27 @@ struct TelegramCommunityEditState: Equatable {
             }
             throw error
         }
+    }
+
+    /// Like Telegram, the guard bot is named only when it has a username.
+    private func loadGuardBot() async {
+        guard guardBotUserId != 0, let user = try? await service.getUser(userId: guardBotUserId),
+              let username = user.usernames?.activeUsernames.first
+        else {
+            guardBot = nil
+            guardBotUsername = nil
+            return
+        }
+        guardBotUsername = username
+        guardBot = TelegramChatInfoMember(
+            id: .messageSenderUser(MessageSenderUser(userId: user.id)),
+            name: [user.firstName, user.lastName].filter { !$0.isEmpty }.joined(separator: " "),
+            role: nil,
+            presence: nil,
+            photo: nil,
+            minithumbnail: nil,
+            placeholderId: user.id,
+        )
     }
 
     private func chatLabel(chatId: Int64) async -> String? {

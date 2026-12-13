@@ -639,6 +639,19 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func toggleSupergroupJoinByRequest(
+        supergroupId _: Int64,
+        joinByRequest _: Bool,
+        guardBotUserId _: Int64,
+        applyToInviteLinks _: Bool,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupJoinToSendMessages(supergroupId _: Int64, joinToSendMessages _: Bool) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {
         throw FakeTelegramServiceError.unimplemented
     }

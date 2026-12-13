@@ -247,6 +247,13 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func getMessageStatistics(chatId: Int64, isDark: Bool, messageId: Int64) async throws -> MessageStatistics
     func getDefaultBackgroundCustomEmojiStickers() async throws -> Stickers
     func getDefaultChatPhotoCustomEmojiStickers() async throws -> Stickers
+    func toggleSupergroupJoinByRequest(
+        supergroupId: Int64,
+        joinByRequest: Bool,
+        guardBotUserId: Int64,
+        applyToInviteLinks: Bool,
+    ) async throws -> Ok
+    func toggleSupergroupJoinToSendMessages(supergroupId: Int64, joinToSendMessages: Bool) async throws -> Ok
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis
     func setChatEmojiStatus(chatId: Int64, emojiStatus: EmojiStatus?) async throws -> Ok
     func setSupergroupCustomEmojiStickerSet(customEmojiStickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok
@@ -1719,6 +1726,27 @@ extension TelegramSession: TelegramService {
 
     func getDefaultChatPhotoCustomEmojiStickers() async throws -> Stickers {
         try await client.getDefaultChatPhotoCustomEmojiStickers()
+    }
+
+    func toggleSupergroupJoinByRequest(
+        supergroupId: Int64,
+        joinByRequest: Bool,
+        guardBotUserId: Int64,
+        applyToInviteLinks: Bool,
+    ) async throws -> Ok {
+        try await client.toggleSupergroupJoinByRequest(
+            applyToInviteLinks: applyToInviteLinks,
+            guardBotUserId: guardBotUserId,
+            joinByRequest: joinByRequest,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func toggleSupergroupJoinToSendMessages(supergroupId: Int64, joinToSendMessages: Bool) async throws -> Ok {
+        try await client.toggleSupergroupJoinToSendMessages(
+            joinToSendMessages: joinToSendMessages,
+            supergroupId: supergroupId,
+        )
     }
 
     func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {

@@ -202,7 +202,7 @@ struct ChatInfoEditView: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
                 .navigationDestination(isPresented: $showsType) {
-                    ChatInfoEditTypeView(editor: editor, isChannel: isChannel)
+                    ChatInfoEditTypeView(editor: editor, isChannel: isChannel, service: service)
                 }
                 .navigationDestination(isPresented: $showsInviteLinks) {
                     ChatInfoInviteLinksView(

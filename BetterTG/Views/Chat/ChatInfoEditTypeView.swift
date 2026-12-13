@@ -12,6 +12,7 @@ struct ChatInfoEditTypeView: View {
     @Bindable var editor: TelegramCommunityEditor
 
     let isChannel: Bool
+    let service: any TelegramService
 
     var body: some View {
         Form {
@@ -35,6 +36,31 @@ struct ChatInfoEditTypeView: View {
                 publicLinkSection
             } else if let inviteLink = editor.inviteLink {
                 inviteLinkSection(inviteLink)
+            }
+
+            if editor.canEditJoinToSend {
+                Section {
+                    Picker(.joinToSendTitle, selection: $editor.draft.joinToSendMessages) {
+                        Text(.joinToSendEveryone).tag(false)
+                        Text(.joinToSendOnlyMembers).tag(true)
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: {
+                    Text(.joinToSendTitle)
+                }
+            }
+
+            if editor.canEditJoinByRequest {
+                Section {
+                    Toggle(isChannel ? .approveNewSubscribers : .approveNewMembers, isOn: $editor.draft.joinByRequest)
+                } footer: {
+                    Text(approveFooter)
+                        .environment(\.openURL, OpenURLAction { _ in
+                            showsGuardBot = true
+                            return .handled
+                        })
+                }
             }
 
             Section {
@@ -62,10 +88,13 @@ struct ChatInfoEditTypeView: View {
             }
         }
         .onDisappear {
-            if !didApply {
+            // Going back drops the changes; opening the guard bot's rights doesn't.
+            if !didApply, !showsGuardBot {
+                isLeaving = true
                 editor.discardType()
             }
         }
+        .onAppear { isLeaving = false }
         // Telegram's one-time warning before the first public link.
         .alert(Text(verbatim: ""), isPresented: $showsPublicLinkWarning) {
             Button(.commonCancel, role: .cancel) {}
@@ -75,6 +104,25 @@ struct ChatInfoEditTypeView: View {
             }
         } message: {
             Text(isChannel ? .chatEditPublicChannelLinkWarning : .chatEditPublicGroupLinkWarning)
+        }
+        // Like Telegram, turning Approve New Members on or off asks about the existing links.
+        .onChange(of: editor.draft.joinByRequest) { _, isOn in
+            editor.appliesJoinRequestToInviteLinks = false
+            if !didApply, !isLeaving, editor.inviteLinkCount > 0 {
+                applyToLinksIsOn = isOn
+                showsApplyToLinks = true
+            }
+        }
+        .alert(Text(.approveApplyToLinksTitle), isPresented: $showsApplyToLinks) {
+            Button(.commonNo, role: .cancel) {}
+            Button(.commonYes) { editor.appliesJoinRequestToInviteLinks = true }
+        } message: {
+            Text(applyToLinksText)
+        }
+        .navigationDestination(isPresented: $showsGuardBot) {
+            if let guardBot = editor.guardBot {
+                ChatInfoAdminRightsView(chatId: editor.chatId, member: guardBot, service: service)
+            }
         }
         .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
             Text(errorMessage ?? "")
@@ -97,6 +145,28 @@ struct ChatInfoEditTypeView: View {
     @State private var didApply = false
     @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var showsApplyToLinks = false
+    @State private var applyToLinksIsOn = false
+    @State private var showsGuardBot = false
+    @State private var isLeaving = false
+
+    /// Telegram's explanation, naming the guard bot as a link to its admin rights.
+    private var approveFooter: AttributedString {
+        let info = String(localized: isChannel ? .approveNewSubscribersInfo : .approveNewMembersInfo)
+        guard let username = editor.guardBotUsername else { return AttributedString(info) }
+        let managedBy = String(localized: .approveManagedBy("[@\(username)](bettertg-guardbot:)"))
+        return (try? AttributedString(markdown: "\(info) \(managedBy)")) ?? AttributedString(info)
+    }
+
+    private var applyToLinksText: String {
+        let links = String(localized: .approveExistingLinks(editor.inviteLinkCount))
+        return switch (isChannel, applyToLinksIsOn) {
+        case (false, true): String(localized: .approveApplyToLinksEnableGroup(links))
+        case (false, false): String(localized: .approveApplyToLinksDisableGroup(links))
+        case (true, true): String(localized: .approveApplyToLinksEnableChannel(links))
+        case (true, false): String(localized: .approveApplyToLinksDisableChannel(links))
+        }
+    }
 
     private var title: LocalizedStringResource {
         if editor.location != nil {
