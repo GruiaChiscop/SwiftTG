@@ -18,7 +18,9 @@ struct ChatInfoMemberDetailsSection: View {
         {
             Section {
                 if let memberCount = info.memberCount {
-                    let title: LocalizedStringResource = chatVM.customChat.kind == .channel ? .chatInfoSubscribers : .chatInfoMembers
+                    let title: LocalizedStringResource = chatVM.customChat.kind == .channel
+                        ? .chatInfoSubscribers
+                        : .chatInfoMembers
                     if info.canBrowseMembers {
                         countRow(title, count: memberCount, filter: .members)
                     } else {
@@ -45,7 +47,11 @@ struct ChatInfoMemberDetailsSection: View {
 
     @Environment(ChatVM.self) private var chatVM
 
-    private func countRow(_ title: LocalizedStringResource, count: Int, filter: TelegramChatInfoMemberFilter) -> some View {
+    private func countRow(
+        _ title: LocalizedStringResource,
+        count: Int,
+        filter: TelegramChatInfoMemberFilter,
+    ) -> some View {
         Button {
             onOpenMembers(filter)
         } label: {

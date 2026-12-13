@@ -52,6 +52,9 @@ final class FakeTelegramService: TelegramService {
     }
 
     var activeEmojiReactionsPublisher: AnyPublisher<[String], Never> { Empty().eraseToAnyPublisher() }
+    var accentColorsPublisher: AnyPublisher<UpdateAccentColors?, Never> { Empty().eraseToAnyPublisher() }
+    var profileAccentColorsPublisher: AnyPublisher<UpdateProfileAccentColors?, Never> { Empty().eraseToAnyPublisher() }
+    var emojiChatThemesPublisher: AnyPublisher<[EmojiChatTheme], Never> { Empty().eraseToAnyPublisher() }
 
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> {
         Empty().eraseToAnyPublisher()
@@ -221,6 +224,17 @@ final class FakeTelegramService: TelegramService {
     }
 
     func setChatPermissions(chatId _: Int64?, permissions _: ChatPermissions?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatEventLog(
+        chatId _: Int64?,
+        filters _: ChatEventLogFilters?,
+        fromEventId _: TdInt64?,
+        limit _: Int?,
+        query _: String?,
+        userIds _: [Int64]?,
+    ) async throws -> ChatEvents {
         throw FakeTelegramServiceError.unimplemented
     }
 
@@ -563,6 +577,188 @@ final class FakeTelegramService: TelegramService {
     }
 
     func getInstalledStickerSets(stickerType _: StickerType?) async throws -> StickerSets {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatBoostStatus(chatId _: Int64) async throws -> ChatBoostStatus {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func reportSupergroupAntiSpamFalsePositive(messageId _: Int64, supergroupId _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatPaidMessageStarCount(chatId _: Int64, paidMessageStarCount _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupIsBroadcastGroup(supergroupId _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func toggleSupergroupHasAutomaticTranslation(
+        hasAutomaticTranslation _: Bool,
+        supergroupId _: Int64,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatDirectMessagesGroup(
+        chatId _: Int64,
+        isEnabled _: Bool,
+        paidMessageStarCount _: Int64,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func canTransferOwnership() async throws -> CanTransferOwnershipResult {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func transferChatOwnership(chatId _: Int64, password _: String, userId _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatStatistics(chatId _: Int64, isDark _: Bool) async throws -> ChatStatistics {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getStatisticalGraph(chatId _: Int64, token _: String, x _: Int64) async throws -> StatisticalGraph {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getMessageStatistics(chatId _: Int64, isDark _: Bool, messageId _: Int64) async throws -> MessageStatistics {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getDefaultBackgroundCustomEmojiStickers() async throws -> Stickers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getDefaultChatPhotoCustomEmojiStickers() async throws -> Stickers {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatEmojiStatus(chatId _: Int64, emojiStatus _: EmojiStatus?) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setSupergroupCustomEmojiStickerSet(
+        customEmojiStickerSetId _: TdInt64,
+        supergroupId _: Int64,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setSupergroupStickerSet(stickerSetId _: TdInt64, supergroupId _: Int64) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatBackground(
+        background _: InputBackground?,
+        chatId _: Int64,
+        darkThemeDimming _: Int,
+        onlyForSelf _: Bool,
+        type _: BackgroundType?,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getInstalledBackgrounds(forDarkTheme _: Bool) async throws -> Backgrounds {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatBoostFeatures(isChannel _: Bool) async throws -> ChatBoostFeatures {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatBoostLevelFeatures(isChannel _: Bool, level _: Int) async throws -> ChatBoostLevelFeatures {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getInactiveSupergroupChats() async throws -> Chats {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getConnectedAffiliatePrograms(affiliate _: AffiliateType, limit _: Int, offset _: String) async throws
+        -> ConnectedAffiliatePrograms
+    {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func searchAffiliatePrograms(
+        affiliate _: AffiliateType,
+        limit _: Int,
+        offset _: String,
+        sortOrder _: AffiliateProgramSortOrder,
+    ) async throws -> FoundAffiliatePrograms {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func connectAffiliateProgram(
+        affiliate _: AffiliateType,
+        botUserId _: Int64,
+    ) async throws -> ConnectedAffiliateProgram {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func disconnectAffiliateProgram(
+        affiliate _: AffiliateType,
+        url _: String,
+    ) async throws -> ConnectedAffiliateProgram {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getPremiumLimit(limitType _: PremiumLimitType) async throws -> PremiumLimit {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatBoostLink(chatId _: Int64) async throws -> ChatBoostLink {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getAvailableChatBoostSlots() async throws -> ChatBoostSlots {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getChatBoosts(
+        chatId _: Int64,
+        limit _: Int,
+        offset _: String,
+        onlyGiftCodes _: Bool,
+    ) async throws -> FoundChatBoosts {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func boostChat(chatId _: Int64, slotIds _: [Int]) async throws -> ChatBoostSlots {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func deleteChatBackground(chatId _: Int64, restorePrevious _: Bool) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatAccentColor(
+        accentColorId _: Int,
+        backgroundCustomEmojiId _: TdInt64,
+        chatId _: Int64,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func setChatProfileAccentColor(
+        chatId _: Int64,
+        profileAccentColorId _: Int,
+        profileBackgroundCustomEmojiId _: TdInt64,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
+    func getCustomEmojiStickers(customEmojiIds _: [TdInt64]) async throws -> Stickers {
         throw FakeTelegramServiceError.unimplemented
     }
 

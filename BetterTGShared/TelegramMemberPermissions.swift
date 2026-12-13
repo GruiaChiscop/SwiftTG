@@ -37,7 +37,13 @@ struct TelegramMemberPermissions: Equatable {
         ]
     }
 
-    var sendsMessages = false
+    /// Like Telegram, links need messages: forbidding messages forbids links too.
+    var sendsMessages = false {
+        didSet {
+            if !sendsMessages { embedsLinks = false }
+        }
+    }
+
     var sendsPhotos = false
     var sendsVideos = false
     var sendsStickersAndGIFs = false
@@ -45,7 +51,13 @@ struct TelegramMemberPermissions: Equatable {
     var sendsFiles = false
     var sendsVoiceNotes = false
     var sendsVideoNotes = false
-    var embedsLinks = false
+    /// Like Telegram, allowing links allows messages too.
+    var embedsLinks = false {
+        didSet {
+            if embedsLinks { sendsMessages = true }
+        }
+    }
+
     var sendsPolls = false
     var reacts = false
     var addsMembers = false

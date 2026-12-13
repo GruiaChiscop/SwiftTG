@@ -9,20 +9,30 @@ struct TelegramInviteLinkDraft: Equatable {
 
     init() {}
 
-    init(_ link: ChatInviteLink) {
+    /// Like Telegram, an expired link starts again from a day, and the limit counts the places
+    /// left rather than the original number.
+    init(_ link: ChatInviteLink, now: Foundation.Date = .now) {
         self.name = link.name
         self.createsJoinRequest = link.createsJoinRequest
         if link.expirationDate != 0 {
-            self.expiry = .custom
-            self.customExpiry = Foundation.Date(timeIntervalSince1970: TimeInterval(link.expirationDate))
+            let end = Foundation.Date(timeIntervalSince1970: TimeInterval(link.expirationDate))
+            if end <= now {
+                self.expiry = .day
+            } else {
+                self.expiry = .custom
+                self.customExpiry = end
+            }
         }
-        if link.memberLimit == 0 {
+        let limit = link.memberCount > 0 && link.memberLimit > 0
+            ? link.memberLimit - link.memberCount
+            : link.memberLimit
+        if limit <= 0, link.memberLimit == 0 {
             self.usesLimit = .unlimited
-        } else if Self.presetUses.contains(link.memberLimit) {
-            self.usesLimit = .preset(link.memberLimit)
+        } else if Self.presetUses.contains(limit) {
+            self.usesLimit = .preset(limit)
         } else {
             self.usesLimit = .custom
-            self.customUses = link.memberLimit
+            self.customUses = max(limit, 1)
         }
     }
 
@@ -45,7 +55,7 @@ struct TelegramInviteLinkDraft: Equatable {
     }
 
     /// The numbers of uses Telegram offers.
-    static let presetUses = [1, 10, 50, 100]
+    static let presetUses = [1, 10, 100]
     /// Telegram's largest number of uses.
     static let usesRange = 1...99999
 
@@ -57,6 +67,11 @@ struct TelegramInviteLinkDraft: Equatable {
     var customExpiry = Foundation.Date.now.addingTimeInterval(24 * 60 * 60)
     var usesLimit = UsesLimit.unlimited
     var customUses = 1
+
+    /// When the link would stop working, for the Expiry Date row; nil is never.
+    var expiryDate: Foundation.Date? {
+        expirationDate == 0 ? nil : Foundation.Date(timeIntervalSince1970: TimeInterval(expirationDate))
+    }
 
     /// The end as a Unix time; 0 is never.
     var expirationDate: Int {

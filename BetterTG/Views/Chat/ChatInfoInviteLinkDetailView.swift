@@ -8,7 +8,15 @@ import SwiftUI
 struct ChatInfoInviteLinkDetailView: View {
     // MARK: Lifecycle
 
-    init(linksStore: TelegramInviteLinksStore, inviteLink: String, isChannel: Bool, service: any TelegramService) {
+    /// `onToast` shows a confirmation on the screen below, after this one closes.
+    init(
+        linksStore: TelegramInviteLinksStore,
+        inviteLink: String,
+        isChannel: Bool,
+        service: any TelegramService,
+        onToast: @escaping (String) -> Void,
+    ) {
+        self.onToast = onToast
         self.linksStore = linksStore
         self.inviteLink = inviteLink
         self.isChannel = isChannel
@@ -34,33 +42,32 @@ struct ChatInfoInviteLinkDetailView: View {
                     link: link,
                     onCopy: copy,
                     onQRCode: showQRCode,
+                    onReactivate: edit,
                     onRevoke: confirmRevoke,
+                    onDelete: confirmDelete,
                 )
                 if let creator {
                     ChatInfoInviteLinkCreatorSection(creator: creator, link: link) { openUser(creator.id) }
                 }
                 if !requestsStore.requests.isEmpty {
-                    ChatInfoInviteLinkRequestsSection(
-                        store: requestsStore,
-                        isChannel: isChannel,
-                        onOpen: openUser,
-                        onProcess: process,
-                    )
+                    ChatInfoInviteLinkRequestsSection(store: requestsStore, onOpen: openUser)
                 }
                 ChatInfoInviteLinkMembersSection(link: link, store: membersStore, onOpen: openUser)
             }
         }
-        .navigationTitle(Text(.inviteLinkPrimaryHeader))
+        .navigationTitle(Text(isExpired ? .inviteLinkExpiredTitle : .inviteLinkPrimaryHeader))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            if link != nil {
+            // Like Telegram, permanent and revoked links can't be edited.
+            if let link, !link.isPrimary, !link.isRevoked {
                 ToolbarItem(placement: .primaryAction) {
                     Button(.inviteLinkEdit, action: edit)
                 }
             }
         }
+        .toast($toast)
         .task { await load() }
-        .opensUserChat($openedUserId)
+        .opensUserProfile($openedUserId)
         .sheet(isPresented: $showsQRCode) {
             ChatInfoInviteLinkQRCodeView(link: inviteLink, isChannel: isChannel)
         }
@@ -72,6 +79,12 @@ struct ChatInfoInviteLinkDetailView: View {
             Button(.commonCancel, role: .cancel) {}
         } message: {
             Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
+        }
+        .alert(Text(.inviteLinkDeleteTitle), isPresented: $showsDeleteConfirmation) {
+            Button(.inviteLinkDelete, role: .destructive, action: delete)
+            Button(.commonCancel, role: .cancel) {}
+        } message: {
+            Text(.inviteLinkDeleteMessage)
         }
         .alert(Text(.inviteLinkActionFailed), isPresented: $showsError) {} message: {
             Text(errorMessage ?? "")
@@ -96,18 +109,26 @@ struct ChatInfoInviteLinkDetailView: View {
     @State private var showsRevokeConfirmation = false
     @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var showsDeleteConfirmation = false
+    @State private var toast: String?
 
     private let linksStore: TelegramInviteLinksStore
+    private let onToast: (String) -> Void
     private let inviteLink: String
     private let isChannel: Bool
     private let service: any TelegramService
 
-    /// The link as currently saved; nil once it's revoked.
+    /// The link as currently saved, revoked or not; nil once it's deleted.
     private var link: ChatInviteLink? {
         if linksStore.primaryLink?.inviteLink == inviteLink {
             return linksStore.primaryLink
         }
-        return linksStore.additionalLinks.first { $0.inviteLink == inviteLink }
+        return (linksStore.additionalLinks + linksStore.revokedLinks).first { $0.inviteLink == inviteLink }
+    }
+
+    private var isExpired: Bool {
+        guard let link, link.expirationDate > 0, !link.isRevoked else { return false }
+        return Foundation.Date(timeIntervalSince1970: TimeInterval(link.expirationDate)) <= .now
     }
 
     private func load() async {
@@ -118,12 +139,16 @@ struct ChatInfoInviteLinkDetailView: View {
         try? await membersStore.load()
     }
 
+    /// Like Telegram, revoking from Edit closes this screen and says the link was revoked.
     private func editClosed() {
-        if link == nil {
+        guard let link, !link.isRevoked else {
+            if link != nil {
+                onToast(String(localized: .toastInviteLinkRevoked))
+            }
             dismiss()
-        } else {
-            Task { await load() }
+            return
         }
+        Task { await load() }
     }
 
     private func edit() {
@@ -140,6 +165,16 @@ struct ChatInfoInviteLinkDetailView: View {
 
     private func copy() {
         UIPasteboard.general.string = inviteLink
+        toast = String(localized: .toastInviteLinkCopied)
+    }
+
+    private func confirmDelete() {
+        showsDeleteConfirmation = true
+    }
+
+    private func delete() {
+        guard let link else { return }
+        perform { try await linksStore.delete(link) }
     }
 
     private func confirmRevoke() {
@@ -148,16 +183,11 @@ struct ChatInfoInviteLinkDetailView: View {
 
     private func revoke() {
         guard let link else { return }
-        perform { try await linksStore.revoke(link) }
-    }
-
-    private func process(_ request: TelegramJoinRequestsStore.Request, approve: Bool) {
+        // Like Telegram, the screen closes and the list says it's revoked.
+        dismiss()
         perform {
-            try await requestsStore.process(request, approve: approve)
-            if approve {
-                try await membersStore.load()
-            }
-            try await linksStore.load()
+            try await linksStore.revoke(link)
+            onToast(String(localized: .toastInviteLinkRevoked))
         }
     }
 

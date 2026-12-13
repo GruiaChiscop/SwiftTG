@@ -15,19 +15,31 @@ struct ChatInfoJoinRequestsView: View {
 
     var body: some View {
         List {
-            ForEach(store.requests) { request in
-                ChatInfoJoinRequestRow(
-                    request: request,
-                    isChannel: isChannel,
-                    onOpen: { open(request) },
-                    onApprove: { process(request, approve: true) },
-                    onDismiss: { process(request, approve: false) },
-                )
-            }
-            if store.hasMore {
-                ProgressView()
-                    .frame(maxWidth: .infinity)
-                    .task { await loadMore() }
+            if !store.requests.isEmpty {
+                Section {
+                    Text(isChannel ? .joinRequestsDescriptionChannel : .joinRequestsDescriptionGroup)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    ForEach(store.requests) { request in
+                        ChatInfoJoinRequestRow(
+                            request: request,
+                            isChannel: isChannel,
+                            onOpen: { openedProfileId = request.id },
+                            onApprove: { process(request, approve: true) },
+                            onMessage: { openedChatUserId = request.id },
+                            onDismiss: { process(request, approve: false) },
+                        )
+                    }
+                    if store.hasMore {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                            .task { await loadMore() }
+                    }
+                } header: {
+                    Text(.inviteLinkPeopleRequested(store.totalCount))
+                }
             }
         }
         .overlay {
@@ -45,9 +57,21 @@ struct ChatInfoJoinRequestsView: View {
         }
         .navigationTitle(Text(.joinRequestsTitle))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $query)
-        .task(id: query) { await load() }
-        .opensUserChat($openedUserId)
+        // Like Telegram, search shows once there are requests, and waits for typing to settle.
+        .searchable(text: $query, isEnabled: hasRequests, prompt: Text(.joinRequestsSearchPlaceholder))
+        .task(id: query) {
+            if !query.isEmpty {
+                try? await Task.sleep(for: .milliseconds(600))
+                guard !Task.isCancelled else { return }
+            }
+            await load()
+            if query.isEmpty {
+                hasRequests = !store.requests.isEmpty
+            }
+        }
+        .opensUserProfile($openedProfileId)
+        .opensUserChat($openedChatUserId)
+        .toast($toast)
         .alert(Text(.joinRequestFailed), isPresented: $showsError) {} message: {
             Text(errorMessage ?? "")
         }
@@ -58,7 +82,10 @@ struct ChatInfoJoinRequestsView: View {
     @State private var store: TelegramJoinRequestsStore
     @State private var loadFailed = false
     @State private var query = ""
-    @State private var openedUserId: Int64?
+    @State private var openedProfileId: Int64?
+    @State private var openedChatUserId: Int64?
+    @State private var hasRequests = false
+    @State private var toast: String?
     @State private var errorMessage: String?
     @State private var showsError = false
 
@@ -78,14 +105,14 @@ struct ChatInfoJoinRequestsView: View {
         try? await store.loadMore()
     }
 
-    private func open(_ request: TelegramJoinRequestsStore.Request) {
-        openedUserId = request.id
-    }
-
     private func process(_ request: TelegramJoinRequestsStore.Request, approve: Bool) {
         Task {
             do {
                 try await store.process(request, approve: approve)
+                if approve {
+                    let name = telegramUserDisplayName(request.user)
+                    toast = String(localized: isChannel ? .toastUserAddedToChannel(name) : .toastUserAddedToGroup(name))
+                }
             } catch {
                 errorMessage = telegramErrorDescription(error)
                 showsError = true

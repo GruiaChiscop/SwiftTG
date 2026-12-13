@@ -14,6 +14,10 @@ struct TelegramStickerPackReference: Equatable, Identifiable, Sendable {
         self.init(sticker: messageSticker.sticker)
     }
 
+    init(id: TdInt64) {
+        self.id = id
+    }
+
     // MARK: Internal
 
     let id: TdInt64

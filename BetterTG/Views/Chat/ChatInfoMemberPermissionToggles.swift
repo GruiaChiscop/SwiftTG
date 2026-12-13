@@ -3,7 +3,8 @@
 import SwiftUI
 
 /// The member permission switches shared by the group's Permissions screen and a member's
-/// Exception screen, with each media kind in a Send Media disclosure group.
+/// Exception screen, with each media kind in a Send Media disclosure group. Like Telegram, a
+/// locked switch keeps its value and says why when tapped.
 struct ChatInfoMemberPermissionToggles: View {
     // MARK: Internal
 
@@ -12,8 +13,8 @@ struct ChatInfoMemberPermissionToggles: View {
     @Binding var permissions: TelegramMemberPermissions
 
     let isForum: Bool
-    /// Whether a switch can be changed; a dimmed one keeps its value.
-    let isEnabled: (Permission) -> Bool
+    /// Why a switch can't be changed, or nil when it can.
+    let lockedReason: (Permission) -> String?
 
     var body: some View {
         toggle(.chatPermissionsSendMessages, \.sendsMessages)
@@ -25,16 +26,20 @@ struct ChatInfoMemberPermissionToggles: View {
             toggle(.chatPermissionsCreateTopics, \.createsTopics)
         }
         toggle(.chatPermissionsChangeGroupInfo, \.changesInfo)
+            .alert(Text(verbatim: ""), isPresented: $showsLockedReason) {} message: {
+                Text(lockedMessage ?? "")
+            }
     }
 
     // MARK: Private
 
     @State private var showsMedia = false
+    @State private var lockedMessage: String?
+    @State private var showsLockedReason = false
 
     private var mediaGroup: some View {
         DisclosureGroup(isExpanded: $showsMedia) {
-            Toggle(.chatPermissionsAllMedia, isOn: $permissions.sendsMedia)
-                .disabled(!TelegramMemberPermissions.mediaPermissions.allSatisfy(isEnabled))
+            Toggle(.chatPermissionsAllMedia, isOn: guarded(\.sendsMedia, reason: allMediaLockedReason))
             toggle(.chatPermissionsSendPhotos, \.sendsPhotos)
             toggle(.chatPermissionsSendVideos, \.sendsVideos)
             toggle(.chatPermissionsSendStickersAndGIFs, \.sendsStickersAndGIFs)
@@ -51,8 +56,23 @@ struct ChatInfoMemberPermissionToggles: View {
         }
     }
 
+    private var allMediaLockedReason: String? {
+        TelegramMemberPermissions.mediaPermissions.lazy.compactMap(lockedReason).first
+    }
+
     private func toggle(_ title: LocalizedStringResource, _ permission: Permission) -> some View {
-        Toggle(title, isOn: $permissions[dynamicMember: permission])
-            .disabled(!isEnabled(permission))
+        Toggle(title, isOn: guarded(permission, reason: lockedReason(permission)))
+            .foregroundStyle(lockedReason(permission) == nil ? .primary : .secondary)
+    }
+
+    /// The switch's value; for a locked one, changing it explains why instead.
+    private func guarded(_ permission: Permission, reason: String?) -> Binding<Bool> {
+        guard let reason else { return $permissions[dynamicMember: permission] }
+        return Binding {
+            permissions[keyPath: permission]
+        } set: { _ in
+            lockedMessage = reason
+            showsLockedReason = true
+        }
     }
 }

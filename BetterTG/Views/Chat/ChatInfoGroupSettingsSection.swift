@@ -31,7 +31,9 @@ struct ChatInfoGroupSettingsSection: View {
                     LabeledContent(.chatInfoSlowMode, value: telegramSlowModeDescription(info.slowModeDelay))
                 }
                 if showsSignMessages {
-                    LabeledContent(.chatInfoSignMessages, value: String(localized: info.signMessages ? .chatInfoOn : .chatInfoOff))
+                    LabeledContent(.chatInfoSignMessages, value: String(localized: info.signMessages
+                            ? .chatInfoOn
+                            : .chatInfoOff))
                 }
                 if showsReactions, let reactionsSummary = info.reactionsSummary {
                     LabeledContent(.chatInfoReactions, value: reactionsSummary)

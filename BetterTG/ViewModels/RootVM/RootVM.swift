@@ -188,6 +188,21 @@ struct TelegramVisibleConversation: Equatable {
         path.append(route)
     }
 
+    /// Like Telegram after a basic group becomes a supergroup: the old chat's screen is replaced
+    /// by the new one, and Chat Info closes, so leaving the settings lands in the chat.
+    func replaceUpgradedChat(_ oldChatId: Int64, with newChatId: Int64) async {
+        guard let customChat = await getCustomChat(from: newChatId),
+              let index = path.lastIndex(where: { route in
+                  if case .customChat(let chat, _, _, _) = route {
+                      chat.chat.id == oldChatId
+                  } else {
+                      false
+                  }
+              })
+        else { return }
+        path[index] = .customChat(customChat)
+    }
+
     func presentConversation(_ conversation: TelegramVisibleConversation) {
         visibleConversation = conversation
     }

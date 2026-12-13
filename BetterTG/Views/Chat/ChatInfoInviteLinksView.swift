@@ -46,27 +46,7 @@ struct ChatInfoInviteLinksView: View {
                         onRevoke: { confirmRevoke(link) },
                     )
                 }
-                if store.admin == nil || !store.additionalLinks.isEmpty {
-                    ChatInfoAdditionalInviteLinksSection(
-                        links: store.additionalLinks,
-                        onCreate: createAction,
-                        onOpen: open,
-                        onEdit: edit,
-                        onCopy: copy,
-                        onQRCode: showLinkQRCode,
-                        onRevoke: confirmRevoke,
-                    )
-                }
-                if !store.revokedLinks.isEmpty {
-                    ChatInfoRevokedInviteLinksSection(
-                        links: store.revokedLinks,
-                        onDelete: confirmDelete,
-                        onDeleteAll: confirmDeleteAll,
-                    )
-                }
-                if !store.otherAdmins.isEmpty {
-                    ChatInfoOtherAdminsInviteLinksSection(admins: store.otherAdmins, onOpen: openAdmin)
-                }
+                linkSections
             } else if loadFailed {
                 ContentUnavailableView(
                     String(localized: .chatInfoUnavailableTitle),
@@ -78,6 +58,7 @@ struct ChatInfoInviteLinksView: View {
                     .frame(maxWidth: .infinity)
             }
         }
+        .toast($toast)
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
@@ -92,7 +73,7 @@ struct ChatInfoInviteLinksView: View {
                 inviteLink: inviteLink,
                 isChannel: isChannel,
                 service: service,
-            )
+            ) { toast = $0 }
         }
         .sheet(item: $qrCode) { qrCode in
             ChatInfoInviteLinkQRCodeView(link: qrCode.link, isChannel: isChannel)
@@ -101,7 +82,7 @@ struct ChatInfoInviteLinksView: View {
             ChatInfoInviteLinkEditView(store: store, link: editing.link, isChannel: isChannel)
         }
         .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation, presenting: revokedLink) { link in
-            Button(.inviteLinkRevoke, role: .destructive) { perform { try await store.revoke(link) } }
+            Button(.inviteLinkRevoke, role: .destructive) { revoke(link) }
             Button(.commonCancel, role: .cancel) {}
         } message: { _ in
             Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
@@ -138,10 +119,25 @@ struct ChatInfoInviteLinksView: View {
     @State private var showsDeleteAllConfirmation = false
     @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var toast: String?
 
     private let isChannel: Bool
     private let publicUsername: String?
     private let service: any TelegramService
+
+    /// Like Telegram, a public chat's permanent private link is listed with the others.
+    private var additionalLinks: [ChatInviteLink] {
+        guard publicUsername != nil, let primary = store.primaryLink else { return store.additionalLinks }
+        return [primary] + store.additionalLinks
+    }
+
+    private var isBotAdmin: Bool {
+        if case .userTypeBot = store.admin?.type {
+            true
+        } else {
+            false
+        }
+    }
 
     /// Only the owner of the links can create more.
     private var createAction: (() -> Void)? {
@@ -158,6 +154,39 @@ struct ChatInfoInviteLinksView: View {
 
     private var adminName: String? {
         store.admin.map(telegramUserDisplayName)
+    }
+
+    /// Only the user's own revoked links can all be deleted, as in Telegram.
+    private var deleteAllAction: (() -> Void)? {
+        guard store.admin == nil else { return nil }
+        return confirmDeleteAll
+    }
+
+    @ViewBuilder private var linkSections: some View {
+        if store.admin == nil || !additionalLinks.isEmpty {
+            ChatInfoAdditionalInviteLinksSection(
+                links: additionalLinks,
+                onCreate: createAction,
+                canEdit: !isBotAdmin,
+                onOpen: open,
+                onEdit: edit,
+                onCopy: copy,
+                onQRCode: showLinkQRCode,
+                onRevoke: confirmRevoke,
+            )
+        }
+        if !store.revokedLinks.isEmpty {
+            ChatInfoRevokedInviteLinksSection(
+                links: store.revokedLinks,
+                onOpen: open,
+                onCopy: copy,
+                onDelete: confirmDelete,
+                onDeleteAll: deleteAllAction,
+            )
+        }
+        if !store.otherAdmins.isEmpty {
+            ChatInfoOtherAdminsInviteLinksSection(admins: store.otherAdmins, onOpen: openAdmin)
+        }
     }
 
     private func load() async {
@@ -199,10 +228,19 @@ struct ChatInfoInviteLinksView: View {
     private func copyPublicLink() {
         guard let publicUsername else { return }
         UIPasteboard.general.string = telegramPublicLink(username: publicUsername)
+        toast = String(localized: .toastInviteLinkCopied)
     }
 
     private func copy(_ link: ChatInviteLink) {
         UIPasteboard.general.string = link.inviteLink
+        toast = String(localized: .toastInviteLinkCopied)
+    }
+
+    private func revoke(_ link: ChatInviteLink) {
+        perform {
+            try await store.revoke(link)
+            toast = String(localized: link.isPrimary ? .toastPrimaryInviteLinkRevoked : .toastInviteLinkRevoked)
+        }
     }
 
     private func confirmRevoke(_ link: ChatInviteLink) {

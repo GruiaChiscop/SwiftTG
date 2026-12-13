@@ -3,7 +3,7 @@
 import SwiftUI
 
 /// Telegram's Discussion screen: a channel picks the group for comments or unlinks it, and a
-/// linked group can unlink its channel. Changes apply at once.
+/// linked group can open or unlink its channel. Changes apply at once.
 struct ChatInfoDiscussionView: View {
     // MARK: Lifecycle
 
@@ -23,46 +23,55 @@ struct ChatInfoDiscussionView: View {
 
     var body: some View {
         Form { content }
-            .disabled(discussion.isWorking)
-            .navigationTitle(Text(discussion.isChannel ? .discussionTitle : .discussionLinkedChannel))
-            .navigationBarTitleDisplayMode(.inline)
-            .task { await load() }
-            .alert(Text(.discussionTopicsUnavailable), isPresented: $showsTopicsUnavailable) {}
-            .alert(linkTitle, isPresented: $showsLinkConfirmation, presenting: pendingGroup) { group in
-                Button(.discussionLinkGroup) { link(group, makingHistoryVisible: false) }
-                Button(.commonCancel, role: .cancel) {}
-            } message: { group in
-                if group.username == nil {
-                    Text(.discussionLinkPrivateMessage)
+            // Like Telegram, search only shows for a long list.
+                .searchable(text: $query, isEnabled: (discussion.suitableChats?.count ?? 0) >= Self.searchThreshold)
+                .disabled(discussion.isWorking)
+                .navigationTitle(Text(discussion.isChannel ? .discussionTitle : .discussionLinkedChannel))
+                .navigationBarTitleDisplayMode(.inline)
+                .task { await load() }
+                .toast($toast)
+                .opensChat($openedChatId)
+                .alert(linkTitle, isPresented: $showsLinkConfirmation, presenting: pendingGroup) { group in
+                    Button(.discussionLinkGroup) { link(group, makingHistoryVisible: false) }
+                    Button(.commonCancel, role: .cancel) {}
+                } message: { _ in
+                    // Like Telegram, the warning is about a private channel's posts reaching the group.
+                    if editor.publicUsername == nil {
+                        Text(.discussionLinkPrivateMessage)
+                    }
                 }
-            }
-            .alert(
-                Text(.discussionMakeHistoryVisible),
-                isPresented: $showsHistoryWarning,
-                presenting: pendingGroup,
-            ) { group in
-                Button(.discussionMakeHistoryVisibleProceed) { link(group, makingHistoryVisible: true) }
-                Button(.commonCancel, role: .cancel) {}
-            }
-            .sheet(isPresented: $showsNewGroup) {
-                ChatInfoDiscussionNewGroupView(
-                    discussion: discussion,
-                    defaultTitle: String(localized: .discussionNewGroupDefaultName(editor.draft.title)),
-                ) {
-                    editor.setLinkedChat(discussion.linkedChat)
+                // Telegram's warning has no title.
+                .alert(Text(verbatim: ""), isPresented: $showsHistoryWarning, presenting: pendingGroup) { group in
+                    Button(.discussionMakeHistoryVisibleProceed) { link(group, makingHistoryVisible: true) }
+                    Button(.commonCancel, role: .cancel) {}
+                } message: { _ in
+                    Text(.discussionMakeHistoryVisible)
                 }
-            }
-            .alert(Text(.discussionChangeFailed), isPresented: $showsError) {} message: {
-                Text(errorMessage ?? "")
-            }
+                .sheet(isPresented: $showsNewGroup) {
+                    ChatInfoDiscussionNewGroupView(
+                        discussion: discussion,
+                        defaultTitle: String(localized: .discussionNewGroupDefaultName(editor.draft.title)),
+                    ) {
+                        editor.setLinkedChat(discussion.linkedChat)
+                    }
+                }
+                .alert(Text(.discussionChangeFailed), isPresented: $showsError) {} message: {
+                    Text(errorMessage ?? "")
+                }
     }
 
     // MARK: Private
 
+    /// Telegram offers search from this many groups.
+    private static let searchThreshold = 10
+
+    @Environment(\.dismiss) private var dismiss
     @State private var discussion: TelegramDiscussionGroup
     @State private var loadFailed = false
     @State private var pendingGroup: TelegramDiscussionChat?
-    @State private var showsTopicsUnavailable = false
+    @State private var toast: String?
+    @State private var openedChatId: Int64?
+    @State private var query = ""
     @State private var showsNewGroup = false
     @State private var showsLinkConfirmation = false
     @State private var showsHistoryWarning = false
@@ -76,7 +85,11 @@ struct ChatInfoDiscussionView: View {
     @ViewBuilder private var content: some View {
         if let linked = discussion.linkedChat {
             Section {
-                ChatInfoDiscussionChatRow(chat: linked)
+                Button {
+                    openedChatId = linked.id
+                } label: {
+                    ChatInfoDiscussionChatRow(chat: linked)
+                }
             } header: {
                 Text(discussion.isChannel
                     ? .discussionLinkedGroupHeader(linked.title)
@@ -84,17 +97,20 @@ struct ChatInfoDiscussionView: View {
             } footer: {
                 Text(.discussionFooter)
             }
-            Section {
-                Button(
-                    discussion.isChannel ? .discussionUnlinkGroup : .discussionUnlinkChannel,
-                    role: .destructive,
-                    action: unlink,
-                )
+            // Telegram keeps unlinking to admins who can change info.
+            if discussion.isChannel || editor.canChangeInfo {
+                Section {
+                    Button(
+                        discussion.isChannel ? .discussionUnlinkGroup : .discussionUnlinkChannel,
+                        role: .destructive,
+                        action: unlink,
+                    )
+                }
             }
         } else if let chats = discussion.suitableChats {
             Section {
                 Button(.discussionCreateGroup) { showsNewGroup = true }
-                ForEach(chats) { chat in
+                ForEach(filtered(chats)) { chat in
                     Button {
                         choose(chat)
                     } label: {
@@ -118,6 +134,10 @@ struct ChatInfoDiscussionView: View {
         }
     }
 
+    private func filtered(_ chats: [TelegramDiscussionChat]) -> [TelegramDiscussionChat] {
+        query.isEmpty ? chats : chats.filter { $0.title.localizedStandardContains(query) }
+    }
+
     private func load() async {
         do {
             try await discussion.load()
@@ -130,7 +150,7 @@ struct ChatInfoDiscussionView: View {
     private func choose(_ group: TelegramDiscussionChat) {
         pendingGroup = group
         if group.isForum {
-            showsTopicsUnavailable = true
+            toast = String(localized: .discussionTopicsUnavailable)
         } else {
             showsLinkConfirmation = true
         }
@@ -155,6 +175,9 @@ struct ChatInfoDiscussionView: View {
             do {
                 try await discussion.unlink()
                 editor.setLinkedChat(nil)
+                if !discussion.isChannel {
+                    dismiss()
+                }
             } catch {
                 show(error)
             }

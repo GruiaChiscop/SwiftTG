@@ -62,6 +62,10 @@ struct ChatInfoMembersView: View {
                     .frame(maxWidth: .infinity)
                     .onAppear { loadNextPage() }
             }
+
+            if isChannel, filter == .administrators, query.isEmpty {
+                ChatInfoChannelSignaturesSection(chatId: chatId, service: service)
+            }
         }
         .navigationTitle(totalCount > 0
             ? String(localized: .chatInfoMembersListTitleWithCount(displayTitle, String(totalCount)))
@@ -85,18 +89,6 @@ struct ChatInfoMembersView: View {
                 if isBack {
                     refreshGeneration &+= 1
                 }
-            }
-            .alert(
-                Text(.memberRemoveTitle(removedMember?.name ?? "")),
-                isPresented: $showsRemoveConfirmation,
-                presenting: removedMember,
-            ) { member in
-                Button(.memberActionRemove, role: .destructive) {
-                    perform { try await telegramRemoveMember(chatId: chatId, memberId: member.id, service: service) }
-                }
-                Button(.commonCancel, role: .cancel) {}
-            } message: { _ in
-                Text(isChannel ? .memberRemoveChannelMessage : .memberRemoveGroupMessage)
             }
             .alert(
                 Text(taggedMember.map(tagActionTitle) ?? .memberActionEditTag),
@@ -155,8 +147,6 @@ struct ChatInfoMembersView: View {
     @State private var actionRights = TelegramMemberActionRights()
     @State private var adminMember: TelegramChatInfoMember?
     @State private var restrictedMember: TelegramChatInfoMember?
-    @State private var removedMember: TelegramChatInfoMember?
-    @State private var showsRemoveConfirmation = false
     @State private var actionErrorMessage: String?
     @State private var showsActionError = false
     @State private var refreshGeneration = 0
@@ -272,9 +262,9 @@ struct ChatInfoMembersView: View {
         case .restrict:
             Button(.memberActionRestrict) { restrictedMember = member }
         case .remove:
+            // Telegram removes straight away from the list.
             Button(.memberActionRemove, role: .destructive) {
-                removedMember = member
-                showsRemoveConfirmation = true
+                perform { try await telegramRemoveMember(chatId: chatId, memberId: member.id, service: service) }
             }
         case .addToGroup:
             Button(.memberActionAddToGroup) { addToGroup(member) }

@@ -3,8 +3,8 @@
 import SwiftUI
 @preconcurrency import TDLibKit
 
-/// Telegram's New Link and Edit Link screen: admin approval, a name, an expiry and a member
-/// limit, and revoking an existing link.
+/// Telegram's New Link and Edit Link screen, in its order: a name, admin approval, an expiry
+/// and a member limit, and revoking an existing link.
 struct ChatInfoInviteLinkEditView: View {
     // MARK: Lifecycle
 
@@ -12,7 +12,7 @@ struct ChatInfoInviteLinkEditView: View {
         self.store = store
         self.link = link
         self.isChannel = isChannel
-        let draft = link.map(TelegramInviteLinkDraft.init) ?? TelegramInviteLinkDraft()
+        let draft = link.map { TelegramInviteLinkDraft($0) } ?? TelegramInviteLinkDraft()
         _draft = State(initialValue: draft)
         self.originalDraft = draft
     }
@@ -23,16 +23,32 @@ struct ChatInfoInviteLinkEditView: View {
         NavigationStack {
             Form {
                 Section {
-                    Toggle(.inviteLinkRequestApproval, isOn: $draft.createsJoinRequest)
-                } footer: {
-                    Text(approvalFooter)
-                }
-                Section {
                     TextField(String(localized: .inviteLinkNamePlaceholder), text: $draft.name)
+                        .onChange(of: draft.name) { _, name in
+                            // Telegram's field stops at the longest name it accepts.
+                            if name.count > TelegramInviteLinkDraft.maximumNameLength {
+                                draft.name = String(name.prefix(TelegramInviteLinkDraft.maximumNameLength))
+                            }
+                        }
                 } header: {
                     Text(.inviteLinkNameHeader)
                 } footer: {
                     Text(.inviteLinkNameFooter)
+                }
+                // Like Telegram: a public channel has no approval, and a public group only when
+                // it already asks for it.
+                if !(store.isPublic && isChannel) {
+                    Section {
+                        Toggle(
+                            isChannel ? .inviteLinkApproveSubscribers : .inviteLinkApproveMembers,
+                            isOn: $draft.createsJoinRequest,
+                        )
+                        .disabled(approvalUnavailable)
+                    } footer: {
+                        Text(approvalUnavailable
+                            ? .inviteLinkApprovalPublicGroupUnavailable
+                            : .inviteLinkApprovalFooter)
+                    }
                 }
                 Section {
                     Picker(.inviteLinkTimeLimit, selection: $draft.expiry) {
@@ -46,6 +62,12 @@ struct ChatInfoInviteLinkEditView: View {
                             String(localized: .inviteLinkExpiryDate),
                             selection: $draft.customExpiry,
                             in: Foundation.Date.now...,
+                        )
+                    } else {
+                        LabeledContent(
+                            .inviteLinkExpiryDate,
+                            value: draft.expiryDate?.formatted(date: .abbreviated, time: .shortened)
+                                ?? String(localized: .inviteLinkExpiryNever),
                         )
                     }
                 } header: {
@@ -77,7 +99,7 @@ struct ChatInfoInviteLinkEditView: View {
                 }
                 if let link {
                     Section {
-                        Button(.inviteLinkRevoke, role: .destructive) { showsRevokeConfirmation = true }
+                        Button(.inviteLinkRevokeLink, role: .destructive) { showsRevokeConfirmation = true }
                     }
                     .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation) {
                         Button(.inviteLinkRevoke, role: .destructive) { run { try await store.revoke(link) } }
@@ -129,13 +151,8 @@ struct ChatInfoInviteLinkEditView: View {
         (link == nil || draft != originalDraft) && draft.isValid
     }
 
-    private var approvalFooter: LocalizedStringResource {
-        switch (draft.createsJoinRequest, isChannel) {
-        case (true, true): .inviteLinkApprovalOnChannelFooter
-        case (true, false): .inviteLinkApprovalOnGroupFooter
-        case (false, true): .inviteLinkApprovalOffChannelFooter
-        case (false, false): .inviteLinkApprovalOffGroupFooter
-        }
+    private var approvalUnavailable: Bool {
+        store.isPublic && !isChannel && !store.joinsByRequest
     }
 
     private var usesLimits: [TelegramInviteLinkDraft.UsesLimit] {

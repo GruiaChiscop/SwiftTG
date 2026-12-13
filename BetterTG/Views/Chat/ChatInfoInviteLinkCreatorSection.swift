@@ -15,7 +15,7 @@ struct ChatInfoInviteLinkCreatorSection: View {
                 ChatInfoInviteLinkUserRow(
                     user: creator,
                     detail: Foundation.Date(timeIntervalSince1970: TimeInterval(link.date))
-                        .formatted(date: .abbreviated, time: .shortened),
+                        .formatted(date: .long, time: .shortened),
                 )
             }
             .buttonStyle(.plain)

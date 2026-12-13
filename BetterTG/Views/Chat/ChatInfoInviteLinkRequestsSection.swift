@@ -2,23 +2,24 @@
 
 import SwiftUI
 
-/// The people asking to join through an invite link, with Add and Dismiss.
+/// The people asking to join through an invite link, as Telegram lists them on the link's
+/// screen: each opens their profile; approving is on the Member Requests screen.
 struct ChatInfoInviteLinkRequestsSection: View {
     let store: TelegramJoinRequestsStore
-    let isChannel: Bool
     let onOpen: (Int64) -> Void
-    let onProcess: (TelegramJoinRequestsStore.Request, Bool) -> Void
 
     var body: some View {
         Section {
             ForEach(store.requests) { request in
-                ChatInfoJoinRequestRow(
-                    request: request,
-                    isChannel: isChannel,
-                    onOpen: { onOpen(request.id) },
-                    onApprove: { onProcess(request, true) },
-                    onDismiss: { onProcess(request, false) },
-                )
+                Button {
+                    onOpen(request.id)
+                } label: {
+                    ChatInfoInviteLinkUserRow(
+                        user: request.user,
+                        detail: request.date.formatted(date: .long, time: .shortened),
+                    )
+                }
+                .buttonStyle(.plain)
             }
             if store.hasMore {
                 ProgressView()

@@ -19,6 +19,8 @@ import Observation
     struct Member: Identifiable, Equatable {
         let user: User
         let joinedDate: Foundation.Date
+        /// Joined through a chat folder's link rather than this one directly.
+        var viaFolderLink = false
 
         var id: Int64 { user.id }
     }
@@ -93,6 +95,7 @@ import Observation
             members.append(Member(
                 user: user,
                 joinedDate: Foundation.Date(timeIntervalSince1970: TimeInterval(member.joinedChatDate)),
+                viaFolderLink: member.viaChatFolderInviteLink,
             ))
         }
         let last = result.members.last.map { Offset(userId: $0.userId, joinedDate: $0.joinedChatDate) }

@@ -61,6 +61,21 @@ final class TelegramUpdateStore: @unchecked Sendable {
         activeEmojiReactionsSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
     }
 
+    /// Same `CurrentValueSubject` reasoning as `chatFoldersPublisher` - TDLib sends the name and
+    /// profile colours once early in the session, and an Appearance screen opened later needs them.
+    var accentColorsPublisher: AnyPublisher<UpdateAccentColors?, Never> {
+        accentColorsSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
+
+    var profileAccentColorsPublisher: AnyPublisher<UpdateProfileAccentColors?, Never> {
+        profileAccentColorsSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
+
+    /// The chat themes a channel or group can use as wallpaper, by their emoji.
+    var emojiChatThemesPublisher: AnyPublisher<[EmojiChatTheme], Never> {
+        emojiChatThemesSubject.receive(on: DispatchQueue.main).eraseToAnyPublisher()
+    }
+
     /// Same `CurrentValueSubject` reasoning as `chatFoldersPublisher` - TDLib pushes
     /// `updateReactionNotificationSettings` once early in the session with no matching getter, so a
     /// Notifications screen opened afterward needs the value replayed, not just future changes.
@@ -137,6 +152,7 @@ final class TelegramUpdateStore: @unchecked Sendable {
                 updateSubject, chatFoldersSubject, unreadChatCountSubject, unreadMessageCountSubject,
                 availableMessageEffectsSubject, activeEmojiReactionsSubject,
                 reactionNotificationSettingsSubject, callSubject, callSignalingDataSubject,
+                accentColorsSubject, profileAccentColorsSubject, emojiChatThemesSubject,
             ] in
             dispatchPrecondition(condition: .onQueue(self.queue))
             self.chatListStore.reduce(update)
@@ -156,6 +172,15 @@ final class TelegramUpdateStore: @unchecked Sendable {
             }
             if case .updateActiveEmojiReactions(let value) = update {
                 activeEmojiReactionsSubject.send(value.emojis)
+            }
+            if case .updateAccentColors(let value) = update {
+                accentColorsSubject.send(value)
+            }
+            if case .updateProfileAccentColors(let value) = update {
+                profileAccentColorsSubject.send(value)
+            }
+            if case .updateEmojiChatThemes(let value) = update {
+                emojiChatThemesSubject.send(value.chatThemes)
             }
             if case .updateReactionNotificationSettings(let value) = update {
                 reactionNotificationSettingsSubject.send(value.notificationSettings)
@@ -184,6 +209,9 @@ final class TelegramUpdateStore: @unchecked Sendable {
     private let activeEmojiReactionsSubject = CurrentValueSubject<[String], Never>([])
     private let reactionNotificationSettingsSubject = CurrentValueSubject<ReactionNotificationSettings?, Never>(nil)
     private let callSubject = CurrentValueSubject<Call?, Never>(nil)
+    private let accentColorsSubject = CurrentValueSubject<UpdateAccentColors?, Never>(nil)
+    private let profileAccentColorsSubject = CurrentValueSubject<UpdateProfileAccentColors?, Never>(nil)
+    private let emojiChatThemesSubject = CurrentValueSubject<[EmojiChatTheme], Never>([])
     private let callSignalingDataSubject = PassthroughSubject<UpdateNewCallSignalingData, Never>()
     private let chatListStore = TelegramChatListStore()
     private let fileStore = TelegramFileStore()

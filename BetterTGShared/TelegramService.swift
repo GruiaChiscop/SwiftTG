@@ -21,6 +21,9 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     var availableMessageEffectsPublisher: AnyPublisher<UpdateAvailableMessageEffects?, Never> { get }
     /// The emoji Telegram currently offers as reactions, in its order.
     var activeEmojiReactionsPublisher: AnyPublisher<[String], Never> { get }
+    var accentColorsPublisher: AnyPublisher<UpdateAccentColors?, Never> { get }
+    var profileAccentColorsPublisher: AnyPublisher<UpdateProfileAccentColors?, Never> { get }
+    var emojiChatThemesPublisher: AnyPublisher<[EmojiChatTheme], Never> { get }
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> { get }
     var updatePublisher: AnyPublisher<Update, Never> { get }
     var callPublisher: AnyPublisher<Call?, Never> { get }
@@ -90,6 +93,14 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func setChatAvailableReactions(chatId: Int64?, availableReactions: ChatAvailableReactions?) async throws -> Ok
     func getEmojiReaction(emoji: String?) async throws -> EmojiReaction
     func getSuitableDiscussionChats() async throws -> Chats
+    func getChatEventLog(
+        chatId: Int64?,
+        filters: ChatEventLogFilters?,
+        fromEventId: TdInt64?,
+        limit: Int?,
+        query: String?,
+        userIds: [Int64]?,
+    ) async throws -> ChatEvents
     func setChatDiscussionGroup(chatId: Int64?, discussionChatId: Int64?) async throws -> Ok
     func upgradeBasicGroupChatToSupergroupChat(chatId: Int64?) async throws -> Chat
     func getChatMember(chatId: Int64?, memberId: MessageSender?) async throws -> ChatMember
@@ -223,6 +234,57 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func resetNetworkStatistics() async throws -> Ok
     func getEmojiCategories(type: EmojiCategoryType?) async throws -> EmojiCategories
     func getInstalledStickerSets(stickerType: StickerType?) async throws -> StickerSets
+    func getChatBoostStatus(chatId: Int64) async throws -> ChatBoostStatus
+    func reportSupergroupAntiSpamFalsePositive(messageId: Int64, supergroupId: Int64) async throws -> Ok
+    func setChatPaidMessageStarCount(chatId: Int64, paidMessageStarCount: Int64) async throws -> Ok
+    func toggleSupergroupIsBroadcastGroup(supergroupId: Int64) async throws -> Ok
+    func toggleSupergroupHasAutomaticTranslation(hasAutomaticTranslation: Bool, supergroupId: Int64) async throws -> Ok
+    func setChatDirectMessagesGroup(chatId: Int64, isEnabled: Bool, paidMessageStarCount: Int64) async throws -> Ok
+    func canTransferOwnership() async throws -> CanTransferOwnershipResult
+    func transferChatOwnership(chatId: Int64, password: String, userId: Int64) async throws -> Ok
+    func getChatStatistics(chatId: Int64, isDark: Bool) async throws -> ChatStatistics
+    func getStatisticalGraph(chatId: Int64, token: String, x: Int64) async throws -> StatisticalGraph
+    func getMessageStatistics(chatId: Int64, isDark: Bool, messageId: Int64) async throws -> MessageStatistics
+    func getDefaultBackgroundCustomEmojiStickers() async throws -> Stickers
+    func getDefaultChatPhotoCustomEmojiStickers() async throws -> Stickers
+    func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis
+    func setChatEmojiStatus(chatId: Int64, emojiStatus: EmojiStatus?) async throws -> Ok
+    func setSupergroupCustomEmojiStickerSet(customEmojiStickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok
+    func setSupergroupStickerSet(stickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok
+    func setChatBackground(
+        background: InputBackground?,
+        chatId: Int64,
+        darkThemeDimming: Int,
+        onlyForSelf: Bool,
+        type: BackgroundType?,
+    ) async throws -> Ok
+    func getInstalledBackgrounds(forDarkTheme: Bool) async throws -> Backgrounds
+    func getChatBoostFeatures(isChannel: Bool) async throws -> ChatBoostFeatures
+    func getChatBoostLevelFeatures(isChannel: Bool, level: Int) async throws -> ChatBoostLevelFeatures
+    func getInactiveSupergroupChats() async throws -> Chats
+    func getConnectedAffiliatePrograms(affiliate: AffiliateType, limit: Int, offset: String) async throws
+        -> ConnectedAffiliatePrograms
+    func searchAffiliatePrograms(
+        affiliate: AffiliateType,
+        limit: Int,
+        offset: String,
+        sortOrder: AffiliateProgramSortOrder,
+    ) async throws -> FoundAffiliatePrograms
+    func connectAffiliateProgram(affiliate: AffiliateType, botUserId: Int64) async throws -> ConnectedAffiliateProgram
+    func disconnectAffiliateProgram(affiliate: AffiliateType, url: String) async throws -> ConnectedAffiliateProgram
+    func getPremiumLimit(limitType: PremiumLimitType) async throws -> PremiumLimit
+    func getChatBoostLink(chatId: Int64) async throws -> ChatBoostLink
+    func getAvailableChatBoostSlots() async throws -> ChatBoostSlots
+    func getChatBoosts(chatId: Int64, limit: Int, offset: String, onlyGiftCodes: Bool) async throws -> FoundChatBoosts
+    func boostChat(chatId: Int64, slotIds: [Int]) async throws -> ChatBoostSlots
+    func deleteChatBackground(chatId: Int64, restorePrevious: Bool) async throws -> Ok
+    func setChatAccentColor(accentColorId: Int, backgroundCustomEmojiId: TdInt64, chatId: Int64) async throws -> Ok
+    func setChatProfileAccentColor(
+        chatId: Int64,
+        profileAccentColorId: Int,
+        profileBackgroundCustomEmojiId: TdInt64,
+    ) async throws -> Ok
+    func getCustomEmojiStickers(customEmojiIds: [TdInt64]) async throws -> Stickers
     func getPremiumStickers(limit: Int?) async throws -> Stickers
     func getTrendingStickerSets(limit: Int?, offset: Int?, stickerType: StickerType?) async throws
         -> TrendingStickerSets
@@ -934,6 +996,24 @@ extension TelegramSession: TelegramService {
         try await client.setChatPermissions(chatId: chatId, permissions: permissions)
     }
 
+    func getChatEventLog(
+        chatId: Int64?,
+        filters: ChatEventLogFilters?,
+        fromEventId: TdInt64?,
+        limit: Int?,
+        query: String?,
+        userIds: [Int64]?,
+    ) async throws -> ChatEvents {
+        try await client.getChatEventLog(
+            chatId: chatId,
+            filters: filters,
+            fromEventId: fromEventId,
+            limit: limit,
+            query: query,
+            userIds: userIds,
+        )
+    }
+
     func getSuitableDiscussionChats() async throws -> Chats {
         try await client.getSuitableDiscussionChats()
     }
@@ -1577,6 +1657,195 @@ extension TelegramSession: TelegramService {
 
     func getInstalledStickerSets(stickerType: StickerType?) async throws -> StickerSets {
         try await client.getInstalledStickerSets(stickerType: stickerType)
+    }
+
+    func getChatBoostStatus(chatId: Int64) async throws -> ChatBoostStatus {
+        try await client.getChatBoostStatus(chatId: chatId)
+    }
+
+    func reportSupergroupAntiSpamFalsePositive(messageId: Int64, supergroupId: Int64) async throws -> Ok {
+        try await client.reportSupergroupAntiSpamFalsePositive(messageId: messageId, supergroupId: supergroupId)
+    }
+
+    func setChatPaidMessageStarCount(chatId: Int64, paidMessageStarCount: Int64) async throws -> Ok {
+        try await client.setChatPaidMessageStarCount(chatId: chatId, paidMessageStarCount: paidMessageStarCount)
+    }
+
+    func toggleSupergroupIsBroadcastGroup(supergroupId: Int64) async throws -> Ok {
+        try await client.toggleSupergroupIsBroadcastGroup(supergroupId: supergroupId)
+    }
+
+    func toggleSupergroupHasAutomaticTranslation(
+        hasAutomaticTranslation: Bool,
+        supergroupId: Int64,
+    ) async throws -> Ok {
+        try await client.toggleSupergroupHasAutomaticTranslation(
+            hasAutomaticTranslation: hasAutomaticTranslation,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func setChatDirectMessagesGroup(chatId: Int64, isEnabled: Bool, paidMessageStarCount: Int64) async throws -> Ok {
+        try await client.setChatDirectMessagesGroup(
+            chatId: chatId,
+            isEnabled: isEnabled,
+            paidMessageStarCount: paidMessageStarCount,
+        )
+    }
+
+    func canTransferOwnership() async throws -> CanTransferOwnershipResult {
+        try await client.canTransferOwnership()
+    }
+
+    func transferChatOwnership(chatId: Int64, password: String, userId: Int64) async throws -> Ok {
+        try await client.transferChatOwnership(chatId: chatId, password: password, userId: userId)
+    }
+
+    func getChatStatistics(chatId: Int64, isDark: Bool) async throws -> ChatStatistics {
+        try await client.getChatStatistics(chatId: chatId, isDark: isDark)
+    }
+
+    func getStatisticalGraph(chatId: Int64, token: String, x: Int64) async throws -> StatisticalGraph {
+        try await client.getStatisticalGraph(chatId: chatId, token: token, x: x)
+    }
+
+    func getMessageStatistics(chatId: Int64, isDark: Bool, messageId: Int64) async throws -> MessageStatistics {
+        try await client.getMessageStatistics(chatId: chatId, isDark: isDark, messageId: messageId)
+    }
+
+    func getDefaultBackgroundCustomEmojiStickers() async throws -> Stickers {
+        try await client.getDefaultBackgroundCustomEmojiStickers()
+    }
+
+    func getDefaultChatPhotoCustomEmojiStickers() async throws -> Stickers {
+        try await client.getDefaultChatPhotoCustomEmojiStickers()
+    }
+
+    func getDefaultChatEmojiStatuses() async throws -> EmojiStatusCustomEmojis {
+        try await client.getDefaultChatEmojiStatuses()
+    }
+
+    func setChatEmojiStatus(chatId: Int64, emojiStatus: EmojiStatus?) async throws -> Ok {
+        try await client.setChatEmojiStatus(chatId: chatId, emojiStatus: emojiStatus)
+    }
+
+    func setSupergroupCustomEmojiStickerSet(customEmojiStickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok {
+        try await client.setSupergroupCustomEmojiStickerSet(
+            customEmojiStickerSetId: customEmojiStickerSetId,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func setSupergroupStickerSet(stickerSetId: TdInt64, supergroupId: Int64) async throws -> Ok {
+        try await client.setSupergroupStickerSet(stickerSetId: stickerSetId, supergroupId: supergroupId)
+    }
+
+    func setChatBackground(
+        background: InputBackground?,
+        chatId: Int64,
+        darkThemeDimming: Int,
+        onlyForSelf: Bool,
+        type: BackgroundType?,
+    ) async throws -> Ok {
+        try await client.setChatBackground(
+            background: background,
+            chatId: chatId,
+            darkThemeDimming: darkThemeDimming,
+            onlyForSelf: onlyForSelf,
+            type: type,
+        )
+    }
+
+    func getInstalledBackgrounds(forDarkTheme: Bool) async throws -> Backgrounds {
+        try await client.getInstalledBackgrounds(forDarkTheme: forDarkTheme)
+    }
+
+    func getChatBoostFeatures(isChannel: Bool) async throws -> ChatBoostFeatures {
+        try await client.getChatBoostFeatures(isChannel: isChannel)
+    }
+
+    func getChatBoostLevelFeatures(isChannel: Bool, level: Int) async throws -> ChatBoostLevelFeatures {
+        try await client.getChatBoostLevelFeatures(isChannel: isChannel, level: level)
+    }
+
+    func getInactiveSupergroupChats() async throws -> Chats {
+        try await client.getInactiveSupergroupChats()
+    }
+
+    func getConnectedAffiliatePrograms(affiliate: AffiliateType, limit: Int, offset: String) async throws
+        -> ConnectedAffiliatePrograms
+    {
+        try await client.getConnectedAffiliatePrograms(affiliate: affiliate, limit: limit, offset: offset)
+    }
+
+    func searchAffiliatePrograms(
+        affiliate: AffiliateType,
+        limit: Int,
+        offset: String,
+        sortOrder: AffiliateProgramSortOrder,
+    ) async throws -> FoundAffiliatePrograms {
+        try await client.searchAffiliatePrograms(
+            affiliate: affiliate,
+            limit: limit,
+            offset: offset,
+            sortOrder: sortOrder,
+        )
+    }
+
+    func connectAffiliateProgram(affiliate: AffiliateType, botUserId: Int64) async throws -> ConnectedAffiliateProgram {
+        try await client.connectAffiliateProgram(affiliate: affiliate, botUserId: botUserId)
+    }
+
+    func disconnectAffiliateProgram(affiliate: AffiliateType, url: String) async throws -> ConnectedAffiliateProgram {
+        try await client.disconnectAffiliateProgram(affiliate: affiliate, url: url)
+    }
+
+    func getPremiumLimit(limitType: PremiumLimitType) async throws -> PremiumLimit {
+        try await client.getPremiumLimit(limitType: limitType)
+    }
+
+    func getChatBoostLink(chatId: Int64) async throws -> ChatBoostLink {
+        try await client.getChatBoostLink(chatId: chatId)
+    }
+
+    func getAvailableChatBoostSlots() async throws -> ChatBoostSlots {
+        try await client.getAvailableChatBoostSlots()
+    }
+
+    func getChatBoosts(chatId: Int64, limit: Int, offset: String, onlyGiftCodes: Bool) async throws -> FoundChatBoosts {
+        try await client.getChatBoosts(chatId: chatId, limit: limit, offset: offset, onlyGiftCodes: onlyGiftCodes)
+    }
+
+    func boostChat(chatId: Int64, slotIds: [Int]) async throws -> ChatBoostSlots {
+        try await client.boostChat(chatId: chatId, slotIds: slotIds)
+    }
+
+    func deleteChatBackground(chatId: Int64, restorePrevious: Bool) async throws -> Ok {
+        try await client.deleteChatBackground(chatId: chatId, restorePrevious: restorePrevious)
+    }
+
+    func setChatAccentColor(accentColorId: Int, backgroundCustomEmojiId: TdInt64, chatId: Int64) async throws -> Ok {
+        try await client.setChatAccentColor(
+            accentColorId: accentColorId,
+            backgroundCustomEmojiId: backgroundCustomEmojiId,
+            chatId: chatId,
+        )
+    }
+
+    func setChatProfileAccentColor(
+        chatId: Int64,
+        profileAccentColorId: Int,
+        profileBackgroundCustomEmojiId: TdInt64,
+    ) async throws -> Ok {
+        try await client.setChatProfileAccentColor(
+            chatId: chatId,
+            profileAccentColorId: profileAccentColorId,
+            profileBackgroundCustomEmojiId: profileBackgroundCustomEmojiId,
+        )
+    }
+
+    func getCustomEmojiStickers(customEmojiIds: [TdInt64]) async throws -> Stickers {
+        try await client.getCustomEmojiStickers(customEmojiIds: customEmojiIds)
     }
 
     func getEmojiCategories(type: EmojiCategoryType?) async throws -> EmojiCategories {

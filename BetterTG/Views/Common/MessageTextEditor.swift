@@ -103,6 +103,10 @@ private struct MessageUITextViewRepresentable: UIViewRepresentable {
     let onSubmit: (() -> Void)?
     let onPasteImages: (([SelectedImage]) -> Void)?
 
+    static func dismantleUIView(_ textView: MessageUITextView, coordinator _: Coordinator) {
+        textView.cancelVoiceOverFocusRequest()
+    }
+
     func makeCoordinator() -> Coordinator {
         Coordinator(parent: self)
     }
@@ -127,10 +131,6 @@ private struct MessageUITextViewRepresentable: UIViewRepresentable {
         textView.showsVerticalScrollIndicator = false
         textView.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return textView
-    }
-
-    static func dismantleUIView(_ textView: MessageUITextView, coordinator _: Coordinator) {
-        textView.cancelVoiceOverFocusRequest()
     }
 
     func updateUIView(_ textView: MessageUITextView, context: Context) {

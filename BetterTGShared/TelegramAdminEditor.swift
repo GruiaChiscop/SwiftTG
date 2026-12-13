@@ -27,6 +27,9 @@ import Observation
     private(set) var canEdit = false
     private(set) var canEditTag = false
     private(set) var isSaving = false
+    private(set) var chatTitle = ""
+    private var isCreator = false
+    private var isTransferableMember = false
     /// The rights shown, in Telegram's order, already limited to the current user's own.
     private(set) var shownRights = [TelegramAdminRight]()
     /// Whether members may already add members, which makes the invite right only about links.
@@ -36,6 +39,20 @@ import Observation
     var tag = ""
 
     var canDismiss: Bool { !isNewAdmin && canEdit }
+
+    /// Like Telegram: the owner can hand over to a person holding every right but anonymity.
+    var canTransferOwnership: Bool {
+        isCreator && isTransferableMember
+            && Set(shownRights).subtracting([.remainAnonymous]).isSubset(of: rights.enabled)
+    }
+
+    /// Makes the member the owner, with the user's 2-Step Verification password.
+    func transferOwnership(password: String) async throws {
+        guard case .messageSenderUser(let user) = memberId else { return }
+        isSaving = true
+        defer { isSaving = false }
+        _ = try await service.transferChatOwnership(chatId: chatId, password: password, userId: user.userId)
+    }
     var hasChanges: Bool { isNewAdmin || rights != originalRights || trimmedTag != originalTag }
     var canSave: Bool {
         !isSaving && (canEdit || canEditTag) && hasChanges && trimmedTag.count <= Self.maximumTagLength
@@ -47,6 +64,11 @@ import Observation
         let group = try await service.getSupergroup(supergroupId: type.supergroupId)
         let member = try await service.getChatMember(chatId: chatId, memberId: memberId)
         isChannel = group.isChannel
+        chatTitle = chat.title
+        isCreator = telegramIsChatCreator(group.status)
+        if case .messageSenderUser(let user) = memberId, let account = try? await service.getUser(userId: user.userId) {
+            isTransferableMember = if case .userTypeRegular = account.type { true } else { false }
+        }
         membersCanAddMembers = chat.permissions.canInviteUsers
 
         let applicable = Self.applicableRights(isChannel: group.isChannel, isForum: group.isForum)

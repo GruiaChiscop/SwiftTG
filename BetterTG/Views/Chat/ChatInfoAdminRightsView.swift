@@ -12,6 +12,7 @@ struct ChatInfoAdminRightsView: View {
 
     init(chatId: Int64, member: TelegramChatInfoMember, service: any TelegramService) {
         _editor = State(initialValue: TelegramAdminEditor(chatId: chatId, memberId: member.id, service: service))
+        self.service = service
         self.memberName = member.name
     }
 
@@ -33,6 +34,34 @@ struct ChatInfoAdminRightsView: View {
                 }
             }
             .task { await load() }
+            .alert(Text(.ownershipTransferSecurityCheck), isPresented: $showsSecurityCheck) {} message: {
+                Text(transferCheck == .tooSoon
+                    ? .ownershipTransferRequirementsComeBackLater
+                    : .ownershipTransferRequirements)
+            }
+            .alert(
+                Text(editor.isChannel ? .ownershipTransferChannelTitle : .ownershipTransferGroupTitle),
+                isPresented: $showsTransferConfirmation,
+            ) {
+                Button(.ownershipTransferChangeOwner) { showsPasswordPrompt = true }
+                Button(.commonCancel, role: .cancel) {}
+            } message: {
+                Text(editor.isChannel
+                    ? .ownershipTransferChannelDescription(editor.chatTitle, memberName)
+                    : .ownershipTransferGroupDescription(editor.chatTitle, memberName))
+            }
+            .alert(Text(.ownershipTransferEnterPassword), isPresented: $showsPasswordPrompt) {
+                SecureField(String(localized: .ownershipTransferPasswordPlaceholder), text: $password)
+                Button(.ownershipTransferTransfer) { transfer() }
+                Button(.commonCancel, role: .cancel) { password = "" }
+            } message: {
+                Text(.ownershipTransferEnterPasswordMessage)
+            }
+            // Telegram asks first, with only the action and Cancel.
+            .alert(Text(.adminDismiss), isPresented: $showsDismissConfirmation) {
+                Button(.adminDismiss, role: .destructive) { run(editor.dismiss) }
+                Button(.commonCancel, role: .cancel) {}
+            }
             .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
                 Text(errorMessage ?? "")
             }
@@ -50,8 +79,15 @@ struct ChatInfoAdminRightsView: View {
     @State private var showsError = false
     @State private var showsMessageRights = false
     @State private var showsStoryRights = false
+    @State private var showsDismissConfirmation = false
+    @State private var showsSecurityCheck = false
+    @State private var showsTransferConfirmation = false
+    @State private var showsPasswordPrompt = false
+    @State private var transferCheck = TelegramOwnershipTransferCheck.ready
+    @State private var password = ""
 
     private let memberName: String
+    private let service: any TelegramService
 
     /// The shown rights in Telegram's order, with message and story rights gathered into groups.
     private var rows: [ChatInfoAdminRightsRow] {
@@ -75,6 +111,13 @@ struct ChatInfoAdminRightsView: View {
     @ViewBuilder private var content: some View {
         if editor.isLoaded {
             rightsSection
+            if editor.canTransferOwnership {
+                Section {
+                    Button(editor.isChannel ? .ownershipTransferChannelButton : .ownershipTransferGroupButton) {
+                        checkTransfer()
+                    }
+                }
+            }
             if editor.canEditTag {
                 Section {
                     TextField(String(localized: .adminMemberTagPlaceholder), text: $editor.tag)
@@ -86,7 +129,7 @@ struct ChatInfoAdminRightsView: View {
             }
             if editor.canDismiss {
                 Section {
-                    Button(.adminDismiss, role: .destructive) { run(editor.dismiss) }
+                    Button(.adminDismiss, role: .destructive) { showsDismissConfirmation = true }
                 }
             }
         } else if loadFailed {
@@ -172,6 +215,39 @@ struct ChatInfoAdminRightsView: View {
             try await editor.load()
         } catch {
             loadFailed = true
+        }
+    }
+
+    /// Like Telegram: the Security Check when 2-Step Verification is off or too new, otherwise
+    /// the confirmation and then the password.
+    private func checkTransfer() {
+        Task {
+            do {
+                transferCheck = try await telegramOwnershipTransferCheck(service: service)
+                if transferCheck == .ready {
+                    showsTransferConfirmation = true
+                } else {
+                    showsSecurityCheck = true
+                }
+            } catch {
+                errorMessage = telegramErrorDescription(error)
+                showsError = true
+            }
+        }
+    }
+
+    private func transfer() {
+        let password = password
+        self.password = ""
+        Task {
+            do {
+                try await editor.transferOwnership(password: password)
+                dismiss()
+            } catch {
+                errorMessage = telegramOwnershipTransferErrorText(error, isChannel: editor.isChannel)
+                    ?? telegramErrorDescription(error)
+                showsError = true
+            }
         }
     }
 

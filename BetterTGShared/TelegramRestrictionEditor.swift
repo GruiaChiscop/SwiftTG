@@ -23,6 +23,8 @@ import Observation
         case day
         case week
         case month
+        /// A day the user picks, like Telegram's Custom.
+        case custom
         case until(Foundation.Date)
     }
 
@@ -35,17 +37,24 @@ import Observation
 
     var permissions = TelegramMemberPermissions()
     var duration = Duration.forever
+    /// The day a Custom restriction ends.
+    var customEndDate = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+    /// Who made the exception and when, which Telegram shows under it.
+    private(set) var addedByName: String?
+    private(set) var addedDate: Foundation.Date?
 
     /// The choices for the duration picker, with an existing end date first when there is one.
     var durations: [Duration] {
-        var durations: [Duration] = [.forever, .day, .week, .month]
+        var durations: [Duration] = [.day, .week, .month, .forever, .custom]
         if case .until = originalDuration {
             durations.insert(originalDuration, at: 0)
         }
         return durations
     }
 
-    var hasChanges: Bool { isNewException || permissions != originalPermissions || duration != originalDuration }
+    var hasChanges: Bool {
+        isNewException || permissions != originalPermissions || duration != originalDuration || duration == .custom
+    }
     var canSave: Bool { !isSaving && hasChanges }
 
     func load() async throws {
@@ -57,6 +66,10 @@ import Observation
         defaultPermissions = TelegramMemberPermissions(chat.permissions)
         if case .chatMemberStatusRestricted(let value) = member.status {
             isNewException = false
+            if member.inviterUserId != 0, let user = try? await service.getUser(userId: member.inviterUserId) {
+                addedByName = telegramUserDisplayName(user)
+                addedDate = Foundation.Date(timeIntervalSince1970: TimeInterval(member.joinedChatDate))
+            }
             originalPermissions = TelegramMemberPermissions(value.permissions)
             originalDuration =
                 value.restrictedUntilDate == 0
@@ -117,6 +130,7 @@ import Observation
             case .day: .now.addingTimeInterval(day)
             case .week: .now.addingTimeInterval(7 * day)
             case .month: .now.addingTimeInterval(30 * day)
+            case .custom: Calendar.current.startOfDay(for: customEndDate)
             case .until(let date): date
             }
         return end.map { Int($0.timeIntervalSince1970) } ?? 0

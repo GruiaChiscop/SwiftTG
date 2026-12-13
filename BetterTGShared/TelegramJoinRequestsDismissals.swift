@@ -3,13 +3,14 @@
 import Foundation
 
 /// Remembers who was asking to join when the chat's Requests to Join bar was dismissed, so the
-/// bar stays hidden until someone else asks, like Telegram.
+/// bar stays hidden while the same people are asking, like Telegram.
 enum TelegramJoinRequestsDismissals {
     // MARK: Internal
 
     static func isDismissed(chatId: Int64, userIds: [Int64]) -> Bool {
         guard let dismissed = dismissedUserIds[String(chatId)] else { return false }
-        return Set(userIds).isSubset(of: Set(dismissed))
+        // Like Telegram, the bar returns whenever the people asking differ from those dismissed.
+        return Set(userIds) == Set(dismissed)
     }
 
     static func dismiss(chatId: Int64, userIds: [Int64]) {

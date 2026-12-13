@@ -81,7 +81,7 @@ import Observation
 
     /// Creates a group and links it, like Telegram's Create New Group. A new group has no
     /// history to hide, so it's made visible to new members as a discussion group needs.
-    func createAndLink(title: String, photoData: Data?) async throws {
+    func createAndLink(title: String, photoData: Data?, messageAutoDeleteTime: Int) async throws {
         isWorking = true
         defer { isWorking = false }
         let chat = try await service.createNewSupergroupChat(
@@ -90,13 +90,18 @@ import Observation
             isChannel: false,
             isForum: false,
             location: nil,
-            messageAutoDeleteTime: 0,
+            messageAutoDeleteTime: messageAutoDeleteTime,
             title: title,
         )
         if let photoData {
             await telegramUploadChatPhoto(photoData, chatId: chat.id, service: service)
         }
         try await link(discussionChat(chatId: chat.id), makingHistoryVisible: true)
+    }
+
+    /// The user's default auto-delete time for new chats, in seconds; 0 if off or unknown.
+    func defaultAutoDeleteTime() async -> Int {
+        await (try? service.getDefaultMessageAutoDeleteTime().time) ?? 0
     }
 
     /// Unlinks the group from its channel, from either side.
@@ -107,10 +112,16 @@ import Observation
         _ = try await service.setChatDiscussionGroup(chatId: channelId, discussionChatId: 0)
         linkedChatId = 0
         linkedChat = nil
-        // Unlinked either way; a list that fails to load shows as unavailable.
+        // Unlinked either way; a list that fails to load shows as unavailable. A group's screen
+        // closes instead, as Telegram's does.
         if isChannel {
             try? await load()
         }
+    }
+
+    /// Telegram's Limit Reached screen, for when creating failed for being in too many chats.
+    func oldChats() -> TelegramOldChats {
+        TelegramOldChats(intent: .create, service: service)
     }
 
     // MARK: Private

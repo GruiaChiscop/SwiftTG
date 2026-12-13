@@ -31,7 +31,8 @@ extension ChatVM {
 
     @MainActor private func applyPendingJoinRequests(_ requests: ChatJoinRequestsInfo?) {
         pendingJoinRequests = requests
-        guard let requests, requests.totalCount > 0,
+        // Telegram doesn't show the bar inside topics and comment threads.
+        guard messageTopic == nil, let requests, requests.totalCount > 0,
               !TelegramJoinRequestsDismissals.isDismissed(chatId: customChat.chat.id, userIds: requests.userIds)
         else {
             joinRequestsBarCount = 0

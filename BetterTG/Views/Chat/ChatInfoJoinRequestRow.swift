@@ -3,12 +3,14 @@
 import SwiftUI
 
 /// A request to join, like Telegram's: photo, name, bio and when it was sent, with Add and
-/// Dismiss buttons below.
+/// Dismiss buttons below. Tapping opens the profile; holding it, or VoiceOver's actions, offer
+/// Add, Send Message and Dismiss.
 struct ChatInfoJoinRequestRow: View {
     let request: TelegramJoinRequestsStore.Request
     let isChannel: Bool
     let onOpen: () -> Void
     let onApprove: () -> Void
+    let onMessage: () -> Void
     let onDismiss: () -> Void
 
     var body: some View {
@@ -26,15 +28,18 @@ struct ChatInfoJoinRequestRow: View {
                     .frame(width: 40, height: 40)
                     .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(name)
+                        HStack(alignment: .firstTextBaseline) {
+                            Text(name)
+                            Spacer()
+                            Text(telegramShortRelativeDate(request.date))
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
                         if !request.bio.isEmpty {
                             Text(request.bio)
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
-                        Text(.joinRequestSent(request.date.formatted(.relative(presentation: .named))))
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -42,6 +47,17 @@ struct ChatInfoJoinRequestRow: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            // SwiftUI presents accessibility actions in reverse declaration order.
+            .accessibilityActions {
+                Button(.joinRequestDismiss, action: onDismiss)
+                Button(.joinRequestSendMessage, action: onMessage)
+                Button(isChannel ? .joinRequestAddToChannel : .joinRequestAddToGroup, action: onApprove)
+            }
+            .contextMenu {
+                Button(isChannel ? .joinRequestAddToChannel : .joinRequestAddToGroup, action: onApprove)
+                Button(.joinRequestSendMessage, action: onMessage)
+                Button(.joinRequestDismiss, role: .destructive, action: onDismiss)
+            }
             HStack {
                 Button(isChannel ? .joinRequestAddToChannel : .joinRequestAddToGroup, action: onApprove)
                     .buttonStyle(.borderedProminent)

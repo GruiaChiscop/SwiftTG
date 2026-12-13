@@ -42,9 +42,9 @@ struct TelegramChatInfoLoader {
         case .chatTypeSecret(let value):
             await populateUserInfo(&info, userId: value.userId)
         case .chatTypeBasicGroup(let value):
-            await populateBasicGroupInfo(&info, groupId: value.basicGroupId)
+            await populateBasicGroupInfo(&info, groupId: value.basicGroupId, memberPermissions: chat.permissions)
         case .chatTypeSupergroup(let value):
-            await populateSupergroupInfo(&info, groupId: value.supergroupId)
+            await populateSupergroupInfo(&info, groupId: value.supergroupId, memberPermissions: chat.permissions)
         }
         return info
     }
@@ -254,14 +254,25 @@ struct TelegramChatInfoLoader {
         }
     }
 
-    private func populateBasicGroupInfo(_ info: inout TelegramChatInfoData, groupId: Int64) async {
+    private func populateBasicGroupInfo(
+        _ info: inout TelegramChatInfoData,
+        groupId: Int64,
+        memberPermissions: ChatPermissions,
+    ) async {
         guard let group = try? await service.getBasicGroup(basicGroupId: groupId) else { return }
+        info.canOpenCommunityEdit = telegramCanOpenCommunityEdit(
+            group.status,
+            memberPermissions: memberPermissions,
+            isChannel: false,
+            isBasicGroup: true,
+        )
         info.memberCount = group.memberCount
         info.canLeave = telegramCanLeaveChat(group.status)
         info.canDeleteCommunity = telegramIsChatCreator(group.status)
         info.canManageMembers = telegramCanManageMembers(group.status)
         info.canRestrictMembers = telegramCanRestrictMembers(group.status)
         info.canChangeInfo = telegramCanChangeInfo(group.status)
+        info.isAdministrator = telegramIsChatAdministrator(group.status)
         info.canBrowseMembers = true
 
         guard let full = try? await service.getBasicGroupFullInfo(basicGroupId: groupId) else { return }
@@ -296,8 +307,26 @@ struct TelegramChatInfoLoader {
         }
     }
 
-    private func populateSupergroupInfo(_ info: inout TelegramChatInfoData, groupId: Int64) async {
+    private func populateSupergroupInfo(
+        _ info: inout TelegramChatInfoData,
+        groupId: Int64,
+        memberPermissions: ChatPermissions,
+    ) async {
         guard let group = try? await service.getSupergroup(supergroupId: groupId) else { return }
+        info.canOpenCommunityEdit = telegramCanOpenCommunityEdit(
+            group.status,
+            memberPermissions: memberPermissions,
+            isChannel: group.isChannel,
+            isBasicGroup: false,
+        )
+        info.canBoost = true
+        info.opensBoostList =
+            switch group.status {
+            case .chatMemberStatusCreator: true
+            case .chatMemberStatusAdministrator(let value): value.rights.canInviteUsers
+            case .chatMemberStatusBanned, .chatMemberStatusLeft, .chatMemberStatusMember,
+                 .chatMemberStatusRestricted: false
+            }
         info.usernames = group.usernames?.activeUsernames ?? []
         info.isVerified = group.verificationStatus?.isVerified ?? false
         info.isScam = group.verificationStatus?.isScam ?? false
@@ -308,13 +337,16 @@ struct TelegramChatInfoLoader {
         info.canManageMembers = telegramCanManageMembers(group.status)
         info.canRestrictMembers = telegramCanRestrictMembers(group.status)
         info.canChangeInfo = telegramCanChangeInfo(group.status)
+        info.isAdministrator = telegramIsChatAdministrator(group.status)
         info.signMessages = group.signMessages
 
         guard let full = try? await service.getSupergroupFullInfo(supergroupId: groupId) else { return }
         info.about = full.description.telegramNilIfEmpty.map { FormattedText(entities: [], text: $0) }
+        info.location = full.location
         info.memberCount = max(group.memberCount, full.memberCount)
         info.memberTotalCount = full.memberCount
         info.canBrowseMembers = full.canGetMembers
+        info.canViewStatistics = full.canGetStatistics
         info.slowModeDelay = full.slowModeDelay
         info.hasHiddenMembers = full.hasHiddenMembers
         info.linkedChatId = full.linkedChatId

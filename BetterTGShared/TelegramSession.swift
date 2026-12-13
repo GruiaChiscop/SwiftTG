@@ -61,6 +61,18 @@ final class TelegramSession: @unchecked Sendable {
         updateStore.activeEmojiReactionsPublisher
     }
 
+    var accentColorsPublisher: AnyPublisher<UpdateAccentColors?, Never> {
+        updateStore.accentColorsPublisher
+    }
+
+    var profileAccentColorsPublisher: AnyPublisher<UpdateProfileAccentColors?, Never> {
+        updateStore.profileAccentColorsPublisher
+    }
+
+    var emojiChatThemesPublisher: AnyPublisher<[EmojiChatTheme], Never> {
+        updateStore.emojiChatThemesPublisher
+    }
+
     var reactionNotificationSettingsPublisher: AnyPublisher<ReactionNotificationSettings?, Never> {
         updateStore.reactionNotificationSettingsPublisher
     }

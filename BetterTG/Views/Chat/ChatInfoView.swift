@@ -9,19 +9,30 @@ import UIKit
 struct ChatInfoView: View {
     // MARK: Internal
 
-    var body: some View {
-        withAlerts(withSheets(listContent))
-    }
-
-    // MARK: Private
-
     /// Telegram-iOS's `PeerAutoremoveSetupScreen` preset stops: Off, 1 day, 1 week, 31 days.
-    private static let autoDeletePresets: [(title: LocalizedStringResource, seconds: Int)] = [
+    static let autoDeletePresets: [(title: LocalizedStringResource, seconds: Int)] = [
         (.chatInfoAutoDeleteOff, 0),
         (.chatInfoAutoDeleteOneDayOption, 86400),
         (.chatInfoAutoDeleteOneWeekOption, 604_800),
         (.chatInfoAutoDeleteOneMonthOption, 2_678_400),
     ]
+
+    var body: some View {
+        withAlerts(withSheets(listContent))
+    }
+
+    static func autoDeleteLabel(_ seconds: Int) -> String {
+        switch seconds {
+        case 0: String(localized: .chatInfoAutoDeleteOff)
+        case 86400: String(localized: .chatInfoAutoDeleteOneDay)
+        case 604_800: String(localized: .chatInfoAutoDeleteOneWeek)
+        case 2_678_400: String(localized: .chatInfoAutoDeleteOneMonth)
+        case let value where value % 86400 == 0: String(localized: .chatInfoAutoDeleteDays(value / 86400))
+        default: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
+        }
+    }
+
+    // MARK: Private
 
     @Environment(ChatVM.self) private var chatVM
     @Environment(\.dismiss) private var dismiss
@@ -41,10 +52,16 @@ struct ChatInfoView: View {
     @State private var showsSharedMedia = false
     @State private var showsScheduledMessages = false
     @State private var showsCommonGroups = false
+    @State private var showsStatistics = false
+    @State private var showsBoostList = false
+    @State private var boostLevels: TelegramBoostLevels?
+    @State private var toast: String?
     @State private var membersFilter: TelegramChatInfoMemberFilter?
     @State private var showsMuteUntil = false
     @State private var showsNotificationSettings = false
     @State private var showsEdit = false
+    /// The supergroup a basic group became while editing.
+    @State private var upgradedChatId: Int64?
     @State private var deletesAfterEdit = false
     @State private var soundEnabledOverride: Bool?
     /// When a timed mute ends; nil when not muted or muted forever.
@@ -125,6 +142,10 @@ struct ChatInfoView: View {
         }
     }
 
+    private var isSoundEnabled: Bool {
+        soundEnabledOverride ?? telegramIsNotificationSoundEnabled(chat.notificationSettings)
+    }
+
     private var listContent: some View {
         List {
             ChatInfoIdentitySection(
@@ -147,6 +168,7 @@ struct ChatInfoView: View {
                     canAddContact: canAddContact,
                     onAddContact: { showsAddContact = true },
                 ) { errorMessage = $0 }
+                ChatInfoLocationSection(info: info)
                 videoChatSection
                 ChatInfoGroupSettingsSection(info: info)
                 ChatInfoMemberDetailsSection(info: info) { membersFilter = $0 }
@@ -186,6 +208,21 @@ struct ChatInfoView: View {
                 service: chatVM.service,
             )
         }
+        .navigationDestination(isPresented: $showsStatistics) {
+            ChatInfoStatisticsView(chatId: chat.id, isChannel: chat.kind == .channel, service: chatVM.service)
+        }
+        .navigationDestination(isPresented: $showsBoostList) {
+            ChatInfoStatisticsView(
+                chatId: chat.id,
+                isChannel: chat.kind == .channel,
+                showsBoostsFirst: true,
+                service: chatVM.service,
+            )
+        }
+        .sheet(item: $boostLevels) { store in
+            ChatInfoBoostLevelsView(store: store) { toast = $0 }
+        }
+        .toast($toast)
         .navigationDestination(isPresented: $showsCommonGroups) {
             if let info, let userId = info.commonGroupsUserId {
                 ChatInfoCommonGroupsView(
@@ -231,7 +268,9 @@ struct ChatInfoView: View {
                             toggleVideoChatReminder()
                         } label: {
                             Label(
-                                videoChatDetails.enabledStartNotification ? .chatInfoVideoChatTurnOffReminder : .chatInfoVideoChatSetReminder,
+                                videoChatDetails.enabledStartNotification
+                                    ? .chatInfoVideoChatTurnOffReminder
+                                    : .chatInfoVideoChatSetReminder,
                                 systemImage: videoChatDetails.enabledStartNotification ? "bell.slash" : "bell",
                             )
                         }
@@ -295,9 +334,13 @@ struct ChatInfoView: View {
                 muteExpiry = telegramMuteExpiry(settings)
             }
             .sheet(isPresented: $showsEdit, onDismiss: finishEditing) {
-                ChatInfoEditView(chatId: chat.id, isChannel: chat.kind == .channel, service: chatVM.service) {
-                    deletesAfterEdit = true
-                }
+                ChatInfoEditView(
+                    chatId: chat.id,
+                    isChannel: chat.kind == .channel,
+                    service: chatVM.service,
+                    onUpgrade: { upgradedChatId = $0 },
+                    onDelete: { deletesAfterEdit = true },
+                )
             }
             .sheet(isPresented: $showsMuteUntil) {
                 TelegramMuteUntilView(onMute: setMuteDuration)
@@ -511,6 +554,19 @@ struct ChatInfoView: View {
             Label(.chatInfoAutoDeleteStatus(Self.autoDeleteLabel(autoDeleteSeconds(info))), systemImage: "timer")
         }
 
+        if info.canViewStatistics {
+            Button(.chatInfoViewStatistics, systemImage: "chart.bar") { showsStatistics = true }
+        }
+
+        if info.canBoost {
+            Button(
+                chat.kind == .channel ? .boostLevelsTitleChannel : .boostLevelsTitleGroup,
+                systemImage: "bolt.fill",
+            ) {
+                openBoost(info)
+            }
+        }
+
         if policy.canClearHistory {
             Button(.chatInfoClearHistory, systemImage: "trash", role: .destructive) {
                 showClearHistoryConfirmation = true
@@ -558,17 +614,6 @@ struct ChatInfoView: View {
                     Text(preset.title)
                 }
             }
-        }
-    }
-
-    private static func autoDeleteLabel(_ seconds: Int) -> String {
-        switch seconds {
-        case 0: String(localized: .chatInfoAutoDeleteOff)
-        case 86400: String(localized: .chatInfoAutoDeleteOneDay)
-        case 604_800: String(localized: .chatInfoAutoDeleteOneWeek)
-        case 2_678_400: String(localized: .chatInfoAutoDeleteOneMonth)
-        case let value where value % 86400 == 0: String(localized: .chatInfoAutoDeleteDays(value / 86400))
-        default: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
         }
     }
 
@@ -622,14 +667,27 @@ struct ChatInfoView: View {
             || policy.canDeleteChat
     }
 
-    /// Telegram shows Edit to admins who can change the info and to the creator.
+    /// Like Telegram: the boosts list for the owner and admins who can invite, the boost screen
+    /// for everyone else.
+    private func openBoost(_ info: TelegramChatInfoData) {
+        if info.opensBoostList {
+            showsBoostList = true
+        } else {
+            boostLevels = TelegramBoostLevels(chatId: chat.id, isOwner: false, service: chatVM.service)
+        }
+    }
+
     private func canEditCommunity(_ info: TelegramChatInfoData) -> Bool {
-        (chat.kind == .group || chat.kind == .channel) && (info.canChangeInfo || info.canDeleteCommunity)
+        (chat.kind == .group || chat.kind == .channel) && info.canOpenCommunityEdit
     }
 
     /// Deleting waits for the Edit sheet to close, so leaving Chat Info doesn't race it.
     private func finishEditing() {
-        if deletesAfterEdit {
+        if let upgradedChatId {
+            self.upgradedChatId = nil
+            let oldChatId = chat.id
+            Task { await RootVM.shared.replaceUpgradedChat(oldChatId, with: upgradedChatId) }
+        } else if deletesAfterEdit {
             deletesAfterEdit = false
             deleteChat(forAll: true)
         } else {
@@ -704,10 +762,6 @@ struct ChatInfoView: View {
     private func refreshMuteExpiry() async {
         guard let freshChat = try? await chatVM.service.getChat(chatId: chat.chat.id) else { return }
         muteExpiry = telegramMuteExpiry(freshChat.notificationSettings)
-    }
-
-    private var isSoundEnabled: Bool {
-        soundEnabledOverride ?? telegramIsNotificationSoundEnabled(chat.notificationSettings)
     }
 
     /// Telegram-iOS's "Disable sound" sets the chat's sound to None; "Enable sound" back to the
@@ -805,7 +859,8 @@ struct ChatInfoView: View {
             participantId: participantId,
         )
         if !joined {
-            errorMessage = String(localized: isLiveStream ? .chatInfoLiveStreamOpenFailed : .chatInfoVoiceChatOpenFailed)
+            errorMessage =
+                String(localized: isLiveStream ? .chatInfoLiveStreamOpenFailed : .chatInfoVoiceChatOpenFailed)
         }
     }
 

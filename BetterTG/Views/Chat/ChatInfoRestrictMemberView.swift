@@ -9,7 +9,11 @@ struct ChatInfoRestrictMemberView: View {
     // MARK: Lifecycle
 
     init(chatId: Int64, member: TelegramChatInfoMember, service: any TelegramService) {
-        _editor = State(initialValue: TelegramRestrictionEditor(chatId: chatId, memberId: member.id, service: service))
+        self.init(chatId: chatId, memberId: member.id, service: service)
+    }
+
+    init(chatId: Int64, memberId: MessageSender, service: any TelegramService) {
+        _editor = State(initialValue: TelegramRestrictionEditor(chatId: chatId, memberId: memberId, service: service))
     }
 
     // MARK: Internal
@@ -30,6 +34,11 @@ struct ChatInfoRestrictMemberView: View {
                 }
             }
             .task { await load() }
+            // Telegram asks first, with only the action and Cancel.
+            .alert(Text(.exceptionDelete), isPresented: $showsDeleteConfirmation) {
+                Button(.exceptionDelete, role: .destructive) { run(editor.deleteException) }
+                Button(.commonCancel, role: .cancel) {}
+            }
             .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
                 Text(errorMessage ?? "")
             }
@@ -42,6 +51,7 @@ struct ChatInfoRestrictMemberView: View {
     @State private var loadFailed = false
     @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var showsDeleteConfirmation = false
 
     @ViewBuilder private var content: some View {
         if editor.isLoaded {
@@ -49,7 +59,7 @@ struct ChatInfoRestrictMemberView: View {
                 ChatInfoMemberPermissionToggles(
                     permissions: $editor.permissions,
                     isForum: editor.isForum,
-                    isEnabled: { editor.defaultPermissions[keyPath: $0] },
+                    lockedReason: { editor.defaultPermissions[keyPath: $0] ? nil : String(localized: .permissionLockedByDefault) },
                 )
             } header: {
                 Text(.exceptionHeader)
@@ -63,10 +73,22 @@ struct ChatInfoRestrictMemberView: View {
                     }
                 }
                 .pickerStyle(.navigationLink)
+                if editor.duration == .custom {
+                    DatePicker(
+                        .exceptionCustomEndDate,
+                        selection: $editor.customEndDate,
+                        in: (Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now)...,
+                        displayedComponents: .date,
+                    )
+                }
+            } footer: {
+                if let name = editor.addedByName, let date = editor.addedDate {
+                    Text(.exceptionAddedBy(name, telegramSymbolicDate(date)))
+                }
             }
             if !editor.isNewException {
                 Section {
-                    Button(.exceptionDelete, role: .destructive) { run(editor.deleteException) }
+                    Button(.exceptionDelete, role: .destructive) { showsDeleteConfirmation = true }
                 }
             }
         } else if loadFailed {
@@ -87,6 +109,7 @@ struct ChatInfoRestrictMemberView: View {
         case .day: String(localized: .exceptionOneDay)
         case .week: String(localized: .exceptionOneWeek)
         case .month: String(localized: .exceptionOneMonth)
+        case .custom: String(localized: .exceptionCustom)
         case .until(let date): String(localized: .exceptionUntil(date.formatted(date: .abbreviated, time: .shortened)))
         }
     }

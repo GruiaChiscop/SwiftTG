@@ -13,6 +13,8 @@ struct TelegramChatInfoData: Equatable {
     /// happens for ordinary contacts with no photo set.
     let isSavedMessages: Bool
     var about: FormattedText?
+    /// A location-based group's place.
+    var location: ChatLocation?
     var usernames = [String]()
     var phoneNumber: String?
     var birthdate: String?
@@ -45,6 +47,16 @@ struct TelegramChatInfoData: Equatable {
     /// `change_info` admin right (or creator) - TDLib requires it to change the chat's
     /// message-auto-delete time in a group/channel.
     var canChangeInfo = false
+    /// The owner or any admin.
+    var isAdministrator = false
+    /// Whether Telegram shows Edit for this group or channel.
+    var canOpenCommunityEdit = false
+    /// Supergroups and channels, which Telegram's menu offers to boost.
+    var canBoost = false
+    /// Like Telegram, Boost opens the boosts list for the owner and admins who can invite.
+    var opensBoostList = false
+    /// Telegram's View Statistics, for admins of big enough groups and channels.
+    var canViewStatistics = false
     var canLeave = false
     var canDeleteCommunity = false
     /// Read-only group/channel details surfaced in `ChatInfoView`. `linkedChatId` is 0 when none;

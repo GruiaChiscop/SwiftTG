@@ -2,15 +2,17 @@
 
 import SwiftUI
 
-/// Someone who joined through an invite link: photo, name and when they joined.
+/// Someone who joined through an invite link, like Telegram: photo, name, and when they joined,
+/// or that they came through a folder's link.
 struct ChatInfoInviteLinkMemberRow: View {
     let member: TelegramInviteLinkMembersStore.Member
 
     var body: some View {
         ChatInfoInviteLinkUserRow(
             user: member.user,
-            detail: String(localized: .inviteLinkMemberJoined(member.joinedDate
-                    .formatted(.relative(presentation: .named)))),
+            detail: member.viaFolderLink
+                ? String(localized: .inviteLinkJoinedViaFolder)
+                : member.joinedDate.formatted(date: .long, time: .shortened),
         )
     }
 }

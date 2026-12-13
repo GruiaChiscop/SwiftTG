@@ -34,6 +34,10 @@ import Observation
     private(set) var additionalLinks = [ChatInviteLink]()
     private(set) var revokedLinks = [ChatInviteLink]()
     private(set) var otherAdmins = [OtherAdmin]()
+    /// Whether the chat has a public link, and if a public group asks admins to approve new
+    /// members; Telegram's link settings depend on both.
+    private(set) var isPublic = false
+    private(set) var joinsByRequest = false
 
     func load() async throws {
         let userId = try await linksUserId()
@@ -44,6 +48,12 @@ import Observation
         revokedLinks = revoked
         if admin == nil {
             otherAdmins = await loadOtherAdmins(excluding: userId)
+        }
+        if case .chatTypeSupergroup(let type) = try? await service.getChat(chatId: chatId).type,
+           let group = try? await service.getSupergroup(supergroupId: type.supergroupId)
+        {
+            isPublic = !(group.usernames?.activeUsernames.isEmpty ?? true)
+            joinsByRequest = group.joinByRequest
         }
         isLoaded = true
     }
