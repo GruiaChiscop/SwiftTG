@@ -55,8 +55,12 @@ struct ChatInfoDiscussionView: View {
                         editor.setLinkedChat(discussion.linkedChat)
                     }
                 }
-                .alert(Text(.discussionChangeFailed), isPresented: $showsError) {} message: {
-                    Text(errorMessage ?? "")
+                .sheet(item: $oldChats) { store in
+                    ChatInfoOldChatsView(store: store)
+                }
+                // Like Telegram, a failure says so without a title.
+                .alert(Text(verbatim: ""), isPresented: $showsError) {} message: {
+                    Text(.commonErrorTryLater)
                 }
     }
 
@@ -75,8 +79,8 @@ struct ChatInfoDiscussionView: View {
     @State private var showsNewGroup = false
     @State private var showsLinkConfirmation = false
     @State private var showsHistoryWarning = false
-    @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var oldChats: TelegramOldChats?
 
     private var linkTitle: Text {
         Text(.discussionLinkConfirm(pendingGroup?.title ?? "", editor.draft.title))
@@ -184,8 +188,13 @@ struct ChatInfoDiscussionView: View {
         }
     }
 
+    /// Like Telegram, making a basic group a supergroup while in too many chats opens the list to
+    /// leave some.
     private func show(_ error: any Error) {
-        errorMessage = telegramErrorDescription(error)
-        showsError = true
+        if TelegramOldChats.isTooManyChats(error) {
+            oldChats = discussion.oldChats(intent: .upgrade)
+        } else {
+            showsError = true
+        }
     }
 }

@@ -2933,6 +2933,54 @@
         }
       }
     },
+    "autoDeleteCustomApply" : {
+      "comment" : "Button that applies the chosen auto-delete time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Auto-Delete"
+          }
+        }
+      }
+    },
+    "autoDeleteCustomDisable" : {
+      "comment" : "Button that turns auto-delete off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disable Auto-Delete"
+          }
+        }
+      }
+    },
+    "autoDeleteCustomTitle" : {
+      "comment" : "Title of the screen for choosing a custom auto-delete time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Delete After…"
+          }
+        }
+      }
+    },
+    "autoDeleteSetCustomTime" : {
+      "comment" : "Button that opens a list of other auto-delete times.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set Custom Time…"
+          }
+        }
+      }
+    },
     "autoDownloadEnabled" : {
       "comment" : "Automatic download: switch for one network type.",
       "extractionState" : "manual",
@@ -9039,6 +9087,30 @@
         }
       }
     },
+    "chatInfoAutoDeleteMonths" : {
+      "comment" : "An auto-delete time in months, as in Auto-Delete: 2 months. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld month"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld months"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "chatInfoAutoDeleteOff" : {
       "comment" : "Chat Info: auto-delete option (and value) meaning messages are never deleted automatically.",
       "extractionState" : "manual",
@@ -9131,6 +9203,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto-Delete: %@"
+          }
+        }
+      }
+    },
+    "chatInfoAutoDeleteWeeks" : {
+      "comment" : "An auto-delete time in weeks, as in Auto-Delete: 2 weeks. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "chatInfoAutoDeleteYears" : {
+      "comment" : "An auto-delete time in years, as in Auto-Delete: 1 year. Lower case.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
           }
         }
       }
@@ -12933,6 +13053,18 @@
         }
       }
     },
+    "commonErrorTryLater" : {
+      "comment" : "Telegram's generic error message, shown in an alert without a title.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An error occurred, please try again later."
+          }
+        }
+      }
+    },
     "commonNo" : {
       "comment" : "No button in an alert that asks a question, used throughout the app.",
       "extractionState" : "manual",
@@ -16283,18 +16415,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Add"
-          }
-        }
-      }
-    },
-    "discussionChangeFailed" : {
-      "comment" : "Alert title when linking or unlinking a discussion group fails.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't Change the Discussion Group"
           }
         }
       }

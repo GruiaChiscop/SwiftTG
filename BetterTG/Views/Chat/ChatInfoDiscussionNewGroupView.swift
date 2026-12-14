@@ -35,6 +35,7 @@ struct ChatInfoDiscussionNewGroupView: View {
                         }
                     }
                     .pickerStyle(.navigationLink)
+                    Button(.autoDeleteSetCustomTime) { showsCustomTime = true }
                 } footer: {
                     Text(.discussionNewGroupAutoDeleteFooter)
                 }
@@ -47,11 +48,17 @@ struct ChatInfoDiscussionNewGroupView: View {
         .interactiveDismissDisabled(discussion.isWorking)
         .task(id: pickedPhotoItem) { await loadPickedPhoto() }
         .task { autoDeleteTime = await discussion.defaultAutoDeleteTime() }
+        .sheet(isPresented: $showsCustomTime) {
+            ChatInfoAutoDeleteCustomTimeView(currentTime: autoDeleteTime) { autoDeleteTime = $0 }
+        }
         .sheet(item: $oldChats) { store in
             ChatInfoOldChatsView(store: store)
         }
-        .alert(Text(.newChatCouldntCreateGroup), isPresented: $showsError) {} message: {
-            Text(errorMessage ?? "")
+        // Like Telegram, any other failure says so without a title and closes the screen.
+        .alert(Text(verbatim: ""), isPresented: $showsError) {
+            Button(.commonOK) { dismiss() }
+        } message: {
+            Text(.commonErrorTryLater)
         }
     }
 
@@ -63,8 +70,8 @@ struct ChatInfoDiscussionNewGroupView: View {
     @State private var photoData: Data?
     /// Like Telegram, starts at the user's default auto-delete time.
     @State private var autoDeleteTime = 0
-    @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var showsCustomTime = false
     @State private var oldChats: TelegramOldChats?
 
     /// Telegram's presets, plus the default when it's something else.
@@ -108,9 +115,8 @@ struct ChatInfoDiscussionNewGroupView: View {
                 dismiss()
             } catch where TelegramOldChats.isTooManyChats(error) {
                 // Like Telegram, too many groups and channels opens the list to leave some.
-                oldChats = discussion.oldChats()
+                oldChats = discussion.oldChats(intent: .create)
             } catch {
-                errorMessage = telegramErrorDescription(error)
                 showsError = true
             }
         }

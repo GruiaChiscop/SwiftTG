@@ -119,9 +119,10 @@ import Observation
         }
     }
 
-    /// Telegram's Limit Reached screen, for when creating failed for being in too many chats.
-    func oldChats() -> TelegramOldChats {
-        TelegramOldChats(intent: .create, service: service)
+    /// Telegram's Limit Reached screen, for when creating or upgrading a group failed for being in
+    /// too many chats.
+    func oldChats(intent: TelegramOldChats.Intent) -> TelegramOldChats {
+        TelegramOldChats(intent: intent, service: service)
     }
 
     // MARK: Private

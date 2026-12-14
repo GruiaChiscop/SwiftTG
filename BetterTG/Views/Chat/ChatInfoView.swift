@@ -27,8 +27,12 @@ struct ChatInfoView: View {
         case 86400: String(localized: .chatInfoAutoDeleteOneDay)
         case 604_800: String(localized: .chatInfoAutoDeleteOneWeek)
         case 2_678_400: String(localized: .chatInfoAutoDeleteOneMonth)
-        case let value where value % 86400 == 0: String(localized: .chatInfoAutoDeleteDays(value / 86400))
-        default: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
+        // Telegram's `timeIntervalString` for the rest.
+        case ..<86400: String(localized: .chatInfoAutoDeleteHours(max(1, seconds / 3600)))
+        case ..<604_800: String(localized: .chatInfoAutoDeleteDays(seconds / 86400))
+        case ..<2_592_000: String(localized: .chatInfoAutoDeleteWeeks(seconds / 604_800))
+        case ..<31_536_000: String(localized: .chatInfoAutoDeleteMonths(seconds / 2_592_000))
+        default: String(localized: .chatInfoAutoDeleteYears(seconds / 31_536_000))
         }
     }
 
@@ -69,6 +73,7 @@ struct ChatInfoView: View {
     @State private var muteOverride: Bool?
     @State private var autoDeleteOverride: Int?
     @State private var isSavingAutoDelete = false
+    @State private var showsAutoDeleteCustomTime = false
     @State private var showsCameraPermissionAlert = false
     @State private var showsMicrophonePermissionAlert = false
     @State private var showsRtmpSetup = false
@@ -345,6 +350,9 @@ struct ChatInfoView: View {
             .sheet(isPresented: $showsMuteUntil) {
                 TelegramMuteUntilView(onMute: setMuteDuration)
             }
+            .sheet(isPresented: $showsAutoDeleteCustomTime) {
+                ChatInfoAutoDeleteCustomTimeView(currentTime: info.map(autoDeleteSeconds) ?? 0, onSet: setAutoDelete)
+            }
             // Telegram-iOS's "Customize": the chat's sound and preview settings, which Telegram
             // keeps off the profile page.
             .sheet(isPresented: $showsNotificationSettings) {
@@ -548,6 +556,7 @@ struct ChatInfoView: View {
         if canEditAutoDelete(info) {
             Menu(.chatInfoAutoDeleteMenu, systemImage: "timer") {
                 autoDeletePresetButtons(info)
+                Button(.autoDeleteSetCustomTime) { showsAutoDeleteCustomTime = true }
             }
             .disabled(isSavingAutoDelete)
         } else if autoDeleteSeconds(info) > 0 {
