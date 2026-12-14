@@ -10,15 +10,18 @@ import TDLibKit
 struct ChatInfoEditView: View {
     // MARK: Lifecycle
 
-    /// `onUpgrade` gets the new chat's id when a basic group became a supergroup.
+    /// `onUpgrade` gets the new chat's id when a basic group became a supergroup, and
+    /// `onTopicsToggle` the chat's id once topics were turned on or off.
     init(
         chatId: Int64,
         isChannel: Bool,
         service: any TelegramService,
         onUpgrade: @escaping (Int64) -> Void,
+        onTopicsToggle: @escaping (Int64) -> Void,
         onDelete: @escaping () -> Void,
     ) {
         self.onUpgrade = onUpgrade
+        self.onTopicsToggle = onTopicsToggle
         _editor = State(initialValue: TelegramCommunityEditor(chatId: chatId, service: service))
         self.isChannel = isChannel
         self.service = service
@@ -74,7 +77,7 @@ struct ChatInfoEditView: View {
                     .onChange(of: editor.draft.hasAutomaticTranslation) { _, value in autoTranslate = value }
                     .onChange(of: autoTranslate) { _, value in toggleAutoTranslate(value) }
                     .navigationDestination(isPresented: $showsTopics) {
-                        ChatInfoTopicsView(editor: editor)
+                        ChatInfoTopicsView(editor: editor, onToggle: onTopicsToggle)
                     }
                     .navigationDestination(isPresented: $showsRecentActions) {
                         ChatInfoRecentActionsView(
@@ -165,6 +168,7 @@ struct ChatInfoEditView: View {
     private let service: any TelegramService
     private let onDelete: () -> Void
     private let onUpgrade: (Int64) -> Void
+    private let onTopicsToggle: (Int64) -> Void
 
     @ToolbarContentBuilder private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {

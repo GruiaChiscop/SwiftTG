@@ -66,6 +66,7 @@ struct ChatInfoView: View {
     @State private var showsEdit = false
     /// The supergroup a basic group became while editing.
     @State private var upgradedChatId: Int64?
+    @State private var topicsToggledChatId: Int64?
     @State private var deletesAfterEdit = false
     @State private var soundEnabledOverride: Bool?
     /// When a timed mute ends; nil when not muted or muted forever.
@@ -344,6 +345,7 @@ struct ChatInfoView: View {
                     isChannel: chat.kind == .channel,
                     service: chatVM.service,
                     onUpgrade: { upgradedChatId = $0 },
+                    onTopicsToggle: refreshTopics,
                     onDelete: { deletesAfterEdit = true },
                 )
             }
@@ -692,15 +694,34 @@ struct ChatInfoView: View {
 
     /// Deleting waits for the Edit sheet to close, so leaving Chat Info doesn't race it.
     private func finishEditing() {
+        let topicsChatId = topicsToggledChatId
+        topicsToggledChatId = nil
         if let upgradedChatId {
             self.upgradedChatId = nil
             let oldChatId = chat.id
-            Task { await RootVM.shared.replaceUpgradedChat(oldChatId, with: upgradedChatId) }
+            Task {
+                await RootVM.shared.replaceUpgradedChat(oldChatId, with: upgradedChatId)
+                if let topicsChatId {
+                    await RootVM.shared.refreshTopics(chatId: topicsChatId)
+                }
+            }
+        } else if let topicsChatId {
+            Task { await RootVM.shared.refreshTopics(chatId: topicsChatId) }
         } else if deletesAfterEdit {
             deletesAfterEdit = false
             deleteChat(forAll: true)
         } else {
             Task { await loadInfo() }
+        }
+    }
+
+    /// Topics apply as their screen closes, so this can come before or after Edit closes; either
+    /// way the chat's screen changes once Edit is gone.
+    private func refreshTopics(chatId: Int64) {
+        if showsEdit {
+            topicsToggledChatId = chatId
+        } else {
+            Task { await RootVM.shared.refreshTopics(chatId: chatId) }
         }
     }
 

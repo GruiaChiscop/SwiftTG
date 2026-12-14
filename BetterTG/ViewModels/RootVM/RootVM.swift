@@ -203,6 +203,25 @@ struct TelegramVisibleConversation: Equatable {
         path[index] = .customChat(customChat)
     }
 
+    /// Like Telegram after topics are turned on or off: the open chat becomes its topic list, or
+    /// the topic list becomes the chat. That closes Chat Info, which was opened from the chat.
+    func refreshTopics(chatId: Int64) async {
+        let customChat = path.lazy
+            .compactMap { route -> CustomChat? in
+                if case .customChat(let chat, _, _, _) = route, chat.chat.id == chatId {
+                    chat
+                } else {
+                    nil
+                }
+            }
+            .last
+        guard let customChat, case .supergroup(let supergroup) = customChat.type,
+              let updated = try? await service.getSupergroup(supergroupId: supergroup.id),
+              updated.isForum != supergroup.isForum
+        else { return }
+        customChat.type = .supergroup(updated)
+    }
+
     func presentConversation(_ conversation: TelegramVisibleConversation) {
         visibleConversation = conversation
     }

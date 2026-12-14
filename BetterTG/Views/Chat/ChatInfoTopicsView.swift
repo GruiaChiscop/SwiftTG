@@ -9,6 +9,9 @@ struct ChatInfoTopicsView: View {
 
     @Bindable var editor: TelegramCommunityEditor
 
+    /// Gets the chat's id once topics were turned on or off.
+    let onToggle: (Int64) -> Void
+
     var body: some View {
         Form {
             Section {
@@ -40,8 +43,10 @@ struct ChatInfoTopicsView: View {
 
     /// Telegram doesn't report a failure here; the switches go back to what's saved.
     private func apply() {
-        Task { [editor] in
-            try? await editor.applyTopics()
+        Task { [editor, onToggle] in
+            if await (try? editor.applyTopics()) == true {
+                onToggle(editor.chatId)
+            }
         }
     }
 }

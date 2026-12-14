@@ -587,11 +587,12 @@ struct TelegramCommunityEditState: Equatable {
         }
     }
 
-    /// Turns topics on or off and sets how they show, at once like Telegram.
-    func applyTopics() async throws {
+    /// Turns topics on or off and sets how they show, at once like Telegram. Returns whether
+    /// topics were turned on or off.
+    @discardableResult func applyTopics() async throws -> Bool {
         guard Topics(isForum: draft.isForum, hasForumTabs: draft.hasForumTabs)
             != Topics(isForum: original.isForum, hasForumTabs: original.hasForumTabs)
-        else { return }
+        else { return false }
         let supergroupId: Int64
         do {
             supergroupId = try await supergroupIdUpgrading()
@@ -603,7 +604,7 @@ struct TelegramCommunityEditState: Equatable {
         }
         let draftTopics = Topics(isForum: draft.isForum, hasForumTabs: draft.hasForumTabs)
         let originalTopics = Topics(isForum: original.isForum, hasForumTabs: original.hasForumTabs)
-        guard draftTopics != originalTopics else { return }
+        guard draftTopics != originalTopics else { return false }
         original.isForum = draftTopics.isForum
         original.hasForumTabs = draftTopics.hasForumTabs
         do {
@@ -619,6 +620,7 @@ struct TelegramCommunityEditState: Equatable {
             draft.hasForumTabs = originalTopics.hasForumTabs
             throw error
         }
+        return draftTopics.isForum != originalTopics.isForum
     }
 
     /// Applies member permissions and slow mode, as Telegram does on every change.
