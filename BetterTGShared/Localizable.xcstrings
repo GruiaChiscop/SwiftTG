@@ -8043,18 +8043,6 @@
         }
       }
     },
-    "chatEditAllowSaving" : {
-      "comment" : "Group/Channel Type screen: members may copy, save and forward content.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allow Saving Content"
-          }
-        }
-      }
-    },
     "chatEditChangePhoto" : {
       "comment" : "Group/channel Edit screen: button that picks a new photo or video when the group or channel already has one.",
       "extractionState" : "manual",
@@ -8187,6 +8175,18 @@
         }
       }
     },
+    "chatEditChannelSavingHeader" : {
+      "comment" : "Header of the Restrict Saving Content switch on the Channel Type screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving And Copying Content"
+          }
+        }
+      }
+    },
     "chatEditChannelSavingRestrictedFooter" : {
       "comment" : "Channel Type screen: explanation when saving content is restricted.",
       "extractionState" : "manual",
@@ -8207,6 +8207,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Channel Type"
+          }
+        }
+      }
+    },
+    "chatEditChannelTypeHeader" : {
+      "comment" : "Header above the Public and Private options on the Channel Type screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link"
           }
         }
       }
@@ -8435,6 +8447,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Members can copy, save and forward content from this group."
+          }
+        }
+      }
+    },
+    "chatEditGroupSavingHeader" : {
+      "comment" : "Header of the Restrict Saving Content switch on the Group Type screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forwarding From This Group"
           }
         }
       }
@@ -8747,18 +8771,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Save Changes"
-          }
-        }
-      }
-    },
-    "chatEditSavingContent" : {
-      "comment" : "Group/Channel Type screen: header of the choice whether members may save and forward content.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving Content"
           }
         }
       }

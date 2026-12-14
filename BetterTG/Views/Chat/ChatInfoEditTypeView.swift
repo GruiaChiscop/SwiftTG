@@ -36,7 +36,8 @@ struct ChatInfoEditTypeView: View {
                     .pickerStyle(.inline)
                     .labelsHidden()
                 } header: {
-                    Text(isChannel ? .chatEditChannelType : .chatEditGroupType)
+                    // Like Telegram, a channel's header says Link.
+                    Text(isChannel ? .chatEditChannelTypeHeader : .chatEditGroupType)
                 } footer: {
                     Text(typeFooter)
                 }
@@ -92,14 +93,9 @@ struct ChatInfoEditTypeView: View {
             }
 
             Section {
-                Picker(.chatEditSavingContent, selection: $editor.draft.hasProtectedContent) {
-                    Text(.chatEditAllowSaving).tag(false)
-                    Text(.chatEditRestrictSaving).tag(true)
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
+                Toggle(.chatEditRestrictSaving, isOn: $editor.draft.hasProtectedContent)
             } header: {
-                Text(.chatEditSavingContent)
+                Text(isChannel ? .chatEditChannelSavingHeader : .chatEditGroupSavingHeader)
             } footer: {
                 Text(savingFooter)
             }
