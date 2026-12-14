@@ -8,6 +8,15 @@ import UIKit
 /// invite link, and whether members may save content. Like Telegram, its Done applies them and
 /// going back drops them.
 struct ChatInfoEditTypeView: View {
+    // MARK: Lifecycle
+
+    init(editor: TelegramCommunityEditor, isChannel: Bool, service: any TelegramService) {
+        self.editor = editor
+        self.isChannel = isChannel
+        self.service = service
+        _linksStore = State(initialValue: TelegramInviteLinksStore(chatId: editor.chatId, admin: nil, service: service))
+    }
+
     // MARK: Internal
 
     @Bindable var editor: TelegramCommunityEditor
@@ -38,8 +47,23 @@ struct ChatInfoEditTypeView: View {
                 if editor.showsLinksOrder {
                     linksOrderSection
                 }
-            } else if let inviteLink = editor.inviteLink {
-                inviteLinkSection(inviteLink)
+            } else if let link = linksStore.primaryLink {
+                ChatInfoPrimaryInviteLinkSection(
+                    link: link,
+                    isChannel: isChannel,
+                    adminName: nil,
+                    footer: isChannel ? .chatEditChannelPrivateLinkFooter : .chatEditGroupPrivateLinkFooter,
+                    onOpen: { openedLink = link.inviteLink },
+                    onCopy: { copy(link) },
+                    onQRCode: { qrCode = ChatInfoInviteLinkQRCode(link: link.inviteLink) },
+                    onRevoke: { confirmRevoke(link) },
+                )
+            }
+
+            Section {
+                Button(.inviteLinksManage) { showsInviteLinks = true }
+            } footer: {
+                Text(.inviteLinksManageFooter)
             }
 
             if editor.canEditJoinToSend {
@@ -92,8 +116,8 @@ struct ChatInfoEditTypeView: View {
             }
         }
         .onDisappear {
-            // Going back drops the changes; opening the guard bot's rights doesn't.
-            if !didApply, !showsGuardBot {
+            // Going back drops the changes; opening a screen from here doesn't.
+            if !didApply, !showsGuardBot, !showsInviteLinks, openedLink == nil {
                 isLeaving = true
                 editor.discardType()
             }
@@ -148,6 +172,33 @@ struct ChatInfoEditTypeView: View {
         } message: {
             Text(linkErrorMessage ?? "")
         }
+        .task { try? await linksStore.load() }
+        .toast($toast)
+        .navigationDestination(item: $openedLink) { inviteLink in
+            ChatInfoInviteLinkDetailView(
+                linksStore: linksStore,
+                inviteLink: inviteLink,
+                isChannel: isChannel,
+                service: service,
+            ) { toast = $0 }
+        }
+        .navigationDestination(isPresented: $showsInviteLinks) {
+            ChatInfoInviteLinksView(
+                chatId: editor.chatId,
+                isChannel: isChannel,
+                publicUsername: editor.publicUsername,
+                service: service,
+            )
+        }
+        .sheet(item: $qrCode) { qrCode in
+            ChatInfoInviteLinkQRCodeView(link: qrCode.link, isChannel: isChannel)
+        }
+        .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation, presenting: revokedLink) { link in
+            Button(.inviteLinkRevoke, role: .destructive) { revoke(link) }
+            Button(.commonCancel, role: .cancel) {}
+        } message: { _ in
+            Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
+        }
         .navigationDestination(isPresented: $showsGuardBot) {
             if let guardBot = editor.guardBot {
                 ChatInfoAdminRightsView(chatId: editor.chatId, member: guardBot, service: service)
@@ -159,9 +210,6 @@ struct ChatInfoEditTypeView: View {
         .navigationTitle(Text(title))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: "\(editor.draft.isPublic)|\(editor.draft.username)") {
-            // Wait for typing to settle before asking Telegram about the link.
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
             await editor.checkUsername()
         }
     }
@@ -183,6 +231,13 @@ struct ChatInfoEditTypeView: View {
     @State private var showsLinkAlert = false
     @State private var linkErrorMessage: String?
     @State private var showsLinkError = false
+    @State private var linksStore: TelegramInviteLinksStore
+    @State private var openedLink: String?
+    @State private var showsInviteLinks = false
+    @State private var qrCode: ChatInfoInviteLinkQRCode?
+    @State private var revokedLink: ChatInviteLink?
+    @State private var showsRevokeConfirmation = false
+    @State private var toast: String?
 
     private var linkAlertTitle: LocalizedStringResource {
         pendingLink?.isActive == true ? .publicLinkDeactivateTitle : .publicLinkActivateTitle
@@ -235,10 +290,15 @@ struct ChatInfoEditTypeView: View {
         switch editor.usernameCheck {
         case .checking: .chatEditLinkChecking
         case .available: .chatEditLinkAvailable(editor.draft.username.trimmingCharacters(in: .whitespacesAndNewlines))
-        case .tooShort: .chatEditLinkTooShort
+        case .tooShort: isChannel ? .chatEditChannelLinkTooShort : .chatEditGroupLinkTooShort
+        case .startsWithNumber: isChannel ? .chatEditChannelLinkStartsWithNumber : .chatEditGroupLinkStartsWithNumber
+        case .startsWithUnderscore:
+            isChannel ? .chatEditChannelLinkStartsWithUnderscore : .chatEditGroupLinkStartsWithUnderscore
+        case .endsWithUnderscore: isChannel
+            ? .chatEditChannelLinkEndsWithUnderscore
+            : .chatEditGroupLinkEndsWithUnderscore
         case .invalid: .chatEditLinkInvalid
-        case .taken: .chatEditLinkTaken
-        case .tooManyPublic: .chatEditLinkTooManyPublic
+        case .purchasable, .taken: .chatEditLinkTaken
         case nil:
             if editor.location != nil {
                 .chatEditLocationGroupLinkFooter
@@ -246,6 +306,14 @@ struct ChatInfoEditTypeView: View {
                 isChannel ? .chatEditChannelLinkFooter : .chatEditGroupLinkFooter
             }
         }
+    }
+
+    /// Telegram's text for a name for sale, whose Learn More opens it on Fragment.
+    private var purchasableFooter: AttributedString {
+        let username = editor.draft.username.trimmingCharacters(in: .whitespacesAndNewlines)
+        let url = "https://fragment.com/username/\(username)"
+        let text = String(localized: .chatEditLinkPurchasable(url))
+        return (try? AttributedString(markdown: text)) ?? AttributedString(text)
     }
 
     private var publicLinkSection: some View {
@@ -261,7 +329,11 @@ struct ChatInfoEditTypeView: View {
         } header: {
             Text(.chatEditPublicLink)
         } footer: {
-            Text(linkFooter)
+            if editor.usernameCheck == .purchasable {
+                Text(purchasableFooter)
+            } else {
+                Text(linkFooter)
+            }
         }
     }
 
@@ -304,20 +376,26 @@ struct ChatInfoEditTypeView: View {
         }
     }
 
-    private func inviteLinkSection(_ inviteLink: String) -> some View {
-        Section {
-            Text(inviteLink)
-                .textSelection(.enabled)
-            Button(.chatEditCopyLink) {
-                UIPasteboard.general.string = inviteLink
+    /// Like Telegram, copying says so.
+    private func copy(_ link: ChatInviteLink) {
+        UIPasteboard.general.string = link.inviteLink
+        toast = String(localized: .toastInviteLinkCopied)
+    }
+
+    private func confirmRevoke(_ link: ChatInviteLink) {
+        revokedLink = link
+        showsRevokeConfirmation = true
+    }
+
+    /// Like Telegram, revoking replaces the link without a message.
+    private func revoke(_ link: ChatInviteLink) {
+        Task {
+            do {
+                try await linksStore.revoke(link)
+            } catch {
+                linkErrorMessage = telegramErrorDescription(error)
+                showsLinkError = true
             }
-            if let url = URL(string: inviteLink) {
-                ShareLink(item: url) {
-                    Text(.chatEditShareLink)
-                }
-            }
-        } header: {
-            Text(.chatEditInviteLink)
         }
     }
 

@@ -47,16 +47,21 @@ struct TelegramCommunityEditState: Equatable {
 
     // MARK: Internal
 
+    /// Telegram's line under the public link: a reason the name can't be used, or the server's
+    /// answer.
     enum UsernameCheck: Equatable {
         case checking
         case available
         case tooShort
+        case startsWithNumber
+        case startsWithUnderscore
+        case endsWithUnderscore
         case invalid
         case taken
-        case tooManyPublic
+        /// Taken, but for sale on Fragment.
+        case purchasable
     }
 
-    static let minimumUsernameLength = 5
     /// The slow mode delays Telegram accepts, in seconds.
     static let slowModeDelays = [0, 5, 10, 30, 60, 300, 900, 3600]
 
@@ -94,7 +99,6 @@ struct TelegramCommunityEditState: Equatable {
     private(set) var isAdministrator = false
     /// Whether a channel can turn on paid reactions.
     private(set) var canEnablePaidReactions = false
-    private(set) var inviteLink: String?
     /// The counts Telegram shows next to Members, Administrators and Removed Users.
     private(set) var memberCount = 0
     private(set) var administratorCount = 0
@@ -239,6 +243,27 @@ struct TelegramCommunityEditState: Equatable {
             && (!original.isPublic || trimmedUsername != original.username)
     }
 
+    /// Telegram's own check before asking the server, `checkAddressNameFormat`.
+    static func usernameFormatIssue(_ username: String) -> UsernameCheck? {
+        let length = username.count
+        for (index, character) in username.enumerated() {
+            if character == "_" {
+                if index == 0 {
+                    return .startsWithUnderscore
+                } else if index == length - 1 {
+                    return length < 4 ? .tooShort : .endsWithUnderscore
+                }
+            }
+            if index == 0, character.isASCII, character.isNumber {
+                return .startsWithNumber
+            }
+            guard character.isASCII, character.isLetter || character.isNumber || character == "_" else {
+                return .invalid
+            }
+        }
+        return length < 4 ? .tooShort : nil
+    }
+
     /// Like Telegram, after boosting from the boost screen the new level counts at once.
     func refreshBoostLevel() async {
         guard let supergroupId, let group = try? await service.getSupergroup(supergroupId: supergroupId) else { return }
@@ -282,7 +307,6 @@ struct TelegramCommunityEditState: Equatable {
             boostLevel = group.boostLevel
             hasDirectMessages = group.hasDirectMessagesGroup
             directMessagesChatId = full.directMessagesChatId
-            inviteLink = full.inviteLink?.inviteLink
             canEnablePaidReactions = full.canEnablePaidReaction
             memberCount = full.memberCount
             administratorCount = full.administratorCount
@@ -306,7 +330,6 @@ struct TelegramCommunityEditState: Equatable {
             let group = try await service.getBasicGroup(basicGroupId: type.basicGroupId)
             let full = try await service.getBasicGroupFullInfo(basicGroupId: type.basicGroupId)
             applyStatus(group.status, memberPermissions: chat.permissions, isBasicGroup: true)
-            inviteLink = full.inviteLink?.inviteLink
             memberCount = group.memberCount
             state.description = full.description
         case .chatTypePrivate, .chatTypeSecret:
@@ -369,19 +392,24 @@ struct TelegramCommunityEditState: Equatable {
             usernameCheck = nil
             return
         }
-        guard username.count >= Self.minimumUsernameLength else {
-            usernameCheck = .tooShort
+        if let issue = Self.usernameFormatIssue(username) {
+            usernameCheck = issue
             return
         }
         usernameCheck = .checking
+        // Like Telegram, ask the server once typing pauses.
+        try? await Task.sleep(for: .milliseconds(300))
+        guard !Task.isCancelled else { return }
         let result = try? await service.checkChatUsername(chatId: chatId, username: username)
         guard !Task.isCancelled, username == trimmedUsername else { return }
+        // Like Telegram, every other answer means the name is invalid.
         usernameCheck =
             switch result {
             case .checkChatUsernameResultOk: .available
-            case .checkChatUsernameResultUsernameOccupied, .checkChatUsernameResultUsernamePurchasable: .taken
-            case .checkChatUsernameResultPublicChatsTooMany: .tooManyPublic
-            case .checkChatUsernameResultPublicGroupsUnavailable, .checkChatUsernameResultUsernameInvalid: .invalid
+            case .checkChatUsernameResultUsernameOccupied: .taken
+            case .checkChatUsernameResultUsernamePurchasable: .purchasable
+            case .checkChatUsernameResultPublicChatsTooMany, .checkChatUsernameResultPublicGroupsUnavailable,
+                 .checkChatUsernameResultUsernameInvalid: .invalid
             case nil: nil
             }
     }

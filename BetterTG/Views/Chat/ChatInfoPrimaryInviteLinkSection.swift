@@ -9,6 +9,8 @@ struct ChatInfoPrimaryInviteLinkSection: View {
     let isChannel: Bool
     /// Set when these are another admin's links.
     let adminName: String?
+    /// Replaces the Invite Links screen's footer, as on the group or channel type screen.
+    var footer: LocalizedStringResource?
     let onOpen: () -> Void
     let onCopy: () -> Void
     let onQRCode: () -> Void
@@ -33,7 +35,9 @@ struct ChatInfoPrimaryInviteLinkSection: View {
         } header: {
             Text(.inviteLinkPrimaryHeader)
         } footer: {
-            if let adminName {
+            if let footer {
+                Text(footer)
+            } else if let adminName {
                 Text(.inviteLinkOtherAdminPrimaryFooter(adminName))
             } else {
                 Text(isChannel ? .inviteLinkPrimaryChannelFooter : .inviteLinkPrimaryGroupFooter)
