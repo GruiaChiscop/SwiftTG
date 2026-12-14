@@ -35641,6 +35641,90 @@
         }
       }
     },
+    "starPriceCustom" : {
+      "comment" : "Field under the price slider for typing an exact price for each message.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price in Stars"
+          }
+        }
+      }
+    },
+    "starPriceEstimate" : {
+      "comment" : "The price's estimate in dollars, like ~$0.65. %@ is the amount with its currency sign.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~%@"
+          }
+        }
+      }
+    },
+    "starPriceFree" : {
+      "comment" : "Shown on the price slider when messages cost nothing.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free"
+          }
+        }
+      }
+    },
+    "starPriceStars" : {
+      "comment" : "The price of each paid message, as on the price slider and next to Direct Messages on the Edit screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Star"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Stars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "starPriceTitle" : {
+      "comment" : "Name of the price slider for paid messages; not shown, the section header already says it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Price for Each Message"
+          }
+        }
+      }
+    },
+    "starPriceWithEstimate" : {
+      "comment" : "VoiceOver value of the price slider: the price, then its dollar estimate, like 50 Stars, ~$0.65.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "statisticsAdminBans" : {
       "comment" : "Group statistics, Top Admins: members an admin restricted. %lld is the number.",
       "extractionState" : "manual",

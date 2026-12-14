@@ -21,15 +21,23 @@ struct ChatInfoDirectMessagesView: View {
             }
             if settings.isEnabled {
                 Section {
-                    TextField(String(localized: .directMessagesPrice), value: $settings.starCount, format: .number)
-                        .keyboardType(.numberPad)
+                    ChatInfoStarPriceRows(
+                        starCount: $settings.starCount,
+                        maximum: settings.maximumStarCount,
+                        dollarRate: settings.dollarRate,
+                    )
                 } header: {
                     Text(.directMessagesPrice)
                 } footer: {
-                    Text(.directMessagesPriceFooter(settings.earningsPercent))
+                    // Like Telegram, there's nothing to earn from free messages.
+                    if settings.starCount > 0 {
+                        Text(.directMessagesPriceFooter(settings.earningsPercent))
+                    }
                 }
             }
-            if let username = settings.publicUsername, let url = URL(string: "https://t.me/\(username)?direct") {
+            if settings.isEnabled, let username = settings.publicUsername,
+               let url = URL(string: "https://t.me/\(username)?direct")
+            {
                 Section {
                     Text(verbatim: "t.me/\(username)?direct")
                         .textSelection(.enabled)

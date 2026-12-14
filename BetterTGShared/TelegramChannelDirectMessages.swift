@@ -21,11 +21,15 @@ import Observation
     private(set) var maximumStarCount: Int64 = 10000
     private(set) var earningsPercent = 85
     private(set) var publicUsername: String?
+    /// For Telegram's dollar estimate under the price.
+    private(set) var dollarRate: Double?
 
     /// Telegram's value beside Direct Messages: Off, Free, or the price.
     var summary: String {
         guard original.isEnabled else { return String(localized: .directMessagesOff) }
-        return original.starCount > 0 ? original.starCount.formatted() : String(localized: .directMessagesFree)
+        return original.starCount > 0
+            ? String(localized: .starPriceStars(Int(original.starCount)))
+            : String(localized: .directMessagesFree)
     }
 
     func load() async {
@@ -36,7 +40,8 @@ import Observation
         publicUsername = group.usernames?.activeUsernames.first
         isEnabled = group.hasDirectMessagesGroup
         if full.directMessagesChatId != 0,
-           case .chatTypeSupergroup(let messagesType) = try? await service.getChat(chatId: full.directMessagesChatId).type,
+           case .chatTypeSupergroup(let messagesType) = try? await service.getChat(chatId: full.directMessagesChatId)
+            .type,
            let messagesGroup = try? await service.getSupergroup(supergroupId: messagesType.supergroupId)
         {
             starCount = messagesGroup.paidMessageStarCount
@@ -48,13 +53,18 @@ import Observation
         if case .optionValueInteger(let value) = try? await service.getOption(name: "paid_message_earnings_per_mille") {
             earningsPercent = Int(value.value.rawValue) / 10
         }
+        dollarRate = await TelegramStarPriceScale.dollarRate(service: service)
     }
 
     /// Sends the setting if it changed.
     func apply() async throws {
         let count = isEnabled ? min(max(0, starCount), maximumStarCount) : 0
         guard isEnabled != original.isEnabled || (isEnabled && count != original.starCount) else { return }
-        _ = try await service.setChatDirectMessagesGroup(chatId: chatId, isEnabled: isEnabled, paidMessageStarCount: count)
+        _ = try await service.setChatDirectMessagesGroup(
+            chatId: chatId,
+            isEnabled: isEnabled,
+            paidMessageStarCount: count,
+        )
         original = (isEnabled, count)
     }
 
