@@ -24749,6 +24749,18 @@
         }
       }
     },
+    "memberSettingsTitle" : {
+      "comment" : "Title of the screen a group's member list opens for a member: what they may do and their tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Member"
+          }
+        }
+      }
+    },
     "memberTagPlaceholder" : {
       "comment" : "Placeholder of the member tag field in the tag alert. Leaving it empty removes the tag.",
       "extractionState" : "manual",

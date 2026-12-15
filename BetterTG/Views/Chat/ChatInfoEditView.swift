@@ -94,6 +94,7 @@ struct ChatInfoEditView: View {
                             isChannel: isChannel,
                             filter: filter,
                             service: service,
+                            opensMemberSettings: true,
                         )
                     }
                     .navigationDestination(isPresented: $showsAffiliatePrograms) {

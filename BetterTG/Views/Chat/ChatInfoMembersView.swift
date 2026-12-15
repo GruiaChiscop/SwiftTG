@@ -12,6 +12,9 @@ struct ChatInfoMembersView: View {
     let isChannel: Bool
     let filter: TelegramChatInfoMemberFilter
     let service: any TelegramService
+    /// Like Telegram's list from Edit: tapping someone in a group opens their admin rights or
+    /// member settings instead of the chat.
+    var opensMemberSettings = false
 
     var body: some View {
         List {
@@ -99,11 +102,14 @@ struct ChatInfoMembersView: View {
         .navigationDestination(item: $adminMember) { member in
             ChatInfoAdminRightsView(chatId: chatId, member: member, service: service)
         }
+        .navigationDestination(item: $settingsMember) { member in
+            ChatInfoRestrictMemberView(chatId: chatId, memberSettingsFor: member, service: service)
+        }
         .navigationDestination(item: $restrictedMember) { member in
             ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service)
         }
         // Coming back from the admin or exception screen shows what changed.
-        .onChange(of: adminMember == nil && restrictedMember == nil) { _, isBack in
+        .onChange(of: adminMember == nil && restrictedMember == nil && settingsMember == nil) { _, isBack in
             if isBack {
                 refreshGeneration &+= 1
             }
@@ -175,6 +181,7 @@ struct ChatInfoMembersView: View {
     @State private var actionRights = TelegramMemberActionRights()
     @State private var adminMember: TelegramChatInfoMember?
     @State private var restrictedMember: TelegramChatInfoMember?
+    @State private var settingsMember: TelegramChatInfoMember?
     @State private var actionErrorMessage: String?
     @State private var showsActionError = false
     @State private var refreshGeneration = 0
@@ -273,7 +280,7 @@ struct ChatInfoMembersView: View {
 
     private func memberButton(_ member: TelegramChatInfoMember) -> some View {
         Button {
-            openMember(member.id)
+            open(member)
         } label: {
             memberRow(member)
         }
@@ -446,6 +453,22 @@ struct ChatInfoMembersView: View {
                 actionErrorMessage = telegramErrorDescription(error)
                 showsActionError = true
             }
+        }
+    }
+
+    /// Like Telegram: from Edit, a group's admin opens their admin rights and anyone else their
+    /// member settings. Otherwise, and in channels, it opens the chat.
+    private func open(_ member: TelegramChatInfoMember) {
+        guard opensMemberSettings, !isChannel, actionRights.isSupergroup,
+              case .messageSenderUser = member.id
+        else {
+            openMember(member.id)
+            return
+        }
+        switch member.standing {
+        case .administrator, .creator: adminMember = member
+        case .member, .restricted: settingsMember = member
+        case .banned, .left: openMember(member.id)
         }
     }
 
