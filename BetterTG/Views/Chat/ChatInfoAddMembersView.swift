@@ -156,7 +156,7 @@ struct ChatInfoAddMembersView: View {
                     error,
                     isChannel: isChannel,
                     isSupergroup: isSupergroup,
-                    bot: users.first(where: isBot).map(member),
+                    bot: users.first(where: isBot).map(TelegramChatInfoMember.init(user:)),
                 ))
                 dismiss()
             }
@@ -182,17 +182,5 @@ struct ChatInfoAddMembersView: View {
         } else {
             false
         }
-    }
-
-    private func member(_ user: User) -> TelegramChatInfoMember {
-        TelegramChatInfoMember(
-            id: .messageSenderUser(MessageSenderUser(userId: user.id)),
-            name: telegramUserDisplayName(user),
-            role: nil,
-            presence: nil,
-            photo: user.profilePhoto?.small,
-            minithumbnail: user.profilePhoto?.minithumbnail,
-            placeholderId: user.id,
-        )
     }
 }

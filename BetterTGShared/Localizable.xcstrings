@@ -24833,6 +24833,90 @@
         }
       }
     },
+    "memberPickerAdminCantRestrict" : {
+      "comment" : "Alert when picking an admin you can't demote in the Add Exception picker. Telegram's wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you can't ban this user because they are an admin in this group and you are not allowed to demote them."
+          }
+        }
+      }
+    },
+    "memberPickerChannelSubscribers" : {
+      "comment" : "Section header in the Add Admin member picker of a channel: its other subscribers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Channel Subscribers"
+          }
+        }
+      }
+    },
+    "memberPickerContacts" : {
+      "comment" : "Section header in the Add Admin and Add Exception member picker: members who are your contacts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacts"
+          }
+        }
+      }
+    },
+    "memberPickerGlobalSearch" : {
+      "comment" : "Section header in the member picker's search results: people found on Telegram who aren't members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global Search"
+          }
+        }
+      }
+    },
+    "memberPickerGroupMembers" : {
+      "comment" : "Section header in the Add Admin and Add Exception member picker: the group's other members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group Members"
+          }
+        }
+      }
+    },
+    "memberPickerOwner" : {
+      "comment" : "Shown instead of last seen under the owner in the Add Admin picker, where they can't be picked.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        }
+      }
+    },
+    "memberPickerSearchMembers" : {
+      "comment" : "Section header in the member picker's search results: matching members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Members"
+          }
+        }
+      }
+    },
     "memberRoleAdministrator" : {
       "comment" : "Member list: role shown under a group or channel administrator's name.",
       "extractionState" : "manual",

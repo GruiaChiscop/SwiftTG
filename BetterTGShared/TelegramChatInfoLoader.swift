@@ -388,6 +388,24 @@ struct TelegramChatInfoLoader {
     }
 }
 
+// MARK: - TelegramChatInfoMember + User
+
+extension TelegramChatInfoMember {
+    /// Someone who isn't in the chat, such as a global search result.
+    init(user: User) {
+        self.init(
+            id: .messageSenderUser(MessageSenderUser(userId: user.id)),
+            name: telegramUserDisplayName(user),
+            role: nil,
+            presence: telegramChatInfoUserPresence(user),
+            photo: user.profilePhoto?.small,
+            minithumbnail: user.profilePhoto?.minithumbnail,
+            placeholderId: user.id,
+            standing: .left,
+        )
+    }
+}
+
 // MARK: - File-private helpers
 
 private func telegramChatInfoUserPresence(_ user: User) -> String {

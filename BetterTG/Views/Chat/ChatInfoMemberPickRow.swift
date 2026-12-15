@@ -2,9 +2,11 @@
 
 import SwiftUI
 
-/// A member in the Add Admin and Add Exception lists: photo, name and last seen.
+/// A member in the Add Admin and Add Exception lists: photo, name and last seen, or a label
+/// such as Owner in its place, like Telegram.
 struct ChatInfoMemberPickRow: View {
     let member: TelegramChatInfoMember
+    var label: String?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -19,7 +21,7 @@ struct ChatInfoMemberPickRow: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(member.name)
-                if let presence = member.presence {
+                if let presence = label ?? member.presence {
                     Text(presence)
                         .font(.caption)
                         .foregroundStyle(.secondary)

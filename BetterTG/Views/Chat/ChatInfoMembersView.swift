@@ -139,7 +139,8 @@ struct ChatInfoMembersView: View {
         .sheet(isPresented: $showsMemberPicker, onDismiss: openPickedMember) {
             ChatInfoMemberPickerView(
                 chatId: chatId,
-                title: addTitle ?? .memberActionPromote,
+                purpose: filter == .administrators ? .addAdmin : .addException,
+                isChannel: isChannel,
                 service: service,
             ) { pickedMember = $0 }
         }
