@@ -125,13 +125,16 @@ struct ChatInfoMembersView: View {
                 refreshGeneration &+= 1
             }
         }
-        .sheet(isPresented: $showsAddMembers) {
+        .sheet(isPresented: $showsAddMembers, onDismiss: showAddResult) {
             ChatInfoAddMembersView(
                 chatId: chatId,
                 isChannel: isChannel,
                 isSupergroup: actionRights.isSupergroup,
                 service: service,
-            ) { refreshGeneration &+= 1 }
+                onAdded: { refreshGeneration &+= 1 },
+                onShared: { addedToast = $0 },
+                onFailure: { addFailure = $0 },
+            )
         }
         .sheet(isPresented: $showsMemberPicker, onDismiss: openPickedMember) {
             ChatInfoMemberPickerView(
@@ -149,6 +152,13 @@ struct ChatInfoMembersView: View {
         // Like Telegram, a failure says so without a title.
         .alert(Text(verbatim: ""), isPresented: $showsActionError) {} message: {
             Text(actionErrorMessage ?? "")
+        }
+        // Telegram offers to make a bot an admin, since that's the only way to add one.
+        .alert(Text(verbatim: ""), isPresented: $showsBotAlert, presenting: botToPromote) { bot in
+            Button(.commonCancel, role: .cancel) {}
+            Button(.addMemberMakeAdmin) { adminMember = bot }
+        } message: { _ in
+            Text(.addMemberErrorBotAdmin)
         }
         // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
         // screen - a `.navigationDestination` registered on an ancestor view inserts its pushed
@@ -195,6 +205,11 @@ struct ChatInfoMembersView: View {
     @State private var hidesMembers = false
     @State private var isSavingHidesMembers = false
     @State private var toast: String?
+    /// What adding people ended with, shown once the Add Members sheet is gone.
+    @State private var addedToast: String?
+    @State private var addFailure: TelegramAddMemberFailure?
+    @State private var botToPromote: TelegramChatInfoMember?
+    @State private var showsBotAlert = false
 
     private var contactIds: Set<MessageSender> { Set(contacts.map(\.id)) }
 
@@ -384,7 +399,7 @@ struct ChatInfoMembersView: View {
                 chatId: chatId,
                 isSupergroup: actionRights.isSupergroup,
                 service: service,
-            )
+            ).count
             if failedCount > 0 {
                 throw TelegramAddMembersError.privacy(count: failedCount)
             }
@@ -427,6 +442,26 @@ struct ChatInfoMembersView: View {
     private func isCurrentUser(_ member: TelegramChatInfoMember) -> Bool {
         guard case .messageSenderUser(let user) = member.id else { return false }
         return user.userId == actionRights.currentUserId
+    }
+
+    private func showAddResult() {
+        if let addedToast {
+            toast = addedToast
+            self.addedToast = nil
+        }
+        guard let addFailure else { return }
+        self.addFailure = nil
+        switch addFailure {
+        case .message(let message):
+            actionErrorMessage = message
+            showsActionError = true
+        case .botNeedsAdmin(let bot) where actionRights.canPromote:
+            botToPromote = bot
+            showsBotAlert = true
+        case .botNeedsAdmin:
+            actionErrorMessage = String(localized: .addMemberErrorBotAdmin)
+            showsActionError = true
+        }
     }
 
     /// Telegram's generic error, except for people whose privacy settings kept them out.

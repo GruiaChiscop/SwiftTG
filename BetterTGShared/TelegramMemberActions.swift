@@ -178,7 +178,7 @@ func telegramSetMemberTag(_ tag: String, chatId: Int64, userId: Int64, service: 
     _ = try await service.setChatMemberTag(chatId: chatId, tag: tag, userId: userId)
 }
 
-/// Adds people to a group or channel and returns how many couldn't be added, usually because
+/// Adds people to a group or channel and returns those who couldn't be added, usually because
 /// their privacy settings don't allow it. Basic groups take one person at a time and show them
 /// up to 100 earlier messages, like Telegram.
 func telegramAddMembers(
@@ -186,22 +186,21 @@ func telegramAddMembers(
     chatId: Int64,
     isSupergroup: Bool,
     service: any TelegramService,
-) async throws -> Int {
-    var failedCount = 0
+) async throws -> [FailedToAddMember] {
+    var failed = [FailedToAddMember]()
     if isSupergroup {
         // TDLib takes at most 20 people per call in a supergroup.
         for start in stride(from: 0, to: userIds.count, by: 20) {
             let batch = Array(userIds[start..<min(start + 20, userIds.count)])
-            failedCount += try await service.addChatMembers(chatId: chatId, userIds: batch).failedToAddMembers.count
+            failed += try await service.addChatMembers(chatId: chatId, userIds: batch).failedToAddMembers
         }
     } else {
         for userId in userIds {
-            failedCount += try await service.addChatMember(chatId: chatId, forwardLimit: 100, userId: userId)
+            failed += try await service.addChatMember(chatId: chatId, forwardLimit: 100, userId: userId)
                 .failedToAddMembers
-                .count
         }
     }
-    return failedCount
+    return failed
 }
 
 /// Removes a member; in supergroups and channels they can't rejoin until unbanned.

@@ -4,8 +4,9 @@ import SwiftUI
 @preconcurrency import TDLibKit
 
 /// Telegram's Add Members screen: pick contacts and add them to the group or channel. Contacts
-/// already in it are dimmed, like Telegram does for the recent members it knows. People whose
-/// privacy settings don't allow it are left out, and an alert says how many.
+/// already in it are dimmed, like Telegram does for the recent members it knows. If some people's
+/// privacy settings don't allow it, the screen turns into Telegram's invite-link screen; any
+/// other failure closes it and the member list says why.
 struct ChatInfoAddMembersView: View {
     // MARK: Internal
 
@@ -14,58 +15,26 @@ struct ChatInfoAddMembersView: View {
     let isSupergroup: Bool
     let service: any TelegramService
     let onAdded: () -> Void
+    let onShared: (String) -> Void
+    let onFailure: (TelegramAddMemberFailure) -> Void
 
     var body: some View {
         NavigationStack {
-            List(filteredContacts, id: \.id) { user in
-                Button {
-                    toggle(user.id)
-                } label: {
-                    ChatInfoContactPickRow(user: user, isSelected: selectedUserIds.contains(user.id))
-                }
-                .buttonStyle(.plain)
-                .disabled(memberUserIds.contains(user.id))
-            }
-            .overlay {
-                if isLoading {
-                    ProgressView(.newChatLoadingContacts)
-                } else if filteredContacts.isEmpty {
-                    ContentUnavailableView(
-                        String(localized: query.isEmpty ? .newChatNoContacts : .conferenceNoResults),
-                        systemImage: query.isEmpty ? "person.crop.circle.badge.xmark" : "magnifyingglass",
-                    )
-                }
-            }
-            .searchable(text: $query, prompt: Text(.callsSearchContacts))
-            .disabled(isAdding)
-            .navigationTitle(Text(isChannel ? .addMembersChannelTitle : .addMembersGroupTitle))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(.commonCancel) { dismiss() }
-                        .disabled(isAdding)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    if isAdding {
-                        ProgressView()
-                    } else {
-                        Button(.addMembersAdd, action: add)
-                            .disabled(selectedUserIds.isEmpty)
-                    }
-                }
+            if let invitePeers {
+                ChatInfoSendInviteLinkView(
+                    peers: invitePeers,
+                    link: inviteLink,
+                    isChannel: isChannel,
+                    service: service,
+                    onShared: onShared,
+                )
+            } else {
+                picker
             }
         }
         .interactiveDismissDisabled(isAdding)
         .task { await loadContacts() }
         .task { await loadMemberUserIds() }
-        .alert(Text(.addMembersSomeNotAdded), isPresented: $showsFailedAlert) {
-            Button(.commonOK) { dismiss() }
-        } message: {
-            Text(.addMembersPrivacyMessage(failedCount))
-        }
-        .alert(Text(.memberActionFailed), isPresented: $showsError) {} message: {
-            Text(errorMessage ?? "")
-        }
     }
 
     // MARK: Private
@@ -77,15 +46,53 @@ struct ChatInfoAddMembersView: View {
     @State private var selectedUserIds = Set<Int64>()
     @State private var memberUserIds = Set<Int64>()
     @State private var isAdding = false
-    @State private var failedCount = 0
-    @State private var showsFailedAlert = false
-    @State private var errorMessage: String?
-    @State private var showsError = false
+    @State private var invitePeers: [ChatInfoInviteLinkPeer]?
+    @State private var inviteLink: String?
 
     private var filteredContacts: [User] {
         let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !query.isEmpty else { return contacts }
         return contacts.filter { telegramUserDisplayName($0).localizedStandardContains(query) }
+    }
+
+    private var picker: some View {
+        List(filteredContacts, id: \.id) { user in
+            Button {
+                toggle(user.id)
+            } label: {
+                ChatInfoContactPickRow(user: user, isSelected: selectedUserIds.contains(user.id))
+            }
+            .buttonStyle(.plain)
+            .disabled(memberUserIds.contains(user.id))
+        }
+        .overlay {
+            if isLoading {
+                ProgressView(.newChatLoadingContacts)
+            } else if filteredContacts.isEmpty {
+                ContentUnavailableView(
+                    String(localized: query.isEmpty ? .newChatNoContacts : .conferenceNoResults),
+                    systemImage: query.isEmpty ? "person.crop.circle.badge.xmark" : "magnifyingglass",
+                )
+            }
+        }
+        .searchable(text: $query, prompt: Text(.callsSearchContacts))
+        .disabled(isAdding)
+        .navigationTitle(Text(isChannel ? .addMembersChannelTitle : .addMembersGroupTitle))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(.commonCancel) { dismiss() }
+                    .disabled(isAdding)
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                if isAdding {
+                    ProgressView()
+                } else {
+                    Button(.addMembersAdd, action: add)
+                        .disabled(selectedUserIds.isEmpty)
+                }
+            }
+        }
     }
 
     private func toggle(_ userId: Int64) {
@@ -126,24 +133,66 @@ struct ChatInfoAddMembersView: View {
         isAdding = true
         Task {
             defer { isAdding = false }
+            let users = contacts.filter { selectedUserIds.contains($0.id) }
             do {
-                let userIds = contacts.map(\.id).filter(selectedUserIds.contains)
-                failedCount = try await telegramAddMembers(
-                    userIds,
+                let failed = try await telegramAddMembers(
+                    users.map(\.id),
                     chatId: chatId,
                     isSupergroup: isSupergroup,
                     service: service,
                 )
                 onAdded()
-                if failedCount > 0 {
-                    showsFailedAlert = true
-                } else {
+                if failed.isEmpty {
                     dismiss()
+                } else {
+                    inviteLink = await primaryInviteLink()
+                    invitePeers = await failed.concurrentCompactMap { failure in
+                        guard let user = try? await service.getUser(userId: failure.userId) else { return nil }
+                        return ChatInfoInviteLinkPeer(user: user, failure: failure)
+                    }
                 }
             } catch {
-                errorMessage = telegramErrorDescription(error)
-                showsError = true
+                onFailure(telegramAddMemberFailure(
+                    error,
+                    isChannel: isChannel,
+                    isSupergroup: isSupergroup,
+                    bot: users.first(where: isBot).map(member),
+                ))
+                dismiss()
             }
         }
+    }
+
+    /// The main invite link from the chat's full info, as Telegram's `ExportedInvitation`; only
+    /// those who may invite people get one.
+    private func primaryInviteLink() async -> String? {
+        switch await (try? service.getChat(chatId: chatId))?.type {
+        case .chatTypeSupergroup(let supergroup):
+            try? await service.getSupergroupFullInfo(supergroupId: supergroup.supergroupId).inviteLink?.inviteLink
+        case .chatTypeBasicGroup(let group):
+            try? await service.getBasicGroupFullInfo(basicGroupId: group.basicGroupId).inviteLink?.inviteLink
+        default:
+            nil
+        }
+    }
+
+    private func isBot(_ user: User) -> Bool {
+        if case .userTypeBot = user.type {
+            true
+        } else {
+            false
+        }
+    }
+
+    private func member(_ user: User) -> TelegramChatInfoMember {
+        TelegramChatInfoMember(
+            id: .messageSenderUser(MessageSenderUser(userId: user.id)),
+            name: telegramUserDisplayName(user),
+            role: nil,
+            presence: nil,
+            photo: user.profilePhoto?.small,
+            minithumbnail: user.profilePhoto?.minithumbnail,
+            placeholderId: user.id,
+        )
     }
 }

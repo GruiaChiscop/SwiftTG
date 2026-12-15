@@ -247,6 +247,126 @@
         }
       }
     },
+    "addMemberErrorBlocked" : {
+      "comment" : "Alert when the person being added doesn't allow it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you can't add this user to channels."
+          }
+        }
+      }
+    },
+    "addMemberErrorBotAdmin" : {
+      "comment" : "Alert when adding a bot to a channel: it has to be made an admin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bots can only be added as administrators."
+          }
+        }
+      }
+    },
+    "addMemberErrorBotNoGroups" : {
+      "comment" : "Alert when a bot doesn't allow being added to groups.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, this bot is telling us it doesn't want to be added to groups. You can't add this bot unless its developers change their mind."
+          }
+        }
+      }
+    },
+    "addMemberErrorLeftChannel" : {
+      "comment" : "Alert when adding someone back to a channel they left needs a mutual contact.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, if a person is no longer part of a channel, you need to be in their Telegram contacts in order to add them back.\n\nNote that they can still join via the channel's invite link as long as they are not in the Removed Users list."
+          }
+        }
+      }
+    },
+    "addMemberErrorLeftGroup" : {
+      "comment" : "Alert when adding someone back to a group they left needs a mutual contact.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, if a person left a group, only a mutual contact can bring them back (they need to have your phone number, and you need theirs)."
+          }
+        }
+      }
+    },
+    "addMemberErrorRemoved" : {
+      "comment" : "Alert when the person being added was removed from the chat and you can't unban them.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you can't add this user because they are on the list of Removed Users and you can't unban them."
+          }
+        }
+      }
+    },
+    "addMemberErrorTheirChatsLimit" : {
+      "comment" : "Alert when the person being added is already in too many groups and channels.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, the target user is a member of too many groups and channels. Please ask them to leave some first."
+          }
+        }
+      }
+    },
+    "addMemberErrorTooMany" : {
+      "comment" : "Alert when adding someone fails because the group or channel already has as many members as can be added. Telegram's wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you can only add the first 200 members to a channel. Note that an unlimited number of people may join via the channel's link."
+          }
+        }
+      }
+    },
+    "addMemberErrorTooManyBots" : {
+      "comment" : "Alert when a group already has as many bots as allowed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, there are already too many bots in this group. Please remove some of the bots you're not using first."
+          }
+        }
+      }
+    },
+    "addMemberMakeAdmin" : {
+      "comment" : "Button in the alert about adding a bot to a channel: open the admin rights screen for the bot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Admin"
+          }
+        }
+      }
+    },
     "addMembersAdd" : {
       "comment" : "Add Members screen button that adds the chosen contacts.",
       "extractionState" : "manual",
@@ -303,18 +423,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "addMembersSomeNotAdded" : {
-      "comment" : "Alert title when some chosen contacts couldn't be added to the group or channel.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Some People Weren't Added"
           }
         }
       }
@@ -24509,18 +24617,6 @@
         }
       }
     },
-    "memberActionFailed" : {
-      "comment" : "Alert title when promoting, restricting, removing or unbanning a member fails.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't Update Member"
-          }
-        }
-      }
-    },
     "memberActionPromote" : {
       "comment" : "Member list row action: make this member an admin.",
       "extractionState" : "manual",
@@ -27925,6 +28021,138 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transfer"
+          }
+        }
+      }
+    },
+    "paidMessageConfirmMessages" : {
+      "comment" : "How many messages will be sent, in the paid message alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld message"
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld messages"
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "paidMessageConfirmMultiple" : {
+      "comment" : "Paid message alert for several people. %1$@ is how many people, e.g. \"2 users\", %2$@ the total, e.g. \"50 Stars\", %3$@ how many messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You selected %1$@ who charge Stars for messages. Would you like to pay %2$@ to send %3$@?"
+          }
+        }
+      }
+    },
+    "paidMessageConfirmPay" : {
+      "comment" : "Button in the paid message alert: pay and send.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Pay for %lld Message"
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "Pay for %lld Messages"
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "paidMessageConfirmSingle" : {
+      "comment" : "Paid message alert for one person. %1$@ is their name, %2$@ the price per message, %3$@ the total, %4$@ how many messages, e.g. \"1 message\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ charges %2$@ per incoming message. Would you like to pay %3$@ to send %4$@?"
+          }
+        }
+      }
+    },
+    "paidMessageConfirmStars" : {
+      "comment" : "An amount of Telegram Stars in the paid message alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld Star"
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld Stars"
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "paidMessageConfirmTitle" : {
+      "comment" : "Title of the alert asking to pay Stars to message someone who charges for messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirm Payment"
+          }
+        }
+      }
+    },
+    "paidMessageConfirmUsers" : {
+      "comment" : "How many people charge for messages, in the paid message alert.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld user"
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld users"
+                  }
+                }
+            }
           }
         }
       }
@@ -34597,6 +34825,246 @@
         }
       }
     },
+    "sendInviteLinkAvailableMultiple" : {
+      "comment" : "On the invite-link screen after adding people: how many couldn't be added. Telegram's wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld user restrict adding them to groups.\nYou can send them an invite link as message instead."
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld users restrict adding them to groups.\nYou can send them an invite link as message instead."
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "sendInviteLinkAvailableSingle" : {
+      "comment" : "On the invite-link screen after adding people: one person couldn't be added. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ restricts adding them to groups.\nYou can send them an invite link as message instead."
+          }
+        }
+      }
+    },
+    "sendInviteLinkClose" : {
+      "comment" : "Button that closes the invite-link screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "sendInviteLinkMorePeople" : {
+      "comment" : "Part of the invite-link screen's Premium explanation: how many people beyond the names listed.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld more person"
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld more people"
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumChannelMany" : {
+      "comment" : "On the invite-link screen: %1$@ is the first three names, %2$@ is how many more people, e.g. \"2 more people\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, and %2$@ only accept invitations to channels from contacts and Premium users."
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumChannelOne" : {
+      "comment" : "On the invite-link screen: the person or people (%@, names) only accept channel invitations from contacts and Premium users. Telegram's wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accepts invitations to channels from contacts and Premium users."
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumGroupMany" : {
+      "comment" : "On the invite-link screen: %1$@ is the first three names, %2$@ is how many more people, e.g. \"2 more people\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, and %2$@ only accept invitations to groups from contacts and Premium users."
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumGroupOne" : {
+      "comment" : "On the invite-link screen: the person or people (%@, names) only accept group invitations from contacts and Premium users. Telegram's wording.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accepts invitations to groups from contacts and Premium users."
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumOnly" : {
+      "comment" : "Under a person on the invite-link screen: only Premium users can message them, so the link can't be sent.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available only to premium users"
+          }
+        }
+      }
+    },
+    "sendInviteLinkPremiumTitle" : {
+      "comment" : "Heading on the invite-link screen when Telegram Premium would let you add these people.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upgrade to Premium"
+          }
+        }
+      }
+    },
+    "sendInviteLinkSend" : {
+      "comment" : "Button on the invite-link screen: send the group or channel's invite link to the selected people.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Invite Link"
+          }
+        }
+      }
+    },
+    "sendInviteLinkSendInstead" : {
+      "comment" : "On the invite-link screen, under the Premium explanation: you can still send an invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can try to send an invite link instead."
+          }
+        }
+      }
+    },
+    "sendInviteLinkSkip" : {
+      "comment" : "Button on the invite-link screen when nobody is selected: close without sending.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        }
+      }
+    },
+    "sendInviteLinkTitle" : {
+      "comment" : "Title of the screen offering to send an invite link to people whose privacy settings stopped them being added to a group or channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite via Link"
+          }
+        }
+      }
+    },
+    "sendInviteLinkUnavailableMultiple" : {
+      "comment" : "On the invite-link screen when you can't share a link: how many people couldn't be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+                "one" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld user can only be invited via an invite link.\nHowever the admin of this group restricts you from sharing invite links."
+                  }
+                },
+                "other" : {
+                  "stringUnit" : {
+                    "state" : "translated",
+                    "value" : "%lld users can only be invited via an invite link.\nHowever the admin of this group restricts you from sharing invite links."
+                  }
+                }
+            }
+          }
+        }
+      }
+    },
+    "sendInviteLinkUnavailableSingle" : {
+      "comment" : "On the invite-link screen when you can't share a link: one person couldn't be added. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ can only be invited via an invite link.\nHowever the admin of this group restricts you from sharing invite links."
+          }
+        }
+      }
+    },
+    "sendInviteLinkUnavailableTitle" : {
+      "comment" : "Title of the invite-link screen when people couldn't be added and you aren't allowed to share an invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can't create a link"
+          }
+        }
+      }
+    },
     "serviceActorSomeone" : {
       "comment" : "Service message: the actor when their name is unknown.",
       "extractionState" : "manual",
@@ -39312,6 +39780,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link copied to clipboard"
+          }
+        }
+      }
+    },
+    "toastLinkSharedMany" : {
+      "comment" : "Toast after sending an invite link to three or more people. %1$@ is the first name, %2$lld how many others.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link shared with %1$@ and %2$lld others"
+          }
+        }
+      }
+    },
+    "toastLinkSharedOne" : {
+      "comment" : "Toast after sending an invite link to one person. %@ is their name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link shared with %@"
+          }
+        }
+      }
+    },
+    "toastLinkSharedTwo" : {
+      "comment" : "Toast after sending an invite link to two people. %1$@ and %2$@ are their names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link shared with %1$@ and %2$@"
           }
         }
       }
