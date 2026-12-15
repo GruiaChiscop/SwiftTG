@@ -26,6 +26,9 @@ struct TelegramMemberActionRights: Equatable {
     /// Hide Members, for a supergroup that isn't a channel.
     var supergroupId: Int64?
     var hasHiddenMembers = false
+    /// Aggressive Anti-Spam, which Telegram offers in a group's admin list.
+    var canToggleAntiSpam = false
+    var hasAntiSpam = false
     /// Whether the group is big enough to hide its members.
     var canHideMembers = false
     /// The server's `hidden_members_group_size_min`, which Telegram's tip names.
@@ -102,6 +105,7 @@ enum TelegramMemberAction: Hashable {
     case editAdminRights
     case restrict
     case remove
+    case dismissAdmin
     case addToGroup
     case unban
 }
@@ -123,6 +127,8 @@ func telegramMemberActionRights(chatId: Int64, service: any TelegramService) asy
             rights.supergroupId = group.id
             rights.hasHiddenMembers = full.hasHiddenMembers
             rights.canHideMembers = full.canHideMembers
+            rights.canToggleAntiSpam = full.canToggleAggressiveAntiSpam
+            rights.hasAntiSpam = full.hasAggressiveAntiSpamEnabled
             if case .jsonValueObject(let config) = try? await service.getApplicationConfig(),
                case .jsonValueNumber(let value) = config.members
                 .first(where: { $0.key == "hidden_members_group_size_min" })?
@@ -206,6 +212,15 @@ func telegramAddMembers(
 /// Removes a member; in supergroups and channels they can't rejoin until unbanned.
 func telegramRemoveMember(chatId: Int64, memberId: MessageSender, service: any TelegramService) async throws {
     _ = try await service.banChatMember(bannedUntilDate: 0, chatId: chatId, memberId: memberId, revokeMessages: false)
+}
+
+/// Takes away an admin's rights, leaving them a member.
+func telegramDismissAdmin(chatId: Int64, memberId: MessageSender, service: any TelegramService) async throws {
+    _ = try await service.setChatMemberStatus(
+        chatId: chatId,
+        memberId: memberId,
+        status: .chatMemberStatusMember(.init(memberUntilDate: 0)),
+    )
 }
 
 /// Lifts a ban, so the member can join again; it doesn't add them back.

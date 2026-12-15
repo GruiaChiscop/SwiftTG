@@ -27,7 +27,16 @@ struct ChatInfoMembersView: View {
                 }
             }
 
-            if let addTitle {
+            if showsAntiSpam {
+                Section {
+                    Toggle(.adminListAntiSpam, isOn: $hasAntiSpam)
+                        .disabled(isSavingAntiSpam)
+                } footer: {
+                    Text(.adminListAntiSpamFooter)
+                }
+            }
+
+            if let addTitle, filter != .administrators {
                 Section {
                     Button(addTitle, systemImage: "person.badge.plus") { startAdding() }
                     // Like Telegram, a chat without a public link offers its invite link here.
@@ -69,6 +78,20 @@ struct ChatInfoMembersView: View {
                         ForEach(others, content: memberButton)
                     } header: {
                         Text(isChannel ? .memberListOtherSubscribers : .memberListOtherMembers)
+                    }
+                }
+            } else if filter == .administrators, query.isEmpty {
+                // Like Telegram, Add Admin heads the admin list, under its own header.
+                Section {
+                    if let addTitle {
+                        Button(addTitle, systemImage: "person.badge.plus") { startAdding() }
+                    }
+                    ForEach(members, content: memberButton)
+                } header: {
+                    Text(isChannel ? .adminListChannelHeader : .adminListGroupHeader)
+                } footer: {
+                    if actionRights.canPromote {
+                        Text(isChannel ? .adminListChannelFooter : .adminListGroupFooter)
                     }
                 }
             } else {
@@ -147,7 +170,11 @@ struct ChatInfoMembersView: View {
         .sheet(isPresented: $showsInviteViaLink) {
             ChatInfoInviteViaLinkView(chatId: chatId, isChannel: isChannel, service: service)
         }
-        .onChange(of: actionRights) { hidesMembers = actionRights.hasHiddenMembers }
+        .onChange(of: actionRights) {
+            hidesMembers = actionRights.hasHiddenMembers
+            hasAntiSpam = actionRights.hasAntiSpam
+        }
+        .onChange(of: hasAntiSpam) { _, isOn in setAntiSpam(isOn) }
         .onChange(of: hidesMembers) { _, isOn in setHidesMembers(isOn) }
         .toast($toast)
         // Like Telegram, a failure says so without a title.
@@ -205,6 +232,8 @@ struct ChatInfoMembersView: View {
     @State private var contacts = [TelegramChatInfoMember]()
     @State private var hidesMembers = false
     @State private var isSavingHidesMembers = false
+    @State private var hasAntiSpam = false
+    @State private var isSavingAntiSpam = false
     @State private var toast: String?
     /// What adding people ended with, shown once the Add Members sheet is gone.
     @State private var addedToast: String?
@@ -219,6 +248,10 @@ struct ChatInfoMembersView: View {
     }
 
     /// Telegram's Hide Members, for a group's member list.
+    private var showsAntiSpam: Bool {
+        filter == .administrators && query.isEmpty && !isChannel && actionRights.canToggleAntiSpam
+    }
+
     private var showsHideMembers: Bool {
         filter == .members && query.isEmpty && actionRights.supergroupId != nil
     }
@@ -260,7 +293,7 @@ struct ChatInfoMembersView: View {
     private var displayTitle: String {
         switch filter {
         case .members: String(localized: isChannel ? .chatInfoSubscribers : .chatInfoMembers)
-        case .administrators: String(localized: .chatInfoAdministrators)
+        case .administrators: String(localized: isChannel ? .adminListChannelTitle : .adminListGroupTitle)
         case .restricted: String(localized: .chatInfoRestricted)
         case .banned: String(localized: .chatInfoBanned)
         }
@@ -285,23 +318,29 @@ struct ChatInfoMembersView: View {
     }
 
     private func memberButton(_ member: TelegramChatInfoMember) -> some View {
-        Button {
-            open(member)
-        } label: {
-            memberRow(member)
+        Group {
+            if opens(member) {
+                Button {
+                    open(member)
+                } label: {
+                    memberRow(member)
+                }
+                .buttonStyle(.plain)
+            } else {
+                memberRow(member)
+            }
         }
-        .buttonStyle(.plain)
         // Swipe actions showed up twice in VoiceOver's Actions rotor on these button rows,
         // so the actions are listed once here, and in a context menu for touch. SwiftUI
         // presents accessibility actions in reverse declaration order, so declare them
         // from last to first.
         .accessibilityActions {
-            ForEach(actionRights.actions(for: member).reversed(), id: \.self) { action in
+            ForEach(actions(for: member).reversed(), id: \.self) { action in
                 actionButton(action, member: member)
             }
         }
         .contextMenu {
-            ForEach(actionRights.actions(for: member), id: \.self) { action in
+            ForEach(actions(for: member), id: \.self) { action in
                 actionButton(action, member: member)
             }
         }
@@ -321,7 +360,7 @@ struct ChatInfoMembersView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(member.name)
-                let details = [member.role, member.presence].compactMap(\.self)
+                let details = [member.role, member.promotedBy ?? member.presence].compactMap(\.self)
                 if !details.isEmpty {
                     Text(details.joined(separator: ", "))
                         .font(.caption)
@@ -355,6 +394,42 @@ struct ChatInfoMembersView: View {
             Button(.memberActionAddToGroup) { addToGroup(member) }
         case .unban:
             Button(.memberActionUnban) { unban(member) }
+        case .dismissAdmin:
+            Button(.adminListDismiss, role: .destructive) {
+                perform { try await telegramDismissAdmin(chatId: chatId, memberId: member.id, service: service) }
+            }
+        }
+    }
+
+    /// Telegram's admin list offers only Dismiss, on the admins you may edit; the other lists
+    /// offer the member actions.
+    private func actions(for member: TelegramChatInfoMember) -> [TelegramMemberAction] {
+        guard filter == .administrators else { return actionRights.actions(for: member) }
+        return member.standing == .administrator(canBeEdited: true) && !isCurrentUser(member) ? [.dismissAdmin] : []
+    }
+
+    /// In Telegram's admin list, the owner's row opens only for the owner of a group.
+    private func opens(_ member: TelegramChatInfoMember) -> Bool {
+        guard filter == .administrators, actionRights.isSupergroup, member.standing == .creator else { return true }
+        return !isChannel && actionRights.isCreator
+    }
+
+    private func setAntiSpam(_ isOn: Bool) {
+        guard isOn != actionRights.hasAntiSpam, let supergroupId = actionRights.supergroupId else { return }
+        isSavingAntiSpam = true
+        Task {
+            defer { isSavingAntiSpam = false }
+            do {
+                _ = try await service.toggleSupergroupHasAggressiveAntiSpamEnabled(
+                    hasAggressiveAntiSpamEnabled: isOn,
+                    supergroupId: supergroupId,
+                )
+                actionRights.hasAntiSpam = isOn
+            } catch {
+                hasAntiSpam = actionRights.hasAntiSpam
+                actionErrorMessage = actionErrorText(error)
+                showsActionError = true
+            }
         }
     }
 
@@ -487,6 +562,11 @@ struct ChatInfoMembersView: View {
     /// Like Telegram: from Edit, a group's admin opens their admin rights and anyone else their
     /// member settings. Otherwise, and in channels, it opens the chat.
     private func open(_ member: TelegramChatInfoMember) {
+        // Telegram's admin list opens everyone's admin rights, read-only where you can't edit them.
+        if filter == .administrators, actionRights.isSupergroup, case .messageSenderUser = member.id {
+            adminMember = member
+            return
+        }
         guard opensMemberSettings, !isChannel, actionRights.isSupergroup,
               case .messageSenderUser = member.id
         else {

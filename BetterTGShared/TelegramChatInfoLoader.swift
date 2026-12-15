@@ -97,7 +97,10 @@ struct TelegramChatInfoLoader {
             return nil
         }
 
-        let members = await resolveMembers(result.members)
+        var members = await resolveMembers(result.members)
+        if filter == .administrators {
+            members = await adminList(members, from: result.members)
+        }
         return TelegramChatInfoMembersPage(
             members: members,
             totalCount: result.totalCount,
@@ -206,6 +209,51 @@ struct TelegramChatInfoLoader {
 
     private var emptyMembersPage: TelegramChatInfoMembersPage {
         TelegramChatInfoMembersPage(members: [], totalCount: 0, hasMore: false, nextOffset: 0)
+    }
+
+    /// Telegram's admin list: the owner first, then in the order they became admins, each with
+    /// who promoted them, or Administrator when nobody did (`ChannelAdminsController`).
+    private func adminList(
+        _ members: [TelegramChatInfoMember],
+        from chatMembers: [ChatMember],
+    ) async -> [TelegramChatInfoMember] {
+        let chatMembersById = Dictionary(chatMembers.map { ($0.memberId, $0) }) { first, _ in first }
+        let inviterIds = Set(chatMembers.compactMap { member -> Int64? in
+            guard case .chatMemberStatusAdministrator = member.status, member.inviterUserId != 0 else { return nil }
+            return member.inviterUserId
+        })
+        let service = service
+        let inviterNames = await Dictionary(
+            Array(inviterIds).concurrentCompactMap { userId -> (Int64, String)? in
+                guard let user = try? await service.getUser(userId: userId) else { return nil }
+                return (userId, telegramUserDisplayName(user))
+            },
+        ) { first, _ in first }
+        return members
+            .map { member in
+                guard let chatMember = chatMembersById[member.id],
+                      case .chatMemberStatusAdministrator = chatMember.status,
+                      case .messageSenderUser(let user) = member.id
+                else { return member }
+                var member = member
+                if chatMember.inviterUserId == user.userId {
+                    member.promotedBy = String(localized: .adminListAdministrator)
+                } else if let name = inviterNames[chatMember.inviterUserId] {
+                    member.promotedBy = String(localized: .adminListPromotedBy(name))
+                }
+                return member
+            }
+            .sorted { lhs, rhs in
+                adminOrder(chatMembersById[lhs.id]) < adminOrder(chatMembersById[rhs.id])
+            }
+    }
+
+    private func adminOrder(_ member: ChatMember?) -> Int {
+        guard let member else { return .max }
+        if case .chatMemberStatusCreator = member.status {
+            return .min
+        }
+        return member.joinedChatDate
     }
 
     private func populateUserInfo(_ info: inout TelegramChatInfoData, userId: Int64) async {

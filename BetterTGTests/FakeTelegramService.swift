@@ -219,6 +219,13 @@ final class FakeTelegramService: TelegramService {
         throw FakeTelegramServiceError.unimplemented
     }
 
+    func toggleSupergroupHasAggressiveAntiSpamEnabled(
+        hasAggressiveAntiSpamEnabled _: Bool?,
+        supergroupId _: Int64?,
+    ) async throws -> Ok {
+        throw FakeTelegramServiceError.unimplemented
+    }
+
     func toggleSupergroupIsForum(hasForumTabs _: Bool?, isForum _: Bool?, supergroupId _: Int64?) async throws -> Ok {
         throw FakeTelegramServiceError.unimplemented
     }
