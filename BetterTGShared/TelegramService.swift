@@ -87,6 +87,7 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
     func toggleSupergroupSignMessages(showMessageSender: Bool?, signMessages: Bool?, supergroupId: Int64?) async throws
         -> Ok
     func toggleSupergroupIsForum(hasForumTabs: Bool?, isForum: Bool?, supergroupId: Int64?) async throws -> Ok
+    func toggleSupergroupHasHiddenMembers(hasHiddenMembers: Bool?, supergroupId: Int64?) async throws -> Ok
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok
@@ -988,6 +989,13 @@ extension TelegramSession: TelegramService {
         try await client.toggleSupergroupSignMessages(
             showMessageSender: showMessageSender,
             signMessages: signMessages,
+            supergroupId: supergroupId,
+        )
+    }
+
+    func toggleSupergroupHasHiddenMembers(hasHiddenMembers: Bool?, supergroupId: Int64?) async throws -> Ok {
+        try await client.toggleSupergroupHasHiddenMembers(
+            hasHiddenMembers: hasHiddenMembers,
             supergroupId: supergroupId,
         )
     }

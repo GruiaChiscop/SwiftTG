@@ -106,6 +106,19 @@ struct TelegramChatInfoLoader {
         )
     }
 
+    /// A supergroup's or channel's members who are the user's contacts, which Telegram lists first.
+    func loadContactMembers(chatId: Int64) async -> [TelegramChatInfoMember] {
+        guard case .chatTypeSupergroup(let value) = try? await service.getChat(chatId: chatId).type,
+              let page = try? await service.getSupergroupMembers(
+                  filter: .supergroupMembersFilterContacts(.init(query: "")),
+                  limit: 200,
+                  offset: 0,
+                  supergroupId: value.supergroupId,
+              )
+        else { return [] }
+        return await resolveMembers(page.members)
+    }
+
     func loadCommonGroups(userId: Int64, offsetChatId: Int64) async -> TelegramChatInfoCommonGroupsPage {
         guard !Task.isCancelled,
               let page = try? await service.getGroupsInCommon(

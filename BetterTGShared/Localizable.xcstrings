@@ -9754,7 +9754,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bot"
+            "value" : "bot"
           }
         }
       }
@@ -24569,6 +24569,162 @@
         }
       }
     },
+    "memberListChannelAddFooter" : {
+      "comment" : "Footer under Add Subscribers in a channel's subscriber list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only channel admins can see this list."
+          }
+        }
+      }
+    },
+    "memberListChannelContacts" : {
+      "comment" : "Header above the user's contacts in a channel's subscriber list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacts in This Channel"
+          }
+        }
+      }
+    },
+    "memberListGroupAddFooter" : {
+      "comment" : "Footer under Add Members in a broadcast group's member list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only group admins can see this list."
+          }
+        }
+      }
+    },
+    "memberListGroupContacts" : {
+      "comment" : "Header above the user's contacts in a group's member list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacts in This Group"
+          }
+        }
+      }
+    },
+    "memberListHideMembers" : {
+      "comment" : "Switch above a group's member list that hides the list from members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide Members"
+          }
+        }
+      }
+    },
+    "memberListHideMembersNotAllowed" : {
+      "comment" : "Message shown when the user can't change Hide Members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You don't have the permission to change this setting."
+          }
+        }
+      }
+    },
+    "memberListHideMembersTooFew" : {
+      "comment" : "Message shown when the group is too small to hide its members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hiding members is available only for groups with more than %lld member."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Hiding members is available only for groups with more than %lld members."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "memberListInviteViaLink" : {
+      "comment" : "Button under Add Members that shows the chat's invite link.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite via Link"
+          }
+        }
+      }
+    },
+    "memberListMembersHiddenOff" : {
+      "comment" : "Footer under Hide Members when it's off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch this on to hide the list of members in this group. Admins will remain visible."
+          }
+        }
+      }
+    },
+    "memberListMembersHiddenOn" : {
+      "comment" : "Footer under Hide Members when it's on.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switch this off to show the list of members in this group."
+          }
+        }
+      }
+    },
+    "memberListOtherMembers" : {
+      "comment" : "Header above the rest of a group's member list, after the user's contacts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Members"
+          }
+        }
+      }
+    },
+    "memberListOtherSubscribers" : {
+      "comment" : "Header above the rest of a channel's subscriber list, after the user's contacts.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Subscribers"
+          }
+        }
+      }
+    },
     "memberRoleAdministrator" : {
       "comment" : "Member list: role shown under a group or channel administrator's name.",
       "extractionState" : "manual",
@@ -24576,19 +24732,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administrator"
-          }
-        }
-      }
-    },
-    "memberRoleBanned" : {
-      "comment" : "Member list: role shown under a banned member's name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Banned"
+            "value" : "admin"
           }
         }
       }
@@ -24600,19 +24744,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Owner"
-          }
-        }
-      }
-    },
-    "memberRoleRestricted" : {
-      "comment" : "Member list: role shown under a restricted member's name.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Restricted"
+            "value" : "owner"
           }
         }
       }
@@ -27533,6 +27665,18 @@
         }
       }
     },
+    "ownershipTransferEnableTwoStep" : {
+      "comment" : "Button in the Security Check alert that opens 2-Step Verification, which transferring ownership needs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable 2-Step Verification"
+          }
+        }
+      }
+    },
     "ownershipTransferEnterPassword" : {
       "comment" : "Title of the alert asking for the 2-Step Verification password to transfer ownership.",
       "extractionState" : "manual",
@@ -27553,6 +27697,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Please enter your 2-Step Verification password to complete the transfer."
+          }
+        }
+      }
+    },
+    "ownershipTransferFlood" : {
+      "comment" : "Alert text when there were too many ownership transfer tries.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limit exceeded. Please try again later."
           }
         }
       }
@@ -27613,6 +27769,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transfer Group Ownership"
+          }
+        }
+      }
+    },
+    "ownershipTransferLocatedTooMuch" : {
+      "comment" : "Alert text when the new owner already has too many location-based groups.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, the target user has too many location-based groups already. Please ask them to delete or transfer one of their existing ones first."
           }
         }
       }

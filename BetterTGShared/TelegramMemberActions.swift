@@ -16,6 +16,16 @@ struct TelegramMemberActionRights: Equatable {
     var canManageTags = false
     var canAddMembers = false
     var currentUserId: Int64?
+    /// Telegram offers Invite via Link only without a public link.
+    var hasPublicLink = false
+    var isBroadcastGroup = false
+    /// Hide Members, for a supergroup that isn't a channel.
+    var supergroupId: Int64?
+    var hasHiddenMembers = false
+    /// Whether the group is big enough to hide its members.
+    var canHideMembers = false
+    /// The server's `hidden_members_group_size_min`, which Telegram's tip names.
+    var hiddenMembersMinimum = 100
 
     /// The actions Telegram offers in a member's context menu, in its order. None for yourself.
     func actions(for member: TelegramChatInfoMember) -> [TelegramMemberAction] {
@@ -90,6 +100,20 @@ func telegramMemberActionRights(chatId: Int64, service: any TelegramService) asy
         guard let group = try? await service.getSupergroup(supergroupId: type.supergroupId) else { return .init() }
         rights.isSupergroup = true
         rights.isChannel = group.isChannel
+        rights.hasPublicLink = !(group.usernames?.activeUsernames.isEmpty ?? true)
+        rights.isBroadcastGroup = group.isBroadcastGroup
+        if !group.isChannel, let full = try? await service.getSupergroupFullInfo(supergroupId: group.id) {
+            rights.supergroupId = group.id
+            rights.hasHiddenMembers = full.hasHiddenMembers
+            rights.canHideMembers = full.canHideMembers
+            if case .jsonValueObject(let config) = try? await service.getApplicationConfig(),
+               case .jsonValueNumber(let value) = config.members
+                .first(where: { $0.key == "hidden_members_group_size_min" })?
+                .value
+            {
+                rights.hiddenMembersMinimum = Int(value.value)
+            }
+        }
         status = group.status
     case .chatTypeBasicGroup(let type):
         guard let group = try? await service.getBasicGroup(basicGroupId: type.basicGroupId) else { return .init() }

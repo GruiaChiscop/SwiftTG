@@ -34,7 +34,15 @@ struct ChatInfoAdminRightsView: View {
                 }
             }
             .task { await load() }
-            .alert(Text(.ownershipTransferSecurityCheck), isPresented: $showsSecurityCheck) {} message: {
+            // Like Telegram, without 2-Step Verification it offers to turn it on.
+            .alert(Text(.ownershipTransferSecurityCheck), isPresented: $showsSecurityCheck) {
+                if transferCheck == .passwordNeeded {
+                    Button(.ownershipTransferEnableTwoStep) { showsTwoStepVerification = true }
+                    Button(.commonCancel, role: .cancel) {}
+                } else {
+                    Button(.commonOK) {}
+                }
+            } message: {
                 Text(transferCheck == .tooSoon
                     ? .ownershipTransferRequirementsComeBackLater
                     : .ownershipTransferRequirements)
@@ -65,6 +73,20 @@ struct ChatInfoAdminRightsView: View {
             .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
                 Text(errorMessage ?? "")
             }
+            // Telegram's transfer errors have no title.
+            .alert(Text(verbatim: ""), isPresented: $showsTransferError) {} message: {
+                Text(transferErrorMessage ?? "")
+            }
+            .sheet(isPresented: $showsTwoStepVerification) {
+                NavigationStack {
+                    TelegramTwoStepVerificationView(service: service)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(.commonDone) { showsTwoStepVerification = false }
+                            }
+                        }
+                }
+            }
     }
 
     // MARK: Private
@@ -85,6 +107,9 @@ struct ChatInfoAdminRightsView: View {
     @State private var showsPasswordPrompt = false
     @State private var transferCheck = TelegramOwnershipTransferCheck.ready
     @State private var password = ""
+    @State private var showsTwoStepVerification = false
+    @State private var transferErrorMessage: String?
+    @State private var showsTransferError = false
 
     private let memberName: String
     private let service: any TelegramService
@@ -243,10 +268,12 @@ struct ChatInfoAdminRightsView: View {
             do {
                 try await editor.transferOwnership(password: password)
                 dismiss()
+            } catch where telegramOwnershipTransferIsWrongPassword(error) {
+                // Like Telegram, a wrong password asks for it again.
+                showsPasswordPrompt = true
             } catch {
-                errorMessage = telegramOwnershipTransferErrorText(error, isChannel: editor.isChannel)
-                    ?? telegramErrorDescription(error)
-                showsError = true
+                transferErrorMessage = telegramOwnershipTransferErrorText(error, isChannel: editor.isChannel)
+                showsTransferError = true
             }
         }
     }

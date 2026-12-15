@@ -69,9 +69,8 @@ func telegramChatMemberRole(_ status: ChatMemberStatus, customTitle: String = ""
     return switch status {
     case .chatMemberStatusCreator: String(localized: .memberRoleOwner)
     case .chatMemberStatusAdministrator: String(localized: .memberRoleAdministrator)
-    case .chatMemberStatusRestricted: String(localized: .memberRoleRestricted)
-    case .chatMemberStatusBanned: String(localized: .memberRoleBanned)
-    case .chatMemberStatusLeft, .chatMemberStatusMember: nil
+    // Like Telegram, only the owner and admins have a label.
+    case .chatMemberStatusBanned, .chatMemberStatusLeft, .chatMemberStatusMember, .chatMemberStatusRestricted: nil
     }
 }
 

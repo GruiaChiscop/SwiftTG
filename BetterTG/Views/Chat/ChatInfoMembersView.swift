@@ -15,8 +15,27 @@ struct ChatInfoMembersView: View {
 
     var body: some View {
         List {
+            if showsHideMembers {
+                Section {
+                    Toggle(.memberListHideMembers, isOn: $hidesMembers)
+                        .disabled(isSavingHidesMembers)
+                } footer: {
+                    Text(hidesMembers ? .memberListMembersHiddenOn : .memberListMembersHiddenOff)
+                }
+            }
+
             if let addTitle {
-                Button(addTitle, systemImage: "person.badge.plus") { startAdding() }
+                Section {
+                    Button(addTitle, systemImage: "person.badge.plus") { startAdding() }
+                    // Like Telegram, a chat without a public link offers its invite link here.
+                    if filter == .members, actionRights.isSupergroup, !actionRights.hasPublicLink {
+                        Button(.memberListInviteViaLink, systemImage: "link") { showsInviteViaLink = true }
+                    }
+                } footer: {
+                    if let addFooter {
+                        Text(addFooter)
+                    }
+                }
             }
 
             if members.isEmpty, isLoading {
@@ -34,27 +53,23 @@ struct ChatInfoMembersView: View {
                 )
             }
 
-            ForEach(members) { member in
-                Button {
-                    openMember(member.id)
-                } label: {
-                    memberRow(member)
+            // Like Telegram, the user's contacts come first, under their own header.
+            if showsContacts {
+                Section {
+                    ForEach(contacts, content: memberButton)
+                } header: {
+                    Text(isChannel ? .memberListChannelContacts : .memberListGroupContacts)
                 }
-                .buttonStyle(.plain)
-                // Swipe actions showed up twice in VoiceOver's Actions rotor on these button rows,
-                // so the actions are listed once here, and in a context menu for touch. SwiftUI
-                // presents accessibility actions in reverse declaration order, so declare them
-                // from last to first.
-                .accessibilityActions {
-                    ForEach(actionRights.actions(for: member).reversed(), id: \.self) { action in
-                        actionButton(action, member: member)
+                let others = members.filter { !contactIds.contains($0.id) }
+                if !others.isEmpty {
+                    Section {
+                        ForEach(others, content: memberButton)
+                    } header: {
+                        Text(isChannel ? .memberListOtherSubscribers : .memberListOtherMembers)
                     }
                 }
-                .contextMenu {
-                    ForEach(actionRights.actions(for: member), id: \.self) { action in
-                        actionButton(action, member: member)
-                    }
-                }
+            } else {
+                ForEach(members, content: memberButton)
             }
 
             if hasMore {
@@ -67,75 +82,88 @@ struct ChatInfoMembersView: View {
                 ChatInfoChannelSignaturesSection(chatId: chatId, service: service)
             }
         }
-        .navigationTitle(totalCount > 0
-            ? String(localized: .chatInfoMembersListTitleWithCount(displayTitle, String(totalCount)))
-            : displayTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, prompt: Text(searchPrompt))
-            .task(id: ReloadKey(query: query, generation: refreshGeneration)) {
-                await reload(query: query)
+        .navigationTitle(displayTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        // Like Telegram, a member list only offers search from 200 members.
+        .searchable(
+            text: $query,
+            isEnabled: filter != .members || memberCount >= Self.searchThreshold,
+            prompt: Text(searchPrompt),
+        )
+        .task(id: ReloadKey(query: query, generation: refreshGeneration)) {
+            await reload(query: query)
+        }
+        .task {
+            actionRights = await telegramMemberActionRights(chatId: chatId, service: service)
+        }
+        .navigationDestination(item: $adminMember) { member in
+            ChatInfoAdminRightsView(chatId: chatId, member: member, service: service)
+        }
+        .navigationDestination(item: $restrictedMember) { member in
+            ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service)
+        }
+        // Coming back from the admin or exception screen shows what changed.
+        .onChange(of: adminMember == nil && restrictedMember == nil) { _, isBack in
+            if isBack {
+                refreshGeneration &+= 1
             }
-            .task {
-                actionRights = await telegramMemberActionRights(chatId: chatId, service: service)
-            }
-            .navigationDestination(item: $adminMember) { member in
-                ChatInfoAdminRightsView(chatId: chatId, member: member, service: service)
-            }
-            .navigationDestination(item: $restrictedMember) { member in
-                ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service)
-            }
-            // Coming back from the admin or exception screen shows what changed.
-            .onChange(of: adminMember == nil && restrictedMember == nil) { _, isBack in
-                if isBack {
-                    refreshGeneration &+= 1
-                }
-            }
-            .alert(
-                Text(taggedMember.map(tagActionTitle) ?? .memberActionEditTag),
-                isPresented: $showsTagEditor,
-                presenting: taggedMember,
-            ) { member in
-                TextField(String(localized: .memberTagPlaceholder), text: $editedTag)
-                Button(.memberTagSave) { saveTag(for: member) }
-                Button(.commonCancel, role: .cancel) {}
-            } message: { member in
-                Text(.adminMemberTagFooter(member.name))
-            }
-            .sheet(isPresented: $showsAddMembers) {
-                ChatInfoAddMembersView(
-                    chatId: chatId,
-                    isChannel: isChannel,
-                    isSupergroup: actionRights.isSupergroup,
-                    service: service,
-                ) { refreshGeneration &+= 1 }
-            }
-            .sheet(isPresented: $showsMemberPicker, onDismiss: openPickedMember) {
-                ChatInfoMemberPickerView(
-                    chatId: chatId,
-                    title: addTitle ?? .memberActionPromote,
-                    service: service,
-                ) { pickedMember = $0 }
-            }
-            .alert(Text(.memberActionFailed), isPresented: $showsActionError) {} message: {
-                Text(actionErrorMessage ?? "")
-            }
-            // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
-            // screen - a `.navigationDestination` registered on an ancestor view inserts its pushed
-            // content at the ancestor's position, not on top of whatever's currently the deepest
-            // active push, which sent the back button to the wrong screen.
-            .navigationDestination(item: $pushedChat) { customChat in
-                ChatView(customChat: customChat)
-            }
-            .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
-                Button(.commonOK) {}
-            } message: {
-                Text(errorMessage ?? "")
-            }
+        }
+        .alert(
+            Text(taggedMember.map(tagActionTitle) ?? .memberActionEditTag),
+            isPresented: $showsTagEditor,
+            presenting: taggedMember,
+        ) { member in
+            TextField(String(localized: .memberTagPlaceholder), text: $editedTag)
+            Button(.memberTagSave) { saveTag(for: member) }
+            Button(.commonCancel, role: .cancel) {}
+        } message: { member in
+            Text(.adminMemberTagFooter(member.name))
+        }
+        .sheet(isPresented: $showsAddMembers) {
+            ChatInfoAddMembersView(
+                chatId: chatId,
+                isChannel: isChannel,
+                isSupergroup: actionRights.isSupergroup,
+                service: service,
+            ) { refreshGeneration &+= 1 }
+        }
+        .sheet(isPresented: $showsMemberPicker, onDismiss: openPickedMember) {
+            ChatInfoMemberPickerView(
+                chatId: chatId,
+                title: addTitle ?? .memberActionPromote,
+                service: service,
+            ) { pickedMember = $0 }
+        }
+        .sheet(isPresented: $showsInviteViaLink) {
+            ChatInfoInviteViaLinkView(chatId: chatId, isChannel: isChannel, service: service)
+        }
+        .onChange(of: actionRights) { hidesMembers = actionRights.hasHiddenMembers }
+        .onChange(of: hidesMembers) { _, isOn in setHidesMembers(isOn) }
+        .toast($toast)
+        .alert(Text(.memberActionFailed), isPresented: $showsActionError) {} message: {
+            Text(actionErrorMessage ?? "")
+        }
+        // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
+        // screen - a `.navigationDestination` registered on an ancestor view inserts its pushed
+        // content at the ancestor's position, not on top of whatever's currently the deepest
+        // active push, which sent the back button to the wrong screen.
+        .navigationDestination(item: $pushedChat) { customChat in
+            ChatView(customChat: customChat)
+        }
+        .alert(Text(.chatInfoCantOpenChat), isPresented: errorIsPresented) {
+            Button(.commonOK) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
     }
 
     // MARK: Private
 
+    private static let searchThreshold = 200
+
     @State private var errorMessage: String?
+    /// The whole list's size, which a search doesn't change.
+    @State private var memberCount = 0
     @State private var hasMore = true
     @State private var isLoading = false
     @State private var loadGeneration: UInt64 = 0
@@ -156,6 +184,31 @@ struct ChatInfoMembersView: View {
     @State private var showsAddMembers = false
     @State private var showsMemberPicker = false
     @State private var pickedMember: TelegramChatInfoMember?
+    @State private var showsInviteViaLink = false
+    @State private var contacts = [TelegramChatInfoMember]()
+    @State private var hidesMembers = false
+    @State private var isSavingHidesMembers = false
+    @State private var toast: String?
+
+    private var contactIds: Set<MessageSender> { Set(contacts.map(\.id)) }
+
+    private var showsContacts: Bool {
+        filter == .members && query.isEmpty && !contacts.isEmpty
+    }
+
+    /// Telegram's Hide Members, for a group's member list.
+    private var showsHideMembers: Bool {
+        filter == .members && query.isEmpty && actionRights.supergroupId != nil
+    }
+
+    /// Telegram's note that only admins see a channel's or broadcast group's list.
+    private var addFooter: LocalizedStringResource? {
+        guard filter == .members else { return nil }
+        if isChannel {
+            return .memberListChannelAddFooter
+        }
+        return actionRights.isBroadcastGroup ? .memberListGroupAddFooter : nil
+    }
 
     /// The add row Telegram shows above each list, when the current user may use it.
     private var addTitle: LocalizedStringResource? {
@@ -218,6 +271,29 @@ struct ChatInfoMembersView: View {
         }
     }
 
+    private func memberButton(_ member: TelegramChatInfoMember) -> some View {
+        Button {
+            openMember(member.id)
+        } label: {
+            memberRow(member)
+        }
+        .buttonStyle(.plain)
+        // Swipe actions showed up twice in VoiceOver's Actions rotor on these button rows,
+        // so the actions are listed once here, and in a context menu for touch. SwiftUI
+        // presents accessibility actions in reverse declaration order, so declare them
+        // from last to first.
+        .accessibilityActions {
+            ForEach(actionRights.actions(for: member).reversed(), id: \.self) { action in
+                actionButton(action, member: member)
+            }
+        }
+        .contextMenu {
+            ForEach(actionRights.actions(for: member), id: \.self) { action in
+                actionButton(action, member: member)
+            }
+        }
+    }
+
     private func memberRow(_ member: TelegramChatInfoMember) -> some View {
         HStack(spacing: 12) {
             ProfileImageView(
@@ -270,6 +346,40 @@ struct ChatInfoMembersView: View {
             Button(.memberActionAddToGroup) { addToGroup(member) }
         case .unban:
             Button(.memberActionUnban) { unban(member) }
+        }
+    }
+
+    /// Like Telegram: a group too small, or a user without the right, gets a tip instead.
+    private func setHidesMembers(_ isOn: Bool) {
+        guard isOn != actionRights.hasHiddenMembers, let supergroupId = actionRights.supergroupId else { return }
+        let tip: String? =
+            if !actionRights.canHideMembers, isOn || !actionRights.canRestrict {
+                String(localized: .memberListHideMembersTooFew(actionRights.hiddenMembersMinimum))
+            } else if !actionRights.canRestrict {
+                String(localized: .memberListHideMembersNotAllowed)
+            } else {
+                nil
+            }
+        if let tip {
+            hidesMembers = actionRights.hasHiddenMembers
+            toast = tip
+            return
+        }
+        // A second change waits until this one is saved, so the switch matches the server.
+        isSavingHidesMembers = true
+        Task {
+            defer { isSavingHidesMembers = false }
+            do {
+                _ = try await service.toggleSupergroupHasHiddenMembers(
+                    hasHiddenMembers: isOn,
+                    supergroupId: supergroupId,
+                )
+                actionRights.hasHiddenMembers = isOn
+            } catch {
+                hidesMembers = actionRights.hasHiddenMembers
+                actionErrorMessage = telegramErrorDescription(error)
+                showsActionError = true
+            }
         }
     }
 
@@ -365,15 +475,24 @@ struct ChatInfoMembersView: View {
         loadGeneration &+= 1
         let generation = loadGeneration
         isLoading = true
-        let page = await TelegramChatInfoLoader(service: service).loadMembers(
+        let loader = TelegramChatInfoLoader(service: service)
+        let page = await loader.loadMembers(
             chatId: chatId,
             filter: filter,
             query: requestedQuery,
             offset: 0,
         )
+        // Like Telegram, the user's contacts are listed first.
+        let loadedContacts = filter == .members && requestedQuery.isEmpty
+            ? await loader.loadContactMembers(chatId: chatId)
+            : contacts
         guard !Task.isCancelled, generation == loadGeneration, requestedQuery == query else { return }
         members = page?.members ?? []
+        contacts = loadedContacts
         totalCount = page?.totalCount ?? 0
+        if requestedQuery.isEmpty {
+            memberCount = totalCount
+        }
         hasMore = page?.hasMore ?? false
         nextOffset = page?.nextOffset ?? 0
         isLoading = false
