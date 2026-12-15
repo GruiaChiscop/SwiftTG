@@ -91,7 +91,7 @@ struct ChatInfoMembersView: View {
         .searchable(
             text: $query,
             isEnabled: filter != .members || memberCount >= Self.searchThreshold,
-            prompt: Text(searchPrompt),
+            prompt: Text(.commonSearch),
         )
         .task(id: ReloadKey(query: query, generation: refreshGeneration)) {
             await reload(query: query)
@@ -114,16 +114,16 @@ struct ChatInfoMembersView: View {
                 refreshGeneration &+= 1
             }
         }
-        .alert(
-            Text(taggedMember.map(tagActionTitle) ?? .memberActionEditTag),
-            isPresented: $showsTagEditor,
-            presenting: taggedMember,
-        ) { member in
-            TextField(String(localized: .memberTagPlaceholder), text: $editedTag)
-            Button(.memberTagSave) { saveTag(for: member) }
-            Button(.commonCancel, role: .cancel) {}
-        } message: { member in
-            Text(.adminMemberTagFooter(member.name))
+        .sheet(item: $taggedMember) { member in
+            ChatInfoMemberTagView(
+                chatId: chatId,
+                member: member,
+                isCurrentUser: isCurrentUser(member),
+                service: service,
+            ) { savedToast in
+                toast = savedToast
+                refreshGeneration &+= 1
+            }
         }
         .sheet(isPresented: $showsAddMembers) {
             ChatInfoAddMembersView(
@@ -146,7 +146,8 @@ struct ChatInfoMembersView: View {
         .onChange(of: actionRights) { hidesMembers = actionRights.hasHiddenMembers }
         .onChange(of: hidesMembers) { _, isOn in setHidesMembers(isOn) }
         .toast($toast)
-        .alert(Text(.memberActionFailed), isPresented: $showsActionError) {} message: {
+        // Like Telegram, a failure says so without a title.
+        .alert(Text(verbatim: ""), isPresented: $showsActionError) {} message: {
             Text(actionErrorMessage ?? "")
         }
         // Declared here (not on the ancestor ChatInfoView) so it stacks directly on top of this
@@ -186,8 +187,6 @@ struct ChatInfoMembersView: View {
     @State private var showsActionError = false
     @State private var refreshGeneration = 0
     @State private var taggedMember: TelegramChatInfoMember?
-    @State private var editedTag = ""
-    @State private var showsTagEditor = false
     @State private var showsAddMembers = false
     @State private var showsMemberPicker = false
     @State private var pickedMember: TelegramChatInfoMember?
@@ -269,15 +268,6 @@ struct ChatInfoMembersView: View {
         }
     }
 
-    private var searchPrompt: LocalizedStringResource {
-        switch filter {
-        case .members: isChannel ? .chatInfoSearchSubscribers : .chatInfoSearchMembers
-        case .administrators: .chatInfoSearchAdministrators
-        case .restricted: .chatInfoSearchRestricted
-        case .banned: .chatInfoSearchBanned
-        }
-    }
-
     private func memberButton(_ member: TelegramChatInfoMember) -> some View {
         Button {
             open(member)
@@ -333,11 +323,7 @@ struct ChatInfoMembersView: View {
         case .sendMessage:
             Button(.memberActionSendMessage) { openMember(member.id) }
         case .editTag:
-            Button(tagActionTitle(for: member)) {
-                taggedMember = member
-                editedTag = member.tag
-                showsTagEditor = true
-            }
+            Button(tagActionTitle(for: member)) { taggedMember = member }
         case .promote:
             Button(.memberActionPromote) { adminMember = member }
         case .editAdminRights:
@@ -384,7 +370,7 @@ struct ChatInfoMembersView: View {
                 actionRights.hasHiddenMembers = isOn
             } catch {
                 hidesMembers = actionRights.hasHiddenMembers
-                actionErrorMessage = telegramErrorDescription(error)
+                actionErrorMessage = actionErrorText(error)
                 showsActionError = true
             }
         }
@@ -438,10 +424,16 @@ struct ChatInfoMembersView: View {
         }
     }
 
-    private func saveTag(for member: TelegramChatInfoMember) {
-        guard case .messageSenderUser(let user) = member.id else { return }
-        let tag = editedTag.trimmingCharacters(in: .whitespacesAndNewlines)
-        perform { try await telegramSetMemberTag(tag, chatId: chatId, userId: user.userId, service: service) }
+    private func isCurrentUser(_ member: TelegramChatInfoMember) -> Bool {
+        guard case .messageSenderUser(let user) = member.id else { return false }
+        return user.userId == actionRights.currentUserId
+    }
+
+    /// Telegram's generic error, except for people whose privacy settings kept them out.
+    private func actionErrorText(_ error: any Swift.Error) -> String {
+        error is TelegramAddMembersError
+            ? telegramErrorDescription(error)
+            : String(localized: .commonErrorTryLater)
     }
 
     private func perform(_ action: @escaping @MainActor () async throws -> Void) {
@@ -450,7 +442,7 @@ struct ChatInfoMembersView: View {
                 try await action()
                 refreshGeneration &+= 1
             } catch {
-                actionErrorMessage = telegramErrorDescription(error)
+                actionErrorMessage = actionErrorText(error)
                 showsActionError = true
             }
         }

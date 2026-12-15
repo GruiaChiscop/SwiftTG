@@ -15,6 +15,10 @@ struct TelegramMemberActionRights: Equatable {
     var canRestrict = false
     var canManageTags = false
     var canAddMembers = false
+    var isCreator = false
+    /// Whether the user may set their own tag: the owner, a tag manager, or a member the
+    /// group's permissions allow.
+    var canEditOwnTag = false
     var currentUserId: Int64?
     /// Telegram offers Invite via Link only without a public link.
     var hasPublicLink = false
@@ -27,50 +31,63 @@ struct TelegramMemberActionRights: Equatable {
     /// The server's `hidden_members_group_size_min`, which Telegram's tip names.
     var hiddenMembersMinimum = 100
 
-    /// The actions Telegram offers in a member's context menu, in its order. None for yourself.
+    /// The actions Telegram offers in a member's context menu, in its order
+    /// (`availableActionsForMemberOfPeer`). On your own row, only your tag.
     func actions(for member: TelegramChatInfoMember) -> [TelegramMemberAction] {
         if case .messageSenderUser(let user) = member.id, user.userId == currentUserId {
-            return []
+            return !isChannel && canEditOwnTag ? [.editTag] : []
         }
         guard case .messageSenderUser = member.id else {
             // A channel taking part in the group can only be removed or let back in.
             guard canRestrict else { return [] }
             return member.standing == .banned ? [.unban] : [.remove]
         }
-        var actions = [TelegramMemberAction]()
-        if member.standing != .banned, member.standing != .left {
-            actions.append(.sendMessage)
-        }
+
+        // The owner may act on anyone; an admin only on the admins they promoted and on members.
+        let mayPromote: Bool
+        let mayTag: Bool
+        let mayRestrict: Bool
         switch member.standing {
+        case .banned:
+            guard canRestrict else { return [] }
+            return !isChannel && canAddMembers ? [.addToGroup, .unban] : [.unban]
+        case .left:
+            return []
+        case .creator:
+            (mayPromote, mayTag, mayRestrict) = (false, false, false)
         case .administrator(let canBeEdited):
-            if !isChannel, canManageTags {
-                actions.append(.editTag)
-            }
-            if isSupergroup, canBeEdited {
-                actions.append(.editAdminRights)
-            }
+            let isTheirs = isCreator || canBeEdited
+            (mayPromote, mayTag, mayRestrict) = (
+                isTheirs && canPromote,
+                isTheirs && canManageTags,
+                isTheirs && canRestrict,
+            )
         case .member, .restricted:
-            if !isChannel, canManageTags {
-                actions.append(.editTag)
-            }
-            if isSupergroup, canPromote {
+            (mayPromote, mayTag, mayRestrict) = (canPromote, canManageTags, canRestrict)
+        }
+
+        var actions: [TelegramMemberAction] = [.sendMessage]
+        if !isChannel, mayTag {
+            actions.append(.editTag)
+        }
+        if isSupergroup, mayPromote {
+            if case .administrator = member.standing {
+                actions.append(.editAdminRights)
+            } else {
                 actions.append(.promote)
             }
-            if isSupergroup, !isChannel, canRestrict {
-                actions.append(.restrict)
-            }
-            if canRestrict {
+        }
+        if mayRestrict {
+            // Telegram doesn't restrict or remove in broadcast groups, and restricts only in
+            // supergroups.
+            if isChannel {
+                actions.append(.remove)
+            } else if !isBroadcastGroup {
+                if isSupergroup {
+                    actions.append(.restrict)
+                }
                 actions.append(.remove)
             }
-        case .banned:
-            if canRestrict {
-                if !isChannel, canAddMembers {
-                    actions.append(.addToGroup)
-                }
-                actions.append(.unban)
-            }
-        case .creator, .left:
-            break
         }
         return actions
     }
@@ -123,22 +140,37 @@ func telegramMemberActionRights(chatId: Int64, service: any TelegramService) asy
     }
     switch status {
     case .chatMemberStatusCreator:
+        rights.isCreator = true
         rights.canPromote = true
         rights.canManageTags = true
         rights.canAddMembers = true
+        rights.canEditOwnTag = true
     case .chatMemberStatusAdministrator(let value):
         rights.canPromote = value.rights.canPromoteMembers
         rights.canManageTags = value.rights.canManageTags
         rights.canAddMembers = value.rights.canInviteUsers
+        rights.canEditOwnTag = value.rights.canManageTags || chat.permissions.canEditTag
     case .chatMemberStatusMember:
         rights.canAddMembers = !rights.isChannel && chat.permissions.canInviteUsers
+        rights.canEditOwnTag = chat.permissions.canEditTag
     case .chatMemberStatusRestricted(let value):
         rights.canAddMembers = !rights.isChannel && value.permissions.canInviteUsers
+        rights.canEditOwnTag = value.permissions.canEditTag
     case .chatMemberStatusBanned, .chatMemberStatusLeft:
         break
     }
     rights.canRestrict = telegramCanRestrictMembers(status)
     return rights
+}
+
+/// Like Telegram's tag field: no emoji, and at most 16 characters.
+func telegramSanitizedMemberTag(_ tag: String) -> String {
+    let withoutEmoji = tag.filter { character in
+        let scalars = character.unicodeScalars
+        return !scalars.contains { $0.properties.isEmojiPresentation }
+            && !(scalars.count > 1 && scalars.contains { $0.properties.isEmoji })
+    }
+    return String(withoutEmoji.prefix(16))
 }
 
 /// Changes a member's tag; an empty tag removes it.

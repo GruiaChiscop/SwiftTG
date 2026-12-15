@@ -146,6 +146,13 @@ struct ChatInfoAdminRightsView: View {
             if editor.canEditTag {
                 Section {
                     TextField(String(localized: .adminMemberTagPlaceholder), text: $editor.tag)
+                        // Like Telegram, the field takes no emoji and at most 16 characters.
+                            .onChange(of: editor.tag) { _, newValue in
+                                let sanitized = telegramSanitizedMemberTag(newValue)
+                                if sanitized != newValue {
+                                    editor.tag = sanitized
+                                }
+                            }
                 } header: {
                     Text(.adminMemberTag)
                 } footer: {

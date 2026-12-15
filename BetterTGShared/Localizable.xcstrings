@@ -9802,7 +9802,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading banned…"
+            "value" : "Loading banned users…"
           }
         }
       }
@@ -9838,7 +9838,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading restricted…"
+            "value" : "Loading restricted users…"
           }
         }
       }
@@ -10018,7 +10018,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Banned"
+            "value" : "No Banned Users"
           }
         }
       }
@@ -10054,7 +10054,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No Restricted"
+            "value" : "No Restricted Users"
           }
         }
       }
@@ -13109,6 +13109,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open Settings"
+          }
+        }
+      }
+    },
+    "commonSearch" : {
+      "comment" : "Prompt of a search field.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search"
           }
         }
       }
@@ -24761,6 +24773,54 @@
         }
       }
     },
+    "memberTagAdd" : {
+      "comment" : "Button on the Member Tag screen that saves a new tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Tag"
+          }
+        }
+      }
+    },
+    "memberTagAddLater" : {
+      "comment" : "Button on the Member Tag screen when there's no tag to save; closes the screen.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add Later"
+          }
+        }
+      }
+    },
+    "memberTagEdit" : {
+      "comment" : "Button on the Member Tag screen that saves a changed tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Tag"
+          }
+        }
+      }
+    },
+    "memberTagFooterYou" : {
+      "comment" : "Footer under the field when the user sets their own member tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your role, title, or how you're known in this group. Your tag is visible to all members."
+          }
+        }
+      }
+    },
     "memberTagPlaceholder" : {
       "comment" : "Placeholder of the member tag field in the tag alert. Leaving it empty removes the tag.",
       "extractionState" : "manual",
@@ -24768,19 +24828,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag"
+            "value" : "Add Tag"
           }
         }
       }
     },
-    "memberTagSave" : {
-      "comment" : "Member tag alert button that saves the tag.",
+    "memberTagRemove" : {
+      "comment" : "Button on the Member Tag screen when the field was emptied; removes the tag.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save"
+            "value" : "Remove Tag"
           }
         }
       }
@@ -39252,6 +39312,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link copied to clipboard"
+          }
+        }
+      }
+    },
+    "toastMemberTagAdded" : {
+      "comment" : "Message shown after adding a member tag, followed by the tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag added\n%@"
+          }
+        }
+      }
+    },
+    "toastMemberTagEdited" : {
+      "comment" : "Message shown after changing a member tag, followed by the new tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag edited\n%@"
+          }
+        }
+      }
+    },
+    "toastMemberTagRemoved" : {
+      "comment" : "Message shown after removing a member tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tag removed"
           }
         }
       }

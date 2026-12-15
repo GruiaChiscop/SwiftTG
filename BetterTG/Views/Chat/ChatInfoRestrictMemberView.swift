@@ -14,7 +14,7 @@ struct ChatInfoRestrictMemberView: View {
     }
 
     init(chatId: Int64, memberId: MessageSender, service: any TelegramService) {
-        memberName = ""
+        self.memberName = ""
         _editor = State(initialValue: TelegramRestrictionEditor(chatId: chatId, memberId: memberId, service: service))
     }
 
@@ -98,6 +98,13 @@ struct ChatInfoRestrictMemberView: View {
                 if editor.canEditTag {
                     Section {
                         TextField(String(localized: .adminMemberTagPlaceholder), text: $editor.tag)
+                            // Like Telegram, the field takes no emoji and at most 16 characters.
+                                .onChange(of: editor.tag) { _, newValue in
+                                    let sanitized = telegramSanitizedMemberTag(newValue)
+                                    if sanitized != newValue {
+                                        editor.tag = sanitized
+                                    }
+                                }
                     } header: {
                         Text(.adminMemberTag)
                     } footer: {

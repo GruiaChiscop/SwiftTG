@@ -41,7 +41,7 @@ struct ChatInfoMemberPickerView: View {
                     }
                 }
             }
-            .searchable(text: $query, prompt: Text(.chatInfoSearchMembers))
+            .searchable(text: $query, prompt: Text(.commonSearch))
             .navigationTitle(Text(title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
