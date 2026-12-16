@@ -133,6 +133,9 @@ struct TelegramCommunityEditState: Equatable {
     /// Whether Approve New Members also changes the existing invite links, as Telegram asks.
     var appliesJoinRequestToInviteLinks = false
 
+    /// Whether there's a change to Approve New Members to save.
+    var changesJoinByRequest: Bool { draft.joinByRequest != original.joinByRequest }
+
     /// Like Telegram, a discussion group's Type screen asks who can send messages.
     var canEditJoinToSend: Bool { supergroupId != nil && !isChannel && hasLinkedChat }
     /// Like Telegram: groups, and channels while private. TDLib can't set it for broadcast groups.
@@ -503,9 +506,10 @@ struct TelegramCommunityEditState: Equatable {
             )
             original.joinToSendMessages = draft.joinToSendMessages
         }
-        if draft.joinByRequest != original.joinByRequest {
+        if changesJoinByRequest {
             let supergroupId = try await supergroupIdUpgrading()
-            // Like Telegram, the guard bot stays.
+            // Like Telegram, the guard bot stays; it may have changed on its admin screen.
+            await reloadJoinRequests()
             _ = try await service.toggleSupergroupJoinByRequest(
                 supergroupId: supergroupId,
                 joinByRequest: draft.joinByRequest,
@@ -515,6 +519,20 @@ struct TelegramCommunityEditState: Equatable {
             original.joinByRequest = draft.joinByRequest
             appliesJoinRequestToInviteLinks = false
         }
+    }
+
+    /// Picks up a guard bot changed on its admin screen, which also turns on approving new members.
+    func reloadJoinRequests() async {
+        guard let supergroupId,
+              let group = try? await service.getSupergroup(supergroupId: supergroupId),
+              let full = try? await service.getSupergroupFullInfo(supergroupId: supergroupId)
+        else { return }
+        if !changesJoinByRequest {
+            draft.joinByRequest = group.joinByRequest
+        }
+        original.joinByRequest = group.joinByRequest
+        guardBotUserId = full.guardBotUserId
+        await loadGuardBot()
     }
 
     /// Like Telegram, choosing Public first checks the limit on public links, unless the chat is

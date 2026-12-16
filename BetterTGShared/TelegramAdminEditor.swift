@@ -37,8 +37,16 @@ import Observation
     private(set) var shownRights = [TelegramAdminRight]()
     /// Whether members may already add members, which makes the invite right only about links.
     private(set) var membersCanAddMembers = false
+    /// Whether this is a bot that can approve a group's new members, which Telegram calls a guard
+    /// bot.
+    private(set) var canProcessJoinRequests = false
+    /// The bot approving new members now, if any; its name is nil when it can't be loaded.
+    private(set) var guardBotUserId: Int64 = 0
+    private(set) var guardBotName: String?
     var rights = TelegramAdminRights()
     var tag = ""
+    /// Whether this bot approves new members.
+    var processesJoinRequests = false
 
     var canDismiss: Bool { !isNewAdmin && !isOwner && canEdit }
 
@@ -50,6 +58,14 @@ import Observation
 
     /// Like Telegram, saving without changes just closes the screen.
     var canSave: Bool { !isSaving && canEdit && trimmedTag.count <= Self.maximumTagLength }
+
+    /// The person's first name, or their whole name without one, as Telegram's alerts use it.
+    var shortName: String { user.map(Self.shortName) ?? "" }
+
+    /// Whether saving hands new members to this bot, which Telegram confirms first.
+    var startsProcessingJoinRequests: Bool {
+        canProcessJoinRequests && processesJoinRequests && guardBotUserId != user?.id
+    }
 
     /// Makes the member the owner, with the user's 2-Step Verification password.
     func transferOwnership(password: String) async throws {
@@ -146,6 +162,7 @@ import Observation
             originalRights = TelegramAdminRights(Set(shownRights).subtracting([.addAdmins, .remainAnonymous]))
         }
         canEditTag = !group.isChannel && canEdit && (isCreator || ownRights.contains(.manageTags))
+        try await loadGuardBot(supergroupId: type.supergroupId, group: group)
         rights = originalRights
         originalTag = member.tag
         tag = member.tag
@@ -173,6 +190,7 @@ import Observation
             _ = try await service.setChatMemberTag(chatId: chatId, tag: tag, userId: user.userId)
             originalTag = tag
         }
+        try await saveGuardBot()
     }
 
     func dismiss() async throws {
@@ -198,10 +216,16 @@ import Observation
     /// Rights the group's permissions already give every member.
     private var rightsEveryoneHas = Set<TelegramAdminRight>()
     private var ownerIsMember = true
+    private var supergroupId: Int64 = 0
+    private var joinsByRequest = false
     /// Whether the person isn't in the chat yet, so promoting them also adds them.
     private var isNewMember = false
 
     private var trimmedTag: String { tag.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private static func shortName(_ user: User) -> String {
+        user.firstName.isEmpty ? telegramUserDisplayName(user) : user.firstName
+    }
 
     /// The rights Telegram lists for a channel or a group, in its order.
     private static func applicableRights(isChannel: Bool, isForum: Bool) -> [TelegramAdminRight] {
@@ -219,6 +243,32 @@ import Observation
         }
         rights += [.postStories, .editStories, .deleteStories, .manageVideoChats, .remainAnonymous, .addAdmins]
         return rights
+    }
+
+    private func loadGuardBot(supergroupId: Int64, group: Supergroup) async throws {
+        guard !group.isChannel, canEdit, let user, case .userTypeBot(let bot) = user.type, bot.isGuard else { return }
+        self.supergroupId = supergroupId
+        joinsByRequest = group.joinByRequest
+        guardBotUserId = try await service.getSupergroupFullInfo(supergroupId: supergroupId).guardBotUserId
+        if guardBotUserId != 0, guardBotUserId != user.id {
+            guardBotName = await (try? service.getUser(userId: guardBotUserId)).map(Self.shortName)
+        }
+        processesJoinRequests = guardBotUserId == user.id
+        canProcessJoinRequests = true
+    }
+
+    /// Like Telegram, a bot that approves new members turns on approving them; without it, the
+    /// setting stays as it was.
+    private func saveGuardBot() async throws {
+        guard canProcessJoinRequests, let user, processesJoinRequests != (guardBotUserId == user.id) else { return }
+        let newGuardBotUserId = processesJoinRequests ? user.id : 0
+        _ = try await service.toggleSupergroupJoinByRequest(
+            supergroupId: supergroupId,
+            joinByRequest: processesJoinRequests || joinsByRequest,
+            guardBotUserId: newGuardBotUserId,
+            applyToInviteLinks: false,
+        )
+        guardBotUserId = newGuardBotUserId
     }
 
     /// Sets the admin's status. Like Telegram, someone who isn't in the chat is added first.

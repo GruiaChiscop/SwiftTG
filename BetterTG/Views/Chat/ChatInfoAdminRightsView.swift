@@ -38,7 +38,7 @@ struct ChatInfoAdminRightsView: View {
                         if editor.isSaving {
                             ProgressView()
                         } else {
-                            Button(editor.isNewAdmin ? .addAdminTitle : .adminSaveChanges) { run(editor.save) }
+                            Button(editor.isNewAdmin ? .addAdminTitle : .adminSaveChanges) { save() }
                                 .disabled(!editor.canSave)
                         }
                     }
@@ -80,6 +80,18 @@ struct ChatInfoAdminRightsView: View {
             .alert(Text(.adminDismiss), isPresented: $showsDismissConfirmation) {
                 Button(.adminDismiss, role: .destructive) { run(editor.dismiss) }
                 Button(.commonCancel, role: .cancel) {}
+            }
+            .alert(Text(.approveNewMembers), isPresented: $showsGuardBotConfirmation) {
+                Button(.commonCancel, role: .cancel) {}
+                Button(.adminGuardBotEnable) { run(editor.save) }
+            } message: {
+                Text(.adminGuardBotEnableMessage(editor.shortName))
+            }
+            .alert(Text(.adminGuardBotReplaceTitle), isPresented: $showsGuardBotReplacement) {
+                Button(.adminGuardBotReplaceKeep(editor.guardBotName ?? ""), role: .cancel) {}
+                Button(.adminGuardBotReplaceUse(editor.shortName)) { run(editor.save) }
+            } message: {
+                Text(.adminGuardBotReplaceMessage(editor.guardBotName ?? "", editor.shortName))
             }
             // Telegram's errors, and why a right is locked, have no title.
             .alert(Text(verbatim: ""), isPresented: $showsMessage) {} message: {
@@ -132,6 +144,8 @@ struct ChatInfoAdminRightsView: View {
     @State private var transferCheck = TelegramOwnershipTransferCheck.ready
     @State private var password = ""
     @State private var showsTwoStepVerification = false
+    @State private var showsGuardBotConfirmation = false
+    @State private var showsGuardBotReplacement = false
 
     private let chatId: Int64
     private let member: TelegramChatInfoMember
@@ -248,10 +262,15 @@ struct ChatInfoAdminRightsView: View {
                     group(.adminRightsManageStories, rights: rights, isExpanded: $showsStoryRights)
                 }
             }
+            if editor.canProcessJoinRequests {
+                Toggle(.adminProcessJoinRequests, isOn: $editor.processesJoinRequests)
+            }
         } header: {
             Text(.adminRightsHeader)
         } footer: {
-            if editor.canEdit, !editor.isOwner, editor.shownRights.contains(.addAdmins) {
+            if editor.canProcessJoinRequests {
+                Text(.adminProcessJoinRequestsFooter)
+            } else if editor.canEdit, !editor.isOwner, editor.shownRights.contains(.addAdmins) {
                 Text(editor.rights[.addAdmins] ? .adminAddAdminsOnFooter : .adminAddAdminsOffFooter)
             }
         }
@@ -381,6 +400,19 @@ struct ChatInfoAdminRightsView: View {
         }
     }
 
+    /// Like Telegram, asks before a bot starts approving new members or takes over from another.
+    private func save() {
+        if !editor.startsProcessingJoinRequests {
+            run(editor.save)
+        } else if editor.guardBotUserId == 0 {
+            showsGuardBotConfirmation = true
+        } else if editor.guardBotName != nil {
+            showsGuardBotReplacement = true
+        } else {
+            show(String(localized: .commonErrorTryLater))
+        }
+    }
+
     private func offerInviteLink(_ failure: FailedToAddMember) async {
         guard let user = editor.user else {
             show(String(localized: .commonErrorTryLater))
@@ -398,11 +430,11 @@ struct ChatInfoAdminRightsView: View {
             } catch let error as TelegramAdminPrivacyError {
                 await offerInviteLink(error.failure)
             } catch {
-                let firstName = editor.user?.firstName ?? ""
+                let shortName = editor.shortName
                 show(telegramAdminErrorText(
                     error,
                     isChannel: editor.isChannel,
-                    name: firstName.isEmpty ? memberName : firstName,
+                    name: shortName.isEmpty ? memberName : shortName,
                 ))
             }
         }

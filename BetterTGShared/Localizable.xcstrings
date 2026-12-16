@@ -523,6 +523,78 @@
         }
       }
     },
+    "adminGuardBotEnable" : {
+      "comment" : "Button that lets a bot approve a group's new members.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enable"
+          }
+        }
+      }
+    },
+    "adminGuardBotEnableMessage" : {
+      "comment" : "Asks before a bot starts approving a group's new members. The argument is the bot's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New members will now need approval from %@ before they can send messages in this group."
+          }
+        }
+      }
+    },
+    "adminGuardBotReplaceKeep" : {
+      "comment" : "Button that keeps the bot that approves new members now. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep %@"
+          }
+        }
+      }
+    },
+    "adminGuardBotReplaceMessage" : {
+      "comment" : "Asks before a bot takes over approving new members. The arguments are the current bot's name and the new bot's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is currently processing join requests. Switch to %2$@ instead?"
+          }
+        }
+      }
+    },
+    "adminGuardBotReplaceTitle" : {
+      "comment" : "Title of the alert before a bot takes over approving new members from another bot.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replace Bot"
+          }
+        }
+      }
+    },
+    "adminGuardBotReplaceUse" : {
+      "comment" : "Button that makes this bot approve new members. The argument is its name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use %@"
+          }
+        }
+      }
+    },
     "adminListAdministrator" : {
       "comment" : "Under an admin in the admin list when nobody promoted them, such as a bot that added itself. Telegram's wording.",
       "extractionState" : "manual",
@@ -711,6 +783,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Owner"
+          }
+        }
+      }
+    },
+    "adminProcessJoinRequests" : {
+      "comment" : "Switch on a bot's admin screen: whether the bot approves people who ask to join the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Process Join Requests"
+          }
+        }
+      }
+    },
+    "adminProcessJoinRequestsFooter" : {
+      "comment" : "Explains the Process Join Requests switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow this bot to approve new members using its own interfaces, such as captchas."
           }
         }
       }

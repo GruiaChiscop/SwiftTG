@@ -144,7 +144,7 @@ struct ChatInfoEditTypeView: View {
         // Like Telegram, turning Approve New Members on or off asks about the existing links.
         .onChange(of: editor.draft.joinByRequest) { _, isOn in
             editor.appliesJoinRequestToInviteLinks = false
-            if !didApply, !isLeaving, editor.inviteLinkCount > 0 {
+            if !didApply, !isLeaving, editor.changesJoinByRequest, editor.inviteLinkCount > 0 {
                 applyToLinksIsOn = isOn
                 showsApplyToLinks = true
             }
@@ -198,6 +198,11 @@ struct ChatInfoEditTypeView: View {
         .navigationDestination(isPresented: $showsGuardBot) {
             if let guardBot = editor.guardBot {
                 ChatInfoAdminRightsView(chatId: editor.chatId, member: guardBot, service: service)
+            }
+        }
+        .task(id: showsGuardBot) {
+            if !showsGuardBot {
+                await editor.reloadJoinRequests()
             }
         }
         .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
