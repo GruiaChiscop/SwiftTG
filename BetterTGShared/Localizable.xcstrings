@@ -17859,6 +17859,18 @@
         }
       }
     },
+    "exceptionAdded" : {
+      "comment" : "Toast after restricting one member of a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exception Added"
+          }
+        }
+      }
+    },
     "exceptionAddedBy" : {
       "comment" : "Footer on a member's Exception screen. First: the admin's name. Second: when, e.g. 'today at 14:05' or 'Jan 5, 2025 at 14:05'.",
       "extractionState" : "manual",
@@ -17867,6 +17879,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exception added by %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "exceptionCannotEdit" : {
+      "comment" : "Alert when tapping a member's permission you aren't allowed to change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot edit restrictions of this user."
           }
         }
       }
@@ -17919,18 +17943,6 @@
         }
       }
     },
-    "exceptionFooter" : {
-      "comment" : "Exception screen footer explaining why some switches are dimmed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permissions turned off for all members can't be given to one member."
-          }
-        }
-      }
-    },
     "exceptionForever" : {
       "comment" : "Exception duration option.",
       "extractionState" : "manual",
@@ -17967,38 +17979,14 @@
         }
       }
     },
-    "exceptionOneDay" : {
-      "comment" : "Exception duration option.",
+    "exceptionSaveChanges" : {
+      "comment" : "Button that saves what one member of a group may do.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Day"
-          }
-        }
-      }
-    },
-    "exceptionOneMonth" : {
-      "comment" : "Exception duration option.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Month"
-          }
-        }
-      }
-    },
-    "exceptionOneWeek" : {
-      "comment" : "Exception duration option.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 Week"
+            "value" : "Save Changes"
           }
         }
       }
@@ -18011,18 +17999,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exception"
-          }
-        }
-      }
-    },
-    "exceptionUntil" : {
-      "comment" : "Exception duration option keeping the current end. %@ is a date and time.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Until %@"
           }
         }
       }

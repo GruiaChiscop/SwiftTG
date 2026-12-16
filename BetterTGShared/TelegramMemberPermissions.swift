@@ -37,13 +37,6 @@ struct TelegramMemberPermissions: Equatable {
         ]
     }
 
-    /// Like Telegram, links need messages: forbidding messages forbids links too.
-    var sendsMessages = false {
-        didSet {
-            if !sendsMessages { embedsLinks = false }
-        }
-    }
-
     var sendsPhotos = false
     var sendsVideos = false
     var sendsStickersAndGIFs = false
@@ -51,13 +44,6 @@ struct TelegramMemberPermissions: Equatable {
     var sendsFiles = false
     var sendsVoiceNotes = false
     var sendsVideoNotes = false
-    /// Like Telegram, allowing links allows messages too.
-    var embedsLinks = false {
-        didSet {
-            if embedsLinks { sendsMessages = true }
-        }
-    }
-
     var sendsPolls = false
     var reacts = false
     var addsMembers = false
@@ -65,6 +51,24 @@ struct TelegramMemberPermissions: Equatable {
     var editsOwnTag = false
     var createsTopics = false
     var changesInfo = false
+
+    /// Like Telegram, links need messages: forbidding messages forbids links too.
+    var sendsMessages = false {
+        didSet {
+            if !sendsMessages {
+                embedsLinks = false
+            }
+        }
+    }
+
+    /// Like Telegram, allowing links allows messages too.
+    var embedsLinks = false {
+        didSet {
+            if embedsLinks {
+                sendsMessages = true
+            }
+        }
+    }
 
     /// On when every media kind is allowed; switching it sets them all, like Telegram.
     var sendsMedia: Bool {
@@ -102,6 +106,8 @@ struct TelegramMemberPermissions: Equatable {
         let values = Self.mediaPermissions.map { self[keyPath: $0] }
         return (values.count(where: \.self), values.count)
     }
+
+    var allowsEverything: Bool { Self.allKeyPaths.allSatisfy { self[keyPath: $0] } }
 
     /// How many permissions are on and how many there are, counting each media kind on its own,
     /// for Telegram's "13/15" Permissions label. Topics only count in a forum.

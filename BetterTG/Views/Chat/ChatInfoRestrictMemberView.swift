@@ -9,18 +9,40 @@ import TDLibKit
 struct ChatInfoRestrictMemberView: View {
     // MARK: Lifecycle
 
-    init(chatId: Int64, member: TelegramChatInfoMember, service: any TelegramService) {
-        self.init(chatId: chatId, memberId: member.id, service: service)
+    /// `onAdded` gets Telegram's "Exception Added" toast when saving made a new exception.
+    init(
+        chatId: Int64,
+        member: TelegramChatInfoMember,
+        service: any TelegramService,
+        onAdded: @escaping (String) -> Void,
+    ) {
+        self.init(
+            chatId: chatId,
+            memberId: member.id,
+            isRestricted: member.standing == .restricted,
+            service: service,
+            onAdded: onAdded,
+        )
     }
 
-    init(chatId: Int64, memberId: MessageSender, service: any TelegramService) {
+    init(
+        chatId: Int64,
+        memberId: MessageSender,
+        isRestricted: Bool = false,
+        service: any TelegramService,
+        onAdded: @escaping (String) -> Void,
+    ) {
         self.memberName = ""
+        self.isRestricted = isRestricted
+        self.onAdded = onAdded
         _editor = State(initialValue: TelegramRestrictionEditor(chatId: chatId, memberId: memberId, service: service))
     }
 
     /// Telegram's Member screen for someone in a group's member list.
     init(chatId: Int64, memberSettingsFor member: TelegramChatInfoMember, service: any TelegramService) {
         self.memberName = member.name
+        self.isRestricted = member.standing == .restricted
+        self.onAdded = { _ in }
         _editor = State(initialValue: TelegramRestrictionEditor(
             chatId: chatId,
             memberId: member.id,
@@ -41,7 +63,7 @@ struct ChatInfoRestrictMemberView: View {
                     if editor.isSaving {
                         ProgressView()
                     } else {
-                        Button(.commonDone) { run(editor.save) }
+                        Button(saveTitle) { run(editor.save) }
                             .disabled(!editor.isLoaded || !editor.canSave)
                     }
                 }
@@ -55,6 +77,7 @@ struct ChatInfoRestrictMemberView: View {
             .alert(Text(.chatEditSaveFailed), isPresented: $showsError) {} message: {
                 Text(errorMessage ?? "")
             }
+            .opensUserProfile($profileUserId)
     }
 
     // MARK: Private
@@ -65,34 +88,44 @@ struct ChatInfoRestrictMemberView: View {
     @State private var errorMessage: String?
     @State private var showsError = false
     @State private var showsDeleteConfirmation = false
+    @State private var profileUserId: Int64?
 
     private let memberName: String
+    /// What the list this was opened from knows, until the screen loads.
+    private let isRestricted: Bool
+    private let onAdded: (String) -> Void
+
+    private var isNewException: Bool { editor.isLoaded ? editor.isNewException : !isRestricted }
+
+    private var saveTitle: LocalizedStringResource {
+        isNewException && !editor.isMemberMode ? .addExceptionTitle : .exceptionSaveChanges
+    }
 
     private var title: LocalizedStringResource {
         if editor.isMemberMode {
             return .memberSettingsTitle
         }
-        return editor.isNewException ? .exceptionNewTitle : .exceptionTitle
+        return isNewException ? .exceptionNewTitle : .exceptionTitle
     }
 
     @ViewBuilder private var content: some View {
         if editor.isLoaded {
+            if let user = editor.user {
+                Section {
+                    Button { profileUserId = user.id } label: {
+                        ChatInfoMemberPickRow(member: TelegramChatInfoMember(user: user))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             Section {
                 ChatInfoMemberPermissionToggles(
                     permissions: $editor.permissions,
                     isForum: editor.isForum,
-                    lockedReason: { editor.defaultPermissions[keyPath: $0]
-                        ? nil
-                        : String(localized: .permissionLockedByDefault)
-                    },
+                    lockedReason: { editor.lockedReason(for: $0).map { String(localized: $0) } },
                 )
-                // Like Telegram, someone who can't restrict members sees the permissions but
-                // can't change them.
-                .disabled(!editor.canRestrict)
             } header: {
                 Text(.exceptionHeader)
-            } footer: {
-                Text(.exceptionFooter)
             }
             if editor.isMemberMode {
                 if editor.canEditTag {
@@ -143,7 +176,7 @@ struct ChatInfoRestrictMemberView: View {
                 DatePicker(
                     .exceptionCustomEndDate,
                     selection: $editor.customEndDate,
-                    in: (Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now)...,
+                    in: Calendar.current.startOfDay(for: .now)...,
                     displayedComponents: .date,
                 )
             }
@@ -155,17 +188,20 @@ struct ChatInfoRestrictMemberView: View {
     }
 
     private func title(for duration: TelegramRestrictionEditor.Duration) -> String {
-        switch duration {
+        let day: TimeInterval = 24 * 60 * 60
+        return switch duration {
         case .forever: String(localized: .exceptionForever)
-        case .day: String(localized: .exceptionOneDay)
-        case .week: String(localized: .exceptionOneWeek)
-        case .month: String(localized: .exceptionOneMonth)
+        case .day: telegramIntervalText(day)
+        case .week: telegramIntervalText(7 * day)
+        case .month: telegramIntervalText(30 * day)
         case .custom: String(localized: .exceptionCustom)
-        case .until(let date): String(localized: .exceptionUntil(date.formatted(date: .abbreviated, time: .shortened)))
+        case .until(let date): telegramIntervalText(date.timeIntervalSinceNow)
         }
     }
 
     private func load() async {
+        // Coming back from the person's profile keeps the changes made so far.
+        guard !editor.isLoaded else { return }
         do {
             try await editor.load()
         } catch {
@@ -177,6 +213,9 @@ struct ChatInfoRestrictMemberView: View {
         Task {
             do {
                 try await action()
+                if editor.didAddException {
+                    onAdded(String(localized: .exceptionAdded))
+                }
                 dismiss()
             } catch {
                 errorMessage = telegramErrorDescription(error)

@@ -129,7 +129,7 @@ struct ChatInfoMembersView: View {
             ChatInfoRestrictMemberView(chatId: chatId, memberSettingsFor: member, service: service)
         }
         .navigationDestination(item: $restrictedMember) { member in
-            ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service)
+            ChatInfoRestrictMemberView(chatId: chatId, member: member, service: service) { addedToast = $0 }
         }
         // Coming back from the admin or exception screen shows what changed.
         .onChange(of: adminMember == nil && restrictedMember == nil && settingsMember == nil) { _, isBack in

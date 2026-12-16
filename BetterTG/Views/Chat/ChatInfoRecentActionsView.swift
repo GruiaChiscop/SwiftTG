@@ -52,7 +52,13 @@ struct ChatInfoRecentActionsView: View {
                         chatId: chatId,
                         memberId: .messageSenderUser(MessageSenderUser(userId: userId)),
                         service: service,
-                    )
+                    ) { addedToast = $0 }
+                }
+                .onChange(of: restrictedUserId == nil) { _, isBack in
+                    if isBack, let addedToast {
+                        toast = addedToast
+                        self.addedToast = nil
+                    }
                 }
                 .sheet(item: $stickerPack) { reference in
                     TelegramStickerPackPreview(
@@ -93,6 +99,8 @@ struct ChatInfoRecentActionsView: View {
     @State private var loadFailed = false
     @State private var showsExplanation = false
     @State private var toast: String?
+    /// The exception screen's toast, shown once that screen is gone.
+    @State private var addedToast: String?
     @State private var openedProfileId: Int64?
     @State private var openedChatId: Int64?
     @State private var restrictedUserId: Int64?

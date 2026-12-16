@@ -39,13 +39,17 @@ import Observation
     private(set) var isNewException = true
     private(set) var isForum = false
     private(set) var isSaving = false
+    /// The person, for the row at the top; nil when it isn't a user.
+    private(set) var user: User?
+    /// Whether saving made a new exception, which Telegram confirms.
+    private(set) var didAddException = false
     /// What every member may do; a permission that's off here can't be given to one member.
     private(set) var defaultPermissions = TelegramMemberPermissions()
 
     var permissions = TelegramMemberPermissions()
     var duration = Duration.forever
     /// The day a Custom restriction ends.
-    var customEndDate = Calendar.current.date(byAdding: .day, value: 1, to: .now) ?? .now
+    var customEndDate = Foundation.Date.now
     var tag = ""
     /// Who made the exception and when, which Telegram shows under it.
     private(set) var addedByName: String?
@@ -60,15 +64,18 @@ import Observation
         return durations
     }
 
-    var hasChanges: Bool {
-        if isMemberMode {
-            return permissionsChanged || trimmedTag != originalTag
-        }
-        return isNewException || permissionsChanged || duration != originalDuration || duration == .custom
-    }
+    /// Like Telegram, saving without changes just closes the screen.
+    var canSave: Bool { !isSaving && trimmedTag.count <= TelegramAdminEditor.maximumTagLength }
 
-    var canSave: Bool {
-        !isSaving && hasChanges && trimmedTag.count <= TelegramAdminEditor.maximumTagLength
+    /// Why a permission can't be changed, as Telegram says when it's tapped, or nil when it can.
+    func lockedReason(for permission: KeyPath<TelegramMemberPermissions, Bool>) -> LocalizedStringResource? {
+        if !canRestrict {
+            .exceptionCannotEdit
+        } else if !defaultPermissions[keyPath: permission] {
+            .permissionLockedByDefault
+        } else {
+            nil
+        }
     }
 
     func load() async throws {
@@ -76,6 +83,9 @@ import Observation
         guard case .chatTypeSupergroup(let type) = chat.type else { return }
         let group = try await service.getSupergroup(supergroupId: type.supergroupId)
         let member = try await service.getChatMember(chatId: chatId, memberId: memberId)
+        if case .messageSenderUser(let sender) = memberId {
+            user = try? await service.getUser(userId: sender.userId)
+        }
         isForum = group.isForum
         defaultPermissions = TelegramMemberPermissions(chat.permissions)
         canRestrict = telegramCanRestrictMembers(group.status)
@@ -116,15 +126,23 @@ import Observation
             try await saveMember()
             return
         }
+        guard isNewException || permissionsChanged || duration != originalDuration || duration == .custom
+        else { return }
+        let limited = permissions.limited(to: defaultPermissions)
+        // Like Telegram, a new exception that forbids nothing isn't made.
+        if isNewException, limited.allowsEverything {
+            return
+        }
         _ = try await service.setChatMemberStatus(
             chatId: chatId,
             memberId: memberId,
             status: .chatMemberStatusRestricted(.init(
                 isMember: true,
-                permissions: permissions.limited(to: defaultPermissions).chatPermissions,
+                permissions: limited.chatPermissions,
                 restrictedUntilDate: untilDate,
             )),
         )
+        didAddException = isNewException
         isNewException = false
         originalPermissions = permissions
         originalDuration = duration
@@ -162,10 +180,20 @@ import Observation
             case .day: .now.addingTimeInterval(day)
             case .week: .now.addingTimeInterval(7 * day)
             case .month: .now.addingTimeInterval(30 * day)
-            case .custom: Calendar.current.startOfDay(for: customEndDate)
+            case .custom: customEnd
             case .until(let date): date
             }
         return end.map { Int($0.timeIntervalSince1970) } ?? 0
+    }
+
+    /// The start of the chosen day, like Telegram. Today's start has passed, and the server takes a
+    /// past date as forever, so today lasts until midnight.
+    private var customEnd: Foundation.Date {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: customEndDate)
+        return start > .now
+            ? start
+            : calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: .now)) ?? start
     }
 
     /// Like Telegram's Member screen: changed permissions keep the restriction's end date, and the
