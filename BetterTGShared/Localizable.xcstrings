@@ -463,26 +463,62 @@
         }
       }
     },
-    "adminEditNewTitle" : {
-      "comment" : "Title of the screen that promotes a member to admin.",
+    "adminErrorPrivacyChannel" : {
+      "comment" : "Alert when someone can't be made a channel admin. Both arguments are their first name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "New Admin"
+            "value" : "Sorry, you cannot add %1$@ to channels because of %2$@'s privacy settings."
           }
         }
       }
     },
-    "adminEditTitle" : {
-      "comment" : "Title of the screen that changes an admin's rights.",
+    "adminErrorPrivacyGroup" : {
+      "comment" : "Alert when someone can't be made a group admin. Both arguments are their first name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Admin Rights"
+            "value" : "Sorry, you cannot add %1$@ to groups because of %2$@'s privacy settings."
+          }
+        }
+      }
+    },
+    "adminErrorRemoved" : {
+      "comment" : "Alert when someone removed from the chat can't be made an admin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, you can't add this user as an admin because they are in the Removed Users list and you can't unban them."
+          }
+        }
+      }
+    },
+    "adminErrorTooManyChannel" : {
+      "comment" : "Alert when a channel can't have more admins.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, too many administrators in this channel."
+          }
+        }
+      }
+    },
+    "adminErrorTooManyGroup" : {
+      "comment" : "Alert when a group can't have more admins.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorry, too many administrators in this group."
           }
         }
       }
@@ -655,6 +691,30 @@
         }
       }
     },
+    "adminOwnerTagPlaceholder" : {
+      "comment" : "Placeholder of the member tag field on the owner's screen: what shows next to their name without a tag. Lowercase, like a tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "owner"
+          }
+        }
+      }
+    },
+    "adminOwnerTitle" : {
+      "comment" : "Title of the screen with the group owner's own rights and tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Owner"
+          }
+        }
+      }
+    },
     "adminRightAddMembers" : {
       "comment" : "Admin right switch in a group where members can't add people themselves.",
       "extractionState" : "manual",
@@ -699,6 +759,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ban Users"
+          }
+        }
+      }
+    },
+    "adminRightCannotEdit" : {
+      "comment" : "Alert when tapping an admin right you aren't allowed to change.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot edit the rights of this admin."
           }
         }
       }
@@ -795,6 +867,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Edit Stories of Others"
+          }
+        }
+      }
+    },
+    "adminRightEnabledByDefault" : {
+      "comment" : "Alert when tapping an admin right that every member already has.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This option is permitted for all members in Group Permissions."
           }
         }
       }
@@ -939,6 +1023,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manage Stories"
+          }
+        }
+      }
+    },
+    "adminSaveChanges" : {
+      "comment" : "Button that saves an admin's rights and tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save Changes"
+          }
+        }
+      }
+    },
+    "adminTitle" : {
+      "comment" : "Title of the screen with an admin's rights.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Admin"
           }
         }
       }

@@ -214,6 +214,19 @@ func telegramRemoveMember(chatId: Int64, memberId: MessageSender, service: any T
     _ = try await service.banChatMember(bannedUntilDate: 0, chatId: chatId, memberId: memberId, revokeMessages: false)
 }
 
+/// The main invite link from the chat's full info, as Telegram's `ExportedInvitation`; only those
+/// who may invite people get one.
+func telegramPrimaryInviteLink(chatId: Int64, service: any TelegramService) async -> String? {
+    switch await (try? service.getChat(chatId: chatId))?.type {
+    case .chatTypeSupergroup(let supergroup):
+        try? await service.getSupergroupFullInfo(supergroupId: supergroup.supergroupId).inviteLink?.inviteLink
+    case .chatTypeBasicGroup(let group):
+        try? await service.getBasicGroupFullInfo(basicGroupId: group.basicGroupId).inviteLink?.inviteLink
+    default:
+        nil
+    }
+}
+
 /// Takes away an admin's rights, leaving them a member.
 func telegramDismissAdmin(chatId: Int64, memberId: MessageSender, service: any TelegramService) async throws {
     _ = try await service.setChatMemberStatus(

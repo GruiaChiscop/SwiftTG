@@ -2,7 +2,8 @@
 
 import SwiftUI
 
-/// A member in the Add Admin and Add Exception lists: photo, name and last seen, or a label
+/// A person in the Add Admin and Add Exception lists, or at the top of the admin screen: photo,
+/// name and last seen, or a label
 /// such as Owner in its place, like Telegram.
 struct ChatInfoMemberPickRow: View {
     let member: TelegramChatInfoMember

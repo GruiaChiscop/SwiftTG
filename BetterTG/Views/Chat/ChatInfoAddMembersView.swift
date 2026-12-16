@@ -145,7 +145,7 @@ struct ChatInfoAddMembersView: View {
                 if failed.isEmpty {
                     dismiss()
                 } else {
-                    inviteLink = await primaryInviteLink()
+                    inviteLink = await telegramPrimaryInviteLink(chatId: chatId, service: service)
                     invitePeers = await failed.concurrentCompactMap { failure in
                         guard let user = try? await service.getUser(userId: failure.userId) else { return nil }
                         return ChatInfoInviteLinkPeer(user: user, failure: failure)
@@ -160,19 +160,6 @@ struct ChatInfoAddMembersView: View {
                 ))
                 dismiss()
             }
-        }
-    }
-
-    /// The main invite link from the chat's full info, as Telegram's `ExportedInvitation`; only
-    /// those who may invite people get one.
-    private func primaryInviteLink() async -> String? {
-        switch await (try? service.getChat(chatId: chatId))?.type {
-        case .chatTypeSupergroup(let supergroup):
-            try? await service.getSupergroupFullInfo(supergroupId: supergroup.supergroupId).inviteLink?.inviteLink
-        case .chatTypeBasicGroup(let group):
-            try? await service.getBasicGroupFullInfo(basicGroupId: group.basicGroupId).inviteLink?.inviteLink
-        default:
-            nil
         }
     }
 

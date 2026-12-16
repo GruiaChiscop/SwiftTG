@@ -123,7 +123,7 @@ struct ChatInfoMembersView: View {
             actionRights = await telegramMemberActionRights(chatId: chatId, service: service)
         }
         .navigationDestination(item: $adminMember) { member in
-            ChatInfoAdminRightsView(chatId: chatId, member: member, service: service)
+            ChatInfoAdminRightsView(chatId: chatId, member: member, service: service) { addedToast = $0 }
         }
         .navigationDestination(item: $settingsMember) { member in
             ChatInfoRestrictMemberView(chatId: chatId, memberSettingsFor: member, service: service)
@@ -135,6 +135,7 @@ struct ChatInfoMembersView: View {
         .onChange(of: adminMember == nil && restrictedMember == nil && settingsMember == nil) { _, isBack in
             if isBack {
                 refreshGeneration &+= 1
+                showAddResult()
             }
         }
         .sheet(item: $taggedMember) { member in
