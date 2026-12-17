@@ -12222,7 +12222,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Embed Links"
+            "value" : "Can Embed Links"
           }
         }
       }
@@ -12235,30 +12235,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What can members of this group do?"
-          }
-        }
-      }
-    },
-    "chatPermissionsLockedInDiscussionGroups" : {
-      "comment" : "Permissions screen footer in a channel's discussion group, explaining why two switches are dimmed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pin Messages and Change Group Info aren't available in discussion groups."
-          }
-        }
-      }
-    },
-    "chatPermissionsLockedInPublicGroups" : {
-      "comment" : "Permissions screen footer in a public group, explaining why two switches are dimmed.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pin Messages and Change Group Info aren't available in public groups."
           }
         }
       }
@@ -12294,7 +12270,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send Media"
+            "value" : "Can Send Media"
           }
         }
       }
@@ -12306,7 +12282,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send Messages"
+            "value" : "Can Send Messages"
           }
         }
       }
@@ -12366,7 +12342,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send Stickers & GIFs"
+            "value" : "Can Send Stickers & GIFs"
           }
         }
       }
@@ -12402,7 +12378,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Send Voice Messages"
+            "value" : "Send Audio Messages"
           }
         }
       }
@@ -18071,6 +18047,210 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "New Exception"
+          }
+        }
+      }
+    },
+    "exceptionNoAddMembers" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: add.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no add"
+          }
+        }
+      }
+    },
+    "exceptionNoAudioMessages" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: audio messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no audio messages"
+          }
+        }
+      }
+    },
+    "exceptionNoFiles" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: files.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no files"
+          }
+        }
+      }
+    },
+    "exceptionNoGIFs" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: GIFs.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no GIFs"
+          }
+        }
+      }
+    },
+    "exceptionNoInfo" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: info.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no info"
+          }
+        }
+      }
+    },
+    "exceptionNoLinks" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: links.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no links"
+          }
+        }
+      }
+    },
+    "exceptionNoMedia" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: media.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no media"
+          }
+        }
+      }
+    },
+    "exceptionNoMessages" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no messages"
+          }
+        }
+      }
+    },
+    "exceptionNoMusic" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: music.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no music"
+          }
+        }
+      }
+    },
+    "exceptionNoPhotos" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: photos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no photos"
+          }
+        }
+      }
+    },
+    "exceptionNoPin" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: pin.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no pin"
+          }
+        }
+      }
+    },
+    "exceptionNoPolls" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: polls.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no polls"
+          }
+        }
+      }
+    },
+    "exceptionNoReactions" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: reactions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no reactions"
+          }
+        }
+      }
+    },
+    "exceptionNoTag" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: tag.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no tag"
+          }
+        }
+      }
+    },
+    "exceptionNoTopics" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: topics.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no topics"
+          }
+        }
+      }
+    },
+    "exceptionNoVideoMessages" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: video messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no video messages"
+          }
+        }
+      }
+    },
+    "exceptionNoVideos" : {
+      "comment" : "Part of the short list under a member with an exception, of what they can't do that other members can; parts are joined with commas. Lowercase. Here: videos.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no videos"
           }
         }
       }
@@ -28729,6 +28909,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't determine your location."
+          }
+        }
+      }
+    },
+    "permissionsDoNotRestrictBoosters" : {
+      "comment" : "Switch on a group's Permissions screen: whether members who boosted the group skip the restrictions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do Not Restrict Boosters"
+          }
+        }
+      }
+    },
+    "permissionsDoNotRestrictBoostersEnableInfo" : {
+      "comment" : "Footer under Do Not Restrict Boosters while it's off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn this on to always allow users who boosted your group to send messages and media."
+          }
+        }
+      }
+    },
+    "permissionsDoNotRestrictBoostersInfo" : {
+      "comment" : "Footer under the number of boosts that lifts restrictions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose how many boosts a user must give to the group to bypass restrictions on sending messages."
           }
         }
       }

@@ -92,6 +92,7 @@ protocol TelegramService: TelegramContactsSyncing, Sendable {
         hasAggressiveAntiSpamEnabled: Bool?,
         supergroupId: Int64?,
     ) async throws -> Ok
+    func setSupergroupUnrestrictBoostCount(supergroupId: Int64?, unrestrictBoostCount: Int?) async throws -> Ok
     func toggleChatHasProtectedContent(chatId: Int64?, hasProtectedContent: Bool?) async throws -> Ok
     func setChatPermissions(chatId: Int64?, permissions: ChatPermissions?) async throws -> Ok
     func setChatSlowModeDelay(chatId: Int64?, slowModeDelay: Int?) async throws -> Ok
@@ -1001,6 +1002,13 @@ extension TelegramSession: TelegramService {
         try await client.toggleSupergroupHasHiddenMembers(
             hasHiddenMembers: hasHiddenMembers,
             supergroupId: supergroupId,
+        )
+    }
+
+    func setSupergroupUnrestrictBoostCount(supergroupId: Int64?, unrestrictBoostCount: Int?) async throws -> Ok {
+        try await client.setSupergroupUnrestrictBoostCount(
+            supergroupId: supergroupId,
+            unrestrictBoostCount: unrestrictBoostCount,
         )
     }
 
