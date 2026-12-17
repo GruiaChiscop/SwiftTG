@@ -34,9 +34,7 @@ struct ChatInfoPermissionsView: View {
             }
             // Telegram's order: Broadcast Group and Charge for Messages, slow mode, then the lists.
             if paidMessages.canConvertToBroadcast {
-                ChatInfoBroadcastGroupSection(settings: paidMessages) {
-                    toast = String(localized: .broadcastGroupConverted(paidMessages.memberLimit.formatted()))
-                } onError: { showError($0) }
+                ChatInfoBroadcastGroupSection(memberLimit: paidMessages.memberLimit) { showsBroadcastIntro = true }
             }
             if paidMessages.canCharge {
                 ChatInfoChargeForMessagesSection(settings: paidMessages) { showError($0) }
@@ -61,6 +59,9 @@ struct ChatInfoPermissionsView: View {
             }
         }
         .task { await paidMessages.load() }
+        .navigationDestination(isPresented: $showsBroadcastIntro) {
+            ChatInfoBroadcastGroupIntroView(onConvert: convertToBroadcastGroup)
+        }
         .task(id: exceptionsGeneration) {
             if let supergroupId = editor.supergroupId {
                 await exceptions.load(supergroupId: supergroupId)
@@ -117,6 +118,7 @@ struct ChatInfoPermissionsView: View {
     @State private var toast: String?
     @State private var exceptions: TelegramGroupExceptions
     @State private var exceptionsGeneration = 0
+    @State private var showsBroadcastIntro = false
     @State private var exceptionMember: TelegramChatInfoMember?
     @State private var showsMemberPicker = false
     @State private var pickedMember: TelegramChatInfoMember?
@@ -210,6 +212,19 @@ struct ChatInfoPermissionsView: View {
                 try await exceptions.setUnrestrictBoostCount(count)
             } catch {
                 showError(String(localized: .commonErrorTryLater))
+            }
+        }
+    }
+
+    /// Like Telegram, the screen about broadcast groups closes first, then the result shows.
+    private func convertToBroadcastGroup() {
+        showsBroadcastIntro = false
+        Task {
+            do {
+                try await paidMessages.convertToBroadcastGroup()
+                toast = String(localized: .broadcastGroupConverted(paidMessages.memberLimit.formatted()))
+            } catch {
+                showError(telegramErrorDescription(error))
             }
         }
     }
