@@ -64,7 +64,8 @@ struct TelegramChatInfoMember: Identifiable, Hashable, Sendable {
     let presence: String?
     let photo: File?
     let placeholderId: Int64
-    /// In the admin list, who made them an admin: Telegram's "Promoted by" line.
+    /// In the admin list, who made them an admin: Telegram's "Promoted by" line. In Removed
+    /// Users, who removed them.
     var promotedBy: String?
 
     var minithumbnail: Minithumbnail? {

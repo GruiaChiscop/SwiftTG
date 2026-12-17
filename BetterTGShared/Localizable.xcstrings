@@ -403,30 +403,6 @@
         }
       }
     },
-    "addMembersPrivacyMessage" : {
-      "comment" : "Alert message when some chosen contacts couldn't be added to the group or channel. %lld is how many.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld person couldn't be added because of their privacy settings."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld people couldn't be added because of their privacy settings."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "adminAddAdminsOffFooter" : {
       "comment" : "Admin rights screen footer when Add New Admins is off.",
       "extractionState" : "manual",
@@ -34357,6 +34333,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ started voice chat"
+          }
+        }
+      }
+    },
+    "removedUsersAddToGroup" : {
+      "comment" : "Choice after tapping someone in Removed Users: lets them back and adds them to the group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add To Group"
+          }
+        }
+      }
+    },
+    "removedUsersChannelFooter" : {
+      "comment" : "Footer under Remove User in a channel.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Users removed from the channel by admins cannot rejoin it via invite links."
+          }
+        }
+      }
+    },
+    "removedUsersDelete" : {
+      "comment" : "Choice for someone in Removed Users: takes them off the list, so they can join again.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        }
+      }
+    },
+    "removedUsersGroupFooter" : {
+      "comment" : "Footer under Remove User in a group.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Users removed from the group by admins cannot rejoin it via invite links."
+          }
+        }
+      }
+    },
+    "removedUsersRemoveUser" : {
+      "comment" : "Button at the top of Removed Users that removes someone from the chat.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove User"
+          }
+        }
+      }
+    },
+    "removedUsersRemovedBy" : {
+      "comment" : "Under someone in Removed Users: who removed them. The argument is that admin's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Removed by %@"
+          }
+        }
+      }
+    },
+    "removedUsersViewChannel" : {
+      "comment" : "Choice after tapping a channel in Removed Users: opens it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View Channel"
+          }
+        }
+      }
+    },
+    "removedUsersViewUserInfo" : {
+      "comment" : "Choice after tapping someone in Removed Users: opens their profile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View User Info"
           }
         }
       }

@@ -3,22 +3,6 @@
 import Foundation
 @preconcurrency import TDLibKit
 
-// MARK: - TelegramAddMembersError
-
-/// Raised when people couldn't be added to a group or channel, so the reason reaches the user.
-enum TelegramAddMembersError: LocalizedError {
-    /// Their privacy settings don't allow it.
-    case privacy(count: Int)
-
-    // MARK: Internal
-
-    var errorDescription: String? {
-        switch self {
-        case .privacy(let count): String(localized: .addMembersPrivacyMessage(count))
-        }
-    }
-}
-
 // MARK: - TelegramAddMemberFailure
 
 /// Why adding people failed, as Telegram's member list says it (`ChannelMembersController`'s

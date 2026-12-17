@@ -100,6 +100,8 @@ struct TelegramChatInfoLoader {
         var members = await resolveMembers(result.members)
         if filter == .administrators {
             members = await adminList(members, from: result.members)
+        } else if filter == .banned {
+            members = await removedList(members, from: result.members)
         }
         return TelegramChatInfoMembersPage(
             members: members,
@@ -209,6 +211,27 @@ struct TelegramChatInfoLoader {
 
     private var emptyMembersPage: TelegramChatInfoMembersPage {
         TelegramChatInfoMembersPage(members: [], totalCount: 0, hasMore: false, nextOffset: 0)
+    }
+
+    /// Telegram's Removed Users list, each with who removed them (`ChannelBlacklistController`).
+    private func removedList(
+        _ members: [TelegramChatInfoMember],
+        from chatMembers: [ChatMember],
+    ) async -> [TelegramChatInfoMember] {
+        let removerIds = Dictionary(chatMembers.map { ($0.memberId, $0.inviterUserId) }) { first, _ in first }
+        let service = service
+        let names = await Dictionary(
+            Array(Set(removerIds.values.filter { $0 != 0 })).concurrentCompactMap { userId -> (Int64, String)? in
+                guard let user = try? await service.getUser(userId: userId) else { return nil }
+                return (userId, telegramUserDisplayName(user))
+            },
+        ) { first, _ in first }
+        return members.map { member in
+            guard let removerId = removerIds[member.id], let name = names[removerId] else { return member }
+            var member = member
+            member.promotedBy = String(localized: .removedUsersRemovedBy(name))
+            return member
+        }
     }
 
     /// Telegram's admin list: the owner first, then in the order they became admins, each with

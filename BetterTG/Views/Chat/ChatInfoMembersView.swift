@@ -58,7 +58,7 @@ struct ChatInfoMembersView: View {
                 }
             } else if members.isEmpty, !query.isEmpty {
                 ContentUnavailableView.search(text: query)
-            } else if members.isEmpty {
+            } else if members.isEmpty, filter != .banned {
                 ContentUnavailableView(
                     String(localized: emptyTitle),
                     systemImage: "person.2.slash",
@@ -92,6 +92,15 @@ struct ChatInfoMembersView: View {
                 } footer: {
                     if actionRights.canPromote {
                         Text(isChannel ? .adminListChannelFooter : .adminListGroupFooter)
+                    }
+                }
+            } else if filter == .banned {
+                // Like Telegram, the header only shows when someone was removed.
+                if !members.isEmpty {
+                    Section {
+                        ForEach(members, content: memberButton)
+                    } header: {
+                        Text(.permissionsRemovedUsers)
                     }
                 }
             } else {
@@ -182,6 +191,26 @@ struct ChatInfoMembersView: View {
         .alert(Text(verbatim: ""), isPresented: $showsActionError) {} message: {
             Text(actionErrorMessage ?? "")
         }
+        // Telegram's choices for someone removed, as an alert since action sheets aren't used.
+        .alert(
+            Text(removedMember?.name ?? ""),
+            isPresented: $showsRemovedActions,
+            presenting: removedMember,
+        ) { member in
+            if case .messageSenderUser(let user) = member.id {
+                Button(.removedUsersViewUserInfo) { profileUserId = user.userId }
+            } else {
+                Button(.removedUsersViewChannel) { openMember(member.id) }
+            }
+            if !isChannel, actionRights.canAddMembers {
+                Button(.removedUsersAddToGroup) { addToGroup(member) }
+            }
+            if actionRights.canRestrict {
+                Button(.removedUsersDelete, role: .destructive) { unban(member) }
+            }
+            Button(.commonCancel, role: .cancel) {}
+        }
+        .opensUserProfile($profileUserId)
         // Telegram offers to make a bot an admin, since that's the only way to add one.
         .alert(Text(verbatim: ""), isPresented: $showsBotAlert, presenting: botToPromote) { bot in
             Button(.commonCancel, role: .cancel) {}
@@ -241,6 +270,9 @@ struct ChatInfoMembersView: View {
     @State private var addFailure: TelegramAddMemberFailure?
     @State private var botToPromote: TelegramChatInfoMember?
     @State private var showsBotAlert = false
+    @State private var removedMember: TelegramChatInfoMember?
+    @State private var showsRemovedActions = false
+    @State private var profileUserId: Int64?
 
     private var contactIds: Set<MessageSender> { Set(contacts.map(\.id)) }
 
@@ -259,6 +291,9 @@ struct ChatInfoMembersView: View {
 
     /// Telegram's note that only admins see a channel's or broadcast group's list.
     private var addFooter: LocalizedStringResource? {
+        if filter == .banned {
+            return isChannel ? .removedUsersChannelFooter : .removedUsersGroupFooter
+        }
         guard filter == .members else { return nil }
         if isChannel {
             return .memberListChannelAddFooter
@@ -276,7 +311,7 @@ struct ChatInfoMembersView: View {
         case .restricted:
             actionRights.isSupergroup && !isChannel && actionRights.canRestrict ? .addExceptionTitle : nil
         case .banned:
-            nil
+            actionRights.isSupergroup && actionRights.canRestrict ? .removedUsersRemoveUser : nil
         }
     }
 
@@ -296,7 +331,7 @@ struct ChatInfoMembersView: View {
         case .members: String(localized: isChannel ? .chatInfoSubscribers : .chatInfoMembers)
         case .administrators: String(localized: isChannel ? .adminListChannelTitle : .adminListGroupTitle)
         case .restricted: String(localized: .chatInfoRestricted)
-        case .banned: String(localized: .chatInfoBanned)
+        case .banned: String(localized: .permissionsRemovedUsers)
         }
     }
 
@@ -394,7 +429,7 @@ struct ChatInfoMembersView: View {
         case .addToGroup:
             Button(.memberActionAddToGroup) { addToGroup(member) }
         case .unban:
-            Button(.memberActionUnban) { unban(member) }
+            Button(filter == .banned ? .removedUsersDelete : .memberActionUnban) { unban(member) }
         case .dismissAdmin:
             Button(.adminListDismiss, role: .destructive) {
                 perform { try await telegramDismissAdmin(chatId: chatId, memberId: member.id, service: service) }
@@ -405,6 +440,10 @@ struct ChatInfoMembersView: View {
     /// Telegram's admin list offers only Dismiss, on the admins you may edit; the other lists
     /// offer the member actions.
     private func actions(for member: TelegramChatInfoMember) -> [TelegramMemberAction] {
+        // Telegram's Removed Users offers only Delete; tapping offers the rest.
+        if filter == .banned {
+            return actionRights.canRestrict ? [.unban] : []
+        }
         guard filter == .administrators else { return actionRights.actions(for: member) }
         return member.standing == .administrator(canBeEdited: true) && !isCurrentUser(member) ? [.dismissAdmin] : []
     }
@@ -468,18 +507,17 @@ struct ChatInfoMembersView: View {
         }
     }
 
+    /// Like Telegram: lifts the ban, then adds them back; if adding fails, they stay unbanned.
     private func addToGroup(_ member: TelegramChatInfoMember) {
         guard case .messageSenderUser(let user) = member.id else { return }
         perform {
-            let failedCount = try await telegramAddMembers(
+            try await telegramUnbanMember(chatId: chatId, memberId: member.id, service: service)
+            _ = try? await telegramAddMembers(
                 [user.userId],
                 chatId: chatId,
                 isSupergroup: actionRights.isSupergroup,
                 service: service,
-            ).count
-            if failedCount > 0 {
-                throw TelegramAddMembersError.privacy(count: failedCount)
-            }
+            )
         }
     }
 
@@ -501,6 +539,9 @@ struct ChatInfoMembersView: View {
         self.pickedMember = nil
         if filter == .administrators {
             adminMember = pickedMember
+        } else if filter == .banned {
+            // Like Telegram, Remove User removes them straight away.
+            perform { try await telegramRemoveMember(chatId: chatId, memberId: pickedMember.id, service: service) }
         } else {
             restrictedMember = pickedMember
         }
@@ -541,11 +582,9 @@ struct ChatInfoMembersView: View {
         }
     }
 
-    /// Telegram's generic error, except for people whose privacy settings kept them out.
-    private func actionErrorText(_ error: any Swift.Error) -> String {
-        error is TelegramAddMembersError
-            ? telegramErrorDescription(error)
-            : String(localized: .commonErrorTryLater)
+    /// Telegram's generic error.
+    private func actionErrorText(_: any Swift.Error) -> String {
+        String(localized: .commonErrorTryLater)
     }
 
     private func perform(_ action: @escaping @MainActor () async throws -> Void) {
@@ -563,6 +602,12 @@ struct ChatInfoMembersView: View {
     /// Like Telegram: from Edit, a group's admin opens their admin rights and anyone else their
     /// member settings. Otherwise, and in channels, it opens the chat.
     private func open(_ member: TelegramChatInfoMember) {
+        // Telegram's Removed Users asks what to do with them.
+        if filter == .banned {
+            removedMember = member
+            showsRemovedActions = true
+            return
+        }
         // Telegram's admin list opens everyone's admin rights, read-only where you can't edit them.
         if filter == .administrators, actionRights.isSupergroup, case .messageSenderUser = member.id {
             adminMember = member
