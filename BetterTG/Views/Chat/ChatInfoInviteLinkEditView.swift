@@ -51,24 +51,42 @@ struct ChatInfoInviteLinkEditView: View {
                     }
                 }
                 Section {
-                    Picker(.inviteLinkTimeLimit, selection: $draft.expiry) {
-                        ForEach(TelegramInviteLinkDraft.Expiry.allCases, id: \.self) { expiry in
-                            Text(title(for: expiry)).tag(expiry)
+                    Picker(selection: $draft.presetExpiry) {
+                        ForEach(expiryChoices, id: \.self) { expiry in
+                            Text(title(for: expiry)).tag(Optional(expiry))
                         }
+                    } label: {
+                        Text(.inviteLinkTimeLimitHeader)
                     }
-                    .pickerStyle(.navigationLink)
+                    .pickerStyle(.inline)
+                    .labelsHidden()
                     if draft.expiry == .custom {
                         DatePicker(
-                            String(localized: .inviteLinkExpiryDate),
                             selection: $draft.customExpiry,
                             in: Foundation.Date.now...,
-                        )
+                            displayedComponents: .date,
+                        ) {
+                            Text(.inviteLinkExpiryDate)
+                        }
+                        DatePicker(
+                            selection: $draft.customExpiry,
+                            in: Foundation.Date.now...,
+                            displayedComponents: .hourAndMinute,
+                        ) {
+                            Text(.inviteLinkExpiryTime)
+                        }
                     } else {
-                        LabeledContent(
-                            .inviteLinkExpiryDate,
-                            value: draft.expiryDate?.formatted(date: .abbreviated, time: .shortened)
-                                ?? String(localized: .inviteLinkExpiryNever),
-                        )
+                        // Like Telegram, tapping the date picks one by hand.
+                        Button {
+                            draft.chooseCustomExpiry()
+                        } label: {
+                            LabeledContent(
+                                .inviteLinkExpiryDate,
+                                value: draft.expiryDate?.formatted(date: .abbreviated, time: .shortened)
+                                    ?? String(localized: .inviteLinkExpiryNever),
+                            )
+                        }
+                        .tint(.primary)
                     }
                 } header: {
                     Text(.inviteLinkTimeLimitHeader)
@@ -77,19 +95,26 @@ struct ChatInfoInviteLinkEditView: View {
                 }
                 if !draft.createsJoinRequest {
                     Section {
-                        Picker(.inviteLinkNumberOfUses, selection: $draft.usesLimit) {
-                            ForEach(usesLimits, id: \.self) { limit in
-                                Text(title(for: limit)).tag(limit)
+                        Picker(selection: $draft.presetUses) {
+                            ForEach(usesChoices, id: \.self) { limit in
+                                Text(title(for: limit)).tag(Optional(limit))
                             }
+                        } label: {
+                            Text(.inviteLinkUsersLimitHeader)
                         }
-                        .pickerStyle(.navigationLink)
-                        if draft.usesLimit == .custom {
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                        LabeledContent {
                             TextField(
-                                String(localized: .inviteLinkCustomNumberOfUses),
-                                value: $draft.customUses,
+                                String(localized: .inviteLinkNumberOfUses),
+                                value: $draft.typedUses,
                                 format: .number,
+                                prompt: Text(.inviteLinkUnlimited),
                             )
+                            .multilineTextAlignment(.trailing)
                             .keyboardType(.numberPad)
+                        } label: {
+                            Text(.inviteLinkNumberOfUses)
                         }
                     } header: {
                         Text(.inviteLinkUsersLimitHeader)
@@ -101,8 +126,8 @@ struct ChatInfoInviteLinkEditView: View {
                     Section {
                         Button(.inviteLinkRevokeLink, role: .destructive) { showsRevokeConfirmation = true }
                     }
-                    .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation) {
-                        Button(.inviteLinkRevoke, role: .destructive) { run { try await store.revoke(link) } }
+                    .alert(Text(verbatim: ""), isPresented: $showsRevokeConfirmation) {
+                        Button(.inviteLinkRevokeLink, role: .destructive) { run { try await store.revoke(link) } }
                         Button(.commonCancel, role: .cancel) {}
                     } message: {
                         Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
@@ -113,23 +138,24 @@ struct ChatInfoInviteLinkEditView: View {
             .navigationTitle(Text(link == nil ? .inviteLinkNewTitle : .inviteLinkEditTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Like Telegram, a close button and a Done that's ready from the start.
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(.commonCancel) { dismiss() }
+                    Button(role: .close) { dismiss() }
                         .disabled(isSaving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if isSaving {
                         ProgressView()
                     } else {
-                        Button(link == nil ? .inviteLinkCreate : .inviteLinkSave, action: save)
-                            .disabled(!canSave)
+                        Button(role: .confirm, action: save)
+                            .disabled(!draft.isValid)
                     }
                 }
             }
         }
         .interactiveDismissDisabled(isSaving || draft != originalDraft)
-        .alert(Text(.inviteLinkActionFailed), isPresented: $showsError) {} message: {
-            Text(errorMessage ?? "")
+        .alert(Text(verbatim: ""), isPresented: $showsError) {} message: {
+            Text(.commonErrorTryLater)
         }
     }
 
@@ -139,7 +165,6 @@ struct ChatInfoInviteLinkEditView: View {
     @State private var draft: TelegramInviteLinkDraft
     @State private var isSaving = false
     @State private var showsRevokeConfirmation = false
-    @State private var errorMessage: String?
     @State private var showsError = false
 
     private let store: TelegramInviteLinksStore
@@ -147,37 +172,41 @@ struct ChatInfoInviteLinkEditView: View {
     private let isChannel: Bool
     private let originalDraft: TelegramInviteLinkDraft
 
-    private var canSave: Bool {
-        (link == nil || draft != originalDraft) && draft.isValid
-    }
-
     private var approvalUnavailable: Bool {
         store.isPublic && !isChannel && !store.joinsByRequest
     }
 
-    private var usesLimits: [TelegramInviteLinkDraft.UsesLimit] {
-        [.unlimited] + TelegramInviteLinkDraft.presetUses.map { .preset($0) } + [.custom]
+    /// Telegram's choices, in its order.
+    private var expiryChoices: [TelegramInviteLinkDraft.Expiry] {
+        [.hour, .day, .week, .never]
+    }
+
+    private var usesChoices: [TelegramInviteLinkDraft.UsesLimit] {
+        TelegramInviteLinkDraft.presetUses.map { .preset($0) } + [.unlimited]
     }
 
     private func title(for expiry: TelegramInviteLinkDraft.Expiry) -> String {
         switch expiry {
-        case .never: String(localized: .inviteLinkExpiryNever)
         case .hour: String(localized: .inviteLinkExpiryOneHour)
         case .day: String(localized: .inviteLinkExpiryOneDay)
         case .week: String(localized: .inviteLinkExpiryOneWeek)
-        case .custom: String(localized: .inviteLinkCustomOption)
+        case .custom, .never: String(localized: .inviteLinkNoLimit)
         }
     }
 
     private func title(for limit: TelegramInviteLinkDraft.UsesLimit) -> String {
         switch limit {
-        case .unlimited: String(localized: .inviteLinkUnlimited)
         case .preset(let count): count.formatted()
-        case .custom: String(localized: .inviteLinkCustomOption)
+        case .custom, .unlimited: String(localized: .inviteLinkNoLimit)
         }
     }
 
     private func save() {
+        // Like Telegram, saving an unchanged link just closes.
+        guard link == nil || draft != originalDraft else {
+            dismiss()
+            return
+        }
         run { try await store.save(draft, editing: link) }
     }
 
@@ -189,7 +218,6 @@ struct ChatInfoInviteLinkEditView: View {
                 try await action()
                 dismiss()
             } catch {
-                errorMessage = telegramErrorDescription(error)
                 showsError = true
             }
         }

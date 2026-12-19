@@ -5,16 +5,17 @@ import SwiftUI
 
 /// The Invite Links screen's additional links: Create a New Link, then each link with Telegram's
 /// menu: Copy, then Share and Get QR Code while people can still join, Edit for links that
-/// aren't permanent, and Revoke.
+/// aren't permanent, and Revoke. A bot's links can still be revoked, but not edited.
 struct ChatInfoAdditionalInviteLinksSection: View {
     let links: [ChatInviteLink]
     /// Nil for another admin's links, which only they can add to.
     let onCreate: (() -> Void)?
-    /// False for a bot's links, which Telegram doesn't let others change.
+    /// False for a bot's links, which Telegram doesn't let others edit.
     let canEdit: Bool
     let onOpen: (ChatInviteLink) -> Void
     let onEdit: (ChatInviteLink) -> Void
     let onCopy: (ChatInviteLink) -> Void
+    let onShare: (ChatInviteLink) -> Void
     let onQRCode: (ChatInviteLink) -> Void
     let onRevoke: (ChatInviteLink) -> Void
 
@@ -33,32 +34,28 @@ struct ChatInfoAdditionalInviteLinksSection: View {
                 }
                 .buttonStyle(.plain)
                 // SwiftUI presents accessibility actions in reverse declaration order, so declare
-                // them from last to first. Share needs the share sheet, so it's only in the
-                // context menu.
+                // them from last to first.
                 .accessibilityActions {
-                    if canEdit {
-                        Button(.inviteLinkRevoke) { onRevoke(link) }
-                    }
+                    Button(.inviteLinkRevoke) { onRevoke(link) }
                     if canEditLink {
                         Button(.inviteLinkEdit) { onEdit(link) }
                     }
                     if isActive {
                         Button(.inviteLinkGetQRCode) { onQRCode(link) }
+                        Button(.inviteLinkShare) { onShare(link) }
                     }
                     Button(.inviteLinkCopy) { onCopy(link) }
                 }
                 .contextMenu {
                     Button(.inviteLinkCopy) { onCopy(link) }
                     if isActive {
-                        ShareLink(item: link.inviteLink) { Text(.inviteLinkShare) }
+                        Button(.inviteLinkShare) { onShare(link) }
                         Button(.inviteLinkGetQRCode) { onQRCode(link) }
                     }
                     if canEditLink {
                         Button(.inviteLinkEdit) { onEdit(link) }
                     }
-                    if canEdit {
-                        Button(.inviteLinkRevoke, role: .destructive) { onRevoke(link) }
-                    }
+                    Button(.inviteLinkRevoke, role: .destructive) { onRevoke(link) }
                 }
             }
         } header: {

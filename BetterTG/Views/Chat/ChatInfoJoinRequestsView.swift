@@ -3,12 +3,14 @@
 import SwiftUI
 
 /// Telegram's Member Requests screen: people asking to join through links that need approval.
+/// The description's "additional links" opens the Invite Links screen, as in Telegram.
 struct ChatInfoJoinRequestsView: View {
     // MARK: Lifecycle
 
     init(chatId: Int64, isChannel: Bool, service: any TelegramService) {
         _store = State(initialValue: TelegramJoinRequestsStore(chatId: chatId, service: service))
         self.isChannel = isChannel
+        self.service = service
     }
 
     // MARK: Internal
@@ -17,9 +19,15 @@ struct ChatInfoJoinRequestsView: View {
         List {
             if !store.requests.isEmpty {
                 Section {
-                    Text(isChannel ? .joinRequestsDescriptionChannel : .joinRequestsDescriptionGroup)
+                    Text(AttributedString(localized: isChannel
+                            ? .joinRequestsDescriptionChannel
+                            : .joinRequestsDescriptionGroup))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                        .environment(\.openURL, OpenURLAction { _ in
+                            showsInviteLinks = true
+                            return .handled
+                        })
                 }
                 Section {
                     ForEach(store.requests) { request in
@@ -58,7 +66,9 @@ struct ChatInfoJoinRequestsView: View {
         .navigationTitle(Text(.joinRequestsTitle))
         .navigationBarTitleDisplayMode(.inline)
         // Like Telegram, search shows once there are requests, and waits for typing to settle.
+        // Telegram's search is a button in the toolbar.
         .searchable(text: $query, isEnabled: hasRequests, prompt: Text(.joinRequestsSearchPlaceholder))
+        .searchToolbarBehavior(.minimize)
         .task(id: query) {
             if !query.isEmpty {
                 try? await Task.sleep(for: .milliseconds(600))
@@ -72,8 +82,11 @@ struct ChatInfoJoinRequestsView: View {
         .opensUserProfile($openedProfileId)
         .opensUserChat($openedChatUserId)
         .toast($toast)
-        .alert(Text(.joinRequestFailed), isPresented: $showsError) {} message: {
-            Text(errorMessage ?? "")
+        .navigationDestination(isPresented: $showsInviteLinks) {
+            ChatInfoInviteLinksView(chatId: store.chatId, isChannel: isChannel, service: service)
+        }
+        .alert(Text(verbatim: ""), isPresented: $showsError) {} message: {
+            Text(.commonErrorTryLater)
         }
     }
 
@@ -86,10 +99,11 @@ struct ChatInfoJoinRequestsView: View {
     @State private var openedChatUserId: Int64?
     @State private var hasRequests = false
     @State private var toast: String?
-    @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var showsInviteLinks = false
 
     private let isChannel: Bool
+    private let service: any TelegramService
 
     private func load() async {
         do {
@@ -114,7 +128,6 @@ struct ChatInfoJoinRequestsView: View {
                     toast = String(localized: isChannel ? .toastUserAddedToChannel(name) : .toastUserAddedToGroup(name))
                 }
             } catch {
-                errorMessage = telegramErrorDescription(error)
                 showsError = true
             }
         }

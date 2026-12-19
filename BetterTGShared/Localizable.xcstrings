@@ -20387,18 +20387,6 @@
         }
       }
     },
-    "inviteLinkActionFailed" : {
-      "comment" : "Alert title when creating, editing, revoking or deleting an invite link fails.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't Update Link"
-          }
-        }
-      }
-    },
     "inviteLinkApprovalFooter" : {
       "comment" : "Footer under Approve New Members on the New Link and Edit Link screens.",
       "extractionState" : "manual",
@@ -20495,18 +20483,6 @@
         }
       }
     },
-    "inviteLinkCreate" : {
-      "comment" : "New Link screen button that creates the link.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Create"
-          }
-        }
-      }
-    },
     "inviteLinkCreatedBy" : {
       "comment" : "Invite link screen section header above the person who created the link.",
       "extractionState" : "manual",
@@ -20515,30 +20491,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link Created By"
-          }
-        }
-      }
-    },
-    "inviteLinkCustomNumberOfUses" : {
-      "comment" : "Invite link field for typing a custom number of uses.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number"
-          }
-        }
-      }
-    },
-    "inviteLinkCustomOption" : {
-      "comment" : "Invite link time limit or number of uses option that lets you choose your own date or number.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom"
           }
         }
       }
@@ -20563,18 +20515,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Are you sure you want to delete this link? It will be completely gone."
-          }
-        }
-      }
-    },
-    "inviteLinkDeleteTitle" : {
-      "comment" : "Alert title before deleting a revoked invite link.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete Link?"
           }
         }
       }
@@ -20615,6 +20555,18 @@
         }
       }
     },
+    "inviteLinkExpiredStatus" : {
+      "comment" : "Under the title of an invite link screen when the link has passed its expiry date.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "time limit has expired"
+          }
+        }
+      }
+    },
     "inviteLinkExpiredTitle" : {
       "comment" : "Title of an invite link's screen once the link has expired.",
       "extractionState" : "manual",
@@ -20627,14 +20579,14 @@
         }
       }
     },
-    "inviteLinkExpires" : {
-      "comment" : "Invite link status: when the link stops working. %@ is a relative time, like 'in 2 days'.",
+    "inviteLinkExpiresIn" : {
+      "comment" : "When an invite link stops working, in its status line. The argument is how long is left, like “2 days” or a countdown like “5:03”.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "expires %@"
+            "value" : "expires in %@"
           }
         }
       }
@@ -20695,6 +20647,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 Week"
+          }
+        }
+      }
+    },
+    "inviteLinkExpiryTime" : {
+      "comment" : "Label of the time picker for when an invite link expires.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
           }
         }
       }
@@ -20807,6 +20771,18 @@
         }
       }
     },
+    "inviteLinkNoLimit" : {
+      "comment" : "Choice on the new or edit invite link screen: the link never expires, or anyone can join through it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No Limit"
+          }
+        }
+      }
+    },
     "inviteLinkNoOneJoinedShort" : {
       "comment" : "Invite link status: the link expired or is full and nobody joined with it.",
       "extractionState" : "manual",
@@ -20844,13 +20820,13 @@
       }
     },
     "inviteLinkOtherAdminPrimaryFooter" : {
-      "comment" : "Footer under another admin's main invite link, seen by the owner. %@ is the admin's name.",
+      "comment" : "Footer under another admin's main invite link, seen by the owner. The first argument is the admin's name, the second the group's or channel's name.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ can see this link and use it to invite new members."
+            "value" : "%1$@ can see this link and use it to invite new members to %2$@."
           }
         }
       }
@@ -21131,18 +21107,6 @@
         }
       }
     },
-    "inviteLinkRevokeTitle" : {
-      "comment" : "Alert title before revoking an invite link.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Revoke Link?"
-          }
-        }
-      }
-    },
     "inviteLinksAdditionalFooter" : {
       "comment" : "Invite Links screen footer under the extra links.",
       "extractionState" : "manual",
@@ -21167,8 +21131,8 @@
         }
       }
     },
-    "inviteLinksAdminLinkCount" : {
-      "comment" : "Invite Links screen, under an admin's name: how many active invite links they have. %lld is the number.",
+    "inviteLinksCount" : {
+      "comment" : "Under the name of another admin on the screen of their invite links: how many links they have.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -21177,28 +21141,16 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld link"
+                  "value" : "%lld invite link"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld links"
+                  "value" : "%lld invite links"
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "inviteLinkSave" : {
-      "comment" : "Edit Link screen button that saves the changes.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save"
           }
         }
       }
@@ -21323,18 +21275,6 @@
         }
       }
     },
-    "inviteLinkTimeLimit" : {
-      "comment" : "Invite link picker: how long the link works (Never, 1 Hour, 1 Day, 1 Week or Custom).",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time Limit"
-          }
-        }
-      }
-    },
     "inviteLinkTimeLimitFooter" : {
       "comment" : "Invite link footer under the expiry picker.",
       "extractionState" : "manual",
@@ -21431,38 +21371,26 @@
         }
       }
     },
-    "joinRequestFailed" : {
-      "comment" : "Alert title when approving or dismissing a member request fails.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't Process Request"
-          }
-        }
-      }
-    },
     "joinRequestsDescriptionChannel" : {
-      "comment" : "Text at the top of a channel's Member Requests list.",
+      "comment" : "Text at the top of a channel's Member Requests list. Keep the brackets and (invite-links:) around the words that open the list of invite links.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some additional links are set up to accept requests to join the channel."
+            "value" : "Some [additional links](invite-links:) are set up to accept requests to join the channel."
           }
         }
       }
     },
     "joinRequestsDescriptionGroup" : {
-      "comment" : "Text at the top of a group's Member Requests list.",
+      "comment" : "Text at the top of a group's Member Requests list. Keep the brackets and (invite-links:) around the words that open the list of invite links.",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Some additional links are set up to accept requests to join the group."
+            "value" : "Some [additional links](invite-links:) are set up to accept requests to join the group."
           }
         }
       }
@@ -36481,6 +36409,18 @@
         }
       }
     },
+    "shareSheetCopyLink" : {
+      "comment" : "Button at the bottom of the sheet for sharing a link into chats, while no chat is chosen: copies the link instead.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Link"
+          }
+        }
+      }
+    },
     "sharedMediaCategories" : {
       "comment" : "VoiceOver only: the row of category tabs on the shared media screen.",
       "extractionState" : "manual",
@@ -40444,6 +40384,54 @@
         }
       }
     },
+    "toastInviteLinkForwardedMany" : {
+      "comment" : "Toast after sending an invite link to three or more chats. %1$@ is the first chat's name, %2$lld how many others.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite link forwarded to %1$@ and %2$lld others"
+          }
+        }
+      }
+    },
+    "toastInviteLinkForwardedOne" : {
+      "comment" : "Toast after sending an invite link to one chat. %@ is the chat's name.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite link forwarded to %@"
+          }
+        }
+      }
+    },
+    "toastInviteLinkForwardedSavedMessages" : {
+      "comment" : "Toast after sending an invite link only to your own Saved Messages.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite link forwarded to Saved Messages"
+          }
+        }
+      }
+    },
+    "toastInviteLinkForwardedTwo" : {
+      "comment" : "Toast after sending an invite link to two chats. %1$@ and %2$@ are their names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invite link forwarded to %1$@ and %2$@"
+          }
+        }
+      }
+    },
     "toastInviteLinkRevoked" : {
       "comment" : "Short confirmation after revoking an invite link.",
       "extractionState" : "manual",
@@ -40536,18 +40524,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tag removed"
-          }
-        }
-      }
-    },
-    "toastPrimaryInviteLinkRevoked" : {
-      "comment" : "Short confirmation after revoking the main invite link, which Telegram replaces with a new one.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The previous invite link is now inactive. A new invite link has just been generated."
           }
         }
       }

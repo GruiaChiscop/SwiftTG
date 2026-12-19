@@ -40,23 +40,48 @@ struct ChatInfoInviteLinkDetailView: View {
             if let link {
                 ChatInfoInviteLinkSection(
                     link: link,
+                    now: now,
+                    canRevoke: !creatorIsBot,
                     onCopy: copy,
+                    onShare: { sharedLink = ChatInfoSharedInviteLink(link: inviteLink) },
                     onQRCode: showQRCode,
                     onReactivate: edit,
                     onRevoke: confirmRevoke,
                     onDelete: confirmDelete,
                 )
                 if let creator {
-                    ChatInfoInviteLinkCreatorSection(creator: creator, link: link) { openUser(creator.id) }
+                    ChatInfoInviteLinkCreatorSection(
+                        creator: creator,
+                        link: link,
+                        onOpen: opener(for: creator.id),
+                    )
                 }
                 if !requestsStore.requests.isEmpty {
-                    ChatInfoInviteLinkRequestsSection(store: requestsStore, onOpen: openUser)
+                    ChatInfoInviteLinkRequestsSection(
+                        store: requestsStore,
+                        currentUserId: currentUserId,
+                        onOpen: openUser,
+                    )
                 }
-                ChatInfoInviteLinkMembersSection(link: link, store: membersStore, onOpen: openUser)
+                ChatInfoInviteLinkMembersSection(
+                    link: link,
+                    store: membersStore,
+                    currentUserId: currentUserId,
+                    onOpen: openUser,
+                )
             }
         }
-        .navigationTitle(Text(isExpired ? .inviteLinkExpiredTitle : .inviteLinkPrimaryHeader))
+        .navigationTitle(title)
+        .navigationSubtitle(SwiftUI.Text(verbatim: link.flatMap { telegramInviteLinkDetailStatus($0, now: now) } ?? ""))
         .navigationBarTitleDisplayMode(.inline)
+        // Like Telegram, the status counts down while the link is about to expire.
+        .task(id: link.map { telegramInviteLinkIsCountingDown($0) } ?? false) {
+            while let link, telegramInviteLinkIsCountingDown(link) {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                now = .now
+            }
+        }
         .toolbar {
             // Like Telegram, permanent and revoked links can't be edited.
             if let link, !link.isPrimary, !link.isRevoked {
@@ -68,26 +93,29 @@ struct ChatInfoInviteLinkDetailView: View {
         .toast($toast)
         .task { await load() }
         .opensUserProfile($openedUserId)
+        .sheet(item: $sharedLink) { shared in
+            ChatInfoShareInviteLinkView(link: shared.link, service: service) { toast = $0 }
+        }
         .sheet(isPresented: $showsQRCode) {
             ChatInfoInviteLinkQRCodeView(link: inviteLink, isChannel: isChannel)
         }
         .sheet(isPresented: $showsEdit, onDismiss: editClosed) {
             ChatInfoInviteLinkEditView(store: linksStore, link: link, isChannel: isChannel)
         }
-        .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation) {
-            Button(.inviteLinkRevoke, role: .destructive, action: revoke)
+        .alert(Text(verbatim: ""), isPresented: $showsRevokeConfirmation) {
+            Button(.inviteLinkRevokeLink, role: .destructive, action: revoke)
             Button(.commonCancel, role: .cancel) {}
         } message: {
             Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
         }
-        .alert(Text(.inviteLinkDeleteTitle), isPresented: $showsDeleteConfirmation) {
+        .alert(Text(verbatim: ""), isPresented: $showsDeleteConfirmation) {
             Button(.inviteLinkDelete, role: .destructive, action: delete)
             Button(.commonCancel, role: .cancel) {}
         } message: {
             Text(.inviteLinkDeleteMessage)
         }
-        .alert(Text(.inviteLinkActionFailed), isPresented: $showsError) {} message: {
-            Text(errorMessage ?? "")
+        .alert(Text(verbatim: ""), isPresented: $showsError) {} message: {
+            Text(.commonErrorTryLater)
         }
         .onChange(of: link == nil) { _, isGone in
             // The link was revoked here. Revoking from Edit closes this after the sheet.
@@ -105,10 +133,12 @@ struct ChatInfoInviteLinkDetailView: View {
     @State private var creator: User?
     @State private var showsEdit = false
     @State private var showsQRCode = false
+    @State private var sharedLink: ChatInfoSharedInviteLink?
     @State private var openedUserId: Int64?
     @State private var showsRevokeConfirmation = false
-    @State private var errorMessage: String?
     @State private var showsError = false
+    @State private var now = Foundation.Date.now
+    @State private var currentUserId: Int64?
     @State private var showsDeleteConfirmation = false
     @State private var toast: String?
 
@@ -126,12 +156,41 @@ struct ChatInfoInviteLinkDetailView: View {
         return (linksStore.additionalLinks + linksStore.revokedLinks).first { $0.inviteLink == inviteLink }
     }
 
+    /// Telegram's title: the link's name, otherwise Invite Link, or Expired Link once it's past
+    /// its expiry.
+    private var title: SwiftUI.Text {
+        let name = link?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !name.isEmpty {
+            return SwiftUI.Text(verbatim: name)
+        }
+        return SwiftUI.Text(isExpired ? .inviteLinkExpiredTitle : .inviteLinkPrimaryHeader)
+    }
+
     private var isExpired: Bool {
-        guard let link, link.expirationDate > 0, !link.isRevoked else { return false }
-        return Foundation.Date(timeIntervalSince1970: TimeInterval(link.expirationDate)) <= .now
+        guard let link, link.expirationDate > 0, !link.isRevoked,
+              link.memberLimit == 0 || link.memberCount < link.memberLimit
+        else { return false }
+        return link.expirationDate <= Int(now.timeIntervalSince1970)
+    }
+
+    private var creatorIsBot: Bool {
+        if case .userTypeBot = creator?.type {
+            true
+        } else {
+            false
+        }
+    }
+
+    /// Like Telegram, your own row doesn't open anything.
+    private func opener(for userId: Int64) -> (() -> Void)? {
+        guard userId != currentUserId else { return nil }
+        return { openUser(userId) }
     }
 
     private func load() async {
+        if currentUserId == nil {
+            currentUserId = await TelegramCurrentUserCache.shared.userId(service: service)
+        }
         if creator == nil, let creatorUserId = link?.creatorUserId {
             creator = try? await service.getUser(userId: creatorUserId)
         }
@@ -196,7 +255,6 @@ struct ChatInfoInviteLinkDetailView: View {
             do {
                 try await action()
             } catch {
-                errorMessage = telegramErrorDescription(error)
                 showsError = true
             }
         }

@@ -38,6 +38,9 @@ import Observation
     /// members; Telegram's link settings depend on both.
     private(set) var isPublic = false
     private(set) var joinsByRequest = false
+    /// The chat's public username, which Telegram shows in place of the main private link.
+    private(set) var publicUsername: String?
+    private(set) var chatTitle = ""
 
     func load() async throws {
         let userId = try await linksUserId()
@@ -49,10 +52,13 @@ import Observation
         if admin == nil {
             otherAdmins = await loadOtherAdmins(excluding: userId)
         }
-        if case .chatTypeSupergroup(let type) = try? await service.getChat(chatId: chatId).type,
+        let chat = try? await service.getChat(chatId: chatId)
+        chatTitle = chat?.title ?? ""
+        if case .chatTypeSupergroup(let type) = chat?.type,
            let group = try? await service.getSupergroup(supergroupId: type.supergroupId)
         {
-            isPublic = !(group.usernames?.activeUsernames.isEmpty ?? true)
+            publicUsername = group.usernames?.activeUsernames.first
+            isPublic = publicUsername != nil
             joinsByRequest = group.joinByRequest
         }
         isLoaded = true

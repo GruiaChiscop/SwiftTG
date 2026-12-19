@@ -4,22 +4,20 @@ import SwiftUI
 @preconcurrency import TDLibKit
 
 /// The people who joined through an invite link, with how many places are left in the header
-/// when it has a limit, like Telegram. Hidden while nobody has joined.
+/// when it has a limit, like Telegram. Hidden while nobody has joined. Your own row doesn't open.
 struct ChatInfoInviteLinkMembersSection: View {
     let link: ChatInviteLink
     let store: TelegramInviteLinkMembersStore
+    let currentUserId: Int64?
     let onOpen: (Int64) -> Void
 
     var body: some View {
         if !store.members.isEmpty {
             Section {
                 ForEach(store.members) { member in
-                    Button {
-                        onOpen(member.id)
-                    } label: {
+                    ChatInfoInviteLinkUserButton(action: member.id == currentUserId ? nil : { onOpen(member.id) }) {
                         ChatInfoInviteLinkMemberRow(member: member)
                     }
-                    .buttonStyle(.plain)
                 }
                 if store.hasMore {
                     ProgressView()

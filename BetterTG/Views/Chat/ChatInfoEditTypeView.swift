@@ -56,6 +56,7 @@ struct ChatInfoEditTypeView: View {
                     footer: isChannel ? .chatEditChannelPrivateLinkFooter : .chatEditGroupPrivateLinkFooter,
                     onOpen: { openedLink = link.inviteLink },
                     onCopy: { copy(link) },
+                    onShare: { sharedLink = ChatInfoSharedInviteLink(link: link.inviteLink) },
                     onQRCode: { qrCode = ChatInfoInviteLinkQRCode(link: link.inviteLink) },
                     onRevoke: { confirmRevoke(link) },
                 )
@@ -186,11 +187,14 @@ struct ChatInfoEditTypeView: View {
                 service: service,
             )
         }
+        .sheet(item: $sharedLink) { shared in
+            ChatInfoShareInviteLinkView(link: shared.link, service: service) { toast = $0 }
+        }
         .sheet(item: $qrCode) { qrCode in
             ChatInfoInviteLinkQRCodeView(link: qrCode.link, isChannel: isChannel)
         }
-        .alert(Text(.inviteLinkRevokeTitle), isPresented: $showsRevokeConfirmation, presenting: revokedLink) { link in
-            Button(.inviteLinkRevoke, role: .destructive) { revoke(link) }
+        .alert(Text(verbatim: ""), isPresented: $showsRevokeConfirmation, presenting: revokedLink) { link in
+            Button(.inviteLinkRevokeLink, role: .destructive) { revoke(link) }
             Button(.commonCancel, role: .cancel) {}
         } message: { _ in
             Text(isChannel ? .inviteLinkRevokeChannelMessage : .inviteLinkRevokeGroupMessage)
@@ -236,6 +240,7 @@ struct ChatInfoEditTypeView: View {
     @State private var openedLink: String?
     @State private var showsInviteLinks = false
     @State private var qrCode: ChatInfoInviteLinkQRCode?
+    @State private var sharedLink: ChatInfoSharedInviteLink?
     @State private var revokedLink: ChatInviteLink?
     @State private var showsRevokeConfirmation = false
     @State private var toast: String?

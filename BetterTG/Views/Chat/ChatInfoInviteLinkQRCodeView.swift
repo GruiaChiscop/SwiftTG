@@ -32,10 +32,6 @@ struct ChatInfoInviteLinkQRCodeView: View {
                     }
                     Text(isChannel ? .inviteLinkQRCodeChannelInfo : .inviteLinkQRCodeGroupInfo)
                         .multilineTextAlignment(.center)
-                    Text(verbatim: link)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
                     if let image {
                         ShareLink(
                             item: image,
@@ -53,8 +49,9 @@ struct ChatInfoInviteLinkQRCodeView: View {
             .navigationTitle(Text(.inviteLinkQRCodeTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(.commonDone, action: dismiss.callAsFunction)
+                // Like Telegram, a close button at the top left.
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close, action: dismiss.callAsFunction)
                 }
             }
         }

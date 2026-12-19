@@ -31,6 +31,8 @@ import Observation
     private(set) var totalCount = 0
     private(set) var hasMore = false
 
+    let chatId: Int64
+
     /// Loads the first page, keeping only requests from people whose name matches `query`.
     func load(query: String = "") async throws {
         let page = try await fetchPage(query: query, offset: nil)
@@ -79,7 +81,6 @@ import Observation
 
     private static let pageSize = 50
 
-    private let chatId: Int64
     private let inviteLink: String
     private let service: any TelegramService
     private var query = ""

@@ -60,13 +60,51 @@ func telegramInviteLinkStatus(_ link: ChatInviteLink, now: Foundation.Date = .no
         if isExpired {
             add(String(localized: .inviteLinkExpired), separator: " • ")
         } else {
-            add(
-                String(localized: .inviteLinkExpires(expiration.formatted(.relative(presentation: .named)))),
-                separator: " • ",
-            )
+            add(telegramInviteLinkExpiresIn(link.expirationDate - Int(now.timeIntervalSince1970)), separator: " • ")
         }
     }
     return text
+}
+
+/// Telegram's line under an invite link screen's title: revoked, limit reached, expired, or
+/// when it expires. Nil when none applies.
+func telegramInviteLinkDetailStatus(_ link: ChatInviteLink, now: Foundation.Date = .now) -> String? {
+    if link.isRevoked {
+        return String(localized: .inviteLinkRevoked)
+    }
+    if link.memberLimit > 0, link.memberCount >= link.memberLimit {
+        return String(localized: .inviteLinkLimitReached)
+    }
+    guard link.expirationDate > 0 else { return nil }
+    let remaining = link.expirationDate - Int(now.timeIntervalSince1970)
+    guard remaining > 0 else { return String(localized: .inviteLinkExpiredStatus) }
+    return telegramInviteLinkExpiresIn(remaining)
+}
+
+/// Whether a link's status still counts down, so it needs refreshing every second.
+func telegramInviteLinkIsCountingDown(_ link: ChatInviteLink, now: Foundation.Date = .now) -> Bool {
+    !link.isRevoked && link.expirationDate > Int(now.timeIntervalSince1970)
+}
+
+/// Telegram's "expires in": the largest whole unit from a day on, a countdown below that.
+func telegramInviteLinkExpiresIn(_ seconds: Int) -> String {
+    let day = 24 * 60 * 60
+    let left = seconds >= day
+        ? telegramIntervalText(TimeInterval(seconds), countsYears: false)
+        : telegramCountdownText(seconds)
+    return String(localized: .inviteLinkExpiresIn(left))
+}
+
+/// Telegram's countdown: "4:05" under an hour, "2:04:05" above.
+func telegramCountdownText(_ seconds: Int) -> String {
+    let seconds = max(0, seconds)
+    func padded(_ value: Int) -> String {
+        value < 10 ? "0\(value)" : "\(value)"
+    }
+    if seconds < 60 * 60 {
+        return "\(seconds / 60):\(padded(seconds % 60))"
+    }
+    return "\(seconds / 3600):\(padded(seconds % 3600 / 60)):\(padded(seconds % 60))"
 }
 
 /// Whether people can still join with the link: not revoked, expired or full.

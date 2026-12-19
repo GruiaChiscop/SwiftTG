@@ -10,7 +10,7 @@ struct TelegramInviteLinkDraft: Equatable {
     init() {}
 
     /// Like Telegram, an expired link starts again from a day, and the limit counts the places
-    /// left rather than the original number.
+    /// left rather than the original number; a full link starts again without a limit.
     init(_ link: ChatInviteLink, now: Foundation.Date = .now) {
         self.name = link.name
         self.createsJoinRequest = link.createsJoinRequest
@@ -26,7 +26,7 @@ struct TelegramInviteLinkDraft: Equatable {
         let limit = link.memberCount > 0 && link.memberLimit > 0
             ? link.memberLimit - link.memberCount
             : link.memberLimit
-        if limit <= 0, link.memberLimit == 0 {
+        if limit <= 0 {
             self.usesLimit = .unlimited
         } else if Self.presetUses.contains(limit) {
             self.usesLimit = .preset(limit)
@@ -96,6 +96,35 @@ struct TelegramInviteLinkDraft: Equatable {
         }
     }
 
+    /// The chosen time from Telegram's choices; nil for a date picked by hand.
+    var presetExpiry: Expiry? {
+        get { expiry == .custom ? nil : expiry }
+        set { expiry = newValue ?? .custom }
+    }
+
+    /// The chosen number from Telegram's choices; nil for a number typed in.
+    var presetUses: UsesLimit? {
+        get { usesLimit == .custom ? nil : usesLimit }
+        set { usesLimit = newValue ?? .custom }
+    }
+
+    /// The Number of Uses field: empty is unlimited, and a typed number picks the matching choice.
+    var typedUses: Int? {
+        get { memberLimit == 0 ? nil : memberLimit }
+        set {
+            guard let newValue, newValue > 0 else {
+                usesLimit = .unlimited
+                return
+            }
+            if Self.presetUses.contains(newValue) {
+                usesLimit = .preset(newValue)
+            } else {
+                usesLimit = .custom
+                customUses = newValue
+            }
+        }
+    }
+
     /// Whether the chosen date and number can be saved.
     var isValid: Bool {
         if expiry == .custom, customExpiry <= .now {
@@ -105,5 +134,11 @@ struct TelegramInviteLinkDraft: Equatable {
             return false
         }
         return name.trimmingCharacters(in: .whitespacesAndNewlines).count <= Self.maximumNameLength
+    }
+
+    /// Switches to a date picked by hand, starting from the current end or a day from now.
+    mutating func chooseCustomExpiry() {
+        customExpiry = expiryDate ?? .now.addingTimeInterval(24 * 60 * 60)
+        expiry = .custom
     }
 }

@@ -31,9 +31,11 @@ struct ChatInfoJoinRequestRow: View {
                         HStack(alignment: .firstTextBaseline) {
                             Text(name)
                             Spacer()
+                            // Like Telegram, VoiceOver reads only the name and bio.
                             Text(telegramShortRelativeDate(request.date))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
+                                .accessibilityHidden(true)
                         }
                         if !request.bio.isEmpty {
                             Text(request.bio)
