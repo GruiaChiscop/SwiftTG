@@ -222,6 +222,14 @@ enum TelegramChatWallpaper: String, CaseIterable, Identifiable {
     }
 }
 
+// MARK: - TelegramChatTypeAnnouncement
+
+/// Whether VoiceOver says "group", "channel" or "bot" before a chat's name in the chat list. On
+/// unless the user turns it off.
+enum TelegramChatTypeAnnouncement {
+    static let defaultsKey = "BetterTG.appearance.announcesChatType"
+}
+
 extension EnvironmentValues {
     /// Read by `MessageView`/`MacMessageRow` - an `@Environment` read costs nothing per row, unlike
     /// giving every message its own `@AppStorage` (message rows are a hot, perf-sensitive path; see
@@ -333,6 +341,14 @@ struct TelegramAppearanceSettingsView: View {
                 .labelsHidden()
             }
 
+            #if os(iOS)
+                Section {
+                    Toggle(.appearanceAnnounceChatType, isOn: $announcesChatType)
+                } footer: {
+                    Text(.appearanceAnnounceChatTypeFooter)
+                }
+            #endif
+
             Section(.appearanceAccentColour) {
                 ForEach(TelegramAccentColor.allCases) { option in
                     Button {
@@ -406,6 +422,9 @@ struct TelegramAppearanceSettingsView: View {
     // MARK: Private
 
     @AppStorage(TelegramAccentColor.defaultsKey) private var accentColorRawValue = TelegramAccentColor.blue.rawValue
+    #if os(iOS)
+        @AppStorage(TelegramChatTypeAnnouncement.defaultsKey) private var announcesChatType = true
+    #endif
     @AppStorage(TelegramBubbleCornerStyle.defaultsKey) private var bubbleCornerStyleRawValue = TelegramBubbleCornerStyle
         .rounded.rawValue
     @AppStorage(TelegramColorSchemeOption.defaultsKey) private var colorSchemeRawValue = TelegramColorSchemeOption

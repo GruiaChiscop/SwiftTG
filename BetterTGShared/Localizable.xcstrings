@@ -301,6 +301,30 @@
         }
       }
     },
+    "appearanceAnnounceChatType" : {
+      "comment" : "Appearance: switch for whether VoiceOver says the chat type before a chat's name in the chat list.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Announce Chat Type"
+          }
+        }
+      }
+    },
+    "appearanceAnnounceChatTypeFooter" : {
+      "comment" : "Appearance: explanation under the Announce Chat Type switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is on, VoiceOver announces the type of chat, such as group or channel, before its name in the chat list."
+          }
+        }
+      }
+    },
     "appearanceBubbleCorners" : {
       "comment" : "Appearance: section title and picker.",
       "extractionState" : "manual",

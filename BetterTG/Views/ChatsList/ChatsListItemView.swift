@@ -11,7 +11,7 @@ struct ChatsListItemView: View {
     @State var customChat: CustomChat
 
     var accessibilityDescription: String {
-        customChat.accessibilityDescription(identityBadge: identityBadge)
+        customChat.accessibilityDescription(identityBadge: identityBadge, announcesChatType: announcesChatType)
     }
 
     var body: some View {
@@ -113,6 +113,7 @@ struct ChatsListItemView: View {
 
     // MARK: Private
 
+    @AppStorage(TelegramChatTypeAnnouncement.defaultsKey) private var announcesChatType = true
     @State private var currentUserId: Int64?
 
     private var identityBadge: TelegramIdentityBadge? {
@@ -122,12 +123,17 @@ struct ChatsListItemView: View {
 }
 
 extension CustomChat {
-    @MainActor func accessibilityDescription(identityBadge: TelegramIdentityBadge?) -> String {
+    @MainActor func accessibilityDescription(
+        identityBadge: TelegramIdentityBadge?,
+        announcesChatType: Bool = true,
+    ) -> String {
         var parts: [String] =
             if case .privateChat = kind {
                 [displayTitle]
-            } else {
+            } else if announcesChatType {
                 [kind.title, displayTitle]
+            } else {
+                [displayTitle]
             }
 
         if let identityBadge {
