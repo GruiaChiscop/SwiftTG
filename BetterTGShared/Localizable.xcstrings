@@ -27705,6 +27705,30 @@
         }
       }
     },
+    "storageIncludeInBackups" : {
+      "comment" : "Data and Storage settings: switch for whether chats and downloaded media are part of iPhone backups.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include in iPhone Backups"
+          }
+        }
+      }
+    },
+    "storageIncludeInBackupsFooter" : {
+      "comment" : "Data and Storage: explanation under the Include in iPhone Backups switch.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When this is off, your chats and downloaded media are left out of iCloud and computer backups of this iPhone, which is how the official Telegram app works. After restoring from a backup you sign in again and your chats load from Telegram. This applies to every account you are signed in to."
+          }
+        }
+      }
+    },
     "storageKeepMedia" : {
       "comment" : "Data and Storage: section title and picker for how long cached media is kept.",
       "extractionState" : "manual",

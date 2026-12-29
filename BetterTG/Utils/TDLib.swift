@@ -62,7 +62,23 @@ final class TDLib: @unchecked Sendable {
             }
         }
 
+        // Again on every move to the background, which is before any backup can run: a directory
+        // that didn't exist at launch (a new account) or that TDLib recreated has no flag yet.
+        applyBackupSetting()
+        NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)
+            .sink { [weak self] _ in self?.applyBackupSetting() }
+            .store(in: &cancellables)
+
         rebuildBadgeSubscription()
+    }
+
+    /// Marks every account's directory as included in or left out of device backups, following
+    /// `TelegramBackupSetting`.
+    func applyBackupSetting() {
+        guard let documentsURL = Self.documentsURL else { return }
+        TelegramBackupSetting.apply(to: TelegramAccountRegistry.load().accounts.map {
+            documentsURL.appending(path: $0.directoryName, directoryHint: .isDirectory)
+        })
     }
 
     /// Creates and starts a client for an account that isn't active yet (Add Account).

@@ -202,6 +202,14 @@ struct TelegramStorageSettingsView: View {
                 .foregroundStyle(.secondary)
             }
 
+            #if os(iOS)
+                Section {
+                    Toggle(.storageIncludeInBackups, isOn: $includesDataInBackup)
+                } footer: {
+                    Text(.storageIncludeInBackupsFooter)
+                }
+            #endif
+
             if canIgnoreSensitiveContentRestrictions {
                 Section {
                     Toggle(.storageSensitiveContent, isOn: sensitiveContentBinding)
@@ -260,6 +268,11 @@ struct TelegramStorageSettingsView: View {
             guard let policy = TelegramKeepMediaPolicy(rawValue: newValue) else { return }
             Task { await apply(policy) }
         }
+        #if os(iOS)
+        .onChange(of: includesDataInBackup) {
+            TDLib.shared.applyBackupSetting()
+        }
+        #endif
         .alert(Text(.storageClearCacheConfirmTitle), isPresented: $confirmsCacheClear) {
             Button(.storageClearCache, role: .destructive) {
                 Task { await clearCache() }
@@ -324,6 +337,7 @@ struct TelegramStorageSettingsView: View {
     @AppStorage(TelegramCallSettings.dataSavingDefaultsKey) private var callDataSaving = TelegramCallSettings
         .dataSaving
     #if os(iOS)
+        @AppStorage(TelegramBackupSetting.defaultsKey) private var includesDataInBackup = false
         @AppStorage(TelegramPauseMusicSetting.defaultsKey) private var pauseMusicWhileRecording = true
         @AppStorage(TelegramRaiseToListenSetting.defaultsKey) private var raiseToListen = false
     #endif
