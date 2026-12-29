@@ -158,6 +158,12 @@ extension CustomChat {
                 parts.append(messageText)
             }
             parts.append(telegramMessageDateDescription(lastMessage.date))
+            if let status = telegramMessageDeliveryStatus(
+                lastMessage,
+                lastReadOutboxMessageId: lastReadOutboxMessageId,
+            ) {
+                parts.append(status)
+            }
         }
 
         return parts.joined(separator: ", ")

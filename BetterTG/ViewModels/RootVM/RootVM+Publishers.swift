@@ -343,6 +343,7 @@ extension RootVM {
         guard chat.position != position
             || chat.unreadCount != item.unreadCount
             || chat.lastReadInboxMessageId != item.lastReadInboxMessageId
+            || chat.lastReadOutboxMessageId != item.lastReadOutboxMessageId
             || chat.isMarkedAsUnread != item.isMarkedAsUnread
             || chat.draftMessage != item.draftMessage
             || lastMessageChanged
@@ -353,6 +354,7 @@ extension RootVM {
             chat.position = position
             chat.unreadCount = item.unreadCount
             chat.lastReadInboxMessageId = item.lastReadInboxMessageId
+            chat.lastReadOutboxMessageId = item.lastReadOutboxMessageId
             chat.isMarkedAsUnread = item.isMarkedAsUnread
             chat.draftMessage = item.draftMessage
             chat.lastMessage = item.lastMessage
