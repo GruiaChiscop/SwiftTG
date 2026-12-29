@@ -15,6 +15,7 @@ struct TelegramInAppNotificationBannerView: View {
                 .id(banner.id)
                 .transition(.move(edge: .top).combined(with: .opacity))
                 .onAppear {
+                    guard !TelegramAppLockController.shared.isLocked else { return }
                     // `.announcement`, not `.screenChanged` - reads the banner aloud without moving
                     // VoiceOver's focus away from wherever the user actually is.
                     AccessibilityNotification.Announcement(String(localized: .inAppBannerAnnouncement(banner.title, banner.body))).post()

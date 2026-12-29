@@ -45,7 +45,12 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
 @Observable final class TelegramAppLockController {
     // MARK: Lifecycle
 
-    private init() {}
+    private init() {
+        // The app starts locked: a fresh launch asks just like a return from the background does.
+        let isEnabled = UserDefaults.standard.bool(forKey: Self.enabledDefaultsKey)
+        self.isEnabledStorage = isEnabled
+        self.isLocked = isEnabled
+    }
 
     // MARK: Internal
 
@@ -53,13 +58,18 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
 
     private(set) var isLocked = false
 
+    /// Called right after `isLocked` changes, in the same turn. iOS needs that to have its lock
+    /// screen up before the system takes the app switcher snapshot.
+    @ObservationIgnored var onLockChange: (@MainActor () -> Void)?
+
+    /// Reads a stored property rather than `UserDefaults` directly, so that views showing this
+    /// setting update as soon as it changes. Can't be changed while the app is locked.
     var isEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.enabledDefaultsKey) }
+        get { isEnabledStorage }
         set {
+            guard !isLocked else { return }
+            isEnabledStorage = newValue
             UserDefaults.standard.set(newValue, forKey: Self.enabledDefaultsKey)
-            if !newValue {
-                isLocked = false
-            }
         }
     }
 
@@ -75,8 +85,16 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
 
     /// Call when the app is about to leave the foreground.
     func noteDidEnterBackground() {
-        guard isEnabled else { return }
-        backgroundedAt = Date()
+        // On the Mac the unlock prompt itself makes the app inactive. Ignoring that while locked
+        // keeps a successful unlock from being followed by another lock.
+        guard isEnabled, !isLocked else { return }
+        backgroundedAt = .now
+    }
+
+    /// Locks right away when Auto-Lock is set to Immediately, instead of on the way back in.
+    func lockIfAutoLockIsImmediate() {
+        guard isEnabled, TelegramAppLockDelay.stored() == .immediately else { return }
+        setLocked(true)
     }
 
     /// Call when the app is about to return to the foreground. Locks immediately if the
@@ -84,33 +102,59 @@ enum TelegramAppLockDelay: Int, CaseIterable, Identifiable {
     func noteWillEnterForeground() {
         defer { backgroundedAt = nil }
         guard isEnabled, let backgroundedAt else { return }
-        if Date().timeIntervalSince(backgroundedAt) >= TelegramAppLockDelay.stored().seconds {
-            isLocked = true
+        if backgroundedAt.duration(to: .now) >= .seconds(TelegramAppLockDelay.stored().seconds) {
+            setLocked(true)
         }
     }
 
     @discardableResult func authenticate() async -> Bool {
         guard !isAuthenticating else { return false }
-        isAuthenticating = true
-        defer { isAuthenticating = false }
         let context = LAContext()
-        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return false }
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            // Turning off the device passcode takes the passcode itself, so its owner did that.
+            // With nothing left to ask for, staying locked would shut them out for good.
+            guard (error as? LAError)?.code == .passcodeNotSet else { return false }
+            setLocked(false)
+            return true
+        }
+        isAuthenticating = true
+        authenticationAttempt &+= 1
+        let attempt = authenticationAttempt
         let success = await (try? context.evaluatePolicy(
             .deviceOwnerAuthentication,
             localizedReason: String(localized: .appLockReason),
         )) ?? false
+        guard attempt == authenticationAttempt else { return false }
+        isAuthenticating = false
         if success {
-            isLocked = false
+            setLocked(false)
         }
         return success
+    }
+
+    /// Makes a prompt that is still open count for nothing, even if its answer is already on the
+    /// way. The system closes the prompt itself when the app goes to the background.
+    func cancelAuthentication() {
+        authenticationAttempt &+= 1
+        isAuthenticating = false
     }
 
     // MARK: Private
 
     private static let enabledDefaultsKey = "BetterTG.appLock.enabled"
 
-    private var backgroundedAt: Date?
+    private var isEnabledStorage = false
+    /// `ContinuousClock` keeps running while the device sleeps and ignores changes to the date.
+    private var backgroundedAt: ContinuousClock.Instant?
     private var isAuthenticating = false
+    private var authenticationAttempt = 0
+
+    private func setLocked(_ locked: Bool) {
+        guard isLocked != locked else { return }
+        isLocked = locked
+        onLockChange?()
+    }
 }
 
 extension LABiometryType {
@@ -127,18 +171,22 @@ extension LABiometryType {
 
 // MARK: - TelegramAppLockOverlay
 
-/// Full-screen overlay shown whenever the app lock is engaged. Attach with `.appLockOverlay()`
-/// at the root of each platform's window content.
+/// Overlay that covers the Mac app's window whenever the app lock is engaged. Attach with
+/// `.appLockOverlay()` at the root of the window content. The iOS app shows the same view in a
+/// window of its own instead, see `AppLockWindowPresenter`.
 struct TelegramAppLockOverlay: ViewModifier {
     @Bindable var controller: TelegramAppLockController
 
     func body(content: Content) -> some View {
-        content.overlay {
-            if controller.isLocked {
-                TelegramAppLockView(controller: controller)
-                    .transition(.opacity)
+        content
+            .disabled(controller.isLocked)
+            .accessibilityHidden(controller.isLocked)
+            .overlay {
+                if controller.isLocked {
+                    TelegramAppLockView(controller: controller)
+                        .transition(.opacity)
+                }
             }
-        }
     }
 }
 
@@ -154,6 +202,9 @@ struct TelegramAppLockView: View {
     // MARK: Internal
 
     @Bindable var controller: TelegramAppLockController
+
+    /// Off where something else decides when to show the prompt.
+    var authenticatesOnAppear = true
 
     var body: some View {
         VStack(spacing: 24) {
@@ -183,8 +234,10 @@ struct TelegramAppLockView: View {
             Spacer()
         }
         .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.background)
         .task {
+            guard authenticatesOnAppear else { return }
             _ = await controller.authenticate()
         }
     }

@@ -142,7 +142,7 @@ import UIKit
             guard let self, generation == requestGeneration else { return }
             deliveryScheduled = false
             guard let view = pendingView, Self.isVisible(view), canDeliver?() != false else { return }
-            guard isVoiceOverRunning() else {
+            guard isVoiceOverRunning(), !TelegramAppLockController.shared.isLocked else {
                 cancel()
                 return
             }

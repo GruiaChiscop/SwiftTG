@@ -38,7 +38,6 @@ import UserNotifications
             } else {
                 AccountRootView()
                     .telegramAppearance()
-                    .appLockOverlay()
                     // Handles both the Share Extension's `swifttg://share?id=<uuid>` hand-off
                     // (covers both a cold launch and an already-running app, unlike the
                     // hand-rolled `UIWindowSceneDelegate` this replaced, which turned out to never
@@ -68,13 +67,11 @@ import UserNotifications
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .active:
-                TelegramAppLockController.shared.noteWillEnterForeground()
                 TelegramCallSession.shared.restoreCallViewFromPictureInPictureIfNeeded()
                 RootVM.shared.noteAppBecameActive()
                 RootVM.shared.updateOnlinePresence(active: true)
                 Task { await RootVM.shared.processPendingShareRequests() }
             case .background:
-                TelegramAppLockController.shared.noteDidEnterBackground()
                 RootVM.shared.updateOnlinePresence(active: false)
             case .inactive:
                 break
@@ -133,6 +130,7 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil,
     ) -> Bool {
         guard !Utils.isRunningTests else { return true }
+        AppLockWindowPresenter.shared.start()
         UNUserNotificationCenter.current().delegate = self
         Self.registerNotificationCategories()
         // Cheap to call again on any defaults change (just updates the registered category set) -
@@ -191,7 +189,8 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
     /// whether to show the app's own in-app banner instead, mirroring how Telegram-iOS's own
     /// `willPresent` never calls its completion handler for the active account either.
     /// Pushes for the other logged-in accounts have no in-app banner (only the active account's
-    /// TDLib notifications drive those), so they keep the system banner instead.
+    /// TDLib notifications drive those), so they keep the system banner instead. So does every
+    /// account while the app is locked, when the in-app banner is off.
     nonisolated func userNotificationCenter(
         _: UNUserNotificationCenter,
         willPresent notification: UNNotification,
@@ -202,7 +201,8 @@ private let legacyStartCallActivityType = "INStartAudioCallIntent"
         Task { @MainActor in
             let receiver = await PushNotificationsManager.shared.receivingAccount(for: userInfo)
             let isForOtherAccount = receiver.map { $0.accountId != TelegramAccounts.shared.activeAccountId } ?? false
-            capturedCompletionHandler(isForOtherAccount ? [.banner, .list, .sound] : [])
+            let usesSystemBanner = isForOtherAccount || TelegramAppLockController.shared.isLocked
+            capturedCompletionHandler(usesSystemBanner ? [.banner, .list, .sound] : [])
             _ = await PushNotificationsManager.shared.process(userInfo: userInfo)
         }
     }

@@ -162,7 +162,9 @@ extension RootVM {
     /// backgrounded/killed notifications go through the plain system push path untouched, same as
     /// before.
     @MainActor func handleNotificationGroupUpdate(_ group: UpdateNotificationGroup) {
-        guard UIApplication.shared.applicationState == .active else { return }
+        guard UIApplication.shared.applicationState == .active,
+              !TelegramAppLockController.shared.isLocked
+        else { return }
 
         // Suppress only notifications belonging to the conversation actually on screen. A forum
         // topic list isn't a conversation, and opening one topic must not silence the others.
