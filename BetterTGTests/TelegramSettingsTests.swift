@@ -37,6 +37,20 @@ struct TelegramSettingsTests {
         #expect(TelegramPrivacyRules.neverAllowUserIds(in: rules) == [20])
     }
 
+    @Test func `privacy rules without a base rule mean nobody`() {
+        let rules = UserPrivacySettingRules(rules: [
+            .userPrivacySettingRuleAllowUsers(.init(userIds: [10])),
+        ])
+
+        #expect(TelegramPrivacyOption(rules: UserPrivacySettingRules(rules: [])) == .nobody)
+        #expect(TelegramPrivacyOption(rules: rules) == .nobody)
+
+        let updated = TelegramPrivacyRules.replacingUserExceptions(in: rules, alwaysAllow: [10, 11], neverAllow: [])
+
+        #expect(updated.rules.last == .userPrivacySettingRuleRestrictAll)
+        #expect(!updated.rules.contains(.userPrivacySettingRuleAllowAll))
+    }
+
     @Test func `changing privacy base preserves every exception`() {
         let groupRule = UserPrivacySettingRule.userPrivacySettingRuleAllowChatMembers(.init(chatIds: [30]))
         let rules = UserPrivacySettingRules(rules: [

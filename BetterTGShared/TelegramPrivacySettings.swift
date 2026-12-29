@@ -28,7 +28,9 @@ enum TelegramPrivacyOption: CaseIterable, Equatable, Identifiable {
                 continue
             }
         }
-        self = .everybody
+        // TDLib drops a trailing `userPrivacySettingRuleRestrictAll` from the rules it returns, so
+        // "Nobody" comes back as no base rule at all, with or without exceptions before it.
+        self = .nobody
     }
 
     // MARK: Internal
